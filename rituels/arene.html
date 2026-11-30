@@ -10,7 +10,8 @@
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
   /* L'Arène (version test) : un tournoi de révision en classe. Le tableau projette la lice ; chaque élève rejoint une
      des deux équipes (Azur et Gueules) avec son téléphone, qui sert de manette. Mis à terre, on revient en répondant à
-     une question du cours ; toutes les 30 secondes, une question pour tous. Les bonnes réponses rapportent plus que les coups,
+     une question du cours. Le professeur tire au sort quelques combattants : les autres suivent depuis les gradins et
+     répondent aux questions pour tous, pour renforcer leurs chevaliers. Les bonnes réponses rapportent plus que les coups,
      et renforcent durablement le chevalier : un cœur de plus, une épée plus longue, un pas plus vif.
      Les échanges passent par la base Firebase du jeu en direct (mêmes règles, chemin parties/CODE) ; rien d'autre n'est gardé. */
   :root {
@@ -59,8 +60,15 @@
   .equipe.e0 { background: linear-gradient(160deg, #234C9A, #1C2F66); } .equipe.e1 { background: linear-gradient(160deg, #A32A2A, #5E1D2B); }
   .equipe h2 { margin: 0 0 10px; font-size: 22px; display: flex; align-items: center; gap: 10px; }
   .equipe h2 small { margin-left: auto; font-size: 15px; opacity: .85; }
+  .tirage { background: var(--carte); border-radius: 18px; padding: 12px 14px; margin: 0 0 14px; }
+  .tirage > b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); margin-bottom: 8px; }
+  .tirage .note { margin: 8px 0 0; }
+  .gradins { background: rgba(255, 255, 255, .06); border: 2px dashed var(--bord); border-radius: 18px; padding: 12px 14px; margin: 14px 0 0; }
+  .gradins > b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); margin-bottom: 8px; }
+  .joueur.banc { background: rgba(255, 255, 255, .1); font-weight: 600; }
   .joueur { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 8px 0; padding: 6px 8px 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-weight: 700; }
   .joueur button { border: 0; background: rgba(255, 255, 255, .18); border-radius: 999px; width: 26px; height: 26px; font-size: 13px; line-height: 1; padding: 0; }
+  .joueur button.mot { width: auto; padding: 0 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
   .blason { width: 34px; height: 40px; flex: none; }
 
   /* ----- le tableau : la manche ----- */
@@ -84,9 +92,18 @@
   .scores-lat li .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scores-lat li em { font-style: normal; font-size: 12px; }
   .scores-lat li b { margin-left: auto; color: var(--or); }
-  .scores-lat li.ko { opacity: .5; }
+  .scores-lat .banc-lat { margin: 8px 0 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--doux); }
+  .scores-lat li.ko { background: rgba(195, 42, 60, .5); }
+  .scores-lat li.ko .nom { opacity: .8; }
+  .scores-lat li.ko em { color: #FFC6CE; text-transform: uppercase; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
   .mini-qr { position: fixed; right: 14px; bottom: 14px; background: #fff; border-radius: 12px; padding: 6px; width: 120px; text-align: center; color: var(--nuit); font-weight: 800; font-size: 13px; }
   .mini-qr svg { display: block; width: 100%; height: auto; }
+  .oeil { font-size: 64px; line-height: 1; }
+  .petit { font-size: 15px; opacity: .8; }
+  .bandeau-terre { background: linear-gradient(170deg, #B4303C, #7E1E2C); border-radius: 16px; padding: 10px 14px; margin: 0 0 14px; text-align: center; animation: pulseTerre 1.4s ease-in-out infinite; }
+  .bandeau-terre b { display: block; font-size: 22px; letter-spacing: .04em; }
+  .bandeau-terre span { display: block; font-size: 15px; font-weight: 600; opacity: .92; margin-top: 2px; }
+  @keyframes pulseTerre { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 110, .5); } 50% { box-shadow: 0 0 0 7px rgba(255, 90, 110, 0); } }
   .voile { position: fixed; inset: 0; background: rgba(20, 23, 63, .72); display: flex; align-items: center; justify-content: center; padding: 24px; }
   .carte-bonus { background: var(--nuit); border-radius: 26px; padding: 26px 30px; width: min(900px, 94vw); box-shadow: 0 8px 0 var(--nuit2); }
   .carte-bonus .titre { display: flex; align-items: center; gap: 12px; color: var(--or); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; }
@@ -108,6 +125,7 @@
   .podium p { margin: 2px 0; font-weight: 600; }
   .reprendre { text-align: left; background: var(--carte); border-radius: 18px; padding: 14px 18px; margin: 0 0 18px; }
   .reprendre h2 { margin: 0 0 8px; font-size: 20px; }
+  .palmares { display: flex; flex-wrap: wrap; gap: 8px; }
   .reprendre li { margin: 0 0 8px; font-size: 17px; color: var(--doux); font-weight: 600; }
   .reprendre li b { color: #fff; }
 
@@ -391,7 +409,13 @@ function tirer(items, deja, nb) {
 // =====================================================================
 const W = 32, H = 18;                       // la cour du château, en tuiles
 const VITESSE = 5.2, VITESSE_BOUCLIER = 2.3, RAYON = .42, PORTEE = 1.4, RECHARGE = .55, PV = 3, PV_MAX = 6;
-const DUREE_BONUS = 15, ECART_BONUS = 30, ATTENTE_ERREUR = 4;
+// le rythme de la manche : combien de cœurs, combien de questions pour tous, combien de temps pour répondre
+const RYTHMES = {
+  pose: { cle: "pose", nom: "Posé", pv: 4, ecart: 80, duree: 30, revele: 9, attente: 7,
+    resume: "4 cœurs, une question pour tous toutes les 80 s, 30 s pour répondre : le rituel de fin de cours." },
+  soutenu: { cle: "soutenu", nom: "Soutenu", pv: 3, ecart: 40, duree: 20, revele: 6, attente: 5,
+    resume: "3 cœurs, une question pour tous toutes les 40 s, 20 s pour répondre : ça ne s'arrête jamais." }
+};
 const POINTS = { ko: 1, retour: 2, bonus: 2 };
 // la carte, une tuile par caractère : # pierre, w puits, , herbe, . dalle. Symétrique pour que les deux camps soient à égalité.
 const CARTE = [
@@ -438,13 +462,19 @@ function glisser(p, dx, dy) {
   }
 }
 // plus on répond juste, plus le chevalier est solide : un cœur de plus, une épée plus longue, un pas plus vif
-const coeursDe = (p) => Math.min(PV_MAX, PV + (p.niveau || 0));
+const pvBase = () => (T && T.r ? T.r.pv : PV);
+const coeursDe = (p) => Math.min(pvBase() + PV_MAX - PV, pvBase() + (p.niveau || 0));
 const porteeDe = (p) => PORTEE + Math.min(.45, (p.niveau || 0) * .15);
 const vitesseDe = (p) => VITESSE * (1 + Math.min(.12, (p.niveau || 0) * .04));
+const CLE_DEJA = "reviser-arene-tour-v1";   // qui a déjà combattu, pour faire tourner la classe
 let T = null;                               // la partie en cours, côté tableau
+const combattants = () => Object.values(T.joueurs).filter((p) => p.lice && !p.exclu);
+const presents = () => Object.values(T.joueurs).filter((p) => !p.exclu);
+const dejaCombattu = () => ((lire(CLE_DEJA, {}) || {})[T.ch.n] || []).filter((x) => typeof x === "string");
 
 function tableau() {
-  const choix = Object.assign({ n: null, ch: null, p: 0, duree: 3 }, lire(CLE_CHOIX, {}));
+  const choix = Object.assign({ n: null, ch: null, p: 0, duree: 3, rythme: "pose", enLice: 6 }, lire(CLE_CHOIX, {}));
+  if (!RYTHMES[choix.rythme]) choix.rythme = "pose";
   const params = new URLSearchParams(location.search);
   const hote = params.has("local") ? "local" : (lire(CLE_DIRECT, {}) || {}).hote;
   let chapitres = [];
@@ -487,6 +517,9 @@ function tableau() {
       el("div", { class: "champ" }, [el("b", { text: "Chapitre" }), el("div", { class: "liste" }, liste.map((c) => el("button", { type: "button", "aria-pressed": String(c.id === choix.ch), onclick: () => { choix.ch = c.id; choix.p = 0; menu(); } }, [el("small", { text: c.num || "" }), c.titre])))]),
       el("div", { class: "champ" }, [el("b", { text: "Partie du cours" }), el("div", { class: "liste" }, parts.map((t, i) => el("button", { type: "button", disabled: banque(ch, i).length < 6, "aria-pressed": String(choix.p === i + 1), onclick: () => { choix.p = i + 1; menu(); } }, [el("small", { text: ROMAINS[i] + "." }), t])).concat([el("button", { type: "button", "aria-pressed": String(choix.p === 0), onclick: () => { choix.p = 0; menu(); } }, [el("small", { text: "★" }), "Tout le chapitre"])]))]),
       el("div", { class: "champ" }, [el("b", { text: "Durée d'une manche" }), el("div", { class: "segments" }, [2, 3, 5].map((m) => el("button", { type: "button", "aria-pressed": String(choix.duree === m), text: m + " min", onclick: () => { choix.duree = m; menu(); } })))]),
+      el("div", { class: "champ" }, [el("b", { text: "Rythme des questions" }),
+        el("div", { class: "segments" }, Object.keys(RYTHMES).map((k) => el("button", { type: "button", "aria-pressed": String(choix.rythme === k), text: RYTHMES[k].nom + (k === "pose" ? " (conseillé)" : ""), onclick: () => { choix.rythme = k; menu(); } }))),
+        el("p", { class: "note", style: "margin:8px 0 0", text: RYTHMES[choix.rythme].resume })]),
       el("div", { class: "rangee" }, [
         hote ? el("button", { class: "bouton", type: "button", id: "ouvrir", text: "Ouvrir l'arène", onclick: () => ouvrir(hote) }) : null,
         hote !== "local" ? el("button", { class: hote ? "bouton secondaire" : "bouton", type: "button", id: "essai", text: "Essai sur cet ordinateur", onclick: () => ouvrir("local") }) : null
@@ -501,8 +534,9 @@ function tableau() {
     const code = codePartie();
     T = {
       hote: h, code, canal: canal(h, code), ch, items, nbOptions: COLLEGE.indexOf(ch.n) >= 0 ? 3 : 4, duree: choix.duree * 60,
+      r: RYTHMES[choix.rythme] || RYTHMES.pose, enLice: choix.enLice,
       phase: "salle", joueurs: {}, bannis: {}, scores: [0, 0], stats: [{ bonnes: 0, ko: 0 }, { bonnes: 0, ko: 0 }], ratees: {},
-      reste: 0, prochainBonus: 0, bonus: null, fil: [], effets: [], manche: 0, arbre: null
+      reste: 0, prochainBonus: 0, bonus: null, fil: [], effets: [], ondes: [], manche: 0, arbre: null
     };
     T.lien = location.href.split("#")[0].split("?")[0] + "#" + code + "/" + h;
     T.canal.ecrire("", { etat: { phase: "salle", jeu: "arene", ch: ch.titre, cree: Date.now() } }).then(() => {
@@ -523,9 +557,10 @@ function synchroniser() {
     const compte = [0, 1].map((e) => Object.values(T.joueurs).filter((x) => x.eq === e).length);
     const eq = compte[0] === compte[1] ? Math.round(Math.random()) : compte[0] < compte[1] ? 0 : 1;
     const perso = j[id].perso || {};
-    T.joueurs[id] = { id, eq, nom: pseudoSur(j[id].p) || "Anonyme", peau: couleurSure(perso.peau, "#EDB98A"), x: 0, y: 0, vx: 0, vy: 0, face: eq ? Math.PI : 0,
-      niveau: 0, pv: PV, ko: false, inv: 0, coup: -9, frappe: -9, bouclier: false, endurance: 1, casse: false, force: 0, f: null, entree: { x: 0, y: 0, b: 0 }, deja: new Set(), q: null, attente: 0, repN: null, bonnes: 0 };
-    if (T.phase === "manche" || T.phase === "bonus") placer(T.joueurs[id]);
+    const enJeu = T.phase === "manche" || T.phase === "bonus";
+    T.joueurs[id] = { id, eq, nom: pseudoSur(j[id].p) || "Anonyme", lice: !enJeu && !T.tirage, peau: couleurSure(perso.peau, "#EDB98A"), x: 0, y: 0, vx: 0, vy: 0, face: eq ? Math.PI : 0,
+      niveau: 0, pv: pvBase(), ko: false, inv: 0, coup: -9, frappe: -9, bouclier: false, endurance: 1, casse: false, force: 0, f: null, entree: { x: 0, y: 0, b: 0 }, deja: new Set(), q: null, attente: 0, repN: null, bonnes: 0 };
+    if (enJeu && T.joueurs[id].lice) placer(T.joueurs[id]);
     envoyerMoi(T.joueurs[id]);
     nouveau = true;
   });
@@ -534,9 +569,10 @@ function synchroniser() {
     const p = T.joueurs[id], e = entrees[id];
     if (!p || !e || typeof e !== "object") return;
     p.entree = { x: borne(Number(e.x) || 0, -1, 1), y: borne(Number(e.y) || 0, -1, 1), b: e.b ? 1 : 0 };
+    // le compteur de coups du téléphone : tout changement vaut un coup, y compris le tout premier
     const f = Math.floor(Number(e.f) || 0);
-    if (p.f === null) p.f = f;
-    else if (f > p.f) { p.f = f; p.veutFrapper = true; }
+    if (p.f === null) { p.f = f; if (f > 0) p.veutFrapper = true; }
+    else if (f !== p.f) { p.f = f; p.veutFrapper = true; }
   });
   const reps = t.rep || {};
   Object.keys(reps).forEach((id) => { const p = T.joueurs[id], r = reps[id]; if (p && r && typeof r === "object" && r.n !== p.repN) { p.repN = r.n; recevoirReponse(p, String(r.k || ""), Math.floor(Number(r.r))); } });
@@ -544,8 +580,11 @@ function synchroniser() {
 }
 function envoyerMoi(p) {
   if (!T) return;
-  const m = { eq: p.eq, pv: p.pv, pvm: coeursDe(p), niveau: p.niveau || 0, etat: T.phase === "fin" ? "fin" : (T.phase === "manche" || T.phase === "bonus") ? (p.ko ? "ko" : "jeu") : "attente", force: p.force > T.temps ? 1 : 0, bonnes: p.bonnes };
-  if (p.q) m.q = { k: p.q.k, c: p.q.c, e: p.q.e, o: p.q.o };
+  const enJeu = T.phase === "manche" || T.phase === "bonus";
+  const m = { eq: p.eq, pv: p.pv, pvm: coeursDe(p), niveau: p.niveau || 0, lice: p.lice ? 1 : 0,
+    etat: T.phase === "fin" ? "fin" : enJeu ? (!p.lice ? "gradins" : p.ko ? "ko" : "jeu") : "attente",
+    force: p.force > T.temps ? 1 : 0, bonnes: p.bonnes };
+  if (p.q) m.q = { k: p.q.k, c: p.q.c, e: p.q.e, o: p.q.o, encore: p.repris ? 1 : 0 };
   if (p.verdict) m.v = p.verdict;
   if (p.attente > (T.temps || 0)) m.attente = Math.ceil(p.attente - T.temps);
   if (p.exclu) m.exclu = 1;
@@ -554,7 +593,7 @@ function envoyerMoi(p) {
 function envoyerEtat() {
   if (!T) return;
   const e = { phase: T.phase, jeu: "arene", ch: T.ch.titre, scores: T.scores, reste: Math.max(0, Math.ceil(T.reste)), manche: T.manche };
-  if (T.bonus) e.bonus = { k: T.bonus.q.k, c: T.bonus.q.c, e: T.bonus.q.e, o: T.bonus.q.o, reste: Math.max(0, Math.ceil(T.bonus.fin - T.temps)), bonne: T.bonus.revele ? T.bonus.q.o.indexOf(T.bonus.q.bonne) : null };
+  if (T.bonus) e.bonus = { k: T.bonus.q.k, c: T.bonus.q.c, e: T.bonus.q.e, o: T.bonus.q.o, d: T.r.duree, reste: Math.max(0, Math.ceil(T.bonus.fin - T.temps)), bonne: T.bonus.revele ? T.bonus.q.o.indexOf(T.bonus.q.bonne) : null };
   T.canal.ecrire("etat", e).catch(() => {});
 }
 function evenement(txt) {
@@ -570,25 +609,50 @@ function salle() {
   $("#lice").hidden = true;
   const app = $("#app"); app.innerHTML = "";
   const qr = el("div", { class: "qr", html: svgQr(T.lien, 8) });
+  const retirer = (p) => { p.exclu = true; T.bannis[p.id] = true; envoyerMoi(p); delete T.joueurs[p.id]; salle(); };
   const colonnes = [0, 1].map((e) => {
-    const membres = Object.values(T.joueurs).filter((p) => p.eq === e && !p.exclu);
+    const membres = combattants().filter((p) => p.eq === e);
     return el("div", { class: "equipe e" + e }, [
-      el("h2", { html: BLASON(e) + EQUIPES[e].nom + "<small>" + membres.length + " élève" + (membres.length > 1 ? "s" : "") + "</small>" }),
+      el("h2", { html: BLASON(e) + EQUIPES[e].nom + "<small>" + membres.length + " en lice</small>" }),
       el("div", {}, membres.map((p) => el("span", { class: "joueur" }, [p.nom,
         el("button", { type: "button", title: "Changer d'équipe", "aria-label": "Changer " + p.nom + " d'équipe", text: "⇄", onclick: () => { p.eq = 1 - p.eq; envoyerMoi(p); salle(); } }),
-        el("button", { type: "button", title: "Retirer de la partie", "aria-label": "Retirer " + p.nom, text: "✕", onclick: () => { p.exclu = true; T.bannis[p.id] = true; envoyerMoi(p); delete T.joueurs[p.id]; salle(); } })
+        el("button", { type: "button", title: "Envoyer sur les gradins", "aria-label": "Envoyer " + p.nom + " sur les gradins", text: "👀", onclick: () => { p.lice = false; T.tirage = true; envoyerMoi(p); salle(); } }),
+        el("button", { type: "button", title: "Retirer de la partie", "aria-label": "Retirer " + p.nom, text: "✕", onclick: () => retirer(p) })
       ])))
     ]);
   });
-  const nb = Object.keys(T.joueurs).length;
+  const tous = presents(), enLice = combattants(), gradins = tous.filter((p) => !p.lice);
+  const deja = dejaCombattu(), jamais = tous.filter((p) => deja.indexOf(p.nom) < 0);
+  const nb = enLice.length;
+  const tirage = el("div", { class: "tirage" }, [
+    el("b", { text: "Combattants de cette manche" }),
+    el("div", { class: "segments" }, [2, 4, 6, 8, 0].map((n) => el("button", { type: "button", "aria-pressed": String(T.enLice === n), text: n ? n + " élèves" : "toute la classe",
+      onclick: () => { T.enLice = n; ecrire(CLE_CHOIX, Object.assign(lire(CLE_CHOIX, {}) || {}, { enLice: n })); tirerAuSort(n || tous.length); } }))),
+    el("p", { class: "note", text: tous.length
+      ? "Tirage au sort parmi les " + tous.length + " élèves connectés, en commençant par ceux qui n'ont pas encore combattu (" + jamais.length + ")."
+      : "Personne n'est encore connecté." }),
+    deja.length ? el("button", { class: "lien", type: "button", style: "font-size:13px;margin-top:4px",
+      text: "Pour faire tourner la classe, " + deja.length + " pseudo" + (deja.length > 1 ? "s sont gardés" : " est gardé") + " sur cet ordinateur — repartir de zéro",
+      onclick: () => { const m = lire(CLE_DEJA, {}) || {}; delete m[T.ch.n]; ecrire(CLE_DEJA, m); salle(); } }) : null
+  ]);
+  const banc = gradins.length ? el("div", { class: "gradins" }, [
+    el("b", { text: "Sur les gradins · " + gradins.length + " élève" + (gradins.length > 1 ? "s" : "") + " · ils répondent aux questions pour tous" }),
+    el("div", {}, gradins.map((p) => el("span", { class: "joueur banc" }, [p.nom,
+      el("button", { class: "mot", type: "button", title: "Faire entrer en lice", "aria-label": "Faire entrer " + p.nom + " en lice", text: "en lice", onclick: () => { p.lice = true; p.eq = combattants().filter((x) => x.eq === 0).length <= combattants().filter((x) => x.eq === 1).length ? 0 : 1; T.tirage = true; envoyerMoi(p); salle(); } }),
+      el("button", { type: "button", title: "Retirer de la partie", "aria-label": "Retirer " + p.nom, text: "✕", onclick: () => retirer(p) })
+    ])))
+  ]) : null;
   app.appendChild(el("section", { class: "ecran" }, [el("div", { class: "salle" }, [
     el("div", {}, [qr, el("p", { class: "code", text: T.code }), el("p", { class: "adresse", text: T.lien }),
       T.hote === "local" ? el("p", { class: "note alerte", text: "Essai local : ouvrez ce lien dans d'autres onglets de ce navigateur." }) : null]),
     el("div", {}, [
       el("span", { class: "badge", text: T.manche ? "Manche " + (T.manche + 1) : "Salle d'attente" }),
       el("h1", { text: T.ch.titre }),
-      el("p", { class: "intro", text: "Scannez le QR code pour entrer dans l'arène. Les équipes s'équilibrent toutes seules ; touchez ⇄ pour changer un élève d'équipe." }),
+      el("p", { class: "intro", text: "Scannez le QR code : toute la classe se connecte. Seuls les combattants tirés au sort entrent en lice ; les autres suivent depuis les gradins et répondent aux questions pour tous." }),
+      tirage,
       el("div", { class: "equipes" }, colonnes),
+      banc,
+      nb > 10 ? el("p", { class: "note alerte", text: nb + " chevaliers dans la lice : au vidéoprojecteur, ce sera illisible. Tirez-en 6 au sort." }) : null,
       el("div", { class: "rangee", style: "margin-top:16px" }, [
         el("button", { class: "bouton", type: "button", id: "lancer", disabled: nb < 1, text: "Lancer la manche (" + Math.round(T.duree / 60) + " min)", onclick: lancerManche }),
         el("button", { class: "bouton secondaire", type: "button", text: "Fermer l'arène", onclick: fermer })
@@ -596,6 +660,23 @@ function salle() {
     ])
   ])]));
   envoyerEtat();
+}
+// le tirage au sort : d'abord ceux qui n'ont pas encore combattu, puis les autres ; les équipes sont refaites à égalité
+function tirerAuSort(n) {
+  const tous = presents();
+  if (!tous.length) { salle(); return; }
+  let deja = dejaCombattu();
+  let jamais = tous.filter((p) => deja.indexOf(p.nom) < 0);
+  if (!jamais.length) { deja = []; jamais = tous; evenement("Tour complet : tout le monde a combattu, le tirage repart de zéro."); }
+  const choisis = melanger(jamais).concat(melanger(tous.filter((p) => deja.indexOf(p.nom) >= 0))).slice(0, Math.max(1, Math.min(n, tous.length)));
+  tous.forEach((p) => { p.lice = false; });
+  choisis.forEach((p, i) => { p.lice = true; p.eq = i % 2; });
+  const m = lire(CLE_DEJA, {}) || {};
+  m[T.ch.n] = deja.concat(choisis.map((p) => p.nom).filter((x) => deja.indexOf(x) < 0)).slice(-150);
+  ecrire(CLE_DEJA, m);
+  T.tirage = true;
+  tous.forEach(envoyerMoi);
+  salle();
 }
 function fermer() {
   if (!T) return;
@@ -605,6 +686,13 @@ function fermer() {
 }
 
 // ----- la manche -----
+// la même question, remise dans un autre ordre : il faut avoir lu la correction pour la retrouver
+function reposer(q) {
+  const r = Object.assign({}, q);
+  r.o = melanger(q.o);
+  r.k = String(q.k).split("~")[0] + "~" + Math.random().toString(36).slice(2, 6);
+  return r;
+}
 function placer(p) {
   const camp = CAMPS[p.eq];
   for (let essai = 0; essai < 40; essai++) {
@@ -612,20 +700,25 @@ function placer(p) {
     p.x = c[0] + .3 + Math.random() * .4; p.y = c[1] + .3 + Math.random() * .4;
     if (!bloque(p.x, p.y)) break;
   }
-  p.vx = p.vy = 0; p.pv = coeursDe(p); p.ko = false; p.inv = (T.temps || 0) + 2; p.face = p.eq ? Math.PI : 0; p.q = null; p.verdict = null; p.attente = 0;
+  p.vx = p.vy = 0; p.pv = coeursDe(p); p.ko = false; p.inv = (T.temps || 0) + 2; p.face = p.eq ? Math.PI : 0; p.q = null; p.verdict = null; p.attente = 0; p.reprise = null; p.repris = false;
 }
 function lancerManche() {
   T.manche++;
-  const nb = Object.keys(T.joueurs).length;
+  const nb = combattants().length;
   T.largeurPanneau = nb > 16 ? 330 : 220;
   T.phase = "manche"; T.scores = [0, 0]; T.stats = [{ bonnes: 0, ko: 0 }, { bonnes: 0, ko: 0 }]; T.ratees = {}; T.fil = []; T.effets = [];
-  T.temps = 0; T.reste = T.duree; T.prochainBonus = ECART_BONUS; T.bonus = null;
-  Object.values(T.joueurs).forEach((p) => { p.bonnes = 0; p.niveau = 0; p.force = 0; placer(p); envoyerMoi(p); });
+  T.temps = 0; T.reste = T.duree; T.prochainBonus = T.r.ecart; T.bonus = null; T.ondes = [];
+  Object.values(T.joueurs).forEach((p) => {
+    p.bonnes = 0; p.niveau = 0; p.force = 0; p.q = null; p.verdict = null; p.ko = false; p.reprise = null; p.repris = false;
+    if (p.lice) placer(p);
+    envoyerMoi(p);
+  });
   const app = $("#app"); app.innerHTML = "";
   $("#lice").hidden = false;
   app.append(
     el("div", { class: "hud" }, [el("div", { class: "score e0", html: BLASON(0) + '<span id="s0">0</span><small>Azur</small>' }), el("div", { class: "chrono", id: "chrono", text: "" }), el("div", { class: "score e1", html: '<small>Gueules</small><span id="s1">0</span>' + BLASON(1) })]),
-    el("div", { class: "scores-lat" + (nb > 16 ? " deux" : ""), id: "lat" }, [el("h3", { text: "Les combattants" }), el("ol", { id: "lat-l" })]),
+    el("div", { class: "scores-lat" + (nb > 16 ? " deux" : ""), id: "lat" }, [el("h3", { id: "lat-t", text: "Les combattants" }), el("ol", { id: "lat-l" }),
+      presents().length > nb ? el("p", { class: "banc-lat", text: "👀 " + (presents().length - nb) + " sur les gradins" }) : null]),
     el("div", { class: "fil" }), el("div", { class: "mini-qr", html: svgQr(T.lien, 4) + T.code }),
     el("div", { id: "voile" })
   );
@@ -655,12 +748,17 @@ function pas(dt) {
   }
   T.reste -= dt;
   if (T.reste <= 0) { finManche(); return; }
-  if (T.temps >= T.prochainBonus && T.reste > 12 && T.items.length) { ouvrirBonus(); return; }
-  const joueurs = Object.values(T.joueurs);
+  if (T.temps >= T.prochainBonus && T.reste > T.r.duree + T.r.revele + 5 && T.items.length) { ouvrirBonus(); return; }
+  const joueurs = combattants();
   joueurs.forEach((p) => {
     if (p.ko) {
-      // après une erreur, une nouvelle question au bout de quelques secondes
-      if (!p.q && p.attente && T.temps >= p.attente) { p.attente = 0; p.verdict = null; p.q = tirer(T.items, p.deja, T.nbOptions); envoyerMoi(p); }
+      // le temps de lire la correction, puis la même question revient (ou une nouvelle, si celle-ci est réglée)
+      if (!p.q && p.attente && T.temps >= p.attente) {
+        p.attente = 0; p.verdict = null;
+        p.repris = !!p.reprise;
+        p.q = p.reprise ? reposer(p.reprise) : tirer(T.items, p.deja, T.nbOptions);
+        p.reprise = null; envoyerMoi(p);
+      }
       return;
     }
     const e = p.entree;
@@ -686,11 +784,12 @@ function pas(dt) {
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = RAYON * 2;
     if (d < m) { const r = (m - d) / 2; glisser(a, -dx / d * r, -dy / d * r); glisser(b, dx / d * r, dy / d * r); }
   }
-  T.effets = T.effets.filter((f) => T.temps - f.t < 1.1);
+  T.effets = T.effets.filter((f) => T.temps - f.t < 1.6);
+  T.ondes = T.ondes.filter((o) => T.temps - o.t < .9);
 }
 function frapper(p) {
   p.coup = T.temps; p.frappe = T.temps;
-  Object.values(T.joueurs).forEach((c) => {
+  combattants().forEach((c) => {
     if (c.eq === p.eq || c.ko || c.inv > T.temps) return;
     const dx = c.x - p.x, dy = c.y - p.y, d = Math.hypot(dx, dy);
     if (d > porteeDe(p) + RAYON) return;
@@ -698,16 +797,17 @@ function frapper(p) {
     if (c.bouclier) { c.endurance = Math.max(0, c.endurance - .25); c.vx += dx * recul * .5; c.vy += dy * recul * .5; T.effets.push({ x: c.x, y: c.y - .9, txt: "Paré !", col: "#BFD5FF", t: T.temps }); return; }
     c.pv -= p.force > T.temps ? 2 : 1;
     c.vx += dx * recul; c.vy += dy * recul;
-    T.effets.push({ x: c.x, y: c.y - .9, txt: p.force > T.temps ? "-2" : "-1", col: "#FFD34D", t: T.temps });
-    if (c.pv <= 0) mettreATerre(c, p); else envoyerMoi(c);
+    if (c.pv <= 0) mettreATerre(c, p);
+    else { T.effets.push({ x: c.x, y: c.y - .9, txt: p.force > T.temps ? "-2" : "-1", col: "#FFD34D", t: T.temps }); envoyerMoi(c); }
   });
 }
 function mettreATerre(c, p) {
-  c.pv = 0; c.ko = true; c.vx = c.vy = 0;
+  c.pv = 0; c.ko = true; c.vx = c.vy = 0; c.tombe = T.temps;
   T.scores[p.eq] += POINTS.ko; T.stats[p.eq].ko++;
-  T.effets.push({ x: c.x, y: c.y - 1, txt: "À terre !", col: "#fff", t: T.temps });
+  T.effets.push({ x: c.x, y: c.y - 3, txt: "À TERRE !", col: "#FF9AA6", t: T.temps, grand: 1 });
+  T.ondes.push({ x: c.x, y: c.y, t: T.temps });
   evenement(p.nom + " met " + c.nom + " à terre (+" + POINTS.ko + " " + EQUIPES[p.eq].nom + ")");
-  c.q = tirer(T.items, c.deja, T.nbOptions); c.verdict = null; c.attente = 0;
+  c.q = tirer(T.items, c.deja, T.nbOptions); c.verdict = null; c.attente = 0; c.reprise = null; c.repris = false;
   envoyerMoi(c); majHud();
 }
 function noterQuestion(q, juste) {
@@ -719,13 +819,20 @@ function recevoirReponse(p, k, r) {
   if (!p.ko || !p.q || p.q.k !== k) return;
   const q = p.q, juste = q.o[r] !== undefined && normaliser(q.o[r]) === normaliser(q.bonne);
   noterQuestion(q, juste);
-  if (juste) {
+  if (juste && p.repris) {
+    // il avait raté, il a relu la correction : il revient en lice, mais sans le point
+    placer(p); p.verdict = { ok: 1, repris: 1, bonne: q.bonne, expl: q.expl, coeurs: coeursDe(p) };
+    evenement(p.nom + " a relu la correction et revient en lice");
+    T.effets.push({ x: p.x, y: p.y - 1, txt: "Corrigé", col: "#BFD5FF", t: T.temps });
+  } else if (juste) {
     T.scores[p.eq] += POINTS.retour; T.stats[p.eq].bonnes++; p.bonnes++; p.niveau++;
     placer(p); p.verdict = { ok: 1, bonne: q.bonne, expl: q.expl, coeurs: coeursDe(p) };
     evenement(p.nom + " répond juste et revient avec " + coeursDe(p) + " cœurs (+" + POINTS.retour + " " + EQUIPES[p.eq].nom + ")");
     T.effets.push({ x: p.x, y: p.y - 1, txt: "+" + POINTS.retour + " savoir", col: "#9AF5BC", t: T.temps });
   } else {
-    p.q = null; p.verdict = { ok: 0, bonne: q.bonne, expl: q.expl }; p.attente = T.temps + ATTENTE_ERREUR;
+    // on ne enchaîne pas sur une autre question : on lit la correction, et la même question revient
+    p.q = null; p.verdict = { ok: 0, bonne: q.bonne, expl: q.expl, relire: 1 }; p.attente = T.temps + T.r.attente;
+    p.reprise = q; p.repris = false;
   }
   envoyerMoi(p); majHud();
 }
@@ -733,32 +840,47 @@ function recevoirReponse(p, k, r) {
 // ----- la question pour tous -----
 function ouvrirBonus() {
   T.phase = "bonus";
-  T.bonus = { q: tirer(T.items, T.dejaBonus || (T.dejaBonus = new Set()), T.nbOptions), fin: T.temps + DUREE_BONUS, reps: {}, revele: false };
+  T.bonus = { q: tirer(T.items, T.dejaBonus || (T.dejaBonus = new Set()), T.nbOptions), fin: T.temps + T.r.duree, reps: {}, revele: false };
   Object.values(T.joueurs).forEach((p) => { p.vx = p.vy = 0; });
   evenement("Question pour tous !");
   envoyerEtat(); majBonus(true);
 }
 function revelerBonus() {
-  const b = T.bonus; b.revele = true; b.finRevele = T.temps + 5;
-  const bonne = b.q.o.indexOf(b.q.bonne), par = [0, 0], tot = [0, 0];
+  const b = T.bonus; b.revele = true; b.finRevele = T.temps + T.r.revele;
+  const bonne = b.q.o.indexOf(b.q.bonne), par = [0, 0], tot = [0, 0], gpar = [0, 0], gtot = [0, 0];
   Object.values(T.joueurs).forEach((p) => {
     const r = b.reps[p.id];
-    if (r == null) return;
+    if (r == null || p.exclu) return;
     const juste = r === bonne;
-    tot[p.eq]++;
     noterQuestion(b.q, juste);
+    if (!p.lice) { gtot[p.eq]++; if (juste) { gpar[p.eq]++; p.bonnes++; } return; }
+    tot[p.eq]++;
     if (juste) {
       par[p.eq]++; p.bonnes++; p.niveau++; T.scores[p.eq] += POINTS.bonus; T.stats[p.eq].bonnes++; p.force = T.temps + 12;
       if (!p.ko) { p.pv = Math.min(coeursDe(p), p.pv + 1); T.effets.push({ x: p.x, y: p.y - 1, txt: "+1 ♥", col: "#9AF5BC", t: T.temps }); }
       envoyerMoi(p);
     }
   });
-  b.resultat = par; b.total = tot;
+  b.resultat = par; b.total = tot; b.gradins = gpar; b.gradinsTotal = gtot;
   evenement("Bonnes réponses : " + par[0] + " chez les Azur, " + par[1] + " chez les Gueules (+" + POINTS.bonus + " chacune, un cœur de plus et la force pendant 12 s)");
+  // l'appui des gradins : l'équipe qui a le mieux répondu depuis les gradins renforce ses chevaliers
+  if (gtot[0] + gtot[1] > 0) {
+    const taux = [0, 1].map((e) => (gtot[e] ? gpar[e] / gtot[e] : -1));
+    const g = taux[0] === taux[1] ? -1 : taux[0] > taux[1] ? 0 : 1;
+    if (g >= 0) {
+      b.appui = g;
+      combattants().filter((p) => p.eq === g).forEach((p) => {
+        p.force = T.temps + 12;
+        if (!p.ko) { p.pv = Math.min(coeursDe(p), p.pv + 1); T.effets.push({ x: p.x, y: p.y - 1, txt: "Gradins +1 ♥", col: "#FFE08A", t: T.temps }); }
+        envoyerMoi(p);
+      });
+      evenement("Les gradins " + EQUIPES[g].nom + " ont mieux répondu (" + gpar[g] + "/" + gtot[g] + ") : leurs chevaliers reprennent un cœur et ont la force");
+    }
+  }
   envoyerEtat(); majBonus(true); majHud();
 }
 function finBonus() {
-  T.phase = "manche"; T.bonus = null; T.prochainBonus = T.temps + ECART_BONUS;
+  T.phase = "manche"; T.bonus = null; T.prochainBonus = T.temps + T.r.ecart;
   $("#voile").innerHTML = "";
   envoyerEtat();
 }
@@ -776,9 +898,13 @@ function majBonus(refaire) {
       b.revele && b.q.expl ? el("p", { class: "enonce", style: "margin:10px 0 0;font-size:18px", text: b.q.expl }) : null
     ])]));
   }
-  const nb = Object.keys(T.joueurs).length, rep = Object.keys(b.reps).length;
+  const nb = presents().length, rep = Object.keys(b.reps).length;
   const tps = $("#bonus-temps"); if (tps) tps.textContent = b.revele ? "" : Math.max(0, Math.ceil(b.fin - T.temps)) + " s";
-  const cpt = $("#bonus-compte"); if (cpt) cpt.textContent = b.revele ? "Bonnes réponses : Azur " + b.resultat[0] + "/" + b.total[0] + " · Gueules " + b.resultat[1] + "/" + b.total[1] : rep + " réponse" + (rep > 1 ? "s" : "") + " sur " + nb;
+  const cpt = $("#bonus-compte");
+  if (cpt) cpt.textContent = !b.revele ? rep + " réponse" + (rep > 1 ? "s" : "") + " sur " + nb
+    : "En lice : Azur " + b.resultat[0] + "/" + b.total[0] + " · Gueules " + b.resultat[1] + "/" + b.total[1]
+      + (b.gradinsTotal[0] + b.gradinsTotal[1] > 0 ? "   —   Gradins : Azur " + b.gradins[0] + "/" + b.gradinsTotal[0] + " · Gueules " + b.gradins[1] + "/" + b.gradinsTotal[1]
+        + (b.appui != null ? " → appui aux " + EQUIPES[b.appui].nom : " → match nul") : "");
 }
 
 // ----- la fin de la manche -----
@@ -790,14 +916,20 @@ function finManche() {
   const app = $("#app"); app.innerHTML = "";
   const g = T.scores[0] === T.scores[1] ? -1 : T.scores[0] > T.scores[1] ? 0 : 1;
   const ratees = Object.values(T.ratees).filter((r) => r.faux > 0).sort((a, b) => b.faux / b.total - a.faux / a.total || b.faux - a.faux).slice(0, 4);
+  const meilleurs = presents().filter((p) => p.bonnes > 0).sort((a, b) => b.bonnes - a.bonnes || a.nom.localeCompare(b.nom)).slice(0, 8);
+  const deja = dejaCombattu(), attendent = presents().filter((p) => deja.indexOf(p.nom) < 0);
   app.appendChild(el("section", { class: "ecran" }, [el("div", { class: "fin-tableau" }, [
     el("span", { class: "badge", text: "Fin de la manche " + T.manche }),
     el("h1", { text: g < 0 ? "Égalité !" : "Victoire des " + EQUIPES[g].nom + " !" }),
     el("div", { class: "podium" }, [0, 1].map((e) => el("div", { class: "e" + e }, [el("div", { html: BLASON(e) }), el("b", { text: EQUIPES[e].nom }), el("strong", { text: String(T.scores[e]) }),
       el("p", { text: T.stats[e].bonnes + " bonne" + (T.stats[e].bonnes > 1 ? "s" : "") + " réponse" + (T.stats[e].bonnes > 1 ? "s" : "") + " · " + T.stats[e].ko + " adversaire" + (T.stats[e].ko > 1 ? "s" : "") + " à terre" })]))),
     ratees.length ? el("div", { class: "reprendre" }, [el("h2", { text: "Les questions à reprendre avec la classe" }), el("ul", {}, ratees.map((r) => el("li", {}, [(r.e ? r.e : r.c) + " → ", el("b", { text: r.bonne }), " (" + r.faux + " erreur" + (r.faux > 1 ? "s" : "") + " sur " + r.total + ")"])))]) : el("p", { class: "note ok", text: "Aucune erreur pendant cette manche : bravo à toute la classe !" }),
+    meilleurs.length ? el("div", { class: "reprendre" }, [el("h2", { text: "Ceux qui ont le mieux répondu" }),
+      el("div", { class: "palmares" }, meilleurs.map((p) => el("span", { class: "joueur banc", text: (p.lice ? "⚔️ " : "👀 ") + p.nom + " · " + p.bonnes })))]) : null,
+    attendent.length ? el("p", { class: "note", text: "Pas encore entrés dans l'arène : " + attendent.map((p) => p.nom).join(", ") + "." }) : null,
     el("div", { class: "rangee" }, [
-      el("button", { class: "bouton", type: "button", id: "rejouer", text: "Nouvelle manche", onclick: salle }),
+      el("button", { class: "bouton", type: "button", id: "rejouer", text: "Nouvelle manche, autres combattants", onclick: () => { T.phase = "salle"; tirerAuSort(T.enLice || presents().length); } }),
+      el("button", { class: "bouton secondaire", type: "button", text: "Mêmes combattants", onclick: salle }),
       el("button", { class: "bouton secondaire", type: "button", text: "Fermer l'arène", onclick: fermer })
     ])
   ])]));
@@ -811,11 +943,11 @@ function majHud() {
   const l = $("#lat-l");
   if (l) {
     l.innerHTML = "";
-    Object.values(T.joueurs).sort((a, b) => b.bonnes - a.bonnes || a.nom.localeCompare(b.nom)).forEach((p) => {
+    combattants().sort((a, b) => b.bonnes - a.bonnes || a.nom.localeCompare(b.nom)).forEach((p) => {
       l.appendChild(el("li", { class: p.ko ? "ko" : "" }, [
         el("i", { style: "background:" + EQUIPES[p.eq].couleur }),
         el("span", { class: "nom", text: p.nom }),
-        p.ko ? el("em", { text: "✍️" }) : null,
+        p.ko ? el("em", { text: "à terre" }) : null,
         el("b", { text: String(p.bonnes) })
       ]));
     });
@@ -944,16 +1076,22 @@ function chevalier(p) {
   mc.fillStyle = "rgba(24, 30, 22, .32)";
   mc.beginPath(); mc.ellipse(X, Y + 4, 8, 3, 0, 0, 7); mc.fill();
   if (p.ko) {
-    // à terre : le chevalier étendu de tout son long, heaume de travers, et les étoiles qui tournent
+    // à terre : le chevalier étendu, les couleurs éteintes, et un cercle rouge qui bat autour de lui
     const t = p.eq ? -1 : 1;                                   // la tête du côté du camp adverse
+    const bat = .5 + .5 * Math.sin(T.temps * 3.6);
+    mc.fillStyle = "rgba(24, 8, 14, .28)";
+    mc.beginPath(); mc.ellipse(X, Y + 3, 13, 5.5, 0, 0, 7); mc.fill();
+    mc.strokeStyle = "rgba(255, 74, 96, " + (.5 + bat * .45).toFixed(2) + ")";
+    mc.lineWidth = 2;
+    mc.beginPath(); mc.ellipse(X, Y + 3, 13.5 + bat * 2.5, 5.5 + bat * 1.2, 0, 0, 7); mc.stroke();
     R(mc, X - 11 * t, Y - 2, 5 * t, 5, PAL.acier3);            // les jambes
-    R(mc, X - 7 * t, Y - 4, 8 * t, 9, eq.couleur);             // la cotte
+    R(mc, X - 7 * t, Y - 4, 8 * t, 9, eq.couleur);             // la cotte, aux couleurs de son équipe
     R(mc, X - 7 * t, Y + 3, 8 * t, 2, eq.fonce);
     R(mc, X - 4 * t, Y - 2, 2 * t, 1, PAL.or);
-    R(mc, X + t, Y - 5, 8 * t, 10, PAL.acier);                 // le heaume
-    R(mc, X + t, Y - 5, 8 * t, 2, PAL.acier2);
+    R(mc, X + t, Y - 5, 8 * t, 10, PAL.acier2);                // le heaume
+    R(mc, X + t, Y - 5, 8 * t, 2, PAL.acier3);
     R(mc, X + 3 * t, Y - 1, 4 * t, 3, PAL.visiere);
-    R(mc, X + 9 * t, Y - 4, 3 * t, 4, eq.couleur);             // la plume
+    R(mc, X + 9 * t, Y - 4, 3 * t, 4, eq.fonce);               // la plume
     R(mc, X - 9 * t, Y - 9, 2 * t, 7, PAL.lame);               // l'épée tombée
     for (let k = 0; k < 3; k++) { const a = T.temps * 3 + k * 2.1; R(mc, X + Math.cos(a) * 8 - 1, Y - 14 + Math.sin(a) * 2.5 - 1, 3, 3, PAL.or); }
     return;
@@ -1000,8 +1138,8 @@ function coeur(cx, cy, r, col) {
   ctx.beginPath(); ctx.arc(cx + r * .5, cy - r * .3, r * .58, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.moveTo(cx - r * 1.05, cy); ctx.lineTo(cx + r * 1.05, cy); ctx.lineTo(cx, cy + r * 1.2); ctx.closePath(); ctx.fill();
 }
-function etiquette(x, y, texte, col) {
-  const PE = UNITE * zoom, f = Math.max(10, Math.round(.28 * PE));
+function etiquette(x, y, texte, col, grand) {
+  const PE = UNITE * zoom, f = Math.max(grand ? 16 : 10, Math.round((grand ? .46 : .28) * PE));
   ctx.font = "800 " + f + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const w = Math.round(ctx.measureText(texte).width + f * 1.2), h = Math.round(f * 1.6);
   ctx.fillStyle = col;
@@ -1015,14 +1153,21 @@ function nomEtVie(p) {
   const f = Math.max(11, Math.round(.34 * PE));
   ctx.font = "800 " + f + "px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, f * .32); ctx.strokeStyle = "rgba(18,22,44,.92)";
-  ctx.strokeText(p.nom, x, sol + f); ctx.fillStyle = p.ko ? "#C9C6F2" : "#fff"; ctx.fillText(p.nom, x, sol + f);
-  if (p.ko) { etiquette(x, tete + 10 * zoom, p.attente ? "⏳ " + Math.max(0, Math.ceil(p.attente - T.temps)) + " s" : "RÉPOND…", p.attente ? "#8A3D3D" : "#6C4CF1"); return; }
-  const n = coeursDe(p), r = Math.max(3, .11 * PE), pas = r * 2.5;
-  for (let k = 0; k < n; k++) coeur(x + (k - (n - 1) / 2) * pas, tete, r, k < p.pv ? "#FF5A6E" : "rgba(16,20,40,.55)");
+  ctx.strokeText(p.nom, x, sol + f); ctx.fillStyle = p.ko ? "#FFC6CE" : "#fff"; ctx.fillText(p.nom, x, sol + f);
+  if (p.ko) {
+    etiquette(x, tete + 8 * zoom, "À TERRE · " + (p.attente ? "correction " + Math.max(0, Math.ceil(p.attente - T.temps)) + " s" : "il répond"), "#C32A3C", 1);
+    return;
+  }
+  const n = coeursDe(p), r = Math.max(4, .14 * PE), pas = r * 2.5;
+  for (let k = 0; k < n; k++) {
+    const cx = x + (k - (n - 1) / 2) * pas;
+    coeur(cx, tete, r * 1.35, "rgba(18,22,44,.9)");
+    coeur(cx, tete, r, k < p.pv ? "#FF5A6E" : "rgba(226,232,245,.4)");
+  }
   if (p.force > T.temps) etiquette(x, tete - pas * 1.5, "⚡ FORCE", "#B07F00");
 }
 function dessiner() {
-  const joueurs = Object.values(T.joueurs).sort((a, b) => (a.ko === b.ko ? a.y - b.y : a.ko ? -1 : 1));
+  const joueurs = combattants().sort((a, b) => (a.ko === b.ko ? a.y - b.y : a.ko ? -1 : 1));
   mc.drawImage(fond, 0, 0);
   joueurs.forEach(chevalier);
   ctx.imageSmoothingEnabled = false;
@@ -1034,9 +1179,17 @@ function dessiner() {
   CENTRE_CAMP.forEach((c, e) => { ctx.fillStyle = EQUIPES[e].clair; ctx.fillText(EQUIPES[e].nom.toUpperCase(), ox + c[0] * UNITE * zoom, oy + c[1] * UNITE * zoom); });
   ctx.globalAlpha = 1;
   joueurs.forEach(nomEtVie);
+  (T.ondes || []).forEach((o) => {
+    const t = (T.temps - o.t) / .9, x = ox + o.x * UNITE * zoom, y = oy + (o.y * UNITE + 3) * zoom;
+    ctx.globalAlpha = Math.max(0, 1 - t) * .9;
+    ctx.strokeStyle = "#FF4A60"; ctx.lineWidth = Math.max(2, 5 * zoom * (1 - t));
+    ctx.beginPath(); ctx.ellipse(x, y, (.5 + t * 3) * UNITE * zoom * .5, (.25 + t * 1.5) * UNITE * zoom * .5, 0, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
   T.effets.forEach((f) => {
-    const t = (T.temps - f.t) / 1.1, x = ox + f.x * UNITE * zoom, y = oy + (f.y * UNITE - t * 10) * zoom;
-    ctx.globalAlpha = Math.max(0, 1 - t); ctx.font = "800 " + Math.max(12, Math.round(.4 * PE)) + "px Inter, sans-serif";
+    const vie = f.grand ? 1.6 : 1.1;
+    const t = (T.temps - f.t) / vie, x = ox + f.x * UNITE * zoom, y = oy + (f.y * UNITE - t * 10) * zoom;
+    ctx.globalAlpha = Math.max(0, 1 - t * t); ctx.font = "800 " + Math.max(12, Math.round((f.grand ? .78 : .4) * PE)) + "px Inter, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
     ctx.lineWidth = Math.max(3, .12 * PE); ctx.strokeStyle = "rgba(18,22,44,.92)"; ctx.strokeText(f.txt, x, y);
     ctx.fillStyle = f.col; ctx.fillText(f.txt, x, y);
@@ -1055,7 +1208,8 @@ function telephone(code, hote) {
   let id = null; try { id = sessionStorage.getItem(cleId); } catch (e) {}
   const C = canal(hote, code);
   let etat = {}, moi = null, ecran = "", envoi = { x: 0, y: 0, f: 0, b: 0 }, dernierEnvoi = 0, enAttente = null, repN = 0, dejaRepondu = {}, finAttente = 0, revenu = 0;
-  setInterval(() => { const at = $("#t-attente"); if (at) at.textContent = "Nouvelle question dans " + Math.max(0, Math.ceil((finAttente - Date.now()) / 1000)) + " s"; }, 250);
+  let motAttente = "Nouvelle question";
+  setInterval(() => { const at = $("#t-attente"); if (at) at.textContent = motAttente + " dans " + Math.max(0, Math.ceil((finAttente - Date.now()) / 1000)) + " s"; }, 250);
   const av = lire("reviser-aventure-v1", {}) || {}, perso = av.perso && typeof av.perso === "object" ? av.perso : {};
   let monNom = (lire(CLE_DIRECT, {}) || {}).pseudo || "";
   function rejoindre() {
@@ -1095,9 +1249,10 @@ function telephone(code, hote) {
     if (moi.exclu) return "exclu";
     if (etat.phase === "fin") return "fin";
     if (etat.phase === "bonus" && etat.bonus) return "bonus:" + etat.bonus.k + ":" + (etat.bonus.bonne != null ? "r" : "q");
+    if (moi.etat === "gradins") return "gradins";
     if (moi.etat === "ko") return "ko:" + (moi.q ? moi.q.k : "v" + (moi.v ? moi.v.ok : "") + (moi.attente || ""));
     if (moi.etat === "jeu" && etat.phase === "manche") return "jeu";
-    return "attente:" + moi.eq;
+    return "attente:" + moi.eq + ":" + (moi.lice || 0);
   }
   function afficher() {
     const k = cleEcran();
@@ -1112,18 +1267,27 @@ function telephone(code, hote) {
     if (k === "exclu") { tel.append(el("div", { class: "grand-message" }, [el("h2", { text: "Le professeur t'a retiré de la partie." })])); return; }
     tel.appendChild(haut);
     if (k.startsWith("attente")) {
+      const enLice = !!moi.lice;
       tel.append(el("div", { class: "grand-message" }, [el("div", { html: BLASON(moi.eq).replace('class="blason"', 'style="width:90px;height:106px"') }), el("h2", { text: "Tu es chez les " + eq.nom + " !" }),
-        el("p", { text: "Regarde le tableau : la manche va commencer. Joystick à gauche pour te déplacer, « Frapper » et « Bouclier » à droite." }),
-        el("p", { text: "Chaque bonne réponse te donne un cœur de plus et une épée plus longue pour toute la manche." })]));
+        el("p", { text: enLice ? "Tu entres dans la lice. Regarde le tableau : la manche va commencer. Joystick à gauche pour te déplacer, « Frapper » et « Bouclier » à droite." : "Tu suis cette manche depuis les gradins : le professeur tire au sort les combattants à chaque fois." }),
+        el("p", { text: enLice ? "Chaque bonne réponse te donne un cœur de plus et une épée plus longue pour toute la manche." : "Tu répondras quand même aux questions pour tous, et tes bonnes réponses renforceront les chevaliers de ton équipe." })]));
+    } else if (k === "gradins") {
+      tel.append(el("div", { class: "grand-message" }, [el("div", { class: "oeil", text: "👀" }), el("h2", { text: "Tu es sur les gradins" }),
+        el("p", { text: "Regarde le tableau et encourage les " + eq.nom + "." }),
+        el("p", { text: "À la question pour tous, elle s'affichera ici : si les gradins de ton équipe répondent mieux, vos chevaliers reprennent un cœur et frappent deux fois plus fort." }),
+        el("p", { class: "petit", text: "Tes bonnes réponses : " + (moi.bonnes || 0) })]));
     } else if (k === "jeu") {
       manette(tel);
     } else if (k.startsWith("ko")) {
       const carte = el("div", { class: "tel-carte" });
       tel.appendChild(carte);
-      if (moi.q) questionTel(carte, moi.q, "À terre ! Réponds juste pour revenir", (i) => { C.ecrire("rep/" + id, { k: moi.q.k, r: i, n: ++repN + "-" + Date.now() }); });
+      carte.appendChild(el("div", { class: "bandeau-terre" }, [el("b", { text: "⚔️ TU ES À TERRE" }),
+        el("span", { text: moi.q ? "Plus personne ne peut te toucher : prends le temps de répondre." : "Lis la correction : la même question va revenir." })]));
+      if (moi.q) questionTel(carte, moi.q, moi.q.encore ? "La même question : tu as lu la correction" : "Réponds juste pour revenir en lice", (i) => { C.ecrire("rep/" + id, { k: moi.q.k, r: i, n: ++repN + "-" + Date.now() }); });
       else if (moi.v) {
+        motAttente = moi.v.relire ? "La même question" : "Nouvelle question";
         carte.append(el("p", { class: "verdict ko", text: "Raté…" }), el("p", {}, ["La bonne réponse : ", el("b", { text: moi.v.bonne })]), moi.v.expl ? el("p", { text: moi.v.expl }) : null,
-          el("p", { class: "titre", id: "t-attente", text: "Nouvelle question dans " + Math.max(0, Math.ceil((finAttente - Date.now()) / 1000)) + " s" }));
+          el("p", { class: "titre", id: "t-attente", text: motAttente + " dans " + Math.max(0, Math.ceil((finAttente - Date.now()) / 1000)) + " s" }));
       }
     } else if (k.startsWith("bonus")) {
       const b = etat.bonus, carte = el("div", { class: "tel-carte" });
@@ -1133,8 +1297,9 @@ function telephone(code, hote) {
         questionTel(carte, b, "📜 Question pour tous", (i) => { dejaRepondu[b.k] = i + 1; C.ecrire("rep/" + id, { k: b.k, r: i, n: ++repN + "-" + Date.now() }); }, choisi ? choisi - 1 : null);
         carte.insertBefore(el("div", { class: "barre-temps" }, [el("i", { id: "t-barre", style: "width:100%" })]), carte.firstChild);
       } else {
-        const juste = choisi && choisi - 1 === b.bonne;
-        carte.append(el("p", { class: "verdict " + (juste ? "ok" : "ko"), text: !choisi ? "Pas de réponse…" : juste ? "Bonne réponse : +2 pour ton équipe, un cœur de plus et la force !" : "Raté…" }),
+        const juste = choisi && choisi - 1 === b.bonne, surLesGradins = moi.etat === "gradins";
+        carte.append(el("p", { class: "verdict " + (juste ? "ok" : "ko"), text: !choisi ? "Pas de réponse…"
+          : juste ? (surLesGradins ? "Bonne réponse : tu renforces les chevaliers de ton équipe !" : "Bonne réponse : +2 pour ton équipe, un cœur de plus et la force !") : "Raté…" }),
           el("p", {}, ["La bonne réponse : ", el("b", { text: b.o[b.bonne] })]));
       }
     } else if (k === "fin") {
@@ -1149,7 +1314,7 @@ function telephone(code, hote) {
     const s = $("#t-score"); if (s && etat.scores) s.textContent = "Azur " + etat.scores[0] + " – " + etat.scores[1] + " Gueules" + (etat.reste != null && etat.phase === "manche" ? " · " + Math.floor(etat.reste / 60) + ":" + String(etat.reste % 60).padStart(2, "0") : "");
     const pv = $("#t-pv");
     if (pv && moi) { let h = ""; for (let i = 0; i < (moi.pvm || 3); i++) h += COEUR(i < moi.pv); pv.innerHTML = h; }
-    const barre = $("#t-barre"); if (barre && etat.bonus) barre.style.width = Math.max(0, Math.min(100, (etat.bonus.reste || 0) / DUREE_BONUS * 100)) + "%";
+    const barre = $("#t-barre"); if (barre && etat.bonus) barre.style.width = Math.max(0, Math.min(100, (etat.bonus.reste || 0) / (etat.bonus.d || 20) * 100)) + "%";
   }
   function questionTel(carte, q, titre, repondre, dejaChoisi) {
     carte.append(el("div", { class: "titre", text: titre }), el("h2", { text: q.c }), q.e ? el("p", { text: q.e }) : null);
@@ -1191,7 +1356,10 @@ function telephone(code, hote) {
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => frapper.addEventListener(t, () => frapper.classList.remove("appui")));
     bouclier.addEventListener("pointerdown", (e) => { e.preventDefault(); bouclier.classList.add("appui"); envoi.b = 1; envoyer(true); });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => bouclier.addEventListener(t, () => { if (!envoi.b) return; bouclier.classList.remove("appui"); envoi.b = 0; envoyer(true); }));
-    const aide = moi && moi.force ? "⚡ Tu as la force : tes coups comptent double !" : Date.now() - revenu < 4000 ? "✅ Bonne réponse : tu reviens avec " + ((moi.v && moi.v.coeurs) || 3) + " cœurs (+2 pour ton équipe) !" : "Au tableau, tu es « " + monNom + " ». Glisse ton pouce à gauche pour te déplacer.";
+    const aide = moi && moi.force ? "⚡ Tu as la force : tes coups comptent double !"
+      : Date.now() - revenu < 4000 && moi.v && moi.v.repris ? "✅ Correction relue : tu reviens en lice avec " + ((moi.v && moi.v.coeurs) || 3) + " cœurs."
+      : Date.now() - revenu < 4000 ? "✅ Bonne réponse : tu reviens avec " + ((moi.v && moi.v.coeurs) || 3) + " cœurs (+2 pour ton équipe) !"
+      : "Au tableau, tu es « " + monNom + " ». Glisse ton pouce à gauche pour te déplacer.";
     zone.append(zj, el("p", { class: "aide-tel", text: aide }), el("div", { class: "boutons-tel" }, [bouclier, frapper]));
     tel.appendChild(zone);
     requestAnimationFrame(() => { const r = zj.getBoundingClientRect(); placerJoy(r.left + r.width / 2, r.top + r.height * .62); });
@@ -1206,7 +1374,10 @@ const m = /^#([A-Z0-9]{6})\/(.+)$/.exec(location.hash);
 if (m) telephone(m[1], m[2]); else tableau();
 // pour les tests automatiques
 window.__arene = {
-  etat: () => T && { phase: T.phase, scores: T.scores.slice(), joueurs: Object.values(T.joueurs).map((p) => ({ id: p.id, nom: p.nom, eq: p.eq, x: +p.x.toFixed(2), y: +p.y.toFixed(2), pv: p.pv, pvm: coeursDe(p), niveau: p.niveau, bonnes: p.bonnes, ko: p.ko, q: p.q && { k: p.q.k, bonne: p.q.o.indexOf(p.q.bonne) } })), bonus: T.bonus && { k: T.bonus.q.k, bonne: T.bonus.q.o.indexOf(T.bonus.q.bonne), revele: T.bonus.revele }, code: T.code },
+  etat: () => T && { phase: T.phase, scores: T.scores.slice(), rythme: T.r && T.r.cle, ondes: (T.ondes || []).length,
+    joueurs: Object.values(T.joueurs).map((p) => ({ id: p.id, nom: p.nom, eq: p.eq, lice: !!p.lice, x: +p.x.toFixed(2), y: +p.y.toFixed(2), pv: p.pv, pvm: coeursDe(p), niveau: p.niveau, bonnes: p.bonnes, ko: p.ko, repris: !!p.repris, q: p.q && { k: p.q.k, c: p.q.c, e: p.q.e, bonne: p.q.o.indexOf(p.q.bonne) } })),
+    bonus: T.bonus && { k: T.bonus.q.k, bonne: T.bonus.q.o.indexOf(T.bonus.q.bonne), revele: T.bonus.revele, appui: T.bonus.appui != null ? T.bonus.appui : null }, code: T.code },
+  tirer: (n) => { if (T) tirerAuSort(n); },
   placer: (id, x, y) => { const p = T.joueurs[id]; if (p) { p.x = x; p.y = y; p.vx = p.vy = 0; p.inv = 0; } },
   regler: (id, o) => { const p = T.joueurs[id]; if (!p) return; Object.keys(o).forEach((k) => { p[k] = (k === "force" || k === "attente" || k === "frappe") ? T.temps + o[k] : o[k]; }); if (o.niveau != null && !p.ko) p.pv = Math.min(p.pv + o.niveau, coeursDe(p)); },
   mur: (x, y) => bloque(x, y),
