@@ -1,0 +1,23 @@
+{
+  "note": "Images de la ville dessinées avec SpriteCook (projet « Cahier de progression — La ville »). batiments.png et decor.png sont découpés dans les planches d'origine ; sol.png est la série de tuiles telle quelle (15 pièces, 16 px, pavés sur herbe).",
+  "assets": [
+    {
+      "asset_id": "d01f10fa-fba9-4311-bd31-390706eebcbc",
+      "fichier": "batiments.png",
+      "sha12": "0b222024290b",
+      "label": "Planche des 12 bâtiments de 5e (source de batiments.png)"
+    },
+    {
+      "asset_id": "287776d5-b6a3-407b-a4a9-d24e1aac60fc",
+      "fichier": "decor.png",
+      "sha12": "218d562d4cf4",
+      "label": "Planche des 9 objets du décor (source de decor.png)"
+    },
+    {
+      "asset_id": "73ac6119-f301-4849-bd1c-54ca01c7b8b1",
+      "fichier": "sol.png",
+      "sha12": "18fb7f952e3f",
+      "label": "Tuiles du sol : pavés et herbe"
+    }
+  ]
+}
