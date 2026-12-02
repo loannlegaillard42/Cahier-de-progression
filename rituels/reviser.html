@@ -1381,6 +1381,26 @@
   /* l'entrée de la carte sur l'accueil d'une classe */
   .entree-carte { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; padding: 10px 14px 12px 6px; border-radius: 20px; text-decoration: none; color: #fff; background: linear-gradient(135deg, #2446C0, #6C4CF1); box-shadow: 0 6px 0 #2A1F8A; }
   .entree-carte:active { transform: translateY(3px); box-shadow: 0 3px 0 #2A1F8A; }
+  .entree-ville { margin-top: 10px; padding-left: 16px; background: linear-gradient(135deg, #3E8A4A, #2F6E8F); box-shadow: 0 6px 0 #1F4E3A; }
+  .entree-ville:active { box-shadow: 0 3px 0 #1F4E3A; }
+  /* la ville de l'année : la scène plein écran (ville.js), le bandeau du jeu par-dessus */
+  .av-ville { overflow: hidden; background: #10122B; }
+  .av-ville-scene { position: absolute; inset: 0; }
+  .av-ville .av-haut { position: absolute; left: 0; right: 0; top: 0; background: rgba(22, 30, 110, .72); }
+  .av-ville .vl-carte .av-barre { margin: 6px 0 4px; }
+  .vl-sous-titre { margin: 14px 0 6px !important; font-size: 12px; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .07em; color: #FFD34D !important; }
+  .vl-outils { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .vl-outil { text-align: left; border: 2px solid #3E4384; background: #2A2E68; border-radius: 14px; padding: 9px 12px; color: #fff; }
+  .vl-outil strong { display: block; font-size: 15px; }
+  .vl-outil span { display: block; font-size: 12.5px; color: #B9B6D9; font-weight: 600; margin-top: 2px; }
+  .vl-outil:hover, .vl-outil:focus-visible { border-color: #FFD34D; }
+  /* un outil du chapitre, ouvert dans le bâtiment : une page de la boîte à outils, posée sur la table */
+  .vl-page { background: var(--bg); color: var(--ink); border: 4px solid #fff; border-radius: 18px; box-shadow: 0 8px 0 rgba(0,0,0,.4);
+    max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow: auto; overscroll-behavior: contain; }
+  .vl-page-haut { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .vl-page-haut .vl-bouton { flex: none; min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .vl-page-haut strong { font-size: 17px; }
+  .vl-page-corps { padding: 12px 16px 18px; }
   .ec-fig { position: relative; width: 38%; max-width: 150px; flex: none; }
   .ec-fig svg { display: block; width: 100%; height: auto; }
   .ec-perso { position: absolute; right: 0; bottom: 6%; width: 30%; }
@@ -1730,6 +1750,7 @@
 <script src="reperes.js"></script>
 <script src="methode.js"></script>
 <script src="cartes.js"></script>
+<script src="ville.js"></script>
 <script src="../vendor/qrcode-generator-1.4.4.js"></script>
 <script>
 (function () {
@@ -2153,6 +2174,7 @@
     if (p[0] === "defi") return { vue: "defi", niveau: p[1], sous: p[2] };
     if (p[0] === "carte") return { vue: "carte", niveau: p[1] };
     if (p[0] === "monde") return { vue: "monde", niveau: p[1] };
+    if (p[0] === "ville") return { vue: "ville", niveau: p[1] };
     if (p[0] === "verifier") return { vue: "verifier", code: p[1] };
     if (p[0] === "express") return { vue: "express", niveau: p[1] };
     if (p[0] === "methode") return { vue: "methode", niveau: p[1], sous: p[2], x: p[3] };
@@ -2196,6 +2218,10 @@
     if (r.vue === "verifier") { vueVerifierCarte(r.code); return; }
     if (r.vue === "monde") {
       if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && carteActive()) vueMonde(r.niveau); else vueAccueil();
+      return;
+    }
+    if (r.vue === "ville") {
+      if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && villeActive()) vueVille(r.niveau); else vueAccueil();
       return;
     }
     if (r.vue === "methode") { if (rangNiveau(r.niveau) >= 0) vueMethode(r.niveau, r.sous, r.x); else vueAccueil(); return; }
@@ -2293,6 +2319,7 @@
       var aRev = aRevoir(cartesN), nbFiches = fichesNiveau(niveau).length, atel = ateliersNiveau(niveau);
       var planC = av.controles[niveau], aujC = isoJour(Date.now());
       app.appendChild(entreeCarte(niveau));
+      if (villeActive()) app.appendChild(entreeVille(niveau));
       app.appendChild(el("div", { class: "etiq", text: "Réviser autrement" }));
       app.appendChild(tuilesAccueil(niveau, [
         chaps.length ? { href: "#/express/" + niveau, icone: "eclair", nom: "Révision express", info: aRev ? pluriel(aRev, "carte") + " à revoir aujourd'hui" : "Des cartes de tous tes chapitres" } : null,
@@ -6364,7 +6391,7 @@
     return m[1] === "annee" ? parcoursAnnee(m[2]) : parcoursReperes(m[2]);
   }
   // d'un chemin, on revient à la carte de l'année quand elle est en service
-  function retourAventure(ch) { return carteActive() ? lienMonde(ch.n) : ch.special ? "#/niveau/" + ch.n : lienChapitre(ch); }
+  function retourAventure(ch) { return venuDeLaVille(ch.n) ? lienVille(ch.n) : carteActive() ? lienMonde(ch.n) : ch.special ? "#/niveau/" + ch.n : lienChapitre(ch); }
   function chapitreFini(id) { return !!av.niveaux[id + "|defi"]; }
 
   // sur la carte de l'année, le parcours de l'année se réduit à ses haltes de révision (une tous les deux chapitres ouverts,
@@ -6702,7 +6729,7 @@
       if (n && n.type !== "coffre" && noeudOuvert(route, n)) { vueNiveau(ch, route, n); return; }
     }
     // les haltes de révision n'ont pas de chemin à elles : elles sont sur la carte de l'année
-    if (route.haltes) { location.replace(lienMonde(ch.n)); return; }
+    if (route.haltes) { location.replace(lienCarte(ch.n)); return; }
     vueChemin(ch, route);
   }
 
@@ -6895,7 +6922,7 @@
         else bas.appendChild(el("a", { class: "jeu-valider", href: lienAventure(ch, "jeu/" + cible.i), text: cible.type === "defi" ? "Relever le défi" : cible.type === "pont" ? "Sauter !" : faits ? "Continuer" : "Commencer" }));
       } else {
         bas.appendChild(el("span", { class: "md-c-txt" }, [el("small", { text: pluriel(etoilesRoute(route), "étoile") + " gagnées" }), el("strong", { text: ch.special ? "Parcours terminé !" : "Chapitre terminé !" })]));
-        bas.appendChild(el("a", { class: "jeu-valider", href: lienMonde(ch.n), text: "Retour à la carte" }));
+        bas.appendChild(el("a", { class: "jeu-valider", href: lienCarte(ch.n), text: texteRetourCarte(ch.n) }));
       }
       ecran.appendChild(bas);
     }
@@ -6991,7 +7018,7 @@
     var diff = difficulte(ch);
     var defi = n.type === "defi", ileErreurs = n.type === "erreurs", seance = n.type === "controle";
     // une séance de contrôle arrive avec ses questions toutes prêtes ; retour : où revenir à la fin
-    var retour = n.retour || (route && route.haltes ? lienMonde(ch.n) : lienAventure(ch));
+    var retour = n.retour || (route && route.haltes ? lienCarte(ch.n) : lienAventure(ch));
     // sur la carte de l'année, le personnage se tient devant le dernier chapitre joué
     if (!ch.special && n.type !== "controle" && n.type !== "erreurs") { av.ici = av.ici || {}; av.ici[ch.n] = ch.id; }
     var qs = n.questions ? n.questions : ileErreurs ? melanger(erreursDues()).slice(0, 8).map(restaurerErreur).filter(Boolean)
@@ -7238,7 +7265,7 @@
       var suite = null;
       if (carteActive() && reussi && !ileErreurs && !seance && route && !route.haltes && typeof n.i === "number") {
         var apres = route.noeuds[n.i + 1];
-        if (defi) suite = { href: lienMonde(ch.n), texte: "Retour à la carte" };
+        if (defi) suite = { href: lienCarte(ch.n), texte: texteRetourCarte(ch.n) };
         else if (apres && noeudOuvert(route, apres)) suite = apres.type === "coffre" ? { href: lienAventure(ch), texte: "Ouvrir le coffre" }
           : { href: lienAventure(ch, "jeu/" + apres.i), texte: "Étape suivante : " + (apres.court || apres.nom) };
       }
@@ -8774,6 +8801,7 @@
 
   function vueMonde(n) {
     document.title = "La carte de l'année — " + nomNiveau(n);
+    oublierVille();
     journee();
     if (!av.perso) { vueCreation(parcoursAnnee(n)); return; }
     migrerParcours(n);
@@ -9011,6 +9039,183 @@
     ]));
     return a;
   }
+  // ---------- La ville de l'année (essai) : la carte de l'année, en ville qu'on parcourt ----------
+  // Même modèle que la carte (modeleMonde) : un quartier par thème du plan de l'année, un bâtiment par chapitre
+  // (ouvert, fermé ou encore sans fiche), une halte de révision = un puits ; sur la place : la maison (le personnage,
+  // la boutique, les badges, le musée), le puits des repères, la fontaine des erreurs, le grand défi.
+  // Entrer dans un bâtiment ouvre le chapitre : continuer sa route, ou ses outils (rituel, cartes, l'essentiel…) sur place.
+  // Aucune progression à part : tout se lit et s'écrit dans la sauvegarde du jeu, comme sur la carte.
+  // Le moteur (dessin, marche, panneaux) est dans ville.js. D'abord en essai : professeur, ?demo, ou ?ville dans l'adresse.
+  var APERCU_VILLE = /[?&]ville(=|&|$)/.test(location.search);
+  var CLE_VILLE = "reviser-ville-v1"; // (onglet) la classe et la place du personnage, pour revenir devant la bonne porte
+  function villeActive() { return typeof VilleMoteur !== "undefined" && (APERCU_VILLE || estProf() || DEMO); }
+  function lienVille(n) { return "#/ville/" + encodeURIComponent(n); }
+  function lireVille() { try { return JSON.parse(sessionStorage.getItem(CLE_VILLE) || "null"); } catch (e) { return null; } }
+  function noterVille(n, pos) { try { sessionStorage.setItem(CLE_VILLE, JSON.stringify({ n: n, x: pos.x, y: pos.y })); } catch (e) {} }
+  function oublierVille() { try { sessionStorage.removeItem(CLE_VILLE); } catch (e) {} }
+  // on revient là d'où l'on est parti : la ville si l'on y était, sinon la carte de l'année
+  function venuDeLaVille(n) { var v = lireVille(); return villeActive() && !!v && v.n === n; }
+  function lienCarte(n) { return venuDeLaVille(n) ? lienVille(n) : lienMonde(n); }
+  function texteRetourCarte(n) { return venuDeLaVille(n) ? "Retour à la ville" : "Retour à la carte"; }
+
+  // le personnage de la ville : l'avatar de l'élève (peau, cheveux, couleurs de sa tenue) ; la cotte de chevalier a son sprite
+  function persoVille(p) {
+    var t = trouverDans("tenue", p.tenue) || AV_TENUES[0], c = t.c, c2 = t.c2;
+    if (t.id === "tunique" && p.couleur) { var x = AV_TEINTES.filter(function (k) { return k[0] === p.couleur; })[0]; if (x) { c = x[0]; c2 = x[1]; } }
+    if (t.surcot) { c = t.surcot; }
+    return { peau: p.peau, cheveux: p.cheveux, c: c, c2: c2, sprite: t.id === "chevalier" ? "chevalier" : null };
+  }
+  function etoilesTexte(e) { return "★ " + e.etoiles + " / " + e.max; }
+  // les quartiers de la ville, tirés du modèle de la carte
+  function quartiersVille(m, ici) {
+    var qs = [], q = null;
+    m.lieux.forEach(function (l) {
+      if (l.type === "theme") {
+        var mt = /^(Thème \d+|Introduction)\s*·?\s*(.*)$/.exec(l.nom || ""), nom = mt && mt[2] ? mt[2] : l.nom;
+        q = { nom: nom, d: l.d, lieux: [], haltes: [] };
+        q.sur = "Quartier " + (qs.length + 1) + " · " + (DISC[l.d] || "") + (mt && mt[2] ? " · " + mt[1] : "");
+        q.panneau = { bulle: q.sur + " : " + nom };
+        qs.push(q);
+        return;
+      }
+      if (!q) return;
+      if (l.type === "chapitre") {
+        var ch = l.ch, mo = ch ? monumentDe(ch) : null, e = l.etat;
+        var etat = !ch ? "chantier" : l.ouvert ? "ouvert" : "ferme";
+        var bas = etat === "chantier" ? "🚧 Bientôt" : etat === "ferme" ? "🔒 Pas encore ouvert" : e.fini ? "✓ Terminé · " + etoilesTexte(e) : etoilesTexte(e);
+        if (l.ferme) bas += " · fermé aux élèves";
+        q.lieux.push({
+          id: ch ? ch.id : m.n + "|" + l.num, ref: l, monument: mo && VilleMoteur.BATIMENTS.indexOf(mo.type) >= 0 ? mo.type : "generique",
+          etat: etat, ici: l === ici, entrable: etat === "ouvert",
+          plaque: { sur: l.num, titre: l.titre, bas: bas, cls: etat !== "ouvert" ? etat : e.fini ? "fini" : l === ici ? "ici" : "" },
+          bulle: etat === "ouvert" ? (mo && mo.nom ? mo.nom : l.titre) + " · " + l.num
+            : etat === "ferme" ? l.num + " : pas encore ouvert, ton professeur l'ouvrira" : l.num + " : bientôt"
+        });
+      } else if (l.type === "halte") {
+        var x = l.noeud, fait = noeudFait(x);
+        q.haltes.push({ id: x.cle, apres: q.lieux.length - 1, entrable: noeudOuvert(m.haltes, x), href: lienAventure(m.pseudo, "jeu/" + x.i),
+          plaque: { titre: "Halte de révision" + (fait ? " ✓" : "") }, bulle: x.nom + (fait ? " · ★ " + etoilesDe(x) : "") });
+      }
+    });
+    return qs;
+  }
+  function placeVille(m) {
+    var n = m.n, place = {};
+    place.maison = { id: "maison", entrable: true, href: lienAventure(m.pseudo, "perso"), plaque: { titre: "Ta maison" },
+      bulle: "Ta maison : ton personnage, la boutique, tes badges, ton musée" };
+    var chR = parcoursReperes(n), routeR = routeAventure(chR);
+    if (routeR.noeuds.length) {
+      var faitsR = routeR.noeuds.filter(noeudFait).length;
+      place.gauche = { id: "reperes", entrable: true, href: lienAventure(chR), plaque: { titre: "Le puits des repères" },
+        bulle: "Le puits des repères · " + (faitsR ? faitsR + " étape" + (faitsR > 1 ? "s" : "") + " sur " + routeR.noeuds.length : "périodes, siècles, dates") };
+    }
+    var dues = erreursDues().length;
+    place.droite = { id: "erreurs", entrable: dues > 0, href: lienAventure(m.pseudo, "erreurs"),
+      plaque: { titre: "La fontaine des erreurs" + (dues ? " · " + dues : ""), cls: dues ? "du" : "" },
+      bulle: dues ? "La fontaine des erreurs : " + pluriel(dues, "question") + " à revoir aujourd'hui" : "La fontaine des erreurs : rien à revoir aujourd'hui" };
+    var defi = m.haltes.noeuds.filter(function (x) { return x.type === "defi"; })[0];
+    if (defi) {
+      var ouvert = noeudOuvert(m.haltes, defi), fait = noeudFait(defi);
+      place.defi = { id: "defi", entrable: ouvert, href: lienAventure(m.pseudo, "jeu/" + defi.i),
+        plaque: { sur: "Au bout de l'année", titre: "Le grand défi", bas: fait ? "✓ Gagné" : ouvert ? "Ouvert !" : "🔒 Finis tes chapitres" },
+        bulle: ouvert ? "Le grand défi de l'année" : "Le grand défi de l'année : il s'ouvre quand tous les chapitres ouverts sont finis" };
+    }
+    return place;
+  }
+
+  function vueVille(n) {
+    document.title = "La ville de l'année — " + nomNiveau(n);
+    journee();
+    if (!av.perso) { vueCreation(parcoursAnnee(n)); return; }
+    migrerParcours(n);
+    var m = modeleMonde(n), ici = chapitreDuMoment(m), v = lireVille();
+    var ecran = ecranAventure("av-ville");
+    var etoiles = 0;
+    m.ouverts.forEach(function (l) { etoiles += l.etat.etoiles; });
+    var lien = el("a", { class: "av-btn-rond", href: "#/niveau/" + n, "aria-label": "Retour à l'accueil" });
+    lien.innerHTML = icone("retour");
+    var moi = el("a", { class: "av-moi", href: lienAventure(m.pseudo, "perso"), "aria-label": "Mon personnage, la boutique, mes badges et mon musée" });
+    moi.innerHTML = dessinPerso(av.perso, true);
+    var haut = el("div", { class: "av-haut" }, [lien,
+      el("div", { class: "av-compteurs" }, [compteurCoeurs(), avecSymbole("flamme", String(serieActuelle())), avecSymbole("ducat", String(av.ducats)), avecSymbole("etoile", String(etoiles))]),
+      boutonQuetes(), moi]);
+    var scene = el("div", { class: "av-ville-scene" });
+    ecran.appendChild(scene);
+    ecran.appendChild(haut);
+    var ville = VilleMoteur.creer({
+      racine: scene, base: "ville/", quartiers: quartiersVille(m, ici), place: placeVille(m), perso: persoVille(av.perso), hautPx: 62,
+      depart: v && v.n === n ? { x: v.x, y: v.y } : null,
+      surPosition: function (pos) { noterVille(n, pos); },
+      surEntrer: function (lieu) {
+        noterVille(n, ville.pos());
+        if (lieu.ref) interieurChapitre(ville, lieu.ref, n);
+        else if (lieu.href) location.hash = lieu.href;
+      }
+    });
+    noterVille(n, ville.pos());
+  }
+
+  // l'intérieur d'un chapitre : où j'en suis, continuer la route, et les outils du chapitre sur place
+  function interieurChapitre(ville, l, n) {
+    var ch = l.ch, e = etatChapitre(ch), mo = monumentDe(ch);
+    var ctl = ville.interieur({ titre: mo.nom || ch.titre, sur: DISC[ch.d] + " · " + ch.num, surFermer: function () { surToucheVue = null; } });
+    function partir() { noterVille(n, ville.pos()); }
+    function accueil() {
+      surToucheVue = null;
+      var s = suiteChapitre(ch, e), m = maitriseChapitre(ch);
+      var c = el("div", { class: "vl-carte" }, [
+        el("small", { class: "sur", text: ch.num + " · " + DISC[ch.d] }),
+        el("h2", { text: ch.titre }),
+        barreProgres(e.max ? e.etoiles / e.max : 0),
+        el("p", { text: (e.fini ? "Chapitre terminé · " : s ? "Étape " + s.rang + " sur " + e.total + " · " : "") + etoilesTexte(e) + " · " + pluriel(m.maitrisees, "carte maîtrisée", "cartes maîtrisées") + " sur " + m.total })
+      ]);
+      var rangee = el("div", { class: "rangee" });
+      if (s) rangee.appendChild(el("a", { class: "vl-bouton", href: s.href, onclick: partir, text: "▶ " + (e.faits ? "Continuer" : "Commencer") + " : " + (s.noeud.court || s.noeud.nom) }));
+      rangee.appendChild(el("a", { class: "vl-bouton gris", href: lienAventure(ch), onclick: partir, text: "La route du chapitre" }));
+      c.appendChild(rangee);
+      // les outils du chapitre, comme dans la boîte à outils, mais sans quitter le bâtiment
+      var outils = OUTILS.filter(function (o) { return o.dispo(ch); });
+      if (outils.length) {
+        c.appendChild(el("p", { class: "vl-sous-titre", text: "Dans ce bâtiment" }));
+        var g = el("div", { class: "vl-outils" });
+        outils.forEach(function (o) {
+          var b = el("button", { class: "vl-outil", type: "button", onclick: function () { ouvrirOutil(o); } });
+          b.appendChild(el("strong", { text: o.nom }));
+          b.appendChild(el("span", { text: o.info(ch) }));
+          g.appendChild(b);
+        });
+        c.appendChild(g);
+      }
+      ctl.remplacer(c);
+    }
+    function ouvrirOutil(o) {
+      surToucheVue = null;
+      var corps = el("div", { class: "vl-page-corps" });
+      var page = el("div", { class: "vl-page" }, [
+        el("div", { class: "vl-page-haut" }, [
+          el("button", { class: "vl-bouton gris", type: "button", text: "← Le chapitre", onclick: accueil }),
+          el("strong", { text: o.nom })]),
+        corps]);
+      ctl.remplacer(page);
+      // le rituel et les cartes : la même série que dans la boîte à outils, sans lien qui ferait sortir du bâtiment
+      if (o.id === "rituel") vueCartes(corps, cartesRituel(ch), { progresChapitre: ch });
+      else if (o.id === "cartes") vueCartes(corps, cartesChapitre(ch), { progresChapitre: ch });
+      else o.vue(ch, corps);
+    }
+    accueil();
+  }
+
+  // sur l'accueil d'une classe : l'entrée de la ville, à côté de la carte (pendant l'essai)
+  function entreeVille(n) {
+    var a = el("a", { class: "entree-carte entree-ville", href: lienVille(n) });
+    a.appendChild(el("span", { class: "ec-txt" }, [
+      el("strong", { text: "La ville de l'année" }),
+      el("span", { text: "La même année, en ville : un quartier par thème, un bâtiment par chapitre. Entre dans un bâtiment pour réviser." }),
+      el("span", { class: "ec-bas" }, [el("small", { text: estProf() ? "Essai : visible seulement par vous" : "Essai" }), el("b", { text: "Entrer" })])
+    ]));
+    return a;
+  }
+
   // les autres façons de réviser, en tuiles (mêmes cartes que les outils d'un chapitre)
   function tuilesAccueil(n, tuiles) {
     var g = el("div", { class: "outils tuiles-accueil" });
