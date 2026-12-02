@@ -18,6 +18,18 @@
       "fichier": "sol.png",
       "sha12": "18fb7f952e3f",
       "label": "Tuiles du sol : pavés et herbe"
+    },
+    {
+      "asset_id": "7177b328-affd-4acb-a6db-c5ce0b8b2bb3",
+      "fichier": "personnage.png",
+      "sha12": "6d9c0dae0d14",
+      "label": "Chevalier en marche, 3 directions x 3 pas (réduit de moitié sur place, couleur majoritaire)"
+    },
+    {
+      "asset_id": "e3d1907f-f9cd-4afe-b01e-05f3262c399d",
+      "fichier": "interieur.png",
+      "sha12": "a11a5d06341e",
+      "label": "Intérieur : salle d'étude médiévale, fond des questions"
     }
   ]
 }

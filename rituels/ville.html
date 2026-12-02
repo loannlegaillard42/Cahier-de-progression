@@ -58,6 +58,41 @@
   @media (hover: hover) and (pointer: fine) { .joy, .bouton-a { display: none; } }
   .aide { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); color: var(--doux); font-weight: 700; font-size: 13px; background: rgba(20,23,63,.8); padding: 6px 14px; border-radius: 999px; }
   @media (hover: none) { .aide { display: none; } }
+  .invite { cursor: pointer; }
+
+  /* l'intérieur d'un bâtiment : le décor dessiné avec SpriteCook, et les questions du rituel par-dessus */
+  .dedans-lieu { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center;
+    padding: 64px 12px calc(18px + env(safe-area-inset-bottom)); background: #1A1410 url(ville/interieur.png) center / cover no-repeat;
+    image-rendering: pixelated; animation: entrer .45s ease-out; }
+  .dedans-lieu::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(12,10,24,.1) 40%, rgba(12,10,24,.6)); pointer-events: none; }
+  .dedans-lieu.sortie { animation: sortir .25s ease-in forwards; }
+  @keyframes entrer { from { opacity: 0; transform: scale(1.08); } }
+  @keyframes sortir { to { opacity: 0; } }
+  .dedans-lieu .titre-lieu { position: absolute; left: 12px; top: 12px; max-width: calc(100% - 130px); background: rgba(20, 23, 63, .9); border-radius: 14px; padding: 7px 14px; font-weight: 800; font-size: 15px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .dedans-lieu .titre-lieu small { display: block; font-size: 11px; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+  .dedans-lieu .sortir { position: absolute; right: 12px; top: 12px; border: 0; border-radius: 12px; padding: 9px 14px; font-weight: 800; background: rgba(20, 23, 63, .9); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .carte-q { position: relative; width: min(640px, 100%); background: var(--nuit); border: 4px solid #fff; border-radius: 18px; padding: 14px 18px 16px; box-shadow: 0 8px 0 rgba(0,0,0,.4); }
+  .carte-q .points { display: flex; gap: 6px; margin-bottom: 8px; }
+  .carte-q .points i { width: 14px; height: 14px; border-radius: 50%; background: var(--bord); }
+  .carte-q .points i.ici { background: var(--or); } .carte-q .points i.ok { background: #4CC38A; } .carte-q .points i.ko { background: #E2434F; }
+  .carte-q small { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--or); }
+  .carte-q .consigne { margin: 6px 0 0; color: var(--doux); font-weight: 700; font-size: 15px; }
+  .carte-q .q { margin: 6px 0 2px; font-size: 21px; font-weight: 800; line-height: 1.3; }
+  .carte-q .q.mot { font-size: 26px; }
+  .carte-q h2 { margin: 4px 0; font-size: 26px; }
+  .carte-q p { margin: 4px 0 0; color: var(--doux); font-weight: 600; }
+  .carte-q .rep { margin-top: 10px; background: #F4ECD8; color: #2A2018; border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 17px; line-height: 1.4; animation: monte .18s ease-out; }
+  .carte-q .rangee { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .carte-q button { flex: 1 1 140px; min-height: 48px; border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 800; font-size: 16px; background: var(--violet); box-shadow: 0 4px 0 #4A2FC4; }
+  .carte-q button.ko { background: #C2414C; box-shadow: 0 4px 0 #8A2731; }
+  .carte-q button.ok { background: #2E9E6A; box-shadow: 0 4px 0 #1D6B47; }
+  .carte-q button.gris { background: var(--carte); box-shadow: 0 4px 0 var(--nuit2); }
+  .carte-q button:active { transform: translateY(2px); box-shadow: none; }
+  .carte-q .touches { margin-top: 10px; font-size: 13px; color: var(--doux); }
+  @media (hover: none) { .carte-q .touches { display: none; } }
+  .carte-q .etoiles { font-size: 26px; color: var(--or); letter-spacing: 3px; }
+  .carte-q p.q { color: #fff; }
+  .liste .etoiles-liste { display: block; color: var(--or); letter-spacing: 2px; margin-top: 2px; }
   @media (max-width: 480px) { .ecusson small { display: none; } .haut { padding: 8px; gap: 6px; } .compteurs span, .haut button { padding: 7px 9px; font-size: 14px; } }
 </style>
 </head>
@@ -65,6 +100,7 @@
 <canvas id="ville"></canvas>
 <div id="app"></div>
 <script src="cours.js"></script>
+<script src="questions.js"></script>
 <script>
 (function () {
 "use strict";
@@ -100,7 +136,7 @@ var DEC = {                                  // [x, y, largeur, hauteur] dans de
   fontaine: [0, 62, 49, 41], panneau: [51, 62, 24, 33], lampadaire: [77, 62, 15, 51],
   fleurs: [0, 115, 27, 21], banc: [29, 115, 44, 29], puits: [75, 115, 38, 48]
 };
-var attente = 3;
+var attente = 5;
 function charger(src) {
   var i = new Image();
   i.onload = function () { i.ok = true; pret(); };
@@ -109,7 +145,10 @@ function charger(src) {
   return i;
 }
 function pret() { if (--attente === 0) dessinerSol(); }
-var IMG = { bat: charger("ville/batiments.png"), decor: charger("ville/decor.png"), sol: charger("ville/sol.png") };
+var IMG = { bat: charger("ville/batiments.png"), decor: charger("ville/decor.png"), sol: charger("ville/sol.png"),
+  perso: charger("ville/personnage.png"), interieur: charger("ville/interieur.png") };
+// personnage.png : le chevalier, 3 rangées (de face, de profil vers la droite, de dos) de 3 images (debout, un pas, l'autre pas)
+var PCASE = { l: 18, h: 30 };
 
 // =====================================================================
 //  La carte, engendrée : une rue par thème, un bâtiment par chapitre
@@ -229,8 +268,9 @@ function dessinerObjet(o, ox, oy, vw, vh) {
 }
 
 // =====================================================================
-//  Le personnage : quatre directions, deux pas, aux couleurs choisies dans Réviser
-//  (dessiné dans le code, cerné de sombre comme les images de la ville)
+//  Le personnage : un chevalier dessiné avec SpriteCook (essai d'une tenue historique), quatre directions,
+//  deux pas ; la gauche est la droite retournée. Si l'image manque, le personnage dessiné dans le code
+//  revient, aux couleurs choisies dans Réviser.
 // =====================================================================
 var sauv = null;
 try { sauv = JSON.parse(localStorage.getItem("reviser-aventure-v1") || "null"); } catch (e) {}
@@ -238,10 +278,21 @@ var PERSO = (sauv && sauv.perso) || {};
 var PEAU = /^#[0-9A-Fa-f]{6}$/.test(PERSO.peau || "") ? PERSO.peau : "#EDB98A";
 var CHEV = /^#[0-9A-Fa-f]{6}$/.test(PERSO.cheveux || "") ? PERSO.cheveux : "#4A3526";
 var TENUE = "#4C7FD6", TENUE2 = "#365FA8";
-var pc = document.createElement("canvas"), pcx = pc.getContext("2d");      // le personnage
+var pc = document.createElement("canvas"), pcx = pc.getContext("2d");      // le personnage de secours
 var po = document.createElement("canvas"), pox = po.getContext("2d");      // son contour
 pc.width = po.width = 20; pc.height = po.height = 30;
-function personnage(c, px, py, dir, pas) {
+// px, pied : le point où il pose les pieds
+function personnage(c, px, pied, dir, pas) {
+  px = Math.round(px); pied = Math.round(pied);
+  c.fillStyle = "rgba(20,30,20,.3)";                            // l'ombre
+  c.fillRect(px - 4, pied - 1, 8, 1); c.fillRect(px - 5, pied, 10, 1); c.fillRect(px - 4, pied + 1, 8, 1);
+  if (IMG.perso.ok) {
+    var rang = dir === 0 ? 0 : dir === 3 ? 2 : 1, col = pas === 1 ? 1 : pas === 3 ? 2 : 0;
+    var x = px - PCASE.l / 2, y = pied + 1 - PCASE.h, sx = col * PCASE.l, sy = rang * PCASE.h;
+    if (dir === 1) { c.save(); c.scale(-1, 1); c.drawImage(IMG.perso, sx, sy, PCASE.l, PCASE.h, -x - PCASE.l, y, PCASE.l, PCASE.h); c.restore(); }
+    else c.drawImage(IMG.perso, sx, sy, PCASE.l, PCASE.h, x, y, PCASE.l, PCASE.h);
+    return;
+  }
   function r(x, y, w, h, col) { pcx.fillStyle = col; pcx.fillRect(10 + x, 5 + y, w, h); }
   var j = pas === 1 ? 1 : pas === 3 ? -1 : 0;
   pcx.clearRect(0, 0, 20, 30);
@@ -262,10 +313,7 @@ function personnage(c, px, py, dir, pas) {
   pox.drawImage(pc, 1, 0); pox.drawImage(pc, -1, 0); pox.drawImage(pc, 0, 1); pox.drawImage(pc, 0, -1);
   pox.globalCompositeOperation = "source-in"; pox.fillStyle = "#241C2C"; pox.fillRect(0, 0, 20, 30);
   pox.globalCompositeOperation = "source-over";
-  px = Math.round(px); py = Math.round(py);
-  c.fillStyle = "rgba(20,30,20,.3)";                            // l'ombre
-  c.fillRect(px - 4, py + 20, 8, 1); c.fillRect(px - 5, py + 21, 10, 1); c.fillRect(px - 4, py + 22, 8, 1);
-  c.drawImage(po, px - 10, py - 5); c.drawImage(pc, px - 10, py - 5);
+  c.drawImage(po, px - 10, pied - 26); c.drawImage(pc, px - 10, pied - 26);
 }
 
 // =====================================================================
@@ -373,7 +421,7 @@ function dessiner() {
   // ce qui se dresse derrière le personnage, le personnage, puis ce qui se dresse devant lui
   var pied = moi.y * TUILE + 5, k = 0;
   for (; k < OBJETS.length && OBJETS[k].base <= pied; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
-  personnage(ctx, moi.x * TUILE, moi.y * TUILE - 6, moi.dir, moi.pas);
+  personnage(ctx, moi.x * TUILE, moi.y * TUILE + 6, moi.dir, moi.pas);
   for (; k < OBJETS.length; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
   ctx.restore();
 }
@@ -401,7 +449,8 @@ var invite = null;
 function majInvite() {
   if (invite) { invite.remove(); invite = null; }
   if (boiteOuverte) return;
-  if (lieuProche) invite = el("div", { class: "invite", text: "▸ " + lieuProche.nom + "  —  Entrée" });
+  if (lieuProche) invite = el("div", { class: "invite", onclick: ouvrir,
+    text: "▸ " + lieuProche.nom + (lieuProche.lieu.ch ? "  " + etoilesDe(lieuProche) : "") + "  —  Entrée" });
   else if (panProche) invite = el("div", { class: "invite", text: "📜 " + panProche.rue });
   if (invite) document.body.appendChild(invite);
 }
@@ -418,14 +467,7 @@ function ouvrir() {
     contenu = [el("small", { text: "Chez toi" }), el("h2", { text: "Ta maison" }),
       el("p", { text: "Ici : ton personnage, la boutique, tes badges, ton musée, et ta série de jours de suite." }),
       el("p", { class: "etoiles", text: "🔥 3 jours de suite · 🪙 120 ducats" })];
-  } else {
-    var c = lieuProche.lieu.ch;
-    contenu = [el("small", { text: (c.d === "geo" ? "Géographie · " : "Histoire · ") + (c.num || "") }),
-      el("h2", { text: c.titre }),
-      el("p", { text: lieuProche.nom }),
-      el("p", { class: "etoiles", text: "★★★☆☆☆☆☆☆" }),
-      el("p", { text: "Maquette : dans l'application, cette porte ouvrirait la route du chapitre (ses étapes, son défi final)." })];
-  }
+  } else { entrer(lieuProche); return; }
   boite = el("div", { class: "boite" }, contenu.concat([
     el("div", { class: "rangee" }, [el("button", { type: "button", text: "Fermer", onclick: fermerBoite })])
   ]));
@@ -446,7 +488,8 @@ function ouvrirListe() {
     th.chaps.forEach(function (c) {
       var l = LIEUX.filter(function (x) { return x.lieu.ch === c; })[0];
       dedans.appendChild(el("button", { class: "lieu", type: "button", onclick: function () { filer(l); } }, [
-        el("b", { text: (c.num || "") + " · " + (l ? l.nom : "") }), el("span", { text: c.titre })
+        el("b", { text: (c.num || "") + " · " + (l ? l.nom : "") }), el("span", { text: c.titre }),
+        l ? el("span", { class: "etoiles-liste", text: etoilesDe(l) }) : null
       ]));
     });
   });
@@ -460,9 +503,103 @@ function filer(l) {                                   // depuis la liste : on ar
   moi.x = l.devant.x + .5; moi.y = l.devant.y + .5; cam.x = moi.x; cam.y = moi.y; moi.dir = 3; chemin = null;
 }
 
+// =====================================================================
+//  Entrer dans un bâtiment : les questions du rituel du chapitre (essai)
+//  On tire jusqu'à 5 questions de la banque des rituels (questions.js, le thème du champ « rituel »
+//  de la fiche) ; s'il en manque, des notions du chapitre complètent. Chaque question se retourne,
+//  puis l'élève dit s'il savait. Le meilleur score du lieu (en étoiles) reste sur cet appareil.
+// =====================================================================
+var BQ = typeof BANQUE !== "undefined" ? BANQUE : [];
+var TYPES = { notion: "Notion à définir", repere: "Repère à situer", vf: "Vrai ou faux", flash: "Question flash" };
+var NB_Q = 5, CLE_SAUV = "ville-maquette-v1";
+var etoiles = {};
+try { etoiles = JSON.parse(localStorage.getItem(CLE_SAUV) || "{}") || {}; } catch (e) {}
+function cleLieu(l) { var c = l.lieu.ch; return c ? c.n + "|" + (c.id || c.titre) : "maison"; }
+function etoilesDe(l) { var n = etoiles[cleLieu(l)] || 0; return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, NB_Q - n); }
+function melanger(t) {
+  t = t.slice();
+  for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; }
+  return t;
+}
+function questionsDu(ch) {
+  var rituel = melanger(BQ.filter(function (q) { return q.n === ch.n && q.t === ch.rituel && q.k !== "quisuisje"; }))
+    .map(function (q) { return { cat: TYPES[q.k] || "Question", q: q.q, r: q.r }; });
+  var notions = melanger(ch.notions || [])
+    .map(function (n) { return { cat: "Notion du chapitre", consigne: "Que signifie ce mot ?", q: n.mot, r: n.def, mot: true }; });
+  return rituel.concat(notions).slice(0, NB_Q);
+}
+var dedans = null;                                    // { l, qs, i, vu, rep, el } pendant qu'on est à l'intérieur
+function entrer(l) {
+  boiteOuverte = true; chemin = null; majInvite();
+  dedans = { l: l, qs: questionsDu(l.lieu.ch), i: 0, vu: false, rep: [] };
+  dedans.el = el("div", { class: "dedans-lieu", role: "dialog", "aria-label": l.nom });
+  document.body.appendChild(dedans.el);
+  montrer();
+}
+function montrer() {
+  var d = dedans, c = d.l.lieu.ch, carte, q;
+  d.el.innerHTML = "";
+  d.el.appendChild(el("div", { class: "titre-lieu" }, [
+    el("small", { text: (c.d === "geo" ? "Géographie · " : "Histoire · ") + (c.num || "") }), el("span", { text: d.l.nom })]));
+  d.el.appendChild(el("button", { class: "sortir", type: "button", text: "Sortir ✕", onclick: sortir }));
+  if (!d.qs.length) {
+    carte = [el("small", { text: c.titre }), el("h2", { text: "Pas encore de questions ici" }),
+      el("div", { class: "rangee" }, [el("button", { type: "button", text: "Retour à la ville", onclick: sortir })])];
+  } else if (d.i >= d.qs.length) {                                 // le bilan
+    var su = d.rep.filter(Boolean).length, n = Math.round(NB_Q * su / d.qs.length);
+    carte = [el("small", { text: "Rituel terminé" }),
+      el("h2", { text: su + " sur " + d.qs.length + (su === d.qs.length ? " : tout juste !" : "") }),
+      el("p", { class: "etoiles", text: "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, NB_Q - n) }),
+      el("p", { text: "Ton meilleur score ici : " + etoilesDe(d.l) }),
+      el("div", { class: "rangee" }, [
+        el("button", { class: "gris", type: "button", text: "Recommencer", onclick: function () { entrerDeNouveau(); } }),
+        el("button", { type: "button", text: "Retour à la ville", onclick: sortir })])];
+  } else {
+    q = d.qs[d.i];
+    carte = [el("div", { class: "points" }, d.qs.map(function (x, k) { return el("i", { class: k < d.i ? (d.rep[k] ? "ok" : "ko") : k === d.i ? "ici" : "" }); })),
+      el("small", { text: "Question " + (d.i + 1) + " sur " + d.qs.length + " · " + q.cat }),
+      q.consigne ? el("p", { class: "consigne", text: q.consigne }) : null,
+      el("p", { class: "q" + (q.mot ? " mot" : ""), text: q.q })];
+    if (!d.vu) carte.push(el("div", { class: "rangee" }, [el("button", { type: "button", text: "Voir la réponse", onclick: reveler })]),
+      el("p", { class: "touches", text: "Entrée : voir la réponse · Échap : sortir" }));
+    else carte.push(el("div", { class: "rep", text: q.r }),
+      el("div", { class: "rangee" }, [
+        el("button", { class: "ko", type: "button", text: "✗ Pas encore", onclick: function () { noter(false); } }),
+        el("button", { class: "ok", type: "button", text: "✓ Je savais", onclick: function () { noter(true); } })]),
+      el("p", { class: "touches", text: "1 ou ← : pas encore · 2 ou → : je savais" }));
+  }
+  d.el.appendChild(el("div", { class: "carte-q" }, carte));
+}
+function reveler() { if (dedans && !dedans.vu && dedans.i < dedans.qs.length) { dedans.vu = true; montrer(); } }
+function noter(savait) {
+  var d = dedans;
+  if (!d || !d.vu) return;
+  d.rep.push(!!savait); d.i++; d.vu = false;
+  if (d.i >= d.qs.length) {
+    var n = Math.round(NB_Q * d.rep.filter(Boolean).length / d.qs.length), k = cleLieu(d.l);
+    if (n > (etoiles[k] || 0)) { etoiles[k] = n; try { localStorage.setItem(CLE_SAUV, JSON.stringify(etoiles)); } catch (e) {} }
+  }
+  montrer();
+}
+function entrerDeNouveau() { var l = dedans.l; dedans.el.remove(); dedans = null; entrer(l); }
+function sortir() {
+  if (!dedans) return;
+  var e = dedans.el; dedans = null;
+  e.classList.add("sortie"); setTimeout(function () { e.remove(); }, 250);
+  boiteOuverte = false; moi.dir = 0; lieuProche = null;              // la bulle revient au prochain pas… ou tout de suite :
+  avancer(0);
+}
+
 // ----- clavier -----
 var CLES = { ArrowLeft: "gauche", ArrowRight: "droite", ArrowUp: "haut", ArrowDown: "bas", q: "gauche", a: "gauche", d: "droite", z: "haut", w: "haut", s: "bas" };
 addEventListener("keydown", function (e) {
+  if (dedans) {                                       // à l'intérieur : on répond, ou on sort
+    if (e.key === "Escape") sortir();
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (dedans.i >= dedans.qs.length) sortir(); else reveler(); }
+    else if (dedans.vu && (e.key === "1" || e.key === "ArrowLeft")) noter(false);
+    else if (dedans.vu && (e.key === "2" || e.key === "ArrowRight")) noter(true);
+    return;
+  }
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (boiteOuverte) fermerBoite(); else ouvrir(); return; }
   if (e.key === "Escape") { fermerBoite(); var l = document.querySelector(".liste"); if (l) l.remove(); return; }
   var k = CLES[e.key] || CLES[(e.key || "").toLowerCase()];
@@ -516,6 +653,7 @@ window.__ville = {
   aller: allerVers, enChemin: function () { return !!(chemin && chemin.length); },
   proche: function () { return lieuProche ? lieuProche.nom : (panProche ? panProche.rue : null); },
   ouvrir: ouvrir, solide: solide, taille: { l: LARG, h: HAUT },
+  dedans: function () { return dedans ? { lieu: dedans.l.nom, i: dedans.i, n: dedans.qs.length, vu: dedans.vu, qs: dedans.qs } : null; },
   plan: function () {                                  // toute la ville d'un coup, en image
     var c = document.createElement("canvas"), x = c.getContext("2d");
     c.width = monde.width; c.height = monde.height; x.drawImage(monde, 0, 0);
