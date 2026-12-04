@@ -96,6 +96,7 @@
   .scores-lat li.ko { background: rgba(195, 42, 60, .5); }
   .scores-lat li.ko .nom { opacity: .8; }
   .scores-lat li.ko em { color: #FFC6CE; text-transform: uppercase; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
+  #bandeau-base { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 20; background: #C32A3C; color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 14px; box-shadow: 0 4px 0 rgba(0,0,0,.3); max-width: 92vw; text-align: center; }
   .mini-qr { position: fixed; right: 14px; bottom: 14px; background: #fff; border-radius: 12px; padding: 6px; width: 120px; text-align: center; color: var(--nuit); font-weight: 800; font-size: 13px; }
   .mini-qr svg { display: block; width: 100%; height: auto; }
   .oeil { font-size: 64px; line-height: 1; }
@@ -289,22 +290,45 @@ function canal(hote, code) {
     };
   }
   const base = "https://" + hote + "/parties/" + code;
-  const sources = [];
+  const sources = [], horloges = [];
   const envoyer = (methode, chemin, valeur) => fetch(base + (chemin ? "/" + chemin : "") + ".json", { method: methode, body: valeur === undefined ? undefined : JSON.stringify(valeur), cache: "no-store", keepalive: methode === "DELETE" })
     .then((r) => { if (!r.ok) throw new Error("La base a répondu « erreur " + r.status + " » : vérifiez son adresse et ses règles dans l'Espace professeur."); });
   return {
     ecrire: (c, v) => envoyer("PUT", c, v), fusionner: (c, v) => envoyer("PATCH", c, v), effacer: (c) => envoyer("DELETE", c || ""),
-    ecouter: (chemin, cb, erreur) => {
-      let arbre = null;
+    // erreur(raison) : "sondage" = le flux est bloqué, on se rabat sur des requêtes ; "reseau" = plus rien ne passe
+    ecouter: (chemin, cb, erreur, options) => {
+      const url = base + (chemin ? "/" + chemin : "") + ".json", o = options || {};
+      let arbre = null, flux = null, sondage = null, dernier = "\u0000", recu = false;
+      // le sondage : de simples requêtes, qui passent là où le flux continu est filtré
+      const sonder = () => fetch(url + "?t=" + Date.now(), { cache: "no-store" })
+        .then((r) => { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
+        .then((v) => {
+          const val = v === undefined ? null : v, txt = JSON.stringify(val);
+          if (txt === dernier) return;
+          dernier = txt; arbre = val; recu = true; cb(arbre);
+        }, () => { if (erreur) erreur("reseau"); });
+      const basculer = () => {
+        if (sondage) return;
+        try { if (flux) flux.close(); } catch (e) {}
+        flux = null; dernier = "\u0000";
+        sondage = setInterval(sonder, o.periode || 1000); horloges.push(sondage);
+        sonder();
+        if (erreur && !o.sondage) erreur("sondage");
+      };
+      if (o.sondage) { basculer(); return; }
       try {
-        const s = new EventSource(base + (chemin ? "/" + chemin : "") + ".json");
-        const maj = (fusion) => (e) => { try { const d = JSON.parse(e.data); arbre = appliquer(arbre, d.path, d.data, fusion); cb(arbre); } catch (x) {} };
-        s.addEventListener("put", maj(false)); s.addEventListener("patch", maj(true));
-        s.onerror = () => { if (erreur && s.readyState === 2) erreur(); };
-        sources.push(s);
-      } catch (e) { if (erreur) erreur(); }
+        flux = new EventSource(url);
+        const maj = (fusion) => (e) => { try { const d = JSON.parse(e.data); arbre = appliquer(arbre, d.path, d.data, fusion); recu = true; cb(arbre); } catch (x) {} };
+        flux.addEventListener("put", maj(false)); flux.addEventListener("patch", maj(true));
+        flux.onerror = () => { if (flux && flux.readyState === 2) basculer(); };
+        sources.push(flux);
+      } catch (e) { basculer(); return; }
+      horloges.push(setTimeout(() => { if (!recu) basculer(); }, 5000));   // le flux reste muet : réseau filtrant
     },
-    fermer: () => { sources.forEach((s) => s.close()); sources.length = 0; }
+    fermer: () => {
+      sources.forEach((s) => { try { s.close(); } catch (e) {} }); sources.length = 0;
+      horloges.forEach((h) => { clearInterval(h); clearTimeout(h); }); horloges.length = 0;
+    }
   };
 }
 
@@ -536,11 +560,20 @@ function tableau() {
       hote: h, code, canal: canal(h, code), ch, items, nbOptions: COLLEGE.indexOf(ch.n) >= 0 ? 3 : 4, duree: choix.duree * 60,
       r: RYTHMES[choix.rythme] || RYTHMES.pose, enLice: choix.enLice,
       phase: "salle", joueurs: {}, bannis: {}, scores: [0, 0], stats: [{ bonnes: 0, ko: 0 }, { bonnes: 0, ko: 0 }], ratees: {},
-      reste: 0, prochainBonus: 0, bonus: null, fil: [], effets: [], ondes: [], manche: 0, arbre: null
+      reste: 0, prochainBonus: 0, bonus: null, fil: [], effets: [], ondes: [], manche: 0, arbre: null, base: h === "local" ? "local" : "attente"
     };
     T.lien = location.href.split("#")[0].split("?")[0] + "#" + code + "/" + h;
     T.canal.ecrire("", { etat: { phase: "salle", jeu: "arene", ch: ch.titre, cree: Date.now() } }).then(() => {
-      T.canal.ecouter("", (t) => { T.arbre = t || {}; synchroniser(); }, () => evenement("La connexion à la base est coupée : vérifiez le réseau."));
+      T.canal.ecouter("", (t) => {
+        T.arbre = t || {};
+        if (T.base === "attente" || T.base === "coupee") { T.base = "ok"; majBase(); if (T.phase === "salle") salle(); }
+        synchroniser();
+      }, (r) => {
+        T.base = r === "sondage" ? "sondage" : "coupee";
+        majBase();
+        if (T.phase === "salle") salle();
+        else evenement(r === "sondage" ? "Le flux continu est bloqué par le réseau : le jeu continue en mode sondage." : "La base ne répond plus : vérifiez le réseau.");
+      }, { periode: 500 });
       salle();
     }, (e) => { alert(e.message); T = null; });
   }
@@ -596,6 +629,14 @@ function envoyerEtat() {
   if (T.bonus) e.bonus = { k: T.bonus.q.k, c: T.bonus.q.c, e: T.bonus.q.e, o: T.bonus.q.o, d: T.r.duree, reste: Math.max(0, Math.ceil(T.bonus.fin - T.temps)), bonne: T.bonus.revele ? T.bonus.q.o.indexOf(T.bonus.q.bonne) : null };
   T.canal.ecrire("etat", e).catch(() => {});
 }
+// l'état de la base, affiché en grand dès qu'il y a un souci : plus jamais de panne silencieuse
+function majBase() {
+  let b = document.getElementById("bandeau-base");
+  if (T && T.base === "coupee") {
+    if (!b) { b = el("div", { id: "bandeau-base" }); document.body.appendChild(b); }
+    b.textContent = "⚠ La base ne répond plus : les téléphones ne reçoivent plus rien. Vérifiez le réseau.";
+  } else if (b) b.remove();
+}
 function evenement(txt) {
   if (!T) return;
   T.fil.unshift(txt); T.fil = T.fil.slice(0, 5);
@@ -643,8 +684,15 @@ function salle() {
     ])))
   ]) : null;
   app.appendChild(el("section", { class: "ecran" }, [el("div", { class: "salle" }, [
-    el("div", {}, [qr, el("p", { class: "code", text: T.code }), el("p", { class: "adresse", text: T.lien }),
-      T.hote === "local" ? el("p", { class: "note alerte", text: "Essai local : ouvrez ce lien dans d'autres onglets de ce navigateur." }) : null]),
+    el("div", {}, T.hote === "local" ? [
+      el("p", { class: "note alerte", html: "<b>Essai sur cet ordinateur.</b> Les téléphones des élèves <b>ne peuvent pas</b> rejoindre cette partie : ils resteraient bloqués sur « Connexion à l'arène… ». Pour jouer avec la classe, branchez la base gratuite du jeu en direct dans l'<a href=\"reviser.html#/prof\">Espace professeur</a>, puis rouvrez l'arène." }),
+      el("p", { class: "note", text: "Pour essayer seul : ouvrez ce lien dans d'autres onglets de ce navigateur." }),
+      el("p", { class: "adresse", text: T.lien })
+    ] : [qr, el("p", { class: "code", text: T.code }), el("p", { class: "adresse", text: T.lien }),
+      el("p", { class: "note " + (T.base === "coupee" ? "alerte" : T.base === "attente" ? "" : "ok"),
+        text: T.base === "coupee" ? "La base ne répond pas : vérifiez le réseau et son adresse dans l'Espace professeur. Les téléphones resteront bloqués."
+          : T.base === "sondage" ? "Base connectée. Le réseau bloque le flux continu : le jeu passe en mode sondage, et reste jouable."
+          : T.base === "attente" ? "Connexion à la base…" : "Base connectée : les téléphones peuvent rejoindre." })]),
     el("div", {}, [
       el("span", { class: "badge", text: T.manche ? "Manche " + (T.manche + 1) : "Salle d'attente" }),
       el("h1", { text: T.ch.titre }),
@@ -1208,6 +1256,7 @@ function telephone(code, hote) {
   let id = null; try { id = sessionStorage.getItem(cleId); } catch (e) {}
   const C = canal(hote, code);
   let etat = {}, moi = null, ecran = "", envoi = { x: 0, y: 0, f: 0, b: 0 }, dernierEnvoi = 0, enAttente = null, repN = 0, dejaRepondu = {}, finAttente = 0, revenu = 0;
+  let souci = null, soucitxt = "", tableauVu = false;   // ce qui ne va pas, pour pouvoir le dire à l'élève
   let motAttente = "Nouvelle question";
   setInterval(() => { const at = $("#t-attente"); if (at) at.textContent = motAttente + " dans " + Math.max(0, Math.ceil((finAttente - Date.now()) / 1000)) + " s"; }, 250);
   const av = lire("reviser-aventure-v1", {}) || {}, perso = av.perso && typeof av.perso === "object" ? av.perso : {};
@@ -1222,7 +1271,8 @@ function telephone(code, hote) {
       r.pseudo = p; ecrire(CLE_DIRECT, r); monNom = p;
       id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
       try { sessionStorage.setItem(cleId, id); } catch (e) {}
-      C.ecrire("joueurs/" + id, { p, perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() }).then(demarrer, (e) => alert(e.message));
+      C.ecrire("joueurs/" + id, { p, perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
+        .then(demarrer, (e) => { souci = "base"; soucitxt = (e && e.message) || ""; app.innerHTML = ""; ecran = ""; afficher(); });
     } });
     app.appendChild(el("section", { class: "ecran" }, [el("div", { class: "boite" }, [
       el("span", { class: "badge", text: "L'Arène" }), el("h1", { text: "Entre dans le tournoi" }),
@@ -1233,19 +1283,28 @@ function telephone(code, hote) {
     champ.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
   }
   function demarrer() {
-    C.ecouter("etat", (e) => { etat = e || {}; afficher(); });
+    // l'état de la partie : de simples requêtes suffisent (le tableau ne l'écrit qu'une fois par seconde)
+    C.ecouter("etat", (e) => {
+      etat = e || {};
+      if (etat.jeu === "arene") { tableauVu = true; if (souci) { souci = null; afficher(); } }
+      afficher();
+    }, (r) => { if (r === "reseau" && !souci) { souci = "reseau"; afficher(); } }, { sondage: true });
+    // au bout de quelques secondes sans nouvelle du tableau, on explique au lieu de tourner en rond
+    setTimeout(() => { if (!tableauVu && hote === "local") { souci = "local"; afficher(); } }, 2500);
+      setTimeout(() => { if (!moi && !souci) { souci = tableauVu ? "attente" : "muet"; afficher(); } }, 8000);
     C.ecouter("moi/" + id, (m) => {
       const avant = moi; moi = m;
       if (avant && m && m.pv < avant.pv && navigator.vibrate) try { navigator.vibrate(m.pv <= 0 ? 300 : 80); } catch (x) {}
       if (m && m.v && !m.v.ok && m.attente && (!avant || !avant.v || avant.q)) finAttente = Date.now() + m.attente * 1000;
       if (avant && avant.etat === "ko" && m && m.etat === "jeu") revenu = Date.now();
+      if (m && souci) souci = null;
       afficher();
-    });
+    }, (r) => { if (r === "reseau" && !souci) { souci = "reseau"; afficher(); } });
     afficher();
   }
   // ce que montre le téléphone : la salle d'attente, la manette, la question pour revenir, la question pour tous, la fin
   function cleEcran() {
-    if (!moi) return "connexion";
+    if (!moi) return "connexion:" + (souci || "");
     if (moi.exclu) return "exclu";
     if (etat.phase === "fin") return "fin";
     if (etat.phase === "bonus" && etat.bonus) return "bonus:" + etat.bonus.k + ":" + (etat.bonus.bonne != null ? "r" : "q");
@@ -1263,7 +1322,24 @@ function telephone(code, hote) {
     const tel = el("div", { class: "tel" });
     app.appendChild(tel);
     const haut = el("div", { class: "tel-haut" }, [el("span", { class: "nom-eq", style: "background:" + eq.couleur, text: eq.nom }), el("span", { id: "t-score", text: "" }), el("span", { class: "pv", id: "t-pv" })]);
-    if (k === "connexion") { tel.append(el("div", { class: "grand-message" }, [el("h2", { text: "Connexion à l'arène…" })])); return; }
+    if (k.indexOf("connexion") === 0) {
+      const m = el("div", { class: "grand-message" });
+      if (!souci) m.append(el("h2", { text: "Connexion à l'arène…" }), el("p", { text: "Garde cet écran ouvert quelques secondes." }));
+      else if (souci === "local") m.append(el("h2", { text: "Cette partie n'accepte pas les téléphones" }),
+        el("p", { text: "Le professeur a lancé un essai sur son ordinateur. Pour jouer avec la classe, il doit brancher la base du jeu en direct dans l'Espace professeur, puis rouvrir l'arène." }));
+      else if (souci === "base") m.append(el("h2", { text: "La base du jeu refuse ton inscription" }),
+        el("p", { text: soucitxt || "Elle a renvoyé une erreur." }),
+        el("p", { text: "Préviens le professeur : c'est un réglage de la base, dans l'Espace professeur." }));
+      else if (souci === "reseau") m.append(el("h2", { text: "Le réseau bloque le jeu" }),
+        el("p", { text: "Le Wi-Fi de l'établissement empêche ton téléphone de recevoir la partie. Essaie en coupant le Wi-Fi, en données mobiles, et préviens le professeur." }));
+      else if (souci === "attente") m.append(el("h2", { text: "La partie est bien là, mais tu n'y es pas inscrit" }),
+        el("p", { text: "Le tableau n'a pas reçu ton arrivée. Touche Réessayer : ton pseudo sera renvoyé." }));
+      else m.append(el("h2", { text: "Le tableau ne répond pas" }),
+        el("p", { text: "Vérifie que le professeur a bien ouvert l'arène, et que tu as scanné le QR code de cette partie." }));
+      if (souci) m.append(el("button", { class: "bouton", type: "button", style: "margin-top:18px", text: "Réessayer", onclick: () => location.reload() }));
+      tel.append(m);
+      return;
+    }
     if (k === "exclu") { tel.append(el("div", { class: "grand-message" }, [el("h2", { text: "Le professeur t'a retiré de la partie." })])); return; }
     tel.appendChild(haut);
     if (k.startsWith("attente")) {
@@ -1364,7 +1440,10 @@ function telephone(code, hote) {
     tel.appendChild(zone);
     requestAnimationFrame(() => { const r = zj.getBoundingClientRect(); placerJoy(r.left + r.width / 2, r.top + r.height * .62); });
   }
-  if (id) demarrer(); else rejoindre();
+  // à chaque ouverture, on renvoie son pseudo : si le tableau avait raté l'arrivée, il la reçoit enfin
+  if (id) C.ecrire("joueurs/" + id, { p: monNom || "Anonyme", perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
+    .then(demarrer, (e) => { souci = "base"; soucitxt = (e && e.message) || ""; afficher(); });
+  else rejoindre();
 }
 
 // =====================================================================
