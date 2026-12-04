@@ -696,7 +696,9 @@ function salle() {
     el("div", {}, [
       el("span", { class: "badge", text: T.manche ? "Manche " + (T.manche + 1) : "Salle d'attente" }),
       el("h1", { text: T.ch.titre }),
-      el("p", { class: "intro", text: "Scannez le QR code : toute la classe se connecte. Seuls les combattants tirés au sort entrent en lice ; les autres suivent depuis les gradins et répondent aux questions pour tous." }),
+      el("p", { class: "intro", text: T.hote === "local"
+        ? "Essai sur cet ordinateur : ouvrez le lien de gauche dans d'autres onglets pour simuler des élèves. Les combattants tirés au sort entrent en lice, les autres restent sur les gradins."
+        : "Scannez le QR code : toute la classe se connecte. Seuls les combattants tirés au sort entrent en lice ; les autres suivent depuis les gradins et répondent aux questions pour tous." }),
       tirage,
       el("div", { class: "equipes" }, colonnes),
       banc,
