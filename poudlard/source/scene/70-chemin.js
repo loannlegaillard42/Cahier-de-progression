@@ -167,8 +167,12 @@
     for (let i = 0; i < n; i++) { const x = -52 + rnd() * 40, z = -2 + rnd() * 48; p[i * 3] = x; p[i * 3 + 1] = hauteur(x, z) + 0.8 + rnd() * 3; p[i * 3 + 2] = z; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.userData.base = p.slice();
     lucioles = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xFFF2A8, size: 0.6, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(lucioles);
-    const courbe = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.6, 1.4, 0), new THREE.Vector3(0.2, 3, 0.3), new THREE.Vector3(1.2, 4, 0.2)]);
-    tentacule = new THREE.Mesh(new THREE.TubeGeometry(courbe, 32, 0.25, 12, false), std({ color: 0x7A2F48, roughness: 0.38, metalness: 0.05 })); tentacule.position.set(29, -4, 12); tentacule.castShadow = true; scene.add(tentacule);
+    // le bout d'un tentacule du calmar qui ondule parfois à la surface, enroulé en crosse
+    const pts = []; for (let k = 0; k <= 24; k++) { const f = k / 24, a = f < 0.55 ? 0 : (f - 0.55) / 0.45 * Math.PI * 1.6; pts.push(new THREE.Vector3(f < 0.55 ? Math.sin(f * 3) * 0.3 : 0.55 + Math.sin(a) * 0.7, f < 0.55 ? -1 + f * 5.4 : 1.97 + Math.cos(a) * 0.7 - 0.7, 0)); }
+    const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 1, 10, false), tp = tg.attributes.position, nb = 11;
+    for (let i = 0; i < tp.count; i++) { const f = Math.floor(i / nb) / 48, c = new THREE.Vector3(); new THREE.CatmullRomCurve3(pts).getPointAt(f, c); const v = new THREE.Vector3(tp.getX(i), tp.getY(i), tp.getZ(i)).sub(c).multiplyScalar(0.24 * (1 - f * 0.75)); tp.setXYZ(i, c.x + v.x, c.y + v.y, c.z + v.z); }
+    tg.computeVertexNormals();
+    tentacule = new THREE.Mesh(tg, std({ color: 0x4F6E73, roughness: 0.42 })); tentacule.position.set(29, -4, 12); tentacule.castShadow = true; scene.add(tentacule);
     // fumée de la cheminée de Hagrid
     S.fumeeCabane = []; if (S.cheminee && Q !== "basse") for (let k = 0; k < 8; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dessin("nuage"), color: new THREE.Color(1.2, 1.18, 1.15), transparent: true, opacity: 0, depthWrite: false })); sp.material.userData.lin = true; scene.add(sp); S.fumeeCabane.push(sp); }
   }

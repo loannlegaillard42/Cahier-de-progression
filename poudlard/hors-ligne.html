@@ -3090,8 +3090,12 @@ const Scene3D = (() => {
     for (let i = 0; i < n; i++) { const x = -52 + rnd() * 40, z = -2 + rnd() * 48; p[i * 3] = x; p[i * 3 + 1] = hauteur(x, z) + 0.8 + rnd() * 3; p[i * 3 + 2] = z; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.userData.base = p.slice();
     lucioles = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xFFF2A8, size: 0.6, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(lucioles);
-    const courbe = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.6, 1.4, 0), new THREE.Vector3(0.2, 3, 0.3), new THREE.Vector3(1.2, 4, 0.2)]);
-    tentacule = new THREE.Mesh(new THREE.TubeGeometry(courbe, 32, 0.25, 12, false), std({ color: 0x7A2F48, roughness: 0.38, metalness: 0.05 })); tentacule.position.set(29, -4, 12); tentacule.castShadow = true; scene.add(tentacule);
+    // le bout d'un tentacule du calmar qui ondule parfois à la surface, enroulé en crosse
+    const pts = []; for (let k = 0; k <= 24; k++) { const f = k / 24, a = f < 0.55 ? 0 : (f - 0.55) / 0.45 * Math.PI * 1.6; pts.push(new THREE.Vector3(f < 0.55 ? Math.sin(f * 3) * 0.3 : 0.55 + Math.sin(a) * 0.7, f < 0.55 ? -1 + f * 5.4 : 1.97 + Math.cos(a) * 0.7 - 0.7, 0)); }
+    const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 1, 10, false), tp = tg.attributes.position, nb = 11;
+    for (let i = 0; i < tp.count; i++) { const f = Math.floor(i / nb) / 48, c = new THREE.Vector3(); new THREE.CatmullRomCurve3(pts).getPointAt(f, c); const v = new THREE.Vector3(tp.getX(i), tp.getY(i), tp.getZ(i)).sub(c).multiplyScalar(0.24 * (1 - f * 0.75)); tp.setXYZ(i, c.x + v.x, c.y + v.y, c.z + v.z); }
+    tg.computeVertexNormals();
+    tentacule = new THREE.Mesh(tg, std({ color: 0x4F6E73, roughness: 0.42 })); tentacule.position.set(29, -4, 12); tentacule.castShadow = true; scene.add(tentacule);
     // fumée de la cheminée de Hagrid
     S.fumeeCabane = []; if (S.cheminee && Q !== "basse") for (let k = 0; k < 8; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dessin("nuage"), color: new THREE.Color(1.2, 1.18, 1.15), transparent: true, opacity: 0, depthWrite: false })); sp.material.userData.lin = true; scene.add(sp); S.fumeeCabane.push(sp); }
   }
@@ -3329,21 +3333,31 @@ const Scene3D = (() => {
     const gb = new THREE.BufferGeometry(); gb.setAttribute("position", new THREE.BufferAttribute(pb, 3));
     bulles = new THREE.Points(gb, new THREE.PointsMaterial({ color: 0xDFFFF0, size: 0.14, transparent: true, opacity: 0.8, depthWrite: false })); scene.add(bulles);
     majPoissons(0);
-    // le calmar géant
-    calmarG = new THREE.Group(); const peau = new THREE.MeshStandardMaterial({ color: 0x7A2F48, roughness: 0.38, metalness: 0.05, envMapIntensity: 1.1 });
-    const manteau = new THREE.Mesh(new THREE.SphereGeometry(1.6, 30, 22), peau); manteau.scale.set(1, 2.2, 0.95); manteau.position.y = 3.6; calmarG.add(manteau);
-    const nag = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.6, 4), peau); nag.scale.set(1.6, 1, 0.25); nag.position.y = 7.3; calmarG.add(nag);
+    // le calmar géant : couché à la surface, à moitié immergé, grands yeux ronds
+    calmarG = new THREE.Group();
+    const peauTex = toile(256, 256, (g) => { g.fillStyle = "#4F6E73"; g.fillRect(0, 0, 256, 256); const r = MONDE_RND(77); for (let k = 0; k < 260; k++) { const x = r() * 256, y = r() * 256, ra = 2 + r() * 7; g.fillStyle = r() < 0.6 ? "rgba(36,58,66,.55)" : "rgba(150,180,170,.35)"; g.beginPath(); g.arc(x, y, ra, 0, 6.29); g.fill(); } }, { repete: true });
+    const peau = std({ map: peauTex, color: 0xFFFFFF, roughness: 0.42, metalness: 0.02, envMapIntensity: 1.1 }), ventre = std({ color: 0xC9D6CC, roughness: 0.5 });
+    const corps = new THREE.SphereGeometry(1, 36, 24); corps.scale(1.45, 1.0, 3.3); const manteau = new THREE.Mesh(corps, peau); manteau.position.set(0, 0.05, -3.3); calmarG.add(manteau);
+    const fin = new THREE.SphereGeometry(1, 24, 12); fin.scale(2.6, 0.12, 1.25); const nag = new THREE.Mesh(fin, peau); nag.position.set(0, 0.35, -5.6); calmarG.add(nag);
+    const tete = new THREE.SphereGeometry(1, 32, 22); tete.scale(1.35, 1.0, 1.15); const mt = new THREE.Mesh(tete, peau); mt.position.set(0, 0.1, 0.2); calmarG.add(mt);
+    const dessous = new THREE.SphereGeometry(1, 24, 16); dessous.scale(1.3, 0.55, 1.0); const md = new THREE.Mesh(dessous, ventre); md.position.set(0, -0.35, 0.75); calmarG.add(md);
+    const blanc = std({ color: 0xF6F1E4, roughness: 0.2 }), iris = std({ color: 0xE6A93A, emissive: 0x6A4208, emissiveIntensity: 0.5, roughness: 0.15 }), noirE = std({ color: 0x0E0E12, roughness: 0.1 }), eclatE = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
     for (const s of [-1, 1]) {
-      const oeil = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), new THREE.MeshStandardMaterial({ color: 0xF4E7B0, emissive: 0x6A5A20, emissiveIntensity: 0.4 })); oeil.position.set(s * 0.95, 2.1, 1.0); calmarG.add(oeil);
-      const pup = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), new THREE.MeshBasicMaterial({ color: 0x111111 })); pup.position.set(s * 1.08, 2.12, 1.36); calmarG.add(pup);
+      const g = new THREE.Group(); g.position.set(s * 0.95, 0.6, 0.8); g.rotation.y = s * 0.42;
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 18), blanc); g.add(o);
+      const i = new THREE.Mesh(new THREE.SphereGeometry(0.36, 22, 16), iris); i.position.z = 0.24; g.add(i);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), noirE); p.position.z = 0.39; g.add(p);
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), eclatE); e.position.set(0.1, 0.12, 0.57); g.add(e);
+      const paup = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.07, 8, 24, Math.PI), peau); paup.rotation.z = 0.12; paup.position.z = 0.04; g.add(paup);
+      calmarG.add(g);
     }
-    const ventouse = new THREE.MeshStandardMaterial({ color: 0xC08A9A, roughness: 0.5 });
+    const mb = std({ map: peauTex, color: 0xD8E2DE, roughness: 0.65, envMapIntensity: 0.6, side: THREE.DoubleSide });
     for (let j = 0; j < 10; j++) {
-      const longs = j >= 8; const segs = longs ? 16 : 11; const arm = [];
-      for (let k = 0; k < segs; k++) { const r = (longs ? 0.3 : 0.4) * (1 - k / (segs + 2)); const sp = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), k % 3 === 2 ? ventouse : peau); calmarG.add(sp); arm.push(sp); }
-      bras.push({ arm, ang: longs ? (j === 8 ? 0.9 : -0.9) + Math.PI / 2 : (j / 8) * Math.PI * 2, longs, j });
+      const longs = j >= 8, n = longs ? 34 : 22;
+      const geo = new THREE.CylinderGeometry(1, 1, 1, 8, n - 1, true); const m = new THREE.Mesh(geo, mb); m.frustumCulled = false; calmarG.add(m);
+      bras.push({ m, n, longs, j, ang: longs ? (j === 8 ? -0.55 : 0.55) : -1.05 + (j / 7) * 2.1 });
     }
-    calmarG.position.set(16, -12, 11); calmarG.visible = false; scene.add(calmarG);
+    calmarG.scale.setScalar(1.25); calmarG.position.set(16, -12, 11); calmarG.visible = false; calmarG.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(calmarG); S.calmar = calmarG;
     S.rides = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 40), new THREE.MeshBasicMaterial({ color: 0xDCEBFF, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.position.set(16, EAU + 0.03, 11); scene.add(r); return r; });
   }
   function majAlgues(t) {
@@ -3352,13 +3366,32 @@ const Scene3D = (() => {
     algues.instanceMatrix.needsUpdate = true;
   }
   function majPoissons(t) { poissons.forEach((g) => { const d = g.userData; const a = t * d.v + d.p; g.position.set(23 + Math.cos(a) * d.r, d.h + Math.sin(t * 1.4 + d.p) * 0.3, 2 + Math.sin(a) * d.r); g.rotation.y = -a; }); }
+  /* Bras en tubes effilés : chaque frame recalcule leurs sommets (ondulation, salut du long tentacule) */
   function majCalmar(t, hauteurSortie, salut) {
-    calmarG.position.y = hauteurSortie; calmarG.rotation.y = -0.98 + Math.sin(t * 0.4) * 0.12;
+    calmarG.position.y = hauteurSortie; calmarG.rotation.set(0.16, -0.98 + Math.sin(t * 0.4) * 0.1, Math.sin(t * 0.7) * 0.03);
+    const P = [], T = new THREE.Vector3(), N = new THREE.Vector3(), B = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     bras.forEach((b) => {
-      const dir = new THREE.Vector3(Math.sin(b.ang), 0, Math.cos(b.ang)); let phi = b.longs ? 0.9 + (b.j === 8 ? salut * 0.6 : 0) : -0.25; const p = new THREE.Vector3(dir.x * 0.9, 0.9, dir.z * 0.9);
-      b.arm.forEach((sp, k) => { phi += (b.longs ? 0.16 : 0.2) * Math.sin(t * 2.2 + b.j * 1.3 - k * 0.55) + (b.longs ? -0.05 : 0.03); const pas = b.longs ? 0.42 : 0.4; p.x += dir.x * Math.cos(phi) * pas; p.z += dir.z * Math.cos(phi) * pas; p.y += Math.sin(phi) * pas; sp.position.copy(p); });
+      const pos = b.m.geometry.attributes.position, lg = b.longs ? 5.6 : 3.4; P.length = 0;
+      let x = Math.sin(b.ang) * 0.9, z = 1.1, y = 0.05, cap = b.ang, monte = 0;
+      for (let k = 0; k < b.n; k++) {
+        P.push(new THREE.Vector3(x, y, z)); const f = k / (b.n - 1), pas = lg / (b.n - 1);
+        cap += 0.05 * Math.sin(t * 1.8 + b.j * 1.7 - k * 0.35) + (b.longs ? 0 : Math.sign(b.ang || 0.01) * 0.012);
+        if (b.longs && f > 0.7) cap += 0.2;                                     // l'extrémité s'enroule en crosse
+        x += Math.sin(cap) * pas; z += Math.cos(cap) * pas * 0.9;
+        // les deux longs tentacules sortent de l'eau en arche ; l'un fait coucou
+        y = b.longs ? 0.05 + Math.sin(Math.min(1, f * 1.25) * Math.PI) * (b.j === 8 ? 2.0 + salut * 0.8 * f : 1.2) + (f > 0.8 ? Math.sin(t * 3 + b.j) * 0.15 : 0)
+          : 0.15 + Math.sin(t * 1.5 + k * 0.4 + b.j) * 0.07 + (f > 0.7 ? (f - 0.7) * 1.2 : 0);
+      }
+      const R = (f) => (b.longs ? (f > 0.75 ? 0.17 + Math.sin((f - 0.75) / 0.25 * Math.PI) * 0.1 : 0.2 - f * 0.08) : 0.3 * (1 - f) + 0.03);
+      for (let k = 0; k < b.n; k++) {
+        const a = P[Math.max(0, k - 1)], c = P[Math.min(b.n - 1, k + 1)]; T.subVectors(c, a).normalize(); N.crossVectors(T, up); if (N.lengthSq() < 1e-4) N.set(1, 0, 0); N.normalize(); B.crossVectors(N, T);
+        const r = R(k / (b.n - 1)), row = b.n - 1 - k;
+        for (let i = 0; i <= 8; i++) { const th = (i / 8) * Math.PI * 2, idx = row * 9 + i; pos.setXYZ(idx, P[k].x + (N.x * Math.cos(th) + B.x * Math.sin(th)) * r, P[k].y + (N.y * Math.cos(th) + B.y * Math.sin(th)) * r, P[k].z + (N.z * Math.cos(th) + B.z * Math.sin(th)) * r); }
+      }
+      pos.needsUpdate = true; b.m.geometry.computeVertexNormals();
     });
   }
+
 
   /* ---------- Scénographies : caméra sur rails, sous-titres, sons ---------- */
   let cine = null;
@@ -3440,10 +3473,10 @@ const Scene3D = (() => {
       duree: 15,
       textes: [[0.5, 4.6, "Les eaux du lac noir se mettent à bouillonner…"], [5.4, 10.6, "Le calmar géant ! Il fixe l'équipe de ses yeux immenses…"], [11, 15, "…puis il replonge lentement. Que cache-t-il au fond du lac ?"]],
       sons: [[2.6, "vague"], [11.6, "vague"]],
-      cles: [{ t: 0, p: [-3, 11, 31], c: [8, 1, 17] }, { t: 3.5, p: [1, 4.8, 26], c: [15, 2.5, 12] }, { t: 7.5, p: [7, 3.2, 19.5], c: [16, 4, 11] }, { t: 11, p: [5, 3.6, 21.5], c: [16, 3, 11] }, { t: 15, p: [-1, 7, 28], c: [12, 0.5, 13] }],
+      cles: [{ t: 0, p: [-3, 11, 31], c: [8, 1, 17] }, { t: 3.5, p: [4, 5.2, 23], c: [15.5, 0.6, 11.5] }, { t: 7.5, p: [8, 4.2, 19], c: [16.5, 1.1, 10.5] }, { t: 11, p: [6.5, 4.6, 20.5], c: [16, 0.8, 11] }, { t: 15, p: [-1, 7, 28], c: [12, 0, 13] }],
       debut() { calmarG.visible = true; },
       maj(t, ctx) {
-        const y = melange(-12, -0.9, lisse(2.2, 5.5, t)) + melange(0, -11, lisse(11, 14.5, t)) + Math.sin(t * 1.3) * 0.15;
+        const y = melange(-6, 0.05, lisse(2.2, 5.5, t)) + melange(0, -6, lisse(11, 14.5, t)) + Math.sin(t * 1.3) * 0.08;
         majCalmar(t, y, lisse(6.5, 7.5, t) * (1 - lisse(9.5, 10.5, t)) * Math.sin(t * 6));
         S.rides.forEach((r, i) => { const k = (t - 2.2 - i * 0.7) / 2.1 - Math.floor((t - 2.2 - i * 0.7) / 2.1); const on = t > 2.2 + i * 0.7 && t < 13.5; r.material.opacity = on ? 0.6 * (1 - k) : 0; r.scale.setScalar(2 + k * 7); });
         if (t > 3.2 && !ctx.g1) { ctx.g1 = true; eclat(new THREE.Vector3(16, 1, 11), 0xCFE8FF, 220, { taille: 0.3, force: 1.2 }); }

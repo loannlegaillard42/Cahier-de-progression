@@ -78,10 +78,10 @@
       duree: 15,
       textes: [[0.5, 4.6, "Les eaux du lac noir se mettent à bouillonner…"], [5.4, 10.6, "Le calmar géant ! Il fixe l'équipe de ses yeux immenses…"], [11, 15, "…puis il replonge lentement. Que cache-t-il au fond du lac ?"]],
       sons: [[2.6, "vague"], [11.6, "vague"]],
-      cles: [{ t: 0, p: [-3, 11, 31], c: [8, 1, 17] }, { t: 3.5, p: [1, 4.8, 26], c: [15, 2.5, 12] }, { t: 7.5, p: [7, 3.2, 19.5], c: [16, 4, 11] }, { t: 11, p: [5, 3.6, 21.5], c: [16, 3, 11] }, { t: 15, p: [-1, 7, 28], c: [12, 0.5, 13] }],
+      cles: [{ t: 0, p: [-3, 11, 31], c: [8, 1, 17] }, { t: 3.5, p: [4, 5.2, 23], c: [15.5, 0.6, 11.5] }, { t: 7.5, p: [8, 4.2, 19], c: [16.5, 1.1, 10.5] }, { t: 11, p: [6.5, 4.6, 20.5], c: [16, 0.8, 11] }, { t: 15, p: [-1, 7, 28], c: [12, 0, 13] }],
       debut() { calmarG.visible = true; },
       maj(t, ctx) {
-        const y = melange(-12, -0.9, lisse(2.2, 5.5, t)) + melange(0, -11, lisse(11, 14.5, t)) + Math.sin(t * 1.3) * 0.15;
+        const y = melange(-6, 0.05, lisse(2.2, 5.5, t)) + melange(0, -6, lisse(11, 14.5, t)) + Math.sin(t * 1.3) * 0.08;
         majCalmar(t, y, lisse(6.5, 7.5, t) * (1 - lisse(9.5, 10.5, t)) * Math.sin(t * 6));
         S.rides.forEach((r, i) => { const k = (t - 2.2 - i * 0.7) / 2.1 - Math.floor((t - 2.2 - i * 0.7) / 2.1); const on = t > 2.2 + i * 0.7 && t < 13.5; r.material.opacity = on ? 0.6 * (1 - k) : 0; r.scale.setScalar(2 + k * 7); });
         if (t > 3.2 && !ctx.g1) { ctx.g1 = true; eclat(new THREE.Vector3(16, 1, 11), 0xCFE8FF, 220, { taille: 0.3, force: 1.2 }); }
