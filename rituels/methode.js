@@ -17,7 +17,9 @@
               legende: { sujet, parties: [{ titre, items }] } }]
    taches   tâche finale de croquis : { id, chapitre, croquis (id du croquis de cours.js, avec ses parties), titre, sous, texte, elements,
               ordreParties, realiser: { ordre, explOrdre, qcm }, nomenclature, verifier }
-   Un atelier n'apparaît que pour la classe de son chapitre, et seulement si ce chapitre est ouvert aux élèves. */
+   Un atelier n'apparaît que pour la classe de son chapitre, et seulement si ce chapitre est ouvert aux élèves.
+   partie (facultatif) : la partie du plan du chapitre où l'atelier se place (1 = la première) ; tant que le chapitre
+   n'est ouvert que jusqu'à une partie précédente (activation.json, « parties »), l'atelier reste caché. */
 const METHODE = (function () {
   var FIGURES = [
     { txt: "Une grande ville", type: "ponctuel", fig: "cercle", expl: "Un cercle, dont la taille augmente avec l'importance de la ville." },
@@ -711,7 +713,7 @@ const METHODE = (function () {
         ]
       },
       {
-        id: "deuxieme-republique", chapitre: "1re-h2-c3",
+        id: "deuxieme-republique", chapitre: "1re-h2-c3", partie: 7,
         sujet: "La Deuxième République (1848-1852) : la difficile entrée dans l'âge démocratique",
         analyse: [
           { q: "Que désigne « l'âge démocratique » ?", r: "L'époque où le pouvoir repose sur le vote de tous les citoyens", faux: ["L'époque des rois absolus", "Le règne de Napoléon Iᵉʳ", "La période de la Terreur"], expl: "En 1848, le suffrage devient universel… mais seulement masculin." },
@@ -899,7 +901,7 @@ const METHODE = (function () {
         }
       },
       {
-        id: "lamartine", chapitre: "1re-h2-c3",
+        id: "lamartine", chapitre: "1re-h2-c3", partie: 2,
         consigne: "En analysant le document, montrez quelle République Lamartine défend face aux manifestants.",
         doc: {
           titre: "Lamartine refuse le drapeau rouge (25 février 1848)",
@@ -932,7 +934,7 @@ const METHODE = (function () {
         }
       },
       {
-        id: "appel-2-decembre", chapitre: "1re-h2-c3",
+        id: "appel-2-decembre", chapitre: "1re-h2-c3", partie: 7,
         consigne: "En analysant le document, montrez comment Louis-Napoléon Bonaparte justifie son coup d'État.",
         doc: {
           titre: "L'appel au peuple du 2 décembre 1851",

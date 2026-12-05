@@ -138,6 +138,8 @@
   .alerte { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--warnSoft); border-left: 4px solid var(--warn); font-size: 14px; }
   .alerte strong { color: var(--warn); }
   .alerte.ok { background: var(--okSoft); border-left-color: var(--ok); }
+  .lp-reglage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 2px; font-size: 13px; color: var(--sub); }
+  .lp-parties { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
   .bandeau-prof { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--warnSoft); color: var(--warn); font-size: 13.5px; font-weight: 600; }
 
   /* ---------- Espace professeur ---------- */
@@ -208,6 +210,14 @@
     background: var(--accentSoft); color: var(--accent); font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px;
     display: flex; align-items: center; justify-content: center;
   }
+  /* un plan à sous-parties (Introduction, I. A, I. B…) : le numéro est écrit, les grandes parties font des intertitres */
+  .plan.libelles li { padding-left: 0; display: flex; gap: 10px; align-items: baseline; }
+  .plan.libelles li::before { content: none; }
+  .plan.libelles .plan-num { flex: none; min-width: 52px; padding: 3px 7px; border-radius: 7px; background: var(--accentSoft); color: var(--accent);
+    font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12.5px; text-align: center; }
+  .plan.libelles li.plan-grand { display: block; padding: 12px 0 2px; font-weight: 700; color: var(--accent); }
+  .plan.libelles li.plan-grand:first-child { padding-top: 2px; }
+  .plan-suite { margin: 8px 0 0; font-size: 13px; color: var(--faint); }
   .points { margin: 0; padding: 0; list-style: none; }
   .points li { position: relative; padding: 7px 0 7px 22px; border-bottom: 1px solid var(--line); }
   .points li:last-child { border-bottom: none; }
@@ -1741,6 +1751,7 @@
   var CLE_VISIBLES = "reviser-visibles-v1"; // dernière liste connue des chapitres ouverts aux élèves
   var CLE_AV_CLASSES = "reviser-aventure-classes-v1"; // dernière liste connue des classes où le mode aventure est ouvert
   var CLE_PROF = "reviser-prof-v1";         // jeton GitHub du professeur, sur son appareil seulement
+  var CLE_PARTIES = "reviser-parties-v1";   // dernière liste connue des chapitres ouverts seulement jusqu'à une partie du plan
   var JOUR = 86400000;
   var INTERVALLES = [0, 1, 2, 4, 8, 16]; // jours avant de revoir une carte, selon sa boîte (0 à 5)
   var MAITRISE = 3;                      // une carte est « maîtrisée » à partir de la boîte 3
@@ -1757,7 +1768,74 @@
   };
 
   var DONNEES_OK = typeof COURS !== "undefined";
-  var CHAPITRES = DONNEES_OK ? COURS : [];
+  // Un chapitre dont les parties portent leur « essentiel » et leur « Je suis capable » : ceux du chapitre sont ceux des parties, bout à bout
+  if (DONNEES_OK) COURS.forEach(function (c) {
+    var ps = Array.isArray(c.parties) ? c.parties : [];
+    if (!ps.length || !ps.every(function (p) { return Array.isArray(p.essentiel); })) return;
+    c.essentiel = [].concat.apply([], ps.map(function (p) { return p.essentiel; }));
+    if (ps.some(function (p) { return Array.isArray(p.capable); })) c.capable = [].concat.apply([], ps.map(function (p) { return p.capable || []; }));
+  });
+
+  // ---------- Un chapitre ouvert au fil du cours : les élèves n'en voient que les premières parties ----------
+  // activation.json : « parties » : { "1re-h2-c3": 3 } = l'introduction, I. A et I. B. Tout ce qui est rangé plus loin dans le plan
+  // (mots, dates, acteurs, lieux, textes, questions, points de passage) disparaît de la fiche, des outils et du chemin.
+  var partiesOuvertes = lire(CLE_PARTIES, {}) || {};
+  function seRegleParPartie(c) {
+    return Array.isArray(c.parties) && c.parties.length > 1 && c.parties.every(function (p) { return Array.isArray(p.essentiel); });
+  }
+  function nbPartiesOuvertes(c) {
+    var nb = partiesOuvertes && partiesOuvertes[c.id];
+    return seRegleParPartie(c) && nb >= 1 && nb < c.parties.length ? Math.floor(nb) : null;
+  }
+  var CLES_RANGEMENT = { notions: "mot", reperes: "date", personnages: "nom", lieux: "nom", trous: "titre", graphiques: "id", croquis: "id", documents: "id", periodes: "nom" };
+  function chapitreJusqua(c, nb) {
+    var v = {};
+    Object.keys(c).forEach(function (k) { v[k] = c[k]; });
+    var specs = c.parties.slice(0, nb);
+    Object.keys(CLES_RANGEMENT).forEach(function (champ) {
+      var range = {}, ouvert = {};
+      c.parties.forEach(function (s, k) { (Array.isArray(s[champ]) ? s[champ] : []).forEach(function (x) { range[x] = true; if (k < nb) ouvert[x] = true; }); });
+      v[champ] = (Array.isArray(c[champ]) ? c[champ] : []).filter(function (x) { var id = String(x[CLES_RANGEMENT[champ]]); return ouvert[id] || !range[id]; });
+    });
+    ["questions", "tris", "suites"].forEach(function (champ) {
+      v[champ] = (Array.isArray(c[champ]) ? c[champ] : []).filter(function (x) { return !x.p || x.p <= nb; });
+    });
+    v.intrus = specs.some(function (s) { return s.intrus; }) ? c.intrus : [];
+    var ppos = {};
+    specs.forEach(function (s) { (s.ppo || []).forEach(function (id) { ppos[id] = true; }); });
+    v.ppo = (Array.isArray(c.ppo) ? c.ppo : []).filter(function (p) { return ppos[p.id]; });
+    v.plan = (Array.isArray(c.plan) ? c.plan : []).slice(0, nb);
+    v.parties = specs;
+    v.essentiel = [].concat.apply([], specs.map(function (s) { return s.essentiel || []; }));
+    v.capable = [].concat.apply([], specs.map(function (s) { return s.capable || []; }));
+    var bilan = specs.filter(function (s) { return s.cle; }).pop();
+    v.cle = bilan ? bilan.cle : null;
+    v.rituel = null;      // les questions des rituels portent sur tout le thème
+    v.limite = nb;
+    v.complet = c;
+    return v;
+  }
+  var CHAPITRES = [];
+  function appliquerParties() {
+    CHAPITRES = (DONNEES_OK ? COURS : []).map(function (c) { var nb = nbPartiesOuvertes(c); return nb ? chapitreJusqua(c, nb) : c; });
+  }
+  appliquerParties();
+  // « Introduction », « I. A »… ou, à défaut, I., II., III.
+  function numPartie(c, k) { var s = Array.isArray(c.parties) ? c.parties[k] : null; return s && s.num ? s.num : romain(k + 1); }
+  function libellePartie(c, k, titre) {
+    var n = numPartie(c, k);
+    return n + (/^[IVXLC]+$/.test(n) ? ". " : " · ") + (titre === undefined ? titreCourt((c.plan || [])[k] || "") : titre);
+  }
+  // « l'introduction et le I », « le I et le II »… : ce que couvrent les parties ouvertes d'un chapitre
+  function partiesVues(c) {
+    var vus = [];
+    (c.parties || []).forEach(function (s, k) {
+      var n = numPartie(c, k).split(/[ .]/)[0];
+      var mot = /^introduction$/i.test(n) ? "l'introduction" : /^conclusion$/i.test(n) ? "la conclusion" : "le " + n;
+      if (vus.indexOf(mot) < 0) vus.push(mot);
+    });
+    return vus.length > 1 ? vus.slice(0, -1).join(", ") + " et " + vus[vus.length - 1] : vus[0] || "";
+  }
   var PLAN = typeof CLASSES !== "undefined" ? CLASSES : [];
   var BANQUE_Q = typeof BANQUE !== "undefined" ? BANQUE : [];
 
@@ -2411,6 +2489,7 @@
     if (prog.niveau !== ch.n) { prog.niveau = ch.n; sauver(); }
     app.appendChild(lienRetour("#/", "Tous les chapitres"));
     if (!estVisible(ch)) app.appendChild(el("p", { class: "bandeau-prof", text: "Aperçu professeur : ce chapitre est masqué aux élèves." }));
+    else if (ch.limite && estProf()) app.appendChild(el("p", { class: "bandeau-prof", text: "Les élèves ne voient que " + partiesVues(ch) + " de ce chapitre : vous le réglez dans l'Espace professeur." }));
     app.appendChild(el("div", { class: "chap-entete" }, [
       el("div", { class: "meta" }, [
         el("span", { class: "tag" + (ch.d === "geo" ? " geo" : ""), text: DISC[ch.d] }),
@@ -2532,14 +2611,21 @@
 
     if (ch.question) cible.appendChild(el("div", { class: "question" }, [el("small", { text: "Question du chapitre" }), ch.question]));
     if (ch.cle) {
-      cible.appendChild(el("div", { class: "etiq", text: "À retenir" }));
+      cible.appendChild(el("div", { class: "etiq", text: ch.limite ? "À retenir : le bilan de ce que vous avez vu" : "À retenir" }));
       cible.appendChild(el("div", { class: "cle", text: ch.cle }));
     }
     if (liste(ch, "plan").length) {
-      cible.appendChild(el("div", { class: "etiq", text: "Le plan" }));
-      var ol = el("ol", { class: "plan" });
-      liste(ch, "plan").forEach(function (p) { ol.appendChild(el("li", { text: p })); });
+      cible.appendChild(el("div", { class: "etiq", text: ch.limite ? "Le plan, jusqu'où vous êtes allés en classe" : "Le plan" }));
+      var avecNum = liste(ch, "parties").some(function (s) { return s.num; });
+      var ol = el("ol", { class: "plan" + (avecNum ? " libelles" : "") });
+      liste(ch, "plan").forEach(function (p, k) {
+        if (!avecNum) { ol.appendChild(el("li", { text: p })); return; }
+        var s = ch.parties[k] || {};
+        if (s.grand) ol.appendChild(el("li", { class: "plan-grand", text: s.grand }));
+        ol.appendChild(el("li", null, [el("span", { class: "plan-num", text: numPartie(ch, k) }), el("span", { text: p })]));
+      });
       cible.appendChild(ol);
+      if (ch.limite) cible.appendChild(el("p", { class: "plan-suite", text: "La suite du chapitre s'ouvrira ici quand vous l'aurez étudiée en classe." }));
     }
     if (liste(ch, "ppo").length) {
       cible.appendChild(el("div", { class: "etiq", text: "Les points de passage" }));
@@ -6250,7 +6336,7 @@
     if (parties.length < 2 || plan.length < parties.length || blocs(ch)[0].id !== b.id) return [];
     var jusque = ch.parent ? ch.partie : parties.length - 1;
     if (!(jusque >= 1)) return [];
-    var titres = plan.slice(0, parties.length).map(function (t, k) { return romain(k + 1) + ". " + titreCourt(t); });
+    var titres = plan.slice(0, parties.length).map(function (t, k) { return libellePartie(racine, k, titreCourt(t)); });
     var sources = [["notions", "mot", function (n) { return "Notion\u00a0: " + n.mot; }], ["reperes", "date", function (r) { return r.date + "\u00a0: " + r.txt; }],
       ["personnages", "nom", function (x) { return "Personnage\u00a0: " + x.nom; }], ["lieux", "nom", function (x) { return "Lieu\u00a0: " + x.nom; }]];
     var compte = {}, items = [];
@@ -6427,15 +6513,16 @@
       if (g && (e.nb < 4 || g.nb < 4)) { g.ks.push(e.k); g.nb += e.nb; g.ppo = g.ppo.concat(e.ppo); }
       else groupes.push({ ks: [e.k], nb: e.nb, ppo: e.ppo.slice() });
     });
-    function numGroupe(g) { return g.ks.map(function (k) { return romain(k + 1); }).join("-"); }
+    function numGroupe(g) { return g.ks.map(function (k) { return numPartie(ch, k); }).join(g.ks.every(function (k) { return /^[IVXLC]+$/.test(numPartie(ch, k)); }) ? "-" : " + "); }
     function cleGroupe(g) { return ch.id + "|partie|" + (g.ks[0] + 1) + (g.ks.length > 1 ? "-" + (g.ks[g.ks.length - 1] + 1) : ""); }
     groupes.forEach(function (g, gi) {
       var ks = g.ks, num = numGroupe(g);
       var cle = cleGroupe(g);
       var titres = ks.map(function (k) { return plan[k] || ""; });
-      var court = num + ". " + titreCourt(titres[0]) + (ks.length > 1 ? "…" : "");
+      var sep = /^[IVXLC-]+$/.test(num) ? ". " : " · ";
+      var court = num + sep + titreCourt(titres[0]) + (ks.length > 1 ? "…" : "");
       noeuds.push({ type: "niveau", cle: cle, unite: u, rang: noeuds.length + 1, icone: "essentiel", partie: num, court: court,
-        nom: num + ". " + titres.join(" — "),
+        nom: num + sep + titres.join(" — "),
         poolDe: function () { var t = []; ks.forEach(function (k) { var e = etapes[k]; t = t.concat(poolTout(e.v, e.b)); }); return t; } });
       g.ppo.forEach(function (id) {
         var b = ppos[id];
@@ -6452,8 +6539,12 @@
           nom: "Le passage vers la partie " + numGroupe(suivant), apres: cleGroupe(suivant), poolDe: (poolPartie || dernier.poolDe) });
       }
     });
-    noeuds.push({ type: "coffre", cle: ch.id + "|cours", unite: u, nom: "Le coffre", icone: "coffre" });
-    noeuds.push({ type: "defi", cle: ch.id + "|defi", unite: null, icone: "bouclier", nom: "Bilan du chapitre", court: "Bilan du chapitre" });
+    // chapitre ouvert jusqu'à une partie : son coffre et son bilan sont ceux de ce morceau du cours ; quand la suite s'ouvre,
+    // le chemin s'allonge, avec un nouveau coffre et le bilan de tout ce qui est ouvert
+    var morceau = ch.limite ? "|" + ch.limite : "";
+    var nomBilan = ch.limite ? "Bilan : " + partiesVues(ch) : "Bilan du chapitre";
+    noeuds.push({ type: "coffre", cle: ch.id + "|cours" + morceau, unite: u, nom: "Le coffre", icone: "coffre" });
+    noeuds.push({ type: "defi", cle: ch.id + "|defi" + morceau, unite: null, icone: "bouclier", nom: nomBilan, court: nomBilan });
     noeuds.forEach(function (n, i) { n.i = i; });
     migrerParties(ch, noeuds);
     // le bilan porte sur tout le chapitre : le cours et ses points de passage
@@ -9327,6 +9418,8 @@
   function atelierVisible(x, n) {
     if (x.chapitre) {
       var ch = chapitre(x.chapitre);
+      // un atelier rangé dans une partie du plan (« partie » : 2 = la deuxième) attend que le chapitre soit ouvert jusque-là
+      if (ch && ch.limite && x.partie > ch.limite) return false;
       return !!ch && ch.n === n && (estVisible(ch) || estProf());
     }
     return pourNiveau(x, n);
@@ -11348,6 +11441,7 @@
   })();
   var brouillon = null;   // chapitres visibles en cours de réglage, pas encore publiés
   var brouillonAventure = null; // classes où le mode aventure est ouvert, en cours de réglage
+  var brouillonParties = null;  // chapitres ouverts jusqu'à une partie du plan, en cours de réglage : { id: nombre de parties }
   var classeProf = null;
   var messageProf = null; // { ok: true|false, texte }
 
@@ -11385,14 +11479,14 @@
       throw e;
     });
   }
-  function publierVisibles(t, ids, aventure) {
+  function publierVisibles(t, ids, aventure, parties) {
     var url = urlDepot() + "/contents/" + FICHIER_VISIBLES;
     var h = enTetesGitHub(t);
     return appelGitHub(url + "?ref=main", { headers: h, cache: "no-store" }).catch(function (e) {
       if (e.statut === 404) return null; // le fichier n'existe pas encore : on le crée
       throw e;
     }).then(function (actuel) {
-      var contenu = JSON.stringify({ visibles: ids, aventure: aventure, modifie: new Date().toISOString() }, null, 2) + "\n";
+      var contenu = JSON.stringify({ visibles: ids, aventure: aventure, parties: parties, modifie: new Date().toISOString() }, null, 2) + "\n";
       var corps = {
         message: "Espace professeur : chapitres visibles et mode aventure",
         content: btoa(unescape(encodeURIComponent(contenu))),
@@ -11407,6 +11501,7 @@
     document.title = "Espace professeur — Réviser";
     if (!brouillon) brouillon = CHAPITRES.filter(function (c) { return estPublie(c.id); }).map(function (c) { return c.id; });
     if (!brouillonAventure) brouillonAventure = (classesAventure || []).slice();
+    if (!brouillonParties) brouillonParties = JSON.parse(JSON.stringify(partiesOuvertes || {}));
     if (!classeProf) classeProf = prog.niveau && NIVEAUX.some(function (n) { return n.id === prog.niveau; }) ? prog.niveau : NIVEAUX[0].id;
 
     app.appendChild(lienRetour("#/", "Retour à la boîte à outils"));
@@ -11471,20 +11566,27 @@
     });
 
     var changements = CHAPITRES.filter(function (c) { return (brouillon.indexOf(c.id) >= 0) !== estPublie(c.id); }).length +
-      NIVEAUX.filter(function (n) { return (brouillonAventure.indexOf(n.id) >= 0) !== aventureOuvertePour(n.id); }).length;
+      NIVEAUX.filter(function (n) { return (brouillonAventure.indexOf(n.id) >= 0) !== aventureOuvertePour(n.id); }).length +
+      COURS.filter(function (c) { return seRegleParPartie(c) && limiteBrouillon(c) !== limitePubliee(c); }).length;
     var btnPublier = el("button", { class: "btn plein", type: "button", text: "Publier", disabled: !changements || !estProf() });
     btnPublier.addEventListener("click", function () {
       btnPublier.disabled = true;
       btnPublier.textContent = "Publication…";
       var ids = CHAPITRES.map(function (c) { return c.id; }).filter(function (id) { return brouillon.indexOf(id) >= 0; });
       var classes = NIVEAUX.map(function (n) { return n.id; }).filter(function (id) { return brouillonAventure.indexOf(id) >= 0; });
-      publierVisibles(jeton(), ids, classes).then(function () {
+      var parties = {};
+      COURS.forEach(function (c) { var nb = limiteBrouillon(c); if (seRegleParPartie(c) && nb) parties[c.id] = nb; });
+      publierVisibles(jeton(), ids, classes, parties).then(function () {
         visibles = ids.slice();
         classesAventure = classes.slice();
+        partiesOuvertes = parties;
         ecrire(CLE_VISIBLES, visibles);
         ecrire(CLE_AV_CLASSES, classesAventure);
+        ecrire(CLE_PARTIES, partiesOuvertes);
+        appliquerParties();
         brouillon = null;
         brouillonAventure = null;
+        brouillonParties = null;
         var h = new Date();
         messageProf = { ok: true, texte: "Publié à " + h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0") + ". Les élèves verront le changement d'ici une à deux minutes, en rechargeant la page." };
         rendre();
@@ -11499,7 +11601,7 @@
     app.appendChild(el("div", { class: "barre-publier" }, [
       el("span", { text: !estProf() ? "Connectez GitHub pour publier" : changements ? pluriel(changements, "changement") + " à publier" : "Tout est publié" }),
       el("div", { class: "btns" }, [
-        changements ? el("button", { class: "btn", type: "button", text: "Annuler", onclick: function () { brouillon = null; brouillonAventure = null; messageProf = null; rendre(); } }) : null,
+        changements ? el("button", { class: "btn", type: "button", text: "Annuler", onclick: function () { brouillon = null; brouillonAventure = null; brouillonParties = null; messageProf = null; rendre(); } }) : null,
         btnPublier
       ])
     ]));
@@ -11555,14 +11657,43 @@
       var meme = app.querySelector('.interrupteur[data-id="' + ch.id + '"]');
       if (meme) meme.focus();
     });
+    var complet = ch.complet || ch;
+    var reglage = seRegleParPartie(complet) ? choixPartiesProf(complet) : null;
+    if (reglage && limiteBrouillon(complet) !== limitePubliee(complet)) modifie = true;
     return el("div", { class: "ligne-prof" + (visible ? "" : " masquee") }, [
       el("div", { class: "lp-txt" }, [
         el("span", { class: "chap-num" + (modifie ? " modifie" : ""), text: ch.num + (modifie ? " · pas encore publié" : "") }),
         el("span", { class: "lp-titre", text: ch.titre }),
+        reglage,
         el("a", { class: "lien-discret", href: lienChapitre(ch), text: "Aperçu de la fiche" })
       ]),
       inter
     ]);
+  }
+  // un chapitre préparé partie par partie : jusqu'où les élèves le voient (null = en entier)
+  function limitePubliee(c) { var nb = partiesOuvertes && partiesOuvertes[c.id]; return nb >= 1 && nb < c.parties.length ? nb : null; }
+  function limiteBrouillon(c) { var nb = brouillonParties && brouillonParties[c.id]; return nb >= 1 && nb < c.parties.length ? nb : null; }
+  function choixPartiesProf(c) {
+    var sel = el("select", { class: "lp-parties", "aria-label": "Jusqu'où les élèves voient ce chapitre", "data-id": "parties-" + c.id });
+    c.plan.forEach(function (t, k) {
+      if (k === c.plan.length - 1) return;
+      var o = el("option", { value: String(k + 1), text: "Jusqu'à " + libellePartie(c, k) });
+      if (limiteBrouillon(c) === k + 1) o.selected = true;
+      sel.appendChild(o);
+    });
+    var tout = el("option", { value: "", text: "Tout le chapitre" });
+    if (!limiteBrouillon(c)) tout.selected = true;
+    sel.appendChild(tout);
+    sel.addEventListener("change", function () {
+      if (sel.value) brouillonParties[c.id] = +sel.value; else delete brouillonParties[c.id];
+      messageProf = null;
+      var y = window.scrollY;
+      rendre();
+      window.scrollTo(0, y);
+      var meme = app.querySelector('select[data-id="parties-' + c.id + '"]');
+      if (meme) meme.focus();
+    });
+    return el("label", { class: "lp-reglage" }, [el("span", { text: "Les élèves voient :" }), sel]);
   }
 
   function blocConnexion() {
@@ -11632,11 +11763,16 @@
     }).then(function (j) {
       if (!j || !Array.isArray(j.visibles)) return false;
       var classes = Array.isArray(j.aventure) ? j.aventure : [];
-      var change = JSON.stringify(j.visibles) !== JSON.stringify(visibles) || JSON.stringify(classes) !== JSON.stringify(classesAventure);
+      var parties = j.parties && typeof j.parties === "object" ? j.parties : {};
+      var change = JSON.stringify(j.visibles) !== JSON.stringify(visibles) || JSON.stringify(classes) !== JSON.stringify(classesAventure) ||
+        JSON.stringify(parties) !== JSON.stringify(partiesOuvertes);
       visibles = j.visibles;
       classesAventure = classes;
+      partiesOuvertes = parties;
       ecrire(CLE_VISIBLES, visibles);
       ecrire(CLE_AV_CLASSES, classesAventure);
+      ecrire(CLE_PARTIES, partiesOuvertes);
+      appliquerParties();
       return change;
     });
   }
