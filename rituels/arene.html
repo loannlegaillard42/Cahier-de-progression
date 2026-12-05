@@ -206,7 +206,31 @@ function el(tag, attrs, enfants) {
   (enfants || []).forEach((e) => { if (e != null && e !== false) n.appendChild(typeof e === "string" ? document.createTextNode(e) : e); });
   return n;
 }
-const ROMAINS = ["I", "II", "III", "IV", "V", "VI"];
+const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+// le numéro d'une partie du plan : « Introduction », « I. A »… quand la fiche le donne, sinon I, II, III
+const numPartie = (ch, k) => (Array.isArray(ch.parties) && ch.parties[k] && ch.parties[k].num) || ROMAINS[k] || String(k + 1);
+const libellePartie = (ch, k, t) => { const n = numPartie(ch, k); return n + (/^[IVXLC]+$/.test(n) ? ". " : " · ") + String(t).split(/ : |; | \(/)[0]; };
+// un chapitre ouvert au fil du cours (activation.json, « parties ») : l'arène ne pose rien qui soit rangé plus loin dans le plan
+function chapitreJusqua(c, nb) {
+  const cles = { notions: "mot", reperes: "date", personnages: "nom", lieux: "nom", trous: "titre" };
+  const v = Object.assign({}, c), specs = c.parties.slice(0, nb);
+  Object.keys(cles).forEach((champ) => {
+    const range = new Set(), ouvert = new Set();
+    c.parties.forEach((s, k) => (s[champ] || []).forEach((x) => { range.add(x); if (k < nb) ouvert.add(x); }));
+    v[champ] = (c[champ] || []).filter((x) => { const id = String(x[cles[champ]]); return ouvert.has(id) || !range.has(id); });
+  });
+  v.questions = (c.questions || []).filter((q) => !q.p || q.p <= nb);
+  v.intrus = specs.some((s) => s.intrus) ? c.intrus : [];
+  v.plan = (c.plan || []).slice(0, nb); v.parties = specs; v.limite = nb;
+  return v;
+}
+function appliquerParties(liste, parties) {
+  return liste.map((c) => {
+    const nb = parties && parties[c.id];
+    const prete = Array.isArray(c.parties) && c.parties.length > 1 && c.parties.every((p) => Array.isArray(p.essentiel));
+    return prete && nb >= 1 && nb < c.parties.length ? chapitreJusqua(c, Math.floor(nb)) : c;
+  });
+}
 const COLLEGE = ["6e", "5e", "4e", "3e"];
 const CLE_DIRECT = "reviser-direct-v1";
 const CLE_CHOIX = "reviser-arene-v1";
@@ -344,7 +368,7 @@ function banque(ch, pi) {
   };
   const P = { notions: garde(T.notions, "mot", "notions"), reperes: garde(T.reperes, "date", "reperes"), lieux: garde(T.lieux, "nom", "lieux"), perso: garde(T.perso, "nom", "personnages") };
   const qs = (ch.questions || []).filter((q) => q && q.q && q.r && Array.isArray(q.faux) && q.faux.length && (!part || q.p === pi + 1));
-  const persoClasse = COURS.filter((c) => c.n === ch.n && c !== ch).flatMap((c) => (c.personnages || []).map((x) => x.nom)).filter(Boolean);
+  const persoClasse = COURS.filter((c) => c.n === ch.n && c.id !== ch.id).flatMap((c) => (c.personnages || []).map((x) => x.nom)).filter(Boolean);
   function pioche(cle, champ, bonne, extra) {
     const vus = new Set([normaliser(bonne)]), out = [];
     [melanger(P[cle]), melanger(T[cle])].forEach((l) => l.forEach((x) => { const v = String(x[champ]); const k = normaliser(v); if (!vus.has(k)) { vus.add(k); out.push(v); } }));
@@ -403,7 +427,7 @@ function banque(ch, pi) {
   const jusque = pi < 0 ? parties.length - 1 : pi;
   const plans = [];
   if (parties.length >= 3 && plan.length >= parties.length && jusque >= 1) {
-    const titres = plan.slice(0, parties.length).map((t, k) => ROMAINS[k] + ". " + String(t).split(/ : |; | \(/)[0]);
+    const titres = plan.slice(0, parties.length).map((t, k) => libellePartie(ch, k, t));
     const compte = {};
     parties.forEach((sp) => ["notions", "personnages", "lieux"].forEach((c) => (sp[c] || []).forEach((v) => { compte[c + v] = (compte[c + v] || 0) + 1; })));
     parties.slice(0, jusque + 1).forEach((sp, k) => ["notions", "personnages", "lieux"].forEach((c) => (sp[c] || []).forEach((v) => {
@@ -503,10 +527,14 @@ function tableau() {
   const hote = params.has("local") ? "local" : (lire(CLE_DIRECT, {}) || {}).hote;
   let chapitres = [];
   async function charger() {
-    let visibles = null;
+    let visibles = null, parties = lire("reviser-parties-v1", {}) || {};
     const prof = !!(lire("reviser-prof-v1", null) || {}).token;
-    if (!prof) { try { const r = await fetch("activation.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.visibles)) visibles = j.visibles; } } catch (e) {} }
-    chapitres = COURS.filter((c) => (!visibles || visibles.indexOf(c.id) >= 0) && banque(c, -1).length >= 8);
+    try {
+      const r = await fetch("activation.json?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); if (!prof && Array.isArray(j.visibles)) visibles = j.visibles; if (j.parties && typeof j.parties === "object") parties = j.parties; }
+    } catch (e) {}
+    // même pour le professeur : un chapitre ouvert jusqu'au I ne donne que des questions sur l'introduction et le I
+    chapitres = appliquerParties(COURS, parties).filter((c) => (!visibles || visibles.indexOf(c.id) >= 0) && banque(c, -1).length >= 8);
     if (!chapitres.some((c) => c.id === choix.ch)) {
       // par défaut : la Méditerranée médiévale en Seconde, sinon le premier chapitre du lycée
       const defaut = chapitres.find((c) => c.id === "2de-h1-c2") || chapitres.find((c) => COLLEGE.indexOf(c.n) < 0) || chapitres[0];
@@ -539,7 +567,7 @@ function tableau() {
     boite.append(
       el("div", { class: "champ" }, [el("b", { text: "Classe" }), el("div", { class: "segments" }, classes.map((n) => el("button", { type: "button", "aria-pressed": String(n === choix.n), text: nomClasse(n), onclick: () => { choix.n = n; choix.ch = null; menu(); } })))]),
       el("div", { class: "champ" }, [el("b", { text: "Chapitre" }), el("div", { class: "liste" }, liste.map((c) => el("button", { type: "button", "aria-pressed": String(c.id === choix.ch), onclick: () => { choix.ch = c.id; choix.p = 0; menu(); } }, [el("small", { text: c.num || "" }), c.titre])))]),
-      el("div", { class: "champ" }, [el("b", { text: "Partie du cours" }), el("div", { class: "liste" }, parts.map((t, i) => el("button", { type: "button", disabled: banque(ch, i).length < 6, "aria-pressed": String(choix.p === i + 1), onclick: () => { choix.p = i + 1; menu(); } }, [el("small", { text: ROMAINS[i] + "." }), t])).concat([el("button", { type: "button", "aria-pressed": String(choix.p === 0), onclick: () => { choix.p = 0; menu(); } }, [el("small", { text: "★" }), "Tout le chapitre"])]))]),
+      el("div", { class: "champ" }, [el("b", { text: "Partie du cours" }), el("div", { class: "liste" }, parts.map((t, i) => el("button", { type: "button", disabled: banque(ch, i).length < 6, "aria-pressed": String(choix.p === i + 1), onclick: () => { choix.p = i + 1; menu(); } }, [el("small", { text: numPartie(ch, i) + (/^[IVXLC]+$/.test(numPartie(ch, i)) ? "." : "") }), t])).concat([el("button", { type: "button", "aria-pressed": String(choix.p === 0), onclick: () => { choix.p = 0; menu(); } }, [el("small", { text: "★" }), ch.limite ? "Tout ce qui a été vu en classe" : "Tout le chapitre"])]))]),
       el("div", { class: "champ" }, [el("b", { text: "Durée d'une manche" }), el("div", { class: "segments" }, [2, 3, 5].map((m) => el("button", { type: "button", "aria-pressed": String(choix.duree === m), text: m + " min", onclick: () => { choix.duree = m; menu(); } })))]),
       el("div", { class: "champ" }, [el("b", { text: "Rythme des questions" }),
         el("div", { class: "segments" }, Object.keys(RYTHMES).map((k) => el("button", { type: "button", "aria-pressed": String(choix.rythme === k), text: RYTHMES[k].nom + (k === "pose" ? " (conseillé)" : ""), onclick: () => { choix.rythme = k; menu(); } }))),
@@ -553,7 +581,7 @@ function tableau() {
     ecrire(CLE_CHOIX, choix);
   }
   function ouvrir(h) {
-    const ch = COURS.find((c) => c.id === choix.ch);
+    const ch = chapitres.find((c) => c.id === choix.ch) || COURS.find((c) => c.id === choix.ch);
     const items = banque(ch, choix.p - 1);
     const code = codePartie();
     T = {

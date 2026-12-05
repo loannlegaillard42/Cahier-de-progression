@@ -14,6 +14,12 @@
      parties     (facultatif) ce que chaque partie du plan contient, dans le même ordre : { notions: [mots], reperes: [dates],
                  personnages: [noms], lieux: [noms], trous: [titres], graphiques/croquis/documents: [id], ppo: [id], intrus: true }.
                  Le chemin du chapitre, dans le jeu, suit alors le plan du cours : une étape par partie, puis le bilan du chapitre.
+                 Facultatif dans chaque partie : num (son numéro affiché, « Introduction », « I. A »… ; sinon I., II., III.),
+                 grand (l'intitulé de la grande partie qui commence ici, « I. La naissance… »), periodes: [noms],
+                 essentiel / capable (ses phrases : l'essentiel et le « Je suis capable » du chapitre sont alors ceux des parties,
+                 mis bout à bout), cle (le bilan à retenir quand le chapitre s'arrête à cette partie).
+                 Un chapitre dont chaque partie a son « essentiel » peut s'ouvrir aux élèves au fil du cours : l'Espace professeur
+                 règle jusqu'à quelle partie il est ouvert (« parties » dans activation.json) ; les élèves ne voient rien au-delà.
      cle         la phrase à retenir
      essentiel   l'essentiel du cours, en quelques phrases
      periodes    bandes de la frise : { de, a, nom, court?, detail? } — court : libellé raccourci sur la frise
@@ -4515,236 +4521,465 @@ const COURS = [
     num: "Chapitre 3",
     titre: "La difficile entrée dans l'âge démocratique : la Deuxième République et le Second Empire",
     question: "Pourquoi l'instauration du suffrage universel masculin en 1848 ne suffit-elle pas à trancher la question du régime politique ouverte depuis 1789 ?",
+
+    /* Le plan suit le cours développé à trous dicté en classe (« 1re · H2 ch.3 — Cours développé à trous », version du
+       30 novembre 2026), partie par partie : seuls les passages dictés sont repris, pas les notes en italique du professeur.
+       Le chapitre s'ouvre aux élèves au fil du cours (« parties » dans activation.json) : en décembre 2026, l'introduction et le I. */
     plan: [
-      "La naissance de la Deuxième République, février-avril 1848 (Alphonse de Lamartine en 1848)",
-      "L'échec du projet républicain, 1848-1852 (George Sand ; Louis-Napoléon Bonaparte, premier président de la République)",
-      "Le Second Empire, 1852-1870 : un régime autoritaire appuyé sur le suffrage universel"
+      "Soixante ans sans régime stable",
+      "Février 1848 : la République proclamée (PPO Lamartine)",
+      "Le gouvernement provisoire concrétise les idéaux démocratiques",
+      "Paris et les campagnes : deux France face à la République",
+      "Les journées de Juin : la rupture entre la République et les ouvriers",
+      "Les conservateurs l'emportent sur les républicains (PPO George Sand)",
+      "Louis-Napoléon Bonaparte, du président élu à l'empereur (PPO)",
+      "Un régime autoritaire appuyé sur le suffrage universel",
+      "Une lente libéralisation à partir de 1860",
+      "Des oppositions réprimées, puis la chute",
+      "L'âge démocratique sans la République"
     ],
-    cle: "Le suffrage universel masculin, conquis en 1848, ne tranche pas la question du régime : les électeurs portent au pouvoir Louis-Napoléon Bonaparte, qui met fin à la République et fonde un Empire plébiscité. De 1848 à 1870, la France a le suffrage universel sans la République.",
-    essentiel: [
-      "En février 1848, une révolution renverse Louis-Philippe. Le gouvernement provisoire est partagé entre deux conceptions de la République : la République libérale des modérés (drapeau tricolore) et la République sociale des ouvriers parisiens (drapeau rouge). Le 25 février, Lamartine refuse le drapeau rouge.",
-      "Le gouvernement provisoire concrétise les idéaux démocratiques hérités de la Révolution : libertés de la presse et de réunion, suffrage universel masculin (5 mars), abolition de l'esclavage (27 avril), droit au travail et ateliers nationaux. Mais les femmes restent exclues du vote.",
-      "Le projet républicain échoue en raison de trois tensions : les campagnes se méfient d'une République qui augmente les impôts ; la bourgeoisie s'oppose au monde ouvrier (fermeture des ateliers nationaux, journées de Juin écrasées par l'armée) ; les conservateurs du parti de l'Ordre l'emportent sur les républicains et restreignent le suffrage (loi du 31 mai 1850).",
-      "Élu président le 10 décembre 1848 grâce à son nom et au vote paysan, Louis-Napoléon Bonaparte entre en conflit avec l'Assemblée. Par le coup d'État du 2 décembre 1851, il la dissout, rétablit le suffrage universel et se fait approuver par plébiscite ; l'Empire est proclamé le 2 décembre 1852.",
-      "Le Second Empire est un régime autoritaire : pouvoir personnel de Napoléon III, candidature officielle, presse surveillée, opposants proscrits comme Victor Hugo. Il s'appuie pourtant sur le suffrage universel masculin, consulté par plébiscite : c'est le césarisme. Il renforce l'État, favorise la prospérité économique et mène une politique de grandeur nationale.",
-      "Dans les années 1860, le régime se libéralise lentement : c'est l'Empire libéral. Il s'effondre après la défaite de Sedan face à la Prusse : la République est proclamée le 4 septembre 1870."
+    parties: [
+      { num: "Introduction",
+        notions: ["Suffrage censitaire", "Suffrage universel masculin", "Démocratie", "Régime libéral", "République"],
+        reperes: ["1846"],
+        trous: ["Soixante ans sans régime stable", "Le vocabulaire de l'introduction"],
+        essentiel: [
+          "De 1789 à 1848, la France connaît six régimes politiques : la monarchie constitutionnelle, la Iʳᵉ République (1792), le Consulat, l'Empire de Napoléon Iᵉʳ, la Restauration (1814-1830) puis la monarchie de Juillet (1830-1848). La question du régime, ouverte par la Révolution, n'est toujours pas tranchée.",
+          "Sous la Restauration et la monarchie de Juillet, seuls votent les hommes qui paient un impôt élevé, le cens : c'est le suffrage censitaire. En 1846, la France compte environ 240 000 électeurs pour 35 millions d'habitants, soit moins de 1 % de la population. En avril 1848, ils sont près de 9,4 millions : le corps électoral est multiplié par 40.",
+          "Pourtant, le vote de tous ne règle pas la question du régime. En décembre 1848, environ 74 % des votants élisent Louis-Napoléon Bonaparte président de la République ; en décembre 1851, environ 92 % approuvent le coup d'État par lequel il met fin à cette République."
+        ],
+        capable: [
+          "Citer dans l'ordre les six régimes de 1789 à 1848 et expliquer pourquoi la question du régime n'est pas tranchée.",
+          "Définir suffrage censitaire, suffrage universel masculin, démocratie, régime libéral et République, sans les confondre.",
+          "Donner les chiffres du corps électoral : environ 240 000 électeurs en 1846, près de 9,4 millions en avril 1848."
+        ] },
+      { num: "I. A", grand: "I. La naissance de la IIᵉ République (février-avril 1848)",
+        notions: ["Campagne des banquets", "Gouvernement provisoire", "République sociale", "République modérée"],
+        reperes: ["1846-1848", "22-24 février 1848", "25 février 1848"],
+        personnages: ["Louis-Philippe", "François Guizot", "Alphonse de Lamartine"],
+        lieux: ["Hôtel de Ville de Paris"],
+        trous: ["Février 1848 : la République proclamée"],
+        ppo: ["lamartine"],
+        essentiel: [
+          "À partir de 1846, la France traverse une grave crise économique : mauvaises récoltes, hausse du prix du pain, chômage dans les villes. Les opposants réclament l'élargissement du droit de vote, mais le gouvernement de Guizot le refuse. Ils organisent alors une campagne des banquets dans tout le pays.",
+          "Le 22 février 1848, l'interdiction d'un banquet à Paris provoque des barricades. Le 24 février, Louis-Philippe abdique et s'enfuit. Un gouvernement provisoire proclame la République à l'Hôtel de Ville de Paris.",
+          "Le poète Alphonse de Lamartine, ministre des Affaires étrangères, en devient la figure la plus connue. Le 25 février, face aux insurgés qui réclament le drapeau rouge, symbole d'une République sociale, il impose le drapeau tricolore. Il veut une République modérée, qui rassure la France et l'Europe."
+        ],
+        capable: [
+          "Expliquer les causes de la révolution de février 1848 : la crise économique, le refus d'élargir le droit de vote, la campagne des banquets.",
+          "Raconter les journées du 22 au 25 février 1848, dans l'ordre.",
+          "Expliquer le choix de Lamartine : le drapeau tricolore contre le drapeau rouge, une République modérée contre une République sociale."
+        ] },
+      { num: "I. B",
+        notions: ["Gouvernement provisoire", "Suffrage universel masculin", "Droit au travail", "Ateliers nationaux", "Abolition de l'esclavage", "Assemblée constituante"],
+        reperes: ["26 février 1848", "5 mars 1848", "23 avril 1848", "27 avril 1848"],
+        personnages: ["Victor Schœlcher"],
+        lieux: ["Colonies françaises"],
+        trous: ["Les mesures du gouvernement provisoire", "Le vote du 23 avril 1848 et ses limites", "Le vocabulaire et le bilan du I"],
+        intrus: true,
+        essentiel: [
+          "En quelques semaines, le gouvernement provisoire prend des mesures fondatrices au nom de la devise Liberté, Égalité, Fraternité. Le 25 février, il reconnaît le droit au travail et crée les ateliers nationaux, qui emploient les chômeurs à des travaux publics. Le 26 février, il abolit la peine de mort en matière politique.",
+          "Le 5 mars, il instaure le suffrage universel masculin : tous les Français de plus de 21 ans peuvent voter. Il rétablit les libertés de presse et de réunion : les journaux et les clubs se multiplient. Le 27 avril, sous l'impulsion de Victor Schœlcher, il abolit l'esclavage dans les colonies, au nom de la dignité humaine.",
+          "Le 23 avril 1848, les Français élisent une Assemblée constituante : plus de huit électeurs sur dix votent. La lithographie de Bosredon montre un ouvrier qui laisse son fusil pour son bulletin : désormais, on veut régler les conflits par le vote et non par l'insurrection.",
+          "Mais cette démocratie a des limites. Les femmes restent exclues du vote. Les électeurs, souvent menés au bureau de vote par le maire ou le curé, élisent une majorité de républicains modérés et de conservateurs. Lamartine, membre du gouvernement, idéalise ce vote dans son récit de 1849."
+        ],
+        cle: "En février 1848, une révolution parisienne renverse la monarchie de Juillet et fonde la IIᵉ République. Le gouvernement provisoire instaure le suffrage universel masculin, rétablit les libertés et abolit l'esclavage. La démocratie entre dans les institutions, mais le peuple souverain reste à définir : les femmes en sont exclues et la majorité élue en avril est modérée.",
+        capable: [
+          "Citer les mesures du gouvernement provisoire avec leur date, et les relier à la devise Liberté, Égalité, Fraternité.",
+          "Expliquer ce que montre la lithographie de Bosredon : le vote plutôt que l'insurrection.",
+          "Montrer les limites de la démocratie de 1848 : les femmes exclues du vote, des électeurs encadrés, une majorité modérée."
+        ] },
+      { num: "II. A", grand: "II. L'échec du projet républicain (1848-1852)",
+        notions: ["Impôt des 45 centimes", "Notables"],
+        lieux: ["Nohant"],
+        essentiel: [
+          "En 1848, la France reste un pays rural : les paysans forment la majorité des électeurs. Pour remplir les caisses de l'État, le gouvernement provisoire augmente les impôts directs de 45 % : c'est l'impôt des 45 centimes, très impopulaire dans les campagnes. Beaucoup de paysans se méfient des « rouges » parisiens et votent pour les notables."
+        ],
+        capable: ["Expliquer pourquoi les campagnes se méfient de la République (l'impôt des 45 centimes, la peur des « rouges »)."] },
+      { num: "II. B",
+        notions: ["Journées de Juin"],
+        reperes: ["21 juin 1848", "23-26 juin 1848"],
+        personnages: ["Louis-Eugène Cavaignac"],
+        lieux: ["Faubourg Saint-Antoine"],
+        essentiel: [
+          "L'Assemblée élue en avril juge les ateliers nationaux trop coûteux et dangereux. Le 21 juin 1848, elle décide de les fermer. Du 23 au 26 juin, les ouvriers parisiens se soulèvent : ce sont les journées de Juin. Le général Cavaignac écrase l'insurrection : environ 4 000 à 5 000 morts chez les insurgés, plus de 10 000 arrestations, des déportations en Algérie.",
+          "La rupture entre la bourgeoisie républicaine et le peuple ouvrier est consommée. Pour les possédants, la République sociale devient synonyme de désordre."
+        ],
+        capable: ["Raconter les journées de Juin et expliquer la rupture entre la République et les ouvriers."] },
+      { num: "II. C",
+        notions: ["Parti de l'Ordre"],
+        reperes: ["4 novembre 1848", "13 mai 1849", "15 mars 1850", "31 mai 1850"],
+        personnages: ["George Sand"],
+        ppo: ["sand"],
+        essentiel: [
+          "La Constitution du 4 novembre 1848 confie le pouvoir législatif à une Assemblée unique et le pouvoir exécutif à un président de la République élu pour quatre ans au suffrage universel masculin, et non immédiatement rééligible.",
+          "En mai 1849, les élections législatives donnent la majorité au parti de l'Ordre, qui rassemble les monarchistes. Les démocrates-socialistes progressent dans certaines régions, mais restent minoritaires. La majorité mène une politique conservatrice : la loi Falloux (1850) renforce la place de l'Église dans l'enseignement ; la loi du 31 mai 1850 impose trois ans de domicile pour voter et prive environ 3 millions d'électeurs, surtout ouvriers, du droit de vote."
+        ],
+        capable: ["Expliquer comment les conservateurs du parti de l'Ordre l'emportent et restreignent le suffrage universel (loi du 31 mai 1850)."] },
+      { num: "II. D",
+        notions: ["Coup d'État", "Plébiscite"],
+        reperes: ["10 décembre 1848", "2 décembre 1851", "20-21 décembre 1851", "2 décembre 1852"],
+        personnages: ["Louis-Napoléon Bonaparte"],
+        periodes: ["Deuxième République"],
+        trous: ["Le bilan du II"],
+        ppo: ["bonaparte"],
+        essentiel: [
+          "Neveu de Napoléon Iᵉʳ, Louis-Napoléon Bonaparte rentre d'exil en 1848. Le 10 décembre 1848, il est élu président de la République avec environ 74 % des voix, loin devant Cavaignac ; Lamartine n'obtient qu'environ 18 000 voix. Il doit sa victoire à son nom, qui évoque l'ordre et la gloire, et au vote des paysans.",
+          "La Constitution lui interdit d'être réélu en 1852. Il se pose alors en défenseur du peuple contre l'Assemblée. Le 2 décembre 1851, il réalise un coup d'État : il dissout l'Assemblée et rétablit le suffrage universel. La résistance républicaine, à Paris puis dans le Sud et le Centre, est durement réprimée : près de 27 000 arrestations, des milliers de déportations.",
+          "Les 20 et 21 décembre 1851, un plébiscite approuve le coup d'État par environ 7,4 millions de « oui » contre 640 000 « non ». Un an plus tard, le 2 décembre 1852, l'Empire est rétabli : Louis-Napoléon devient Napoléon III."
+        ],
+        cle: "La République de 1848 se divise entre villes et campagnes, bourgeois et ouvriers, conservateurs et républicains. Après l'écrasement des ouvriers en juin 1848, le parti de l'Ordre domine et restreint le suffrage universel. Élu grâce au vote paysan, Louis-Napoléon Bonaparte renverse la République par le coup d'État du 2 décembre 1851, puis fonde le Second Empire.",
+        capable: [
+          "Expliquer pourquoi Louis-Napoléon Bonaparte est élu massivement le 10 décembre 1848.",
+          "Raconter comment il passe de président élu à empereur (1848-1852) : coup d'État, plébiscite, rétablissement de l'Empire."
+        ] },
+      { num: "III. A", grand: "III. Le Second Empire, un pouvoir plébiscité (1852-1870)",
+        notions: ["Régime autoritaire", "Plébiscite", "Candidature officielle", "Césarisme"],
+        reperes: ["14 janvier 1852"],
+        periodes: ["Second Empire autoritaire"],
+        essentiel: [
+          "La Constitution du 14 janvier 1852 concentre les pouvoirs entre les mains du chef de l'État. Il commande l'armée, nomme les ministres, qui ne dépendent que de lui, et a seul l'initiative des lois. Les députés du Corps législatif, élus au suffrage universel masculin, votent les lois sans pouvoir les proposer. Tous les fonctionnaires prêtent serment de fidélité à l'empereur.",
+          "Le suffrage universel est maintenu mais encadré. Les préfets soutiennent les candidats choisis par le pouvoir : c'est la candidature officielle. La presse est surveillée : un journal peut être averti, suspendu ou supprimé.",
+          "Napoléon III se dit « responsable devant le peuple » et le consulte directement par plébiscite. Ce pouvoir personnel, autoritaire, qui se veut l'expression directe du peuple, est appelé césarisme. Le régime bénéficie aussi de la croissance économique des années 1850."
+        ],
+        capable: ["Montrer que le Second Empire est un régime autoritaire qui s'appuie pourtant sur le suffrage universel (candidature officielle, plébiscite, césarisme)."] },
+      { num: "III. B",
+        notions: ["Empire libéral"],
+        reperes: ["1860-1870", "25 mai 1864", "8 mai 1870"],
+        personnages: ["Émile Ollivier"],
+        periodes: ["Second Empire libéral"],
+        essentiel: [
+          "À partir de 1860, Napoléon III assouplit le régime pour rallier les ouvriers et une partie des opposants. Aux élections de 1863, l'opposition progresse, surtout dans les grandes villes. La loi du 25 mai 1864 reconnaît le droit de grève. En 1868, de nouvelles lois élargissent la liberté de la presse et de réunion.",
+          "En janvier 1870, l'empereur confie le gouvernement à Émile Ollivier, un ancien républicain : c'est l'Empire libéral. Le plébiscite du 8 mai 1870 l'approuve par 7,35 millions de « oui », mais les « non » montent à 1,5 million."
+        ],
+        capable: ["Décrire la lente libéralisation du régime à partir de 1860 (droit de grève, presse et réunion, Empire libéral)."] },
+      { num: "III. C",
+        notions: ["Proscription"],
+        reperes: ["1853", "2 septembre 1870", "4 septembre 1870"],
+        personnages: ["Victor Hugo"],
+        lieux: ["Jersey", "Guernesey", "Sedan"],
+        trous: ["Le bilan du III"],
+        essentiel: [
+          "Dès 1851, les opposants républicains sont emprisonnés, déportés ou contraints à l'exil : c'est la proscription. Victor Hugo, exilé à Jersey puis à Guernesey, publie Les Châtiments (1853) contre « Napoléon le Petit » et refuse l'amnistie de 1859. Son témoignage est engagé, donc partial.",
+          "En juillet 1870, la France déclare la guerre à la Prusse. Le 2 septembre, l'armée est battue à Sedan et Napoléon III est fait prisonnier. Le 4 septembre 1870, la République est proclamée à l'Hôtel de Ville de Paris. L'Empire tombe par la défaite militaire, non par le vote."
+        ],
+        cle: "Le Second Empire est un régime autoritaire qui conserve le suffrage universel masculin mais l'encadre (candidature officielle, presse surveillée, plébiscites). Les opposants sont proscrits. À partir de 1860, l'empereur libéralise le régime. La défaite de Sedan provoque sa chute et la proclamation de la République le 4 septembre 1870.",
+        capable: ["Expliquer comment les opposants sont réprimés, puis comment l'Empire tombe en 1870 (Sedan, 4 septembre)."] },
+      { num: "Conclusion",
+        trous: ["La conclusion"],
+        essentiel: [
+          "Entre 1848 et 1870, la France entre dans l'âge démocratique : le suffrage universel masculin, instauré en 1848, n'est plus jamais supprimé. Mais ce vote ne suffit pas à trancher la question du régime. Le peuple souverain est divisé et peu formé à la vie politique : il élit un président qui renverse la République, puis approuve un régime autoritaire par plébiscite.",
+          "La démocratie existe sans les libertés ni la République. Il faudra attendre la IIIᵉ République, après 1870, pour unir suffrage universel, libertés et République."
+        ],
+        capable: ["Répondre à la problématique : pourquoi le suffrage universel masculin ne suffit pas à trancher la question du régime (démocratique, libéral, républicain ?)."] }
     ],
+    cle: "Le suffrage universel masculin, instauré en 1848, n'est plus jamais supprimé, mais il ne tranche pas la question du régime : le peuple élit un président qui renverse la République, puis approuve un régime autoritaire par plébiscite. Il faudra attendre la IIIᵉ République pour unir suffrage universel, libertés et République.",
     periodes: [
-      { de: "1848-02-24", a: "1852-12-02", nom: "Deuxième République", court: "IIᵉ République", detail: "Suffrage universel masculin : environ 9 millions d'électeurs. Constitution du 4 novembre 1848 : un président et une Assemblée élus au suffrage universel masculin." },
-      { de: "1852-12-02", a: "1860-11-24", nom: "Second Empire autoritaire", court: "Empire autoritaire", detail: "Napoléon III gouverne seul (Constitution de 1852) : candidature officielle, presse surveillée, opposants proscrits ; le peuple est consulté par plébiscite." },
-      { de: "1860-11-24", a: "1870-09-04", nom: "Second Empire libéral", court: "Empire libéral", detail: "Réformes des années 1860 : droit d'adresse des assemblées (1860), droit de grève (1864), lois sur la presse et les réunions publiques (1868) ; plébiscite du 8 mai 1870." }
+      { de: "1848-02-24", a: "1852-12-02", nom: "Deuxième République", court: "IIᵉ République", detail: "Démocratique (suffrage universel masculin) et républicaine ; libérale, puis libertés restreintes après 1849." },
+      { de: "1852-12-02", a: "1860-11-24", nom: "Second Empire autoritaire", court: "Empire autoritaire", detail: "Démocratique mais encadré (candidature officielle, plébiscites), ni libéral ni républicain." },
+      { de: "1860-11-24", a: "1870-09-04", nom: "Second Empire libéral", court: "Empire libéral", detail: "Libertés en partie rétablies : droit de grève (1864), presse et réunion (1868) ; toujours pas de République." }
     ],
     reperes: [
-      { a: "1848-02-22", b: "1848-02-25", date: "22-25 février 1848", txt: "Révolution de février : Louis-Philippe abdique, un gouvernement provisoire proclame la République." },
-      { a: "1848-03-05", date: "5 mars 1848", txt: "Décret instaurant le suffrage universel masculin." },
-      { a: "1848-04-27", date: "27 avril 1848", txt: "Décret d'abolition de l'esclavage dans les colonies françaises." },
-      { a: "1848-06-23", b: "1848-06-26", date: "23-26 juin 1848", txt: "Journées de Juin : l'insurrection ouvrière qui suit la fermeture des ateliers nationaux est écrasée par l'armée du général Cavaignac." },
-      { a: "1848-11-04", date: "4 novembre 1848", txt: "Constitution de la IIᵉ République : un président et une Assemblée élus au suffrage universel masculin." },
+      { a: 1846, date: "1846", txt: "Suffrage censitaire : environ 240 000 électeurs pour 35 millions d'habitants, moins de 1 % de la population." },
+      { a: 1846, b: "1848-02-21", date: "1846-1848", txt: "Grave crise économique : mauvaises récoltes, hausse du prix du pain, chômage dans les villes ; campagne des banquets." },
+      { a: "1848-02-22", b: "1848-02-24", date: "22-24 février 1848", txt: "Révolution à Paris : l'interdiction d'un banquet provoque des barricades, Louis-Philippe abdique, un gouvernement provisoire proclame la IIᵉ République." },
+      { a: "1848-02-25", date: "25 février 1848", txt: "Devant l'Hôtel de Ville, Lamartine refuse le drapeau rouge et impose le drapeau tricolore ; le droit au travail est reconnu." },
+      { a: "1848-02-26", date: "26 février 1848", txt: "Abolition de la peine de mort en matière politique." },
+      { a: "1848-03-05", date: "5 mars 1848", txt: "Suffrage universel masculin : tous les Français de plus de 21 ans peuvent voter." },
+      { a: "1848-04-23", date: "23 avril 1848", txt: "Élection de l'Assemblée constituante : plus de huit électeurs sur dix votent." },
+      { a: "1848-04-27", date: "27 avril 1848", txt: "Abolition de l'esclavage dans les colonies françaises, sous l'impulsion de Victor Schœlcher." },
+      { a: "1848-06-21", date: "21 juin 1848", txt: "L'Assemblée décide de fermer les ateliers nationaux." },
+      { a: "1848-06-23", b: "1848-06-26", date: "23-26 juin 1848", txt: "Journées de Juin : l'insurrection des ouvriers parisiens est écrasée par le général Cavaignac." },
+      { a: "1848-11-04", date: "4 novembre 1848", txt: "Constitution : une Assemblée unique et un président élu pour quatre ans au suffrage universel masculin." },
       { a: "1848-12-10", date: "10 décembre 1848", txt: "Louis-Napoléon Bonaparte est élu président de la République avec environ 74 % des voix." },
-      { a: "1850-05-31", date: "31 mai 1850", txt: "Loi électorale : environ 3 millions d'électeurs, surtout ouvriers, perdent le droit de vote." },
-      { a: "1851-12-02", date: "2 décembre 1851", txt: "Coup d'État de Louis-Napoléon Bonaparte, approuvé par le plébiscite des 20 et 21 décembre." },
-      { a: "1852-12-02", date: "2 décembre 1852", txt: "Proclamation du Second Empire : Louis-Napoléon Bonaparte devient Napoléon III." },
-      { a: 1860, b: 1870, date: "années 1860", txt: "Lente libéralisation du régime : c'est l'Empire libéral." },
-      { a: "1870-05-08", date: "8 mai 1870", txt: "Dernier plébiscite : 7,35 millions de « oui » approuvent les réformes libérales." },
-      { a: "1870-09-04", date: "4 septembre 1870", txt: "Après la défaite de Sedan, la République est proclamée à l'Hôtel de Ville de Paris." }
+      { a: "1849-05-13", date: "13 mai 1849", txt: "Élections législatives : le parti de l'Ordre obtient la majorité." },
+      { a: "1850-03-15", date: "15 mars 1850", txt: "Loi Falloux : elle renforce la place de l'Église dans l'enseignement." },
+      { a: "1850-05-31", date: "31 mai 1850", txt: "Loi restreignant le suffrage universel : environ 3 millions d'électeurs, surtout ouvriers, perdent le droit de vote." },
+      { a: "1851-12-02", date: "2 décembre 1851", txt: "Coup d'État : Louis-Napoléon Bonaparte dissout l'Assemblée et rétablit le suffrage universel." },
+      { a: "1851-12-20", b: "1851-12-21", date: "20-21 décembre 1851", txt: "Plébiscite : environ 7,4 millions de « oui » contre 640 000 « non » approuvent le coup d'État." },
+      { a: "1852-01-14", date: "14 janvier 1852", txt: "Constitution : le chef de l'État concentre les pouvoirs et a seul l'initiative des lois." },
+      { a: "1852-12-02", date: "2 décembre 1852", txt: "Rétablissement de l'Empire : Louis-Napoléon Bonaparte devient Napoléon III." },
+      { a: 1853, date: "1853", txt: "En exil à Jersey, Victor Hugo publie Les Châtiments contre « Napoléon le Petit »." },
+      { a: 1860, b: 1870, date: "1860-1870", txt: "Empire libéral : Napoléon III assouplit peu à peu le régime." },
+      { a: "1864-05-25", date: "25 mai 1864", txt: "Loi reconnaissant le droit de grève." },
+      { a: "1870-05-08", date: "8 mai 1870", txt: "Plébiscite : 7,35 millions de « oui » approuvent l'Empire libéral, mais les « non » montent à 1,5 million." },
+      { a: "1870-09-02", date: "2 septembre 1870", txt: "Défaite de Sedan face à la Prusse : Napoléon III est fait prisonnier." },
+      { a: "1870-09-04", date: "4 septembre 1870", txt: "La République est proclamée à l'Hôtel de Ville de Paris, après Sedan." }
     ],
     notions: [
-      { mot: "Suffrage universel masculin", def: "Droit de vote accordé à tous les hommes majeurs, sans condition de fortune : en 1848, à tous les Français de 21 ans résidant depuis six mois dans leur commune. Les femmes en restent exclues." },
-      { mot: "Gouvernement provisoire", def: "Gouvernement formé le 24 février 1848, après la chute de Louis-Philippe, pour diriger le pays jusqu'à l'élection d'une Assemblée constituante ; il réunit des républicains modérés (Lamartine) et des socialistes (Louis Blanc)." },
-      { mot: "République sociale", def: "Conception de la République défendue par les socialistes et les ouvriers parisiens (drapeau rouge) : elle doit aussi améliorer le sort des travailleurs. Elle s'oppose à la République libérale des modérés (drapeau tricolore), qui s'en tient aux libertés et au suffrage." },
-      { mot: "Ateliers nationaux", def: "Chantiers publics créés fin février 1848 pour donner du travail aux chômeurs, payés par l'État ; jugés trop coûteux par les conservateurs, ils sont fermés en juin 1848, ce qui provoque les journées de Juin." },
-      { mot: "Abolition de l'esclavage", def: "Suppression de l'esclavage dans les colonies françaises par le décret du 27 avril 1848, préparé par Victor Schœlcher, au nom de la devise « Liberté, Égalité, Fraternité »." },
-      { mot: "Parti de l'Ordre", def: "Rassemblement des conservateurs, surtout monarchistes, qui veulent défendre l'ordre, la propriété et la religion contre les « rouges » ; il domine l'Assemblée législative élue en mai 1849." },
-      { mot: "Journées de Juin", def: "Insurrection des ouvriers parisiens du 23 au 26 juin 1848, après la fermeture des ateliers nationaux ; écrasée par l'armée du général Cavaignac, elle marque la rupture entre la République et le monde ouvrier." },
-      { mot: "Coup d'État", def: "Prise ou maintien du pouvoir par la force, en violation de la Constitution : le 2 décembre 1851, le président Louis-Napoléon Bonaparte dissout l'Assemblée." },
-      { mot: "Plébiscite", def: "Vote par lequel les citoyens répondent par oui ou par non à une question posée par le chef de l'État : on approuve un homme et sa politique, on ne désigne pas de représentants." },
-      { mot: "Césarisme", def: "Régime dans lequel un homme seul exerce un pouvoir personnel et autoritaire tout en s'appuyant sur le peuple, consulté directement par plébiscite." },
-      { mot: "Régime autoritaire", def: "Régime où le pouvoir est concentré entre les mains d'un chef qui limite les libertés (presse, réunion) et réprime les opposants, même s'il fait voter les citoyens." },
-      { mot: "Candidature officielle", def: "Pratique du Second Empire : aux élections du Corps législatif, le gouvernement désigne dans chaque circonscription le candidat qu'il soutient, avec l'aide des préfets et des maires." },
-      { mot: "Empire libéral", def: "Nom donné au Second Empire des années 1860 : l'empereur accorde peu à peu plus de pouvoirs aux assemblées et plus de libertés (presse, réunion, droit de grève)." },
-      { mot: "Proscription", def: "Bannissement d'opposants politiques hors du territoire, par décision du pouvoir : après le coup d'État de 1851, Victor Hugo et de nombreux républicains sont proscrits." }
+      { mot: "Suffrage censitaire", def: "Système où seuls votent les hommes qui paient un impôt minimal, le cens." },
+      { mot: "Suffrage universel masculin", def: "Droit de vote accordé à tous les hommes majeurs, sans condition de fortune. En 1848, tous les Français de plus de 21 ans peuvent voter ; les femmes en restent exclues." },
+      { mot: "Démocratie", def: "Régime où la souveraineté appartient au peuple, qui l'exerce notamment par le vote." },
+      { mot: "Régime libéral", def: "Régime qui garantit les libertés individuelles et publiques et limite le pouvoir des gouvernants." },
+      { mot: "République", def: "Régime sans roi ni empereur, dont les dirigeants sont élus." },
+      { mot: "Campagne des banquets", def: "Série de banquets organisés dans tout le pays par les opposants, qui réclament l'élargissement du droit de vote refusé par le gouvernement de Guizot ; l'interdiction d'un banquet à Paris, le 22 février 1848, déclenche la révolution." },
+      { mot: "Gouvernement provisoire", def: "Gouvernement formé le 24 février 1848 pour diriger le pays en attendant une Constitution." },
+      { mot: "République sociale", def: "République réclamée par les insurgés parisiens, symbolisée par le drapeau rouge : elle doit aussi changer le sort des ouvriers." },
+      { mot: "République modérée", def: "République voulue par Lamartine, symbolisée par le drapeau tricolore : elle garantit les libertés et le vote sans bouleverser la société, et rassure la France et l'Europe. On parle aussi de République libérale." },
+      { mot: "Droit au travail", def: "Principe reconnu par le gouvernement provisoire le 25 février 1848 : l'État doit donner du travail aux chômeurs." },
+      { mot: "Ateliers nationaux", def: "Chantiers publics ouverts en 1848 pour donner du travail aux chômeurs." },
+      { mot: "Abolition de l'esclavage", def: "Suppression définitive de l'esclavage dans les colonies françaises (décret du 27 avril 1848)." },
+      { mot: "Assemblée constituante", def: "Assemblée élue le 23 avril 1848 au suffrage universel masculin, chargée de rédiger une Constitution." },
+      { mot: "Impôt des 45 centimes", def: "Hausse de 45 % des impôts directs décidée par le gouvernement provisoire en 1848 pour remplir les caisses de l'État ; très impopulaire dans les campagnes." },
+      { mot: "Notables", def: "Personnes influentes par leur fortune, leurs terres ou leurs fonctions, pour qui votent beaucoup de paysans en 1848." },
+      { mot: "Journées de Juin", def: "Insurrection des ouvriers parisiens (23-26 juin 1848) après la fermeture des ateliers nationaux, écrasée par l'armée." },
+      { mot: "Parti de l'Ordre", def: "Regroupement des conservateurs et des monarchistes, majoritaire à l'Assemblée à partir de 1849." },
+      { mot: "Coup d'État", def: "Prise ou conservation du pouvoir par la force, en violation de la Constitution." },
+      { mot: "Plébiscite", def: "Vote par lequel les électeurs répondent par oui ou par non à une question posée par le pouvoir." },
+      { mot: "Régime autoritaire", def: "Régime où le pouvoir est concentré entre les mains d'un chef qui limite les libertés et réprime les opposants, même s'il fait voter les citoyens." },
+      { mot: "Candidature officielle", def: "Soutien des préfets aux candidats choisis par le gouvernement lors des élections." },
+      { mot: "Césarisme", def: "Pouvoir personnel et autoritaire qui se légitime par l'appel direct au peuple (plébiscite)." },
+      { mot: "Empire libéral", def: "Dernière phase du Second Empire (1860-1870), marquée par l'élargissement des libertés." },
+      { mot: "Proscription", def: "Mesure qui condamne un opposant à l'exil ou à la déportation." }
     ],
     personnages: [
+      { nom: "Louis-Philippe", dates: "1773-1850", txt: [
+        "Roi des Français depuis la révolution de 1830 : c'est la monarchie de Juillet.",
+        "Sous son règne, seuls votent les hommes qui paient le cens.",
+        "Son gouvernement refuse d'élargir le droit de vote malgré la campagne des banquets.",
+        "Le 24 février 1848, après les barricades de Paris, il abdique et s'enfuit."
+      ] },
+      { nom: "François Guizot", dates: "1787-1874", txt: [
+        "Historien devenu l'homme fort de la monarchie de Juillet.",
+        "Il dirige le gouvernement de Louis-Philippe dans les années 1840.",
+        "Il refuse l'élargissement du droit de vote que réclament les opposants : ceux-ci organisent une campagne des banquets."
+      ] },
       { nom: "Alphonse de Lamartine", dates: "1790-1869", txt: [
-        "Poète romantique, auteur des Méditations poétiques, devenu député sous la monarchie de Juillet.",
-        "En février 1848, il entre au gouvernement provisoire comme ministre des Affaires étrangères.",
-        "Le 25 février 1848, devant l'Hôtel de Ville, il refuse le drapeau rouge et défend le drapeau tricolore.",
-        "Héros de février, il n'obtient qu'environ 18 000 voix à l'élection présidentielle de décembre 1848."
-      ] },
-      { nom: "Alexandre Ledru-Rollin", dates: "1807-1874", txt: [
-        "Avocat et député républicain sous la monarchie de Juillet, il défend le suffrage universel.",
-        "Ministre de l'Intérieur du gouvernement provisoire en 1848, il organise les élections d'avril.",
-        "Candidat « démocrate-socialiste » à l'élection présidentielle de décembre 1848, il obtient 370 119 voix.",
-        "Après l'échec d'une manifestation, le 13 juin 1849, il s'exile en Angleterre jusqu'en 1870."
-      ] },
-      { nom: "Louis Blanc", dates: "1811-1882", txt: [
-        "Journaliste et théoricien socialiste, auteur de L'Organisation du travail (1839).",
-        "Membre du gouvernement provisoire en 1848, il défend le droit au travail.",
-        "Il préside la commission du Luxembourg, chargée d'étudier la condition des ouvriers.",
-        "Après les journées de Juin, il doit s'exiler en Angleterre."
+        "Poète romantique, devenu homme politique.",
+        "En février 1848, ministre des Affaires étrangères du gouvernement provisoire, dont il est la figure la plus connue.",
+        "Le 25 février 1848, devant l'Hôtel de Ville, il refuse le drapeau rouge et impose le drapeau tricolore.",
+        "En 1849, son récit de la révolution idéalise le vote d'avril 1848."
       ] },
       { nom: "Victor Schœlcher", dates: "1804-1893", txt: [
-        "Journaliste et militant abolitionniste, il a voyagé aux Antilles.",
-        "Sous-secrétaire d'État à la Marine et aux Colonies du gouvernement provisoire en 1848.",
-        "Il prépare le décret du 27 avril 1848 qui abolit l'esclavage dans les colonies françaises."
-      ] },
-      { nom: "George Sand", dates: "1804-1876", txt: [
-        "Romancière célèbre, elle signe ses livres d'un pseudonyme masculin.",
-        "Proche du ministre de l'Intérieur en 1848, elle rédige des circulaires et des Bulletins de la République.",
-        "Depuis sa maison de Nohant, dans l'Indre, elle décrit la méfiance des paysans envers la République.",
-        "En janvier 1852, elle écrit au prince-président pour défendre ses amis républicains emprisonnés ou exilés."
+        "Journaliste, militant de l'abolition de l'esclavage.",
+        "En 1848, il est chargé des colonies au sein du gouvernement.",
+        "Le 27 avril 1848, l'esclavage est aboli dans les colonies françaises sous son impulsion."
       ] },
       { nom: "Louis-Eugène Cavaignac", dates: "1802-1857", txt: [
         "Général républicain, qui a fait carrière en Algérie.",
-        "Ministre de la Guerre, il reçoit les pleins pouvoirs pendant les journées de Juin 1848 et écrase l'insurrection ouvrière.",
-        "Chef du pouvoir exécutif jusqu'en décembre 1848, il est le candidat des républicains modérés à l'élection présidentielle.",
-        "Le 10 décembre 1848, il est battu avec 1 448 107 voix."
+        "Du 23 au 26 juin 1848, il écrase l'insurrection des ouvriers parisiens.",
+        "Le 10 décembre 1848, il est battu à l'élection présidentielle."
+      ] },
+      { nom: "George Sand", dates: "1804-1876", txt: [
+        "Romancière célèbre, elle signe ses livres d'un pseudonyme masculin.",
+        "En 1848, elle écrit pour le gouvernement provisoire, sans pouvoir voter.",
+        "Depuis Nohant, dans l'Indre, elle observe la méfiance des paysans envers la République.",
+        "En 1852, elle intercède pour ses amis républicains proscrits."
       ] },
       { nom: "Louis-Napoléon Bonaparte", dates: "1808-1873", txt: [
-        "Neveu de Napoléon Iᵉʳ, il tente deux fois de renverser la monarchie de Juillet (1836 et 1840).",
+        "Neveu de Napoléon Iᵉʳ, il rentre d'exil en 1848.",
         "Le 10 décembre 1848, il est élu président de la République avec environ 74 % des voix.",
         "Le 2 décembre 1851, il dissout l'Assemblée par un coup d'État.",
-        "Proclamé empereur le 2 décembre 1852, il règne jusqu'à la défaite de Sedan, en 1870."
+        "Le 2 décembre 1852, il devient empereur sous le nom de Napoléon III."
+      ] },
+      { nom: "Émile Ollivier", dates: "1825-1913", txt: [
+        "Avocat, ancien républicain, député sous le Second Empire.",
+        "En janvier 1870, Napoléon III lui confie le gouvernement : c'est l'Empire libéral."
       ] },
       { nom: "Victor Hugo", dates: "1802-1885", txt: [
-        "Poète et romancier romantique, élu député en 1848.",
-        "Opposant au coup d'État du 2 décembre 1851, il est proscrit : Bruxelles, Jersey, puis Guernesey.",
-        "Il refuse l'amnistie de 1859 et ne rentre en France qu'à la chute de l'Empire, en 1870.",
-        "En exil, il publie Les Châtiments (1853) contre celui qu'il surnomme « Napoléon le Petit »."
+        "Poète et romancier, opposant au coup d'État du 2 décembre 1851.",
+        "Proscrit, il vit en exil à Jersey, puis à Guernesey.",
+        "En 1853, il publie Les Châtiments contre « Napoléon le Petit ».",
+        "Il refuse l'amnistie de 1859 et ne rentre en France qu'en 1870."
       ] }
     ],
     lieux: [
-      { nom: "Hôtel de Ville de Paris", lon: 2.35, lat: 48.86, txt: "Siège du gouvernement provisoire en février 1848 ; Lamartine y refuse le drapeau rouge le 25 février ; la République y est proclamée le 4 septembre 1870." },
-      { nom: "Faubourg Saint-Antoine", lon: 2.38, lat: 48.85, txt: "Quartier ouvrier de l'est de Paris, l'un des principaux foyers des barricades des journées de Juin 1848." },
+      { nom: "Hôtel de Ville de Paris", lon: 2.35, lat: 48.86, txt: "Siège du gouvernement provisoire : la République y est proclamée le 24 février 1848, et Lamartine y refuse le drapeau rouge le 25 février." },
+      { nom: "Colonies françaises", txt: "L'esclavage y est aboli par le décret du 27 avril 1848, sous l'impulsion de Victor Schœlcher." },
       { nom: "Nohant", lon: 1.97, lat: 46.63, txt: "Village du Berry (Indre) où vit George Sand ; elle y observe la méfiance des paysans envers la République." },
-      { nom: "Bruxelles", lon: 4.35, lat: 50.85, txt: "Première étape de l'exil de Victor Hugo après le coup d'État, en décembre 1851." },
-      { nom: "Jersey", lon: -2.11, lat: 49.19, txt: "Île anglo-normande où Victor Hugo vit en exil de 1852 à 1855 et écrit Les Châtiments." },
+      { nom: "Faubourg Saint-Antoine", lon: 2.38, lat: 48.85, txt: "Quartier ouvrier de l'est de Paris, l'un des foyers des barricades des journées de Juin 1848." },
+      { nom: "Jersey", lon: -2.11, lat: 49.19, txt: "Île anglo-normande où Victor Hugo vit en exil de 1852 à 1855 et publie Les Châtiments." },
       { nom: "Guernesey", lon: -2.54, lat: 49.46, txt: "Île anglo-normande où Victor Hugo vit en exil de 1855 à 1870." },
-      { nom: "Sedan", lon: 4.94, lat: 49.7, txt: "Ville des Ardennes où Napoléon III, vaincu par les Prussiens, capitule le 2 septembre 1870 : l'Empire s'effondre." },
-      { nom: "Colonies françaises", txt: "Antilles, Guyane, La Réunion, Sénégal : l'esclavage y est aboli par le décret du 27 avril 1848." }
+      { nom: "Sedan", lon: 4.94, lat: 49.7, txt: "Ville des Ardennes où l'armée française est battue par la Prusse le 2 septembre 1870 : Napoléon III est fait prisonnier." }
     ],
+    // les textes à trous reprennent le cours dicté : les mots entre crochets sont les trous de la version élève
     trous: [
-      { titre: "Février-avril 1848 : la naissance de la République", texte: "En février 1848, une révolution renverse Louis-Philippe. Le [gouvernement provisoire] est partagé entre deux conceptions de la République : la République [libérale] des modérés, symbolisée par le drapeau [tricolore], et la République [sociale] des ouvriers parisiens, symbolisée par le drapeau [rouge]. Il instaure le [suffrage universel masculin] le 5 mars et abolit l'[esclavage] le 27 avril. Il proclame le [droit au travail] et crée les [ateliers nationaux] pour les chômeurs. Mais les femmes restent exclues du vote." },
-      { titre: "1848-1852 : l'échec du projet républicain", texte: "La République se heurte vite à trois tensions. Les [campagnes] se méfient d'un régime qui augmente les impôts. En juin 1848, la fermeture des ateliers nationaux provoque les [journées de Juin], écrasées par l'armée : la [bourgeoisie] l'emporte sur le monde ouvrier. Le 10 décembre 1848, [Louis-Napoléon Bonaparte] est élu président. L'Assemblée, dominée par le [parti de l'Ordre], restreint le suffrage par la loi du [31 mai 1850]. Le 2 décembre 1851, le président dissout l'Assemblée par un [coup d'État], approuvé par [plébiscite] ; un an plus tard, il devient l'empereur [Napoléon III]." },
-      { titre: "1852-1870 : un Empire plébiscité", texte: "Le Second Empire est un [régime autoritaire] : l'empereur a seul l'initiative des lois et les ministres ne dépendent que de lui. Aux élections, le gouvernement soutient la [candidature officielle] de ses partisans. Pourtant, le régime s'appuie sur le [suffrage universel] masculin et consulte directement le peuple par [plébiscite] : c'est le [césarisme]. Les opposants sont réprimés : [Victor Hugo], frappé de [proscription], vit en exil jusqu'en 1870. Dans les années 1860, le régime se libéralise : c'est l'[Empire libéral]. Après la défaite de Sedan, la République est proclamée le [4 septembre 1870]." }
+      { titre: "Soixante ans sans régime stable", texte: "De 1789 à 1848, la France connaît [six régimes] politiques : la monarchie constitutionnelle, la Iʳᵉ [République] (1792), le Consulat, l'Empire de Napoléon Iᵉʳ, la [Restauration] (1814-1830) puis la [monarchie de Juillet] (1830-1848). Sous la Restauration et la monarchie de Juillet, seuls votent les hommes qui paient un impôt élevé, le [cens] : c'est le [suffrage censitaire]. En 1846, la France compte environ [240 000] électeurs pour 35 millions d'habitants. En avril 1848, ils sont près de [9,4 millions]. Pourtant, en décembre 1848, environ [74 %] des votants élisent Louis-Napoléon Bonaparte président ; en décembre 1851, environ [92 %] approuvent le coup d'État par lequel il met fin à cette République." },
+      { titre: "Le vocabulaire de l'introduction", texte: "Le suffrage censitaire est le système où seuls votent les hommes qui paient un [impôt] minimal, le cens. Le suffrage universel masculin accorde le droit de vote à [tous les hommes] majeurs, sans condition de fortune. La démocratie est le régime où la souveraineté appartient au [peuple], qui l'exerce notamment par le vote. Un régime libéral garantit les [libertés] individuelles et publiques et limite le pouvoir des gouvernants. La République est un régime sans roi ni empereur, dont les dirigeants sont [élus]." },
+      { titre: "Février 1848 : la République proclamée", texte: "À partir de 1846, la France traverse une grave [crise économique] : mauvaises récoltes, hausse du prix du pain, chômage dans les villes. Les opposants réclament l'élargissement du droit de vote, mais le gouvernement de Guizot le refuse. Ils organisent alors une [campagne des banquets] dans tout le pays. Le 22 février 1848, l'interdiction d'un banquet à Paris provoque des [barricades]. Le 24 février, [Louis-Philippe] abdique et s'enfuit. Un [gouvernement provisoire] proclame la République à l'Hôtel de Ville de Paris. Le poète [Alphonse de Lamartine], ministre des Affaires étrangères, en devient la figure la plus connue. Le 25 février, face aux insurgés qui réclament le [drapeau rouge], symbole d'une République sociale, il impose le [drapeau tricolore]. Il veut une République modérée, qui rassure la France et l'Europe." },
+      { titre: "Les mesures du gouvernement provisoire", texte: "En quelques semaines, le gouvernement provisoire prend des mesures fondatrices au nom de la devise [Liberté, Égalité, Fraternité]. Le 25 février, il reconnaît le [droit au travail] et crée les [ateliers nationaux], qui emploient les chômeurs à des travaux publics. Le 26 février, il abolit la [peine de mort] en matière politique. Le 5 mars, il instaure le [suffrage universel masculin] : tous les Français de plus de [21 ans] peuvent voter. Il rétablit les libertés de [presse] et de [réunion] : les journaux et les clubs se multiplient. Le 27 avril, sous l'impulsion de [Victor Schœlcher], il abolit l'[esclavage] dans les colonies, au nom de la dignité humaine." },
+      { titre: "Le vote du 23 avril 1848 et ses limites", texte: "Le 23 avril 1848, les Français élisent une [Assemblée constituante]. Plus de huit électeurs sur dix votent. La lithographie de Bosredon montre un ouvrier qui laisse son fusil pour son bulletin : désormais, on veut régler les conflits par le [vote] et non par l'insurrection. Mais cette démocratie a des limites. Les [femmes] restent exclues du vote. Les électeurs, souvent menés au bureau de vote par le maire ou le curé, élisent une majorité de [républicains modérés] et de conservateurs. Lamartine, membre du gouvernement, idéalise ce vote dans son récit de 1849." },
+      { titre: "Le vocabulaire et le bilan du I", texte: "Le gouvernement provisoire est formé le 24 février 1848 pour diriger le pays en attendant une [Constitution]. Les ateliers nationaux sont des chantiers publics ouverts en 1848 pour donner du travail aux [chômeurs]. L'abolition de l'esclavage est la suppression [définitive] de l'esclavage dans les colonies françaises (décret du 27 avril 1848). En février 1848, une révolution parisienne renverse la monarchie de Juillet et fonde la [IIᵉ République]. Le gouvernement provisoire instaure le suffrage universel masculin, rétablit les libertés et abolit l'esclavage. La démocratie entre dans les institutions, mais le [peuple souverain] reste à définir : les femmes en sont exclues et la majorité élue en avril est modérée." },
+      { titre: "Le bilan du II", texte: "La République de 1848 se divise entre [villes et campagnes], bourgeois et ouvriers, conservateurs et républicains. Après l'écrasement des ouvriers en juin 1848, le [parti de l'Ordre] domine et restreint le suffrage universel. Élu grâce au vote [paysan], Louis-Napoléon Bonaparte renverse la République par le [coup d'État] du 2 décembre 1851, puis fonde le [Second Empire]." },
+      { titre: "Le bilan du III", texte: "Le Second Empire est un [régime autoritaire] qui conserve le suffrage universel masculin mais l'encadre ([candidature officielle], presse surveillée, [plébiscites]). Les opposants sont [proscrits]. À partir de 1860, l'empereur libéralise le régime. La défaite de [Sedan] provoque sa chute et la proclamation de la République le [4 septembre 1870]." },
+      { titre: "La conclusion", texte: "Entre 1848 et 1870, la France entre dans l'âge démocratique : le [suffrage universel masculin], instauré en 1848, n'est plus jamais supprimé. Mais ce vote ne suffit pas à trancher la question du régime. Le peuple souverain est divisé et peu formé à la vie politique : il élit un président qui renverse la République, puis approuve un [régime autoritaire] par plébiscite. La démocratie existe sans les libertés ni la République. Il faudra attendre la [IIIᵉ République], après 1870, pour unir suffrage universel, libertés et République." }
     ],
-    capable: [
-      "Situer les repères du chapitre et définir ses notions (suffrage universel masculin, plébiscite, césarisme…).",
-      "Expliquer les deux conceptions de la République qui s'opposent en février 1848 (drapeau tricolore / drapeau rouge).",
-      "Citer trois mesures du gouvernement provisoire et dire pour chacune si elle relève de la liberté, de l'égalité ou de la fraternité.",
-      "Expliquer en quelques lignes pourquoi la République échoue (villes / campagnes, bourgeois / ouvriers, conservateurs / républicains).",
-      "Raconter comment Louis-Napoléon Bonaparte passe de président élu à empereur (1848-1852).",
-      "Montrer que le Second Empire est un régime autoritaire qui s'appuie pourtant sur le suffrage universel.",
-      "Mettre une figure historique en perspective : Lamartine, George Sand, Louis-Napoléon Bonaparte.",
-      "Analyser une peinture d'histoire et confronter deux documents.",
-      "Lire un texte constitutionnel et un graphique électoral.",
-      "Répondre à la problématique : pourquoi le suffrage universel masculin ne suffit pas à trancher la question du régime."
+    // p : numéro de la partie du plan (1 = introduction, 2 = I. A, 3 = I. B…)
+    questions: [
+      { p: 1, q: "Combien de régimes politiques la France connaît-elle de 1789 à 1848 ?", r: "Six", faux: ["Deux", "Trois", "Dix"], expl: "Monarchie constitutionnelle, Iʳᵉ République, Consulat, Empire, Restauration, monarchie de Juillet : la question du régime n'est pas tranchée." },
+      { p: 1, q: "Sous la Restauration et la monarchie de Juillet, qui a le droit de vote ?", r: "Les hommes qui paient un impôt élevé, le cens", faux: ["Tous les hommes majeurs", "Tous les Français, hommes et femmes", "Les seuls nobles"], expl: "C'est le suffrage censitaire." },
+      { p: 1, q: "Combien la France compte-t-elle d'électeurs en 1846 ?", r: "Environ 240 000", faux: ["Environ 2 400", "Près de 9,4 millions", "Environ 35 millions"], expl: "Pour 35 millions d'habitants : moins de 1 % de la population vote." },
+      { p: 1, q: "Combien la France compte-t-elle d'électeurs en avril 1848 ?", r: "Près de 9,4 millions", faux: ["Environ 240 000", "Environ 35 millions", "Environ 1 million"], expl: "Avec le suffrage universel masculin, le corps électoral est multiplié par 40." },
+      { p: 1, q: "Par combien le corps électoral est-il multiplié entre 1846 et avril 1848 ?", r: "Par 40", faux: ["Par 2", "Par 4", "Par 400"], expl: "D'environ 240 000 à près de 9,4 millions d'électeurs." },
+      { p: 1, q: "Pourquoi le vote de tous ne règle-t-il pas la question du régime ?", r: "Les électeurs élisent Louis-Napoléon Bonaparte (74 %), puis approuvent le coup d'État par lequel il met fin à la République (92 %)", faux: ["Les électeurs refusent d'aller voter", "Les femmes votent contre la République", "Le roi garde le pouvoir de choisir les députés"], expl: "En décembre 1848, environ 74 % des votants l'élisent ; en décembre 1851, environ 92 % approuvent son coup d'État." },
+      { p: 1, q: "Démocratie et République, est-ce la même chose ?", r: "Non : la démocratie, c'est la souveraineté du peuple par le vote ; la République, un régime sans roi ni empereur", faux: ["Oui, les deux mots veulent dire la même chose", "Non : une démocratie a toujours un roi", "Oui : toute République garantit les libertés"], expl: "Démocratie, régime libéral et République ne se confondent pas." },
+      { p: 2, q: "Quelle crise la France traverse-t-elle à partir de 1846 ?", r: "Une grave crise économique : mauvaises récoltes, pain cher, chômage", faux: ["Une guerre contre l'Angleterre", "Une épidémie de peste", "Une crise religieuse"], expl: "Mauvaises récoltes, hausse du prix du pain, chômage dans les villes." },
+      { p: 2, q: "Que réclament les opposants avant février 1848 ?", r: "L'élargissement du droit de vote", faux: ["Le retour de Napoléon", "La fin de la République", "La suppression de l'Assemblée"], expl: "Le gouvernement de Guizot refuse : ils organisent une campagne des banquets." },
+      { p: 2, q: "Qui refuse d'élargir le droit de vote ?", r: "Le gouvernement de Guizot", faux: ["Lamartine", "Le gouvernement provisoire", "Victor Schœlcher"], expl: "Ce refus provoque la campagne des banquets." },
+      { p: 2, q: "Qu'est-ce qui provoque les barricades du 22 février 1848 à Paris ?", r: "L'interdiction d'un banquet", faux: ["La mort du roi", "Une défaite militaire", "L'élection d'une Assemblée"], expl: "Le 22 février 1848, l'interdiction d'un banquet à Paris provoque des barricades." },
+      { p: 2, q: "Que fait Louis-Philippe le 24 février 1848 ?", r: "Il abdique et s'enfuit", faux: ["Il est élu président", "Il proclame la République", "Il fait tirer sur la foule et reste roi"], expl: "Un gouvernement provisoire proclame alors la République à l'Hôtel de Ville." },
+      { p: 2, q: "Où la République est-elle proclamée en février 1848 ?", r: "À l'Hôtel de Ville de Paris", faux: ["Au château de Versailles", "Au palais des Tuileries", "À la cathédrale Notre-Dame"], expl: "Le gouvernement provisoire y siège." },
+      { p: 2, q: "Quel poste Lamartine occupe-t-il en février 1848 ?", r: "Ministre des Affaires étrangères du gouvernement provisoire", faux: ["Président de la République", "Ministre de la Guerre", "Chef des insurgés"], expl: "Le poète en devient la figure la plus connue." },
+      { p: 2, q: "Que réclament les insurgés le 25 février 1848 ?", r: "Le drapeau rouge, symbole d'une République sociale", faux: ["Le retour du drapeau blanc des rois", "L'élection de Lamartine comme roi", "La fin des ateliers nationaux"], expl: "Lamartine refuse et impose le drapeau tricolore." },
+      { p: 2, q: "Quelle République Lamartine veut-il en imposant le drapeau tricolore ?", r: "Une République modérée, qui rassure la France et l'Europe", faux: ["Une République sociale", "Une monarchie constitutionnelle", "Un Empire"], expl: "Le drapeau rouge est celui de la République sociale des insurgés." },
+      { p: 2, q: "Avant de devenir ministre, qui est Lamartine ?", r: "Un poète", faux: ["Un général", "Un ouvrier parisien", "Un banquier"], expl: "Le poète Alphonse de Lamartine devient la figure la plus connue du gouvernement provisoire." },
+      { p: 3, q: "Au nom de quelle devise le gouvernement provisoire prend-il ses mesures ?", r: "Liberté, Égalité, Fraternité", faux: ["Travail, Famille, Patrie", "Ordre et Progrès", "Un roi, une loi, une foi"], expl: "Des mesures fondatrices, prises en quelques semaines." },
+      { p: 3, q: "Que crée le gouvernement provisoire le 25 février 1848 pour les chômeurs ?", r: "Les ateliers nationaux", faux: ["La Sécurité sociale", "Les congés payés", "L'école gratuite"], expl: "Il reconnaît le droit au travail : les ateliers nationaux emploient les chômeurs à des travaux publics." },
+      { p: 3, q: "Qu'abolit le gouvernement provisoire le 26 février 1848 ?", r: "La peine de mort en matière politique", faux: ["L'esclavage dans les colonies", "La liberté de la presse", "Les impôts directs"], expl: "L'esclavage est aboli plus tard, le 27 avril 1848." },
+      { p: 3, q: "Qui peut voter avec le décret du 5 mars 1848 ?", r: "Tous les Français de plus de 21 ans", faux: ["Les hommes qui paient le cens", "Tous les Français et toutes les Françaises", "Les propriétaires de plus de 30 ans"], expl: "C'est le suffrage universel masculin : les femmes restent exclues." },
+      { p: 3, q: "Quelles libertés le gouvernement provisoire rétablit-il ?", r: "Les libertés de presse et de réunion", faux: ["Le droit de grève et la liberté syndicale", "Le droit de vote des femmes", "La liberté de choisir son roi"], expl: "Les journaux et les clubs se multiplient." },
+      { p: 3, q: "Sous l'impulsion de qui l'esclavage est-il aboli le 27 avril 1848 ?", r: "Victor Schœlcher", faux: ["Alphonse de Lamartine", "François Guizot", "Louis-Philippe"], expl: "L'esclavage est aboli dans les colonies, au nom de la dignité humaine." },
+      { p: 3, q: "Au nom de quoi l'esclavage est-il aboli en 1848 ?", r: "De la dignité humaine", faux: ["Du commerce", "De la gloire militaire", "De l'ordre public"], expl: "Une suppression définitive, par le décret du 27 avril 1848." },
+      { p: 3, q: "Que font les Français le 23 avril 1848 ?", r: "Ils élisent une Assemblée constituante", faux: ["Ils élisent un président de la République", "Ils approuvent un plébiscite", "Ils proclament la République"], expl: "Plus de huit électeurs sur dix votent." },
+      { p: 3, q: "Combien d'électeurs votent le 23 avril 1848 ?", r: "Plus de huit sur dix", faux: ["Moins d'un sur dix", "Un sur deux", "Moins de 1 %"], expl: "Le premier grand vote au suffrage universel masculin." },
+      { p: 3, q: "Que montre la lithographie de Bosredon ?", r: "Un ouvrier qui laisse son fusil pour son bulletin de vote", faux: ["Lamartine qui refuse le drapeau rouge", "Un paysan qui brûle son bulletin", "Louis-Philippe qui s'enfuit"], expl: "Désormais, on veut régler les conflits par le vote et non par l'insurrection." },
+      { p: 3, q: "Qui reste exclu du vote en 1848 ?", r: "Les femmes", faux: ["Les ouvriers", "Les paysans", "Les hommes qui ne paient pas d'impôt"], expl: "Le suffrage n'est « universel » que pour les hommes." },
+      { p: 3, q: "Qui la majorité élue en avril 1848 rassemble-t-elle ?", r: "Des républicains modérés et des conservateurs", faux: ["Des républicains sociaux", "Des ouvriers insurgés", "Des partisans du drapeau rouge"], expl: "Les électeurs sont souvent menés au bureau de vote par le maire ou le curé." },
+      { p: 3, q: "Qui mène souvent les électeurs au bureau de vote en 1848 ?", r: "Le maire ou le curé", faux: ["Les ouvriers parisiens", "L'armée", "Les clubs révolutionnaires"], expl: "Une limite de cette démocratie : le vote est encadré." },
+      { p: 3, q: "Comment Lamartine présente-t-il le vote d'avril 1848 dans son récit de 1849 ?", r: "Il l'idéalise", faux: ["Il le dénonce comme truqué", "Il regrette le suffrage censitaire", "Il n'en parle pas"], expl: "Membre du gouvernement, il idéalise ce vote." }
+    ],
+    tris: [
+      { p: 1, consigne: "Démocratie, régime libéral ou République ?", categories: ["Démocratie", "Régime libéral", "République"], items: [
+        ["La souveraineté appartient au peuple", 0], ["Le peuple exerce le pouvoir par le vote", 0],
+        ["Les libertés individuelles et publiques sont garanties", 1], ["Le pouvoir des gouvernants est limité", 1],
+        ["Ni roi ni empereur", 2], ["Les dirigeants sont élus", 2]
+      ], expl: "Trois notions qui ne se confondent pas : un régime peut être démocratique sans être libéral, ou libéral sans être démocratique." },
+      { p: 2, consigne: "Drapeau rouge ou drapeau tricolore ?", categories: ["Drapeau rouge", "Drapeau tricolore"], items: [
+        ["Réclamé par les insurgés", 0], ["Symbole d'une République sociale", 0], ["« Symbole de nos misères et de la rupture avec le passé »", 0],
+        ["Imposé par Lamartine", 1], ["Une République modérée", 1], ["Rassure la France et l'Europe", 1], ["« A fait le tour du monde, avec la République et l'Empire »", 1]
+      ], expl: "Deux drapeaux, deux Républiques : la République sociale des insurgés, la République modérée de Lamartine." },
+      { p: 3, consigne: "Liberté, Égalité ou Fraternité ?", categories: ["Liberté", "Égalité", "Fraternité"], items: [
+        ["La liberté de la presse", 0], ["La liberté de réunion", 0],
+        ["Le suffrage universel masculin", 1], ["Tous les Français de plus de 21 ans votent", 1],
+        ["Le droit au travail", 2], ["Les ateliers nationaux pour les chômeurs", 2]
+      ], expl: "Le gouvernement provisoire agit au nom de la devise Liberté, Égalité, Fraternité." },
+      { p: 11, consigne: "Quel régime ?", categories: ["Monarchie de Juillet (1830-1848)", "IIᵉ République (1848-1852)", "Second Empire (1852-1870)"], items: [
+        ["Suffrage censitaire", 0], ["Libéral en partie, mais pas démocratique", 0],
+        ["Suffrage universel masculin, libertés et République", 1], ["Libertés restreintes après 1849", 1],
+        ["Suffrage universel encadré : candidature officielle, plébiscites", 2], ["Ni libéral avant 1860, ni républicain", 2]
+      ], expl: "Démocratique ? Libéral ? Républicain ? Seule la IIᵉ République réunit, un temps, les trois." }
+    ],
+    suites: [
+      { p: 1, consigne: "Les six régimes de 1789 à 1848, dans l'ordre", items: ["La monarchie constitutionnelle", "La Iʳᵉ République (1792)", "Le Consulat", "L'Empire de Napoléon Iᵉʳ", "La Restauration (1814-1830)", "La monarchie de Juillet (1830-1848)"], expl: "Six régimes en soixante ans : la question du régime n'est pas tranchée." },
+      { p: 2, consigne: "Février 1848, dans l'ordre", items: ["Une grave crise économique (à partir de 1846)", "La campagne des banquets", "Un banquet interdit à Paris : les barricades (22 février)", "Louis-Philippe abdique et s'enfuit (24 février)", "Le gouvernement provisoire proclame la République", "Lamartine refuse le drapeau rouge (25 février)"], expl: "De la crise à la République proclamée, en quelques jours." },
+      { p: 3, consigne: "Les mesures du printemps 1848, dans l'ordre", items: ["Le droit au travail et les ateliers nationaux (25 février)", "L'abolition de la peine de mort en matière politique (26 février)", "Le suffrage universel masculin (5 mars)", "L'élection de l'Assemblée constituante (23 avril)", "L'abolition de l'esclavage (27 avril)"], expl: "En quelques semaines, le gouvernement provisoire concrétise les idéaux démocratiques." }
+    ],
+    intrus: [
+      { items: ["Suffrage universel masculin", "Abolition de l'esclavage", "Droit au travail", "Suffrage censitaire"], intrus: "Suffrage censitaire", expl: "Le suffrage censitaire est celui de la monarchie de Juillet ; les trois autres sont des mesures du gouvernement provisoire en 1848." }
     ],
 
-    /* Les trois points de passage, repris de la fiche séquence, de la fiche objectifs et des fiches d'activité Canva :
-       « I. A PPO Lamartine en 1848 » (et « I. B Les décrets de 1848 ») ; « II. A-C PPO George Sand » ;
-       « II. D PPO Louis-Napoléon Bonaparte » (et « III. Le Second Empire, un pouvoir plébiscité »). */
+    /* Les trois points de passage, repris des fiches d'activités : « I. A — PPO Alphonse de Lamartine en 1848, deux drapeaux
+       pour une République » (fiche élève, 2 pages) ; « II. A-C PPO George Sand » ; « II. D PPO Louis-Napoléon Bonaparte ». */
     ppo: [
       {
         id: "lamartine", court: "PPO Lamartine",
-        titre: "Alphonse de Lamartine en 1848",
-        question: "Pourquoi, en refusant le drapeau rouge le 25 février 1848, Lamartine fait-il un choix de République ?",
+        titre: "Alphonse de Lamartine en 1848, deux drapeaux pour une République",
+        question: "Le 25 février 1848, devant l'Hôtel de Ville de Paris, la foule réclame le drapeau rouge ; Lamartine, membre du gouvernement provisoire, le refuse. Pourquoi ce choix de drapeau est-il un choix de République ?",
         branches: [
-          { titre: "Un poète au pouvoir", points: [
-            "Poète romantique (Méditations poétiques, 1820), député depuis 1833, auteur d'une Histoire des Girondins (1847).",
-            "Après la révolution de février, il entre au gouvernement provisoire comme ministre des Affaires étrangères ; il en est la figure la plus populaire."
+          { titre: "Présenter le tableau", points: [
+            "Henri Félix Philippoteaux, Lamartine refusant le drapeau rouge devant l'Hôtel de Ville, vers 1848.",
+            "Une huile sur toile de 298 × 629 cm, conservée au Petit Palais, à Paris : un format monumental, qui fait de la scène un grand moment de l'histoire nationale."
           ] },
-          { titre: "25 février 1848 : deux drapeaux, deux Républiques", points: [
-            "Devant l'Hôtel de Ville, une délégation armée d'ouvriers réclame le drapeau rouge, « symbole de nos misères et de la rupture avec le passé » : elle veut une République sociale.",
-            "Lamartine refuse : le drapeau tricolore « a fait le tour du monde, avec la République et l'Empire » ; il veut une République libérale, fondée sur le consentement des « trente-cinq millions » de Français et non sur la pression du peuple de Paris.",
-            "Le gouvernement provisoire, dominé par les républicains modérés, doit pourtant répondre aux attentes des révolutionnaires parisiens."
+          { titre: "Décrire : tous les regards vers Lamartine", points: [
+            "Lamartine se tient au centre, debout, plus haut que la foule, le bras levé : la composition attire le regard sur lui.",
+            "Autour de lui, les membres du gouvernement provisoire et les drapeaux tricolores ; à gauche, une femme brandit le drapeau rouge au milieu d'une foule armée.",
+            "Au sol, des pavés, des débris et un canon : les traces des barricades de février."
           ] },
-          { titre: "Les mesures du gouvernement provisoire", points: [
-            "Liberté : liberté de la presse et de réunion, abolition de la peine de mort en matière politique.",
-            "Égalité : suffrage universel masculin (5 mars), abolition de l'esclavage (27 avril).",
-            "Fraternité : droit au travail (25 février), ateliers nationaux pour les chômeurs, journée de travail réduite d'une heure (10 heures à Paris, 11 en province).",
-            "Limites : les femmes restent exclues du vote ; pour faire face à la crise, le gouvernement augmente les impôts, ce qui mécontente les campagnes."
+          { titre: "Deux drapeaux, deux Républiques", points: [
+            "Pour les manifestants (Freycinet), le drapeau rouge est le « symbole de nos misères et de la rupture avec le passé » : ils veulent une République sociale, qui change le sort des ouvriers.",
+            "Pour Lamartine (La Presse, 26 février 1848), le drapeau tricolore « a fait le tour du monde, avec la République et l'Empire, avec nos libertés et nos gloires » : il veut une République libérale, modérée.",
+            "Il refuse d'« usurper, au nom du peuple de Paris », les droits de « trente-cinq millions d'hommes » : la République doit reposer sur le consentement de toute la nation."
           ] },
-          { titre: "De la gloire à l'échec", points: [
-            "Le 23 avril 1848, les premières élections au suffrage universel masculin donnent une Assemblée modérée ; Lamartine est élu dans dix départements.",
-            "Membre de la Commission exécutive, il est emporté par la crise des journées de Juin.",
-            "Le 10 décembre 1848, il n'obtient qu'environ 18 000 voix à l'élection présidentielle.",
-            "En 1849, son Histoire de la révolution de 1848 réécrit la scène du drapeau : un récit à confronter aux autres témoins."
+          { titre: "Interpréter : un tableau et un récit qui ne sont pas neutres", points: [
+            "En 1849, après les journées de Juin, Lamartine réécrit sa phrase : le drapeau rouge a été « traîné dans le sang du peuple en 91 et en 93 ». Il l'associe aux violences de la Révolution pour rassurer ses lecteurs.",
+            "Le tableau, peint après l'événement, héroïse Lamartine et met en valeur la République modérée du drapeau tricolore.",
+            "Il montre déjà la division entre républicains modérés et républicains sociaux."
           ] }
         ],
         reperes: [
-          { a: "1848-02-24", date: "24 février 1848", txt: "Abdication de Louis-Philippe ; un gouvernement provisoire, dont Lamartine fait partie, proclame la République." },
-          { a: "1848-02-25", date: "25 février 1848", txt: "Devant l'Hôtel de Ville, Lamartine refuse le drapeau rouge ; décret sur le droit au travail." },
-          { a: "1848-03-05", date: "5 mars 1848", txt: "Décret instaurant le suffrage universel masculin." },
-          { a: "1848-04-23", date: "23 avril 1848", txt: "Élection de l'Assemblée constituante ; Lamartine est élu dans dix départements." },
-          { a: "1848-04-27", date: "27 avril 1848", txt: "Décret d'abolition de l'esclavage." },
-          { a: "1848-06-23", b: "1848-06-26", date: "23-26 juin 1848", txt: "Journées de Juin : la Commission exécutive, dont Lamartine est membre, s'efface devant le général Cavaignac." },
-          { a: "1848-12-10", date: "10 décembre 1848", txt: "Élection présidentielle : environ 18 000 voix pour Lamartine." },
-          { a: 1849, date: "1849", txt: "Lamartine publie son Histoire de la révolution de 1848." }
+          { a: "1848-02-24", date: "24 février 1848", txt: "Louis-Philippe abdique ; un gouvernement provisoire, dont Lamartine fait partie, proclame la République à l'Hôtel de Ville." },
+          { a: "1848-02-25", date: "25 février 1848", txt: "Devant l'Hôtel de Ville, une délégation armée réclame le drapeau rouge ; Lamartine le refuse." },
+          { a: "1848-02-26", date: "26 février 1848", txt: "Le journal La Presse publie les paroles de Lamartine recueillies la veille." },
+          { a: 1849, date: "1849", txt: "Lamartine publie son Histoire de la révolution de 1848 et réécrit sa phrase sur le drapeau rouge." },
+          { a: 1912, date: "1912", txt: "Charles de Freycinet, témoin de la scène, publie ses Souvenirs." }
         ],
         notions: [
-          { mot: "Gouvernement provisoire", def: "Gouvernement formé le 24 février 1848 pour diriger le pays jusqu'à l'élection d'une Assemblée constituante ; dominé par les républicains modérés, il compte aussi des socialistes." },
-          { mot: "République libérale", def: "Conception des républicains modérés, symbolisée par le drapeau tricolore : la République garantit les libertés et le suffrage universel, sans bouleverser l'ordre social." },
-          { mot: "République sociale", def: "Conception des socialistes et des ouvriers parisiens, symbolisée par le drapeau rouge : la République doit aussi changer le sort des travailleurs (droit au travail, association)." },
-          { mot: "Droit au travail", def: "Engagement pris par le gouvernement provisoire le 25 février 1848 de « garantir du travail à tous les citoyens »." },
-          { mot: "Ateliers nationaux", def: "Chantiers publics créés fin février 1848 pour donner du travail aux chômeurs, payés par l'État ; ils sont fermés en juin 1848." },
-          { mot: "Peinture d'histoire", def: "Grand tableau qui met en scène un événement historique : c'est une reconstitution composée après coup, pas une photographie, qu'il faut confronter à d'autres sources." }
+          { mot: "Gouvernement provisoire", def: "Gouvernement formé le 24 février 1848 pour diriger le pays en attendant une Constitution ; Lamartine en est la figure la plus connue." },
+          { mot: "République sociale", def: "République réclamée par les ouvriers parisiens, symbolisée par le drapeau rouge, « symbole de nos misères et de la rupture avec le passé » : elle doit changer le sort des travailleurs." },
+          { mot: "République libérale", def: "République défendue par Lamartine, symbolisée par le drapeau tricolore : elle garantit les libertés et repose sur le consentement de toute la nation. On parle aussi de République modérée." },
+          { mot: "Peinture d'histoire", def: "Grand tableau qui met en scène un événement historique : c'est une reconstitution composée après coup, qu'il faut présenter, décrire, puis confronter aux témoins." }
         ],
         personnages: [
           { nom: "Alphonse de Lamartine", dates: "1790-1869", txt: [
-            "Poète romantique, député sous la monarchie de Juillet.",
-            "Ministre des Affaires étrangères du gouvernement provisoire en 1848.",
+            "Poète romantique, devenu homme politique.",
+            "Ministre des Affaires étrangères du gouvernement provisoire en février 1848.",
             "Le 25 février 1848, devant l'Hôtel de Ville, il refuse le drapeau rouge.",
-            "En 1849, il publie une Histoire de la révolution de 1848."
-          ] },
-          { nom: "Louis Blanc", dates: "1811-1882", txt: [
-            "Théoricien socialiste, auteur de L'Organisation du travail (1839).",
-            "Membre du gouvernement provisoire, il incarne la République sociale.",
-            "Il défend le droit au travail et préside la commission du Luxembourg."
-          ] },
-          { nom: "Victor Schœlcher", dates: "1804-1893", txt: [
-            "Militant abolitionniste.",
-            "Sous-secrétaire d'État à la Marine et aux Colonies en 1848.",
-            "Il prépare le décret du 27 avril 1848 qui abolit l'esclavage."
+            "En 1849, il réécrit la scène dans son Histoire de la révolution de 1848."
           ] },
           { nom: "Charles de Freycinet", dates: "1828-1923", txt: [
             "Élève de l'École polytechnique en 1848.",
-            "Il est présent à l'Hôtel de Ville le 25 février 1848 et assiste à la scène du drapeau.",
-            "Il publie ses Souvenirs en 1912 : un témoignage écrit plus de soixante ans après les faits."
+            "Le 25 février 1848, il est dans la salle de l'Hôtel de Ville quand une délégation armée réclame le drapeau rouge.",
+            "Il publie ses Souvenirs en 1912 : un témoignage écrit plus de soixante ans après les faits, à partir de notes prises « le soir même »."
+          ] },
+          { nom: "Henri Félix Philippoteaux", dates: "1815-1884", txt: [
+            "Peintre d'histoire français.",
+            "Vers 1848, il peint une toile immense (298 × 629 cm) de la scène du 25 février 1848.",
+            "Son tableau, conservé au Petit Palais, met Lamartine au centre de la composition."
           ] }
         ],
         lieux: [
           { nom: "Hôtel de Ville de Paris", lon: 2.35, lat: 48.86, txt: "Siège du gouvernement provisoire, où Lamartine refuse le drapeau rouge le 25 février 1848." },
-          { nom: "Colonies françaises", txt: "Antilles, Guyane, La Réunion, Sénégal : l'esclavage y est aboli par le décret du 27 avril 1848." }
+          { nom: "Champ-de-Mars", lon: 2.2945, lat: 48.8556, txt: "Lieu cité par Lamartine : le drapeau rouge « n'a fait que le tour du Champ de Mars » ; le 17 juillet 1791, on y tira sur la foule sous le drapeau rouge de la loi martiale." },
+          { nom: "Petit Palais", lon: 2.3146, lat: 48.866, txt: "Musée de la Ville de Paris où est conservé le tableau de Philippoteaux." }
         ],
         documents: [
-          { titre: "Lamartine refuse le drapeau rouge", source: "« M. de Lamartine au peuple », La Presse, 26 février 1848 (paroles recueillies la veille devant l'Hôtel de Ville).",
-            extrait: "« Hier, vous me demandiez d'usurper, au nom du peuple de Paris, sur les droits de trente-cinq millions d'hommes, de leur voter une république absolue au lieu d'une république investie de la force de leur consentement […] ; aujourd'hui, vous nous demandez le drapeau rouge à la place du drapeau tricolore. […] C'est que le drapeau tricolore, citoyens, a fait le tour du monde, avec la République et l'Empire, avec nos libertés et nos gloires, et que le drapeau rouge n'a fait que le tour du champ de Mars, traîné dans les flots de sang du peuple. »",
-            montre: "Lamartine oppose la volonté de toute la nation, exprimée par le vote, à la pression du peuple de Paris : il choisit une République libérale." },
-          { titre: "Ce que réclament les manifestants", source: "Charles de Freycinet, élève de l'École polytechnique présent à l'Hôtel de Ville le 25 février, Souvenirs, 1848-1878, Paris, Delagrave, 1912.",
-            extrait: "« L'un d'eux, qui paraissait le chef, ouvrier de vingt-six à vingt-huit ans […], exposa en termes clairs, non dépourvus d'éloquence, l'objet de leur démarche. […] « Nous ne voulons pas, termina-t-il, que la révolution soit escamotée encore une fois. Il nous faut la preuve que vous êtes avec nous. Cette preuve, vous la donnerez en décrétant le drapeau rouge, symbole de nos misères et de la rupture avec le passé. » »",
-            montre: "Pour les ouvriers, le drapeau rouge est le symbole d'une République sociale qui rompt avec le passé. Témoignage publié en 1912 : à lire avec prudence." },
-          { titre: "La même phrase racontée en 1849", source: "Lamartine, Histoire de la révolution de 1848, Paris, Perrotin, 1849, t. I.",
-            extrait: "« le drapeau rouge que vous nous rapportez n'a jamais fait que le tour du Champ de Mars, traîné dans le sang du peuple en 91 et en 93, et le drapeau tricolore a fait le tour du monde, avec le nom, la gloire et la liberté de la patrie ! »",
-            montre: "Écrit après les journées de Juin, le récit ajoute « en 91 et en 93 » : Lamartine associe le drapeau rouge aux violences de la Révolution pour rassurer ses lecteurs." }
+          { id: "philippoteaux-drapeau-rouge", titre: "Lamartine refusant le drapeau rouge devant l'Hôtel de Ville", image: "docs/1re-h2-c3/philippoteaux-drapeau-rouge.jpg", vignette: "45% 55%",
+            nature: "Peinture d'histoire (huile sur toile, 298 × 629 cm)", auteur: "Henri Félix Philippoteaux", date: "vers 1848", annee: 1848,
+            source: "Paris, Petit Palais, musée des Beaux-Arts de la Ville de Paris (inv. PDUT1468)",
+            credit: "Paris Musées, CC0 (domaine public)",
+            contexte: "Le 25 février 1848, devant l'Hôtel de Ville de Paris, une délégation armée réclame le drapeau rouge. Lamartine, ministre des Affaires étrangères du gouvernement provisoire, le refuse. Le tableau est peint après l'événement.",
+            montre: "Le peintre met Lamartine au centre, plus haut que la foule, le bras levé, entouré de drapeaux tricolores : il en fait le héros de la journée et met en valeur la République modérée. Le drapeau rouge, à gauche, rappelle la République sociale des insurgés. Le tableau n'est pas neutre : il faut le confronter aux témoins de la journée.",
+            details: [
+              { nom: "Lamartine", x: 45, y: 52, txt: "Debout au centre, plus haut que la foule, le bras levé : c'est vers lui que la composition conduit le regard. Il refuse le drapeau rouge." },
+              { nom: "Le drapeau rouge", x: 15, y: 51, txt: "Le drapeau réclamé par les insurgés, « symbole de nos misères et de la rupture avec le passé » : celui de la République sociale." },
+              { nom: "La femme au drapeau rouge", x: 18, y: 59, txt: "Au milieu d'une foule armée, une femme brandit le drapeau rouge : le peintre la place à l'écart, sur le côté gauche." },
+              { nom: "Les drapeaux tricolores", x: 38, y: 46, txt: "Ils entourent Lamartine et flottent sur l'Hôtel de Ville : le peintre associe la République au drapeau tricolore." },
+              { nom: "Le gouvernement provisoire", x: 50, y: 61, txt: "En habit noir, avec l'écharpe tricolore : les membres du gouvernement provisoire, groupés autour de Lamartine." },
+              { nom: "Les traces des barricades", x: 52, y: 88, txt: "Pavés arrachés, débris, canon : les barricades des journées de février." },
+              { nom: "L'Hôtel de Ville", x: 28, y: 22, txt: "Le siège du gouvernement provisoire, où la République a été proclamée le 24 février 1848." }
+            ] },
+          { titre: "Lamartine à la foule, 25 février 1848", source: "« M. de Lamartine au peuple », La Presse, 26 février 1848 (paroles recueillies la veille devant l'Hôtel de Ville).",
+            extrait: "« Hier, vous me demandiez d'usurper, au nom du peuple de Paris, sur les droits de trente-cinq millions d'hommes, de leur voter une république absolue au lieu d'une république investie de la force de leur consentement […] ; aujourd'hui, vous nous demandez le drapeau rouge à la place du drapeau tricolore. Citoyens ! pour ma part, le drapeau rouge je ne l'adopterai jamais ; et je vais vous dire dans un seul mot pourquoi je m'y oppose de toute la force de mon patriotisme. C'est que le drapeau tricolore, citoyens, a fait le tour du monde, avec la République et l'Empire, avec nos libertés et nos gloires, et que le drapeau rouge n'a fait que le tour du champ de Mars, traîné dans les flots de sang du peuple. »",
+            montre: "Lamartine oppose la volonté de toute la nation, les « trente-cinq millions » de Français, à la pression du peuple de Paris : il choisit une République libérale, fondée sur le consentement." },
+          { titre: "Ce que réclament les manifestants", source: "Charles de Freycinet, élève de l'École polytechnique présent à l'Hôtel de Ville le 25 février, Souvenirs, 1848-1878, Paris, Delagrave, 1912, p. 21-25.",
+            extrait: "Une délégation armée entre dans la salle où siège le gouvernement provisoire. « L'un d'eux, qui paraissait le chef, ouvrier de vingt-six à vingt-huit ans […], exposa en termes clairs, non dépourvus d'éloquence, l'objet de leur démarche. […] \"Nous ne voulons pas, termina-t-il, que la révolution soit escamotée encore une fois. Il nous faut la preuve que vous êtes avec nous. Cette preuve, vous la donnerez en décrétant le drapeau rouge, symbole de nos misères et de la rupture avec le passé.\" »",
+            montre: "Pour les ouvriers, le drapeau rouge est le symbole d'une République sociale qui rompt avec le passé. Un témoignage publié en 1912, plus de soixante ans après les faits : à lire avec prudence." },
+          { titre: "La même phrase racontée plus tard", source: "Freycinet, Souvenirs, 1912 (note de l'auteur) ; Lamartine, Histoire de la révolution de 1848, Paris, Perrotin, 1849, t. I, p. 392-404.",
+            extrait: "Freycinet, noté « le soir même » : « le drapeau rouge n'a fait que le tour du Champ-de-Mars, baigné dans les flots du sang du peuple ». Lamartine, en 1849 : « le drapeau rouge que vous nous rapportez n'a jamais fait que le tour du Champ de Mars, traîné dans le sang du peuple en 91 et en 93, et le drapeau tricolore a fait le tour du monde, avec le nom, la gloire et la liberté de la patrie ! »",
+            montre: "Écrit après les journées de Juin, le récit de 1849 ajoute « en 91 et en 93 » : Lamartine associe le drapeau rouge aux violences de la Révolution pour rassurer ses lecteurs." }
         ],
         pieges: [
-          "Lamartine n'est pas socialiste : républicain modéré, il refuse le drapeau rouge et la République sociale ; c'est Louis Blanc qui défend l'organisation du travail.",
-          "Le tableau de Philippoteaux n'est pas une photographie de la scène : c'est une reconstitution composée après coup, qui met Lamartine en valeur ; il faut le confronter aux témoignages.",
-          "Le suffrage de 1848 n'est « universel » que pour les hommes : les femmes restent exclues du vote jusqu'en 1944."
+          "Lamartine n'est pas socialiste : républicain modéré, il refuse le drapeau rouge et la République sociale.",
+          "Le tableau de Philippoteaux n'est pas une photographie de la scène : il est peint après coup et met Lamartine en valeur ; il faut le confronter aux témoignages.",
+          "Les deux récits sont écrits plus tard : Lamartine réécrit sa phrase en 1849, après les journées de Juin ; Freycinet publie ses Souvenirs en 1912. Deux sources à critiquer, pas des comptes rendus fidèles."
         ],
-        mots: ["gouvernement provisoire", "Hôtel de Ville", "drapeau tricolore", "drapeau rouge", "République libérale", "République sociale", "suffrage universel masculin", "abolition de l'esclavage", "droit au travail", "décembre 1848"],
-        reponse: "Le 25 février 1848, devant l'Hôtel de Ville, des ouvriers armés réclament le drapeau rouge, symbole de leurs misères et de la rupture avec le passé : ils veulent une République sociale, qui garantisse le travail. Lamartine, poète devenu ministre des Affaires étrangères du gouvernement provisoire, refuse : le drapeau tricolore rappelle les gloires de la Révolution et de l'Empire, alors que le drapeau rouge évoque le sang versé. En choisissant le drapeau, il choisit une République libérale, fondée sur le consentement de tous les Français et non sur la pression du peuple de Paris. Le gouvernement provisoire, dominé par les modérés, doit pourtant répondre aux attentes ouvrières : il proclame le droit au travail et crée les ateliers nationaux, tout en instaurant le suffrage universel masculin et en abolissant l'esclavage. Mais ce suffrage élit une Assemblée modérée, et Lamartine, héros de février, n'obtient qu'environ 18 000 voix en décembre 1848.",
+        mots: ["gouvernement provisoire", "République libérale", "République sociale", "drapeau tricolore", "drapeau rouge", "suffrage universel", "25 février 1848", "Hôtel de Ville"],
+        reponse: "En février 1848, choisir un drapeau, c'est choisir une République. Après la révolution, un gouvernement provisoire proclame la République à l'Hôtel de Ville, mais deux conceptions s'y affrontent. Pour les ouvriers parisiens, le drapeau rouge est le « symbole de nos misères et de la rupture avec le passé » : ils veulent une République sociale, qui change le sort des travailleurs. Pour Lamartine, ministre des Affaires étrangères, le drapeau tricolore rappelle « nos libertés et nos gloires » : il veut une République libérale, fondée sur le consentement des « trente-cinq millions » de Français, que le suffrage universel va consulter, et non sur la pression du peuple de Paris. Ainsi, le 25 février 1848, devant l'Hôtel de Ville, Lamartine refuse le drapeau rouge et impose le drapeau tricolore : la République modérée l'emporte, et le tableau de Philippoteaux, peint après coup, en fait un héros.",
         trous: [
-          { titre: "Le bilan", texte: "Le 25 février 1848, devant l'[Hôtel de Ville], des ouvriers armés réclament le drapeau [rouge], symbole d'une République [sociale]. Membre du [gouvernement provisoire], Lamartine refuse et défend le drapeau [tricolore] : il veut une République [libérale], fondée sur le consentement de tous les Français. Le gouvernement instaure le [suffrage universel masculin] et abolit l'[esclavage], mais les élections donnent une Assemblée modérée ; en décembre 1848, Lamartine n'obtient qu'environ [18 000] voix." }
+          { titre: "Le bilan", texte: "Le 25 février 1848, devant l'[Hôtel de Ville], une délégation armée réclame le drapeau [rouge], « symbole de nos misères et de la rupture avec le passé » : elle veut une République [sociale]. Membre du [gouvernement provisoire], Lamartine refuse et défend le drapeau [tricolore], qui « a fait le tour du monde » : il veut une République [libérale], fondée sur le consentement des [trente-cinq millions] de Français. Le tableau de [Philippoteaux], peint après l'événement, n'est pas neutre : il fait de Lamartine un [héros]." }
         ],
+        schema: { titre: "Deux drapeaux, deux Républiques (25 février 1848)", cases: [
+          { titre: "Le drapeau rouge", aide: "qui le réclame, ce qu'il symbolise", etiquettes: ["une délégation armée d'ouvriers", "« symbole de nos misères et de la rupture avec le passé »", "la République sociale"] },
+          { titre: "Le drapeau tricolore", aide: "qui le défend, ce qu'il symbolise", etiquettes: ["Lamartine, au nom du gouvernement provisoire", "« a fait le tour du monde, avec la République et l'Empire »", "la République libérale, modérée"] },
+          { titre: "Des sources à critiquer", aide: "quand et par qui elles sont produites", etiquettes: ["un tableau peint après l'événement", "le récit de Lamartine, réécrit en 1849", "les Souvenirs de Freycinet, publiés en 1912"] }
+        ] },
         capable: [
-          "Présenter Lamartine et son rôle dans le gouvernement provisoire en 1848.",
-          "Expliquer ce que représentent le drapeau rouge et le drapeau tricolore, et les deux conceptions de la République qu'ils symbolisent.",
-          "Analyser le tableau de Philippoteaux en trois étapes : présenter, décrire, interpréter.",
-          "Confronter le tableau aux témoignages et expliquer pourquoi le récit de 1849 ajoute « en 91 et en 93 ».",
-          "Classer les mesures de 1848 selon la devise Liberté, Égalité, Fraternité, et en donner une limite.",
-          "Expliquer pourquoi Lamartine, héros de février, est battu en décembre 1848."
+          "Présenter le tableau de Philippoteaux : nature, auteur, date, dimensions, lieu de conservation.",
+          "Décrire le tableau : repérer Lamartine et la femme au drapeau rouge, et dire comment le peintre attire le regard sur chacun.",
+          "Expliquer ce que représente le drapeau rouge pour les manifestants et pour Lamartine, et les deux conceptions de la République qui s'opposent.",
+          "Expliquer pourquoi Lamartine ajoute « en 91 et en 93 » dans son récit de 1849.",
+          "Dire si le peintre est neutre, en le justifiant par deux détails du tableau.",
+          "Rédiger un paragraphe argumenté qui répond à la question de départ : une idée directrice, l'explication, un exemple précis et daté."
         ]
       },
       {
