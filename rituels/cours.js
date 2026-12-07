@@ -2162,18 +2162,46 @@ const COURS = [
       "Une nouvelle économie-monde : ressources, esclavages, circulations (l'or et l'argent ; le sucre et l'esclavage)"
     ],
     parties: [
-      { notions: ["« Nouveau Monde »"], reperes: ["1453", "1492", "1494", "1498", "1519-1522"], personnages: ["Henri le Navigateur", "Christophe Colomb", "Fernand de Magellan", "Enrique"], lieux: ["Constantinople", "Guanahani", "Tordesillas", "Calicut"], trous: ["Des voyages européens à déconstruire"] },
-      { notions: ["Conquistador", "Empire colonial", "Colonisation", "Évangélisation", "Encomienda", "Choc microbien", "Métissage"], reperes: ["1521", "1533", "1550-1551", "1605"], personnages: ["Hernán Cortés", "Francisco Pizarro", "Bartolomé de Las Casas"], lieux: ["Tenochtitlan (Mexico)", "Cuzco", "Cholula", "Valladolid"], trous: ["Explorer, conquérir, coloniser"], ppo: ["valladolid"] },
-      { notions: ["Mita", "Comptoir", "Traite atlantique", "Esclavage", "Plantation", "Économie-monde", "Mondialisation"], reperes: ["1545"], lieux: ["Potosí", "Séville"], trous: ["Une nouvelle économie-monde"], ppo: ["argent", "sucre"] }
+      { notions: ["« Nouveau Monde »"], reperes: ["1453", "1492", "1494", "1498", "1519-1522"], personnages: ["Henri le Navigateur", "Christophe Colomb", "Fernand de Magellan", "Enrique"], lieux: ["Constantinople", "Guanahani", "Tordesillas", "Calicut"], trous: ["Des voyages européens à déconstruire"],
+        essentiel: [
+          "Après la prise de Constantinople par les Ottomans (1453), les Européens, d'abord les Portugais, cherchent une route maritime vers les épices d'Asie. Ils partent pour des raisons économiques (épices, or, commerce), religieuses (propager la foi) et politiques (rivalités, prestige du roi) ; la caravelle, l'astrolabe et la boussole rendent possible la navigation en haute mer.",
+          "Colomb atteint les Caraïbes en 1492 ; en 1494, le traité de Tordesillas partage le monde entre l'Espagne et le Portugal ; Vasco de Gama atteint l'Inde en 1498 et les Portugais installent des comptoirs ; l'expédition Magellan-Elcano fait le tour du monde (1519-1522). Mais les « Grandes Découvertes » sont un regard européen : des non-Européens, comme l'interprète Enrique, ont rendu ces voyages possibles."
+        ],
+        capable: [
+          "Placer sur une frise les repères des voyages : 1453, 1492, 1494, 1498, 1519-1522.",
+          "Expliquer les raisons économiques, religieuses et politiques des voyages, et les moyens techniques qui les rendent possibles.",
+          "Expliquer pourquoi on écrit « Grandes Découvertes » et « Nouveau Monde » entre guillemets, avec l'exemple d'Enrique.",
+          "Construire un paragraphe argumenté : un argument, une explication, un exemple précis (un lieu et une date)."
+        ],
+        cle: "Bilan du I : à la fin du XVᵉ siècle, les Européens se lancent sur l'Atlantique pour les épices, la foi et la gloire de leur roi ; en quelques décennies, ils relient l'Europe à l'Amérique et à l'Asie. Mais le récit des « Grandes Découvertes » est un regard européen : des non-Européens, comme Enrique, ont rendu ces voyages possibles."
+      },
+      { notions: ["Conquistador", "Empire colonial", "Colonisation", "Évangélisation", "Encomienda", "Choc microbien", "Métissage"], reperes: ["1521", "1533", "1550-1551", "1605"], personnages: ["Hernán Cortés", "Francisco Pizarro", "Bartolomé de Las Casas"], lieux: ["Tenochtitlan (Mexico)", "Cuzco", "Cholula", "Valladolid"], trous: ["Explorer, conquérir, coloniser"], ppo: ["valladolid"],
+        periodes: ["Effondrement de la population du centre du Mexique (de 25,2 à 1,1 millions d'habitants)", "Conquête des empires aztèque et inca"],
+        essentiel: [
+          "Les conquistadors soumettent les empires amérindiens : Cortés prend Tenochtitlan en 1521, avec des alliés indigènes ; Pizarro prend Cuzco en 1533. Les Espagnols fondent un empire colonial où ils imposent le travail forcé (encomienda) et l'évangélisation. Le choc microbien, la guerre, le travail forcé et la famine font s'effondrer la population : au centre du Mexique, elle passe d'environ 25 millions en 1518 à 1,1 million en 1605 (estimations discutées).",
+          "La conquête fait débat en Europe : lors de la controverse de Valladolid (1550-1551), Las Casas défend la liberté des Amérindiens contre Sepúlveda, mais la colonisation n'est pas remise en cause. En Amérique naissent des sociétés métisses, comme à Cholula, dans le cadre de la domination espagnole."
+        ],
+        capable: [
+          "Placer sur une frise les repères de la conquête : 1521, 1533, 1550-1551.",
+          "Expliquer comment les Européens passent de l'exploration à la conquête et à la colonisation (Cortés, Pizarro, encomienda, évangélisation).",
+          "Expliquer les causes de l'effondrement des populations amérindiennes (choc microbien, guerre, travail forcé).",
+          "Expliquer pourquoi la controverse de Valladolid est un débat important mais limité.",
+          "Repérer des signes de métissage dans un document (la carte de Cholula, 1581)."
+        ],
+        cle: "Bilan du II : les Européens passent de l'exploration à la conquête ; les empires aztèque et inca tombent, les Amérindiens sont décimés, soumis au travail forcé et à l'évangélisation, et la controverse de Valladolid ne remet pas en cause la colonisation."
+      },
+      { notions: ["Mita", "Comptoir", "Traite atlantique", "Esclavage", "Plantation", "Économie-monde", "Mondialisation"], reperes: ["1545"], lieux: ["Potosí", "Séville"], trous: ["Une nouvelle économie-monde"], ppo: ["argent", "sucre"],
+        periodes: ["Essor du sucre brésilien et de la traite atlantique"],
+        essentiel: [
+          "Une nouvelle économie-monde se met en place : l'argent de Potosí (découvert en 1545), extrait par les Indiens soumis à la mita, arrive à Séville puis circule jusqu'en Asie ; le sucre du Brésil est produit dans des plantations par des esclaves africains, déportés par la traite atlantique (environ 277 500 au XVIᵉ siècle)."
+        ],
+        capable: [
+          "Décrire le circuit de l'argent, de Potosí (découvert en 1545) à Séville et jusqu'en Asie.",
+          "Expliquer le lien entre plantations sucrières, traite atlantique et esclavage."
+        ]
+      }
     ],
     cle: "Aux XVᵉ-XVIᵉ siècles, l'ouverture atlantique relie durablement l'Europe, l'Afrique, l'Amérique et l'Asie : c'est une première mondialisation, mais elle se fait au prix de l'effondrement des peuples amérindiens et de la déportation des Africains.",
-    essentiel: [
-      "Après la prise de Constantinople par les Ottomans (1453), les Européens, d'abord les Portugais, cherchent une route maritime vers les épices d'Asie. Ils partent pour des raisons économiques (épices, or, commerce), religieuses (propager la foi) et politiques (rivalités, prestige du roi) ; la caravelle, l'astrolabe et la boussole rendent possible la navigation en haute mer.",
-      "Colomb atteint les Caraïbes en 1492 ; en 1494, le traité de Tordesillas partage le monde entre l'Espagne et le Portugal ; Vasco de Gama atteint l'Inde en 1498 et les Portugais installent des comptoirs ; l'expédition Magellan-Elcano fait le tour du monde (1519-1522). Mais les « Grandes Découvertes » sont un regard européen : des non-Européens, comme l'interprète Enrique, ont rendu ces voyages possibles.",
-      "Les conquistadors soumettent les empires amérindiens : Cortés prend Tenochtitlan en 1521, avec des alliés indigènes ; Pizarro prend Cuzco en 1533. Les Espagnols fondent un empire colonial où ils imposent le travail forcé (encomienda) et l'évangélisation. Le choc microbien, la guerre, le travail forcé et la famine font s'effondrer la population : au centre du Mexique, elle passe d'environ 25 millions en 1518 à 1,1 million en 1605 (estimations discutées).",
-      "La conquête fait débat en Europe : lors de la controverse de Valladolid (1550-1551), Las Casas défend la liberté des Amérindiens contre Sepúlveda, mais la colonisation n'est pas remise en cause. En Amérique naissent des sociétés métisses, comme à Cholula, dans le cadre de la domination espagnole.",
-      "Une nouvelle économie-monde se met en place : l'argent de Potosí (découvert en 1545), extrait par les Indiens soumis à la mita, arrive à Séville puis circule jusqu'en Asie ; le sucre du Brésil est produit dans des plantations par des esclaves africains, déportés par la traite atlantique (environ 277 500 au XVIᵉ siècle)."
-    ],
     periodes: [
       { de: 1518, a: 1605, nom: "Effondrement de la population du centre du Mexique (de 25,2 à 1,1 millions d'habitants)", court: "Effondrement démographique" },
       { de: 1519, a: 1533, nom: "Conquête des empires aztèque et inca", court: "Conquêtes" },
@@ -2251,9 +2279,9 @@ const COURS = [
       ] }
     ],
     lieux: [
-      { nom: "Constantinople", lon: 28.98, lat: 41.01, txt: "Capitale de l'Empire byzantin, prise par les Ottomans de Mehmet II le 29 mai 1453." },
+      { nom: "Constantinople", lon: 28.98, lat: 41.01, fond: "monde", txt: "Capitale de l'Empire byzantin, prise par les Ottomans de Mehmet II le 29 mai 1453." },
       { nom: "Guanahani", lon: -74.5, lat: 24.05, txt: "Île des Bahamas (sans doute l'actuelle San Salvador) où Christophe Colomb débarque le 12 octobre 1492." },
-      { nom: "Tordesillas", lon: -5, lat: 41.5, txt: "Ville de Castille où l'Espagne et le Portugal signent en 1494 le traité qui partage le monde, à 370 lieues à l'ouest des îles du Cap-Vert." },
+      { nom: "Tordesillas", lon: -5, lat: 41.5, fond: "monde", txt: "Ville de Castille où l'Espagne et le Portugal signent en 1494 le traité qui partage le monde, à 370 lieues à l'ouest des îles du Cap-Vert." },
       { nom: "Calicut", lon: 75.78, lat: 11.25, txt: "Port de la côte ouest de l'Inde, atteint par Vasco de Gama en 1498." },
       { nom: "Tenochtitlan (Mexico)", lon: -99.13, lat: 19.43, txt: "Capitale aztèque bâtie sur une lagune, « aussi grande que Séville ou Cordoue » selon Cortés ; prise en 1521, elle devient Mexico." },
       { nom: "Cuzco", lon: -71.97, lat: -13.53, txt: "Capitale de l'empire inca, dans les Andes, prise par Pizarro en 1533." },
@@ -2266,18 +2294,6 @@ const COURS = [
       { titre: "Des voyages européens à déconstruire", texte: "Après la prise de [Constantinople] par les Ottomans en 1453, les Européens cherchent une route maritime vers les [épices] d'Asie. Ils partent pour commercer, pour propager la [foi] chrétienne et pour mieux connaître le monde. La [caravelle], l'[astrolabe] et la [boussole] permettent de naviguer en haute mer. Mais le récit des « Grandes Découvertes » est un regard européen : l'interprète malais [Enrique] a rendu possible l'expédition de [Magellan]." },
       { titre: "Explorer, conquérir, coloniser", texte: "En 1521, [Cortés] prend Tenochtitlan avec l'aide d'alliés indigènes. Les Amérindiens subissent un effondrement démographique, causé par le [choc microbien], mais aussi par la guerre et le [travail forcé] ; ils sont soumis à l'[évangélisation]. En 1550-1551, lors de la controverse de [Valladolid], [Las Casas] défend les Indiens contre [Sepúlveda], mais la colonisation continue. Des sociétés métisses naissent, comme à [Cholula]." },
       { titre: "Une nouvelle économie-monde", texte: "À partir de [1545], l'argent de [Potosí] est extrait par les Indiens soumis à la [mita]. Il gagne [Séville] en convoi, puis circule jusqu'en [Asie]. Au Brésil, le [sucre] est produit dans des [plantations] par des esclaves africains : la [traite] atlantique en déporte environ 277 500 au XVIᵉ siècle." }
-    ],
-    capable: [
-      "Placer sur une frise les repères du chapitre (1453, 1492, 1494, 1498, 1519-1522, 1521, 1533, 1545, 1550-1551).",
-      "Expliquer les raisons économiques, religieuses et politiques des voyages, et les moyens techniques qui les rendent possibles.",
-      "Expliquer pourquoi on écrit « Grandes Découvertes » et « Nouveau Monde » entre guillemets, avec l'exemple d'Enrique.",
-      "Expliquer comment les Européens passent de l'exploration à la conquête et à la colonisation (Cortés, Pizarro, encomienda, évangélisation).",
-      "Expliquer les causes de l'effondrement des populations amérindiennes (choc microbien, guerre, travail forcé).",
-      "Expliquer pourquoi la controverse de Valladolid est un débat important mais limité.",
-      "Repérer des signes de métissage dans un document (la carte de Cholula, 1581).",
-      "Décrire le circuit de l'argent, de Potosí à Séville et jusqu'en Asie.",
-      "Expliquer le lien entre plantations sucrières, traite atlantique et esclavage.",
-      "Construire un paragraphe argumenté : un argument, une explication, un exemple précis (un lieu et une date)."
     ],
 
     /* Les trois points de passage, repris des fiches élève Canva :
