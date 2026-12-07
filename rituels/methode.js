@@ -540,7 +540,7 @@ const METHODE = (function () {
 
     compos: [
       {
-        id: "ouverture-atlantique", chapitre: "2de-h2-c3",
+        id: "ouverture-atlantique", chapitre: "2de-h2-c3", partie: 3,
         sujet: "L'ouverture atlantique et ses conséquences (fin XVᵉ-XVIᵉ siècle)",
         analyse: [
           { q: "Que désigne « l'ouverture atlantique » ?", r: "L'essor des voyages et des échanges des Européens à travers l'océan Atlantique", faux: ["La création d'un nouvel océan", "La fermeture de la Méditerranée aux Européens", "L'arrivée des Amérindiens en Europe"], expl: "À partir de la fin du XVᵉ siècle, les Européens traversent l'Atlantique et longent l'Afrique : l'océan devient un espace d'échanges." },
@@ -802,7 +802,7 @@ const METHODE = (function () {
 
     docs: [
       {
-        id: "las-casas", chapitre: "2de-h2-c3",
+        id: "las-casas", chapitre: "2de-h2-c3", partie: 2,
         consigne: "En analysant le document, montrez comment Las Casas défend les Amérindiens, et quelles sont les limites de sa position.",
         doc: {
           titre: "La réponse de Las Casas à Sepúlveda (1551)",
