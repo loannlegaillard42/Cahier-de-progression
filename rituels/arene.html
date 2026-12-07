@@ -250,6 +250,18 @@ function svgQr(texte, taille) { try { const q = qrcode(0, "M"); q.addData(texte)
 // =====================================================================
 //  Le canal : la base Firebase du jeu en direct (chemin parties/CODE), ou « local » pour un essai à plusieurs onglets
 // =====================================================================
+// deux copies de la même partie, l'une lue d'une requête, l'autre reconstruite à partir du flux : les clés peuvent venir dans un
+// autre ordre, et la base efface d'elle-même les rubriques vides
+function memeArbre(a, b) {
+  const net = (v) => {
+    if (v === null || v === undefined) return undefined;
+    if (typeof v !== "object") return v;
+    const o = {};
+    Object.keys(v).sort().forEach((k) => { const x = net(v[k]); if (x !== undefined) o[k] = x; });
+    return Object.keys(o).length ? o : undefined;
+  };
+  return JSON.stringify(net(a)) === JSON.stringify(net(b));
+}
 function canal(hote, code) {
   function sous(arbre, chemin) { let o = arbre; String(chemin || "").split("/").filter(Boolean).forEach((p) => { o = o && typeof o === "object" ? o[p] : undefined; }); return o === undefined ? null : o; }
   function appliquer(racine, chemin, valeur, fusion) {
@@ -308,6 +320,7 @@ function canal(hote, code) {
     };
     try { bc = new BroadcastChannel(cle); bc.onmessage = prevenir; } catch (e) {}
     return {
+      lire: (c) => Promise.resolve(sous(lireLocal(), c)),
       ecrire: (c, v) => ecrireLocal(c, v, false), fusionner: (c, v) => ecrireLocal(c, v, true), effacer: (c) => ecrireLocal(c || "", null, false),
       ecouter: (chemin, cb) => { ecoutes.push({ chemin, cb }); setTimeout(() => cb(sous(lireLocal(), chemin)), 0); },
       fermer: () => { ecoutes.length = 0; try { if (bc) bc.close(); } catch (e) {} }
@@ -315,14 +328,17 @@ function canal(hote, code) {
   }
   const base = "https://" + hote + "/parties/" + code;
   const sources = [], horloges = [];
+  // deux pannes bien différentes : la base répond « non » (un réglage à revoir), ou rien ne passe (le réseau)
   const envoyer = (methode, chemin, valeur) => fetch(base + (chemin ? "/" + chemin : "") + ".json", { method: methode, body: valeur === undefined ? undefined : JSON.stringify(valeur), cache: "no-store", keepalive: methode === "DELETE" })
-    .then((r) => { if (!r.ok) throw new Error("La base a répondu « erreur " + r.status + " » : vérifiez son adresse et ses règles dans l'Espace professeur."); });
+    .then((r) => { if (!r.ok) throw new Error("La base a répondu « erreur " + r.status + " » : vérifiez son adresse et ses règles dans l'Espace professeur."); },
+      (e) => { const x = new Error("Impossible de joindre la base du jeu (" + hote + ") : le réseau de cet appareil la bloque, ou la connexion est coupée."); x.reseau = true; throw x; });
   return {
+    lire: (c) => fetch(base + (c ? "/" + c : "") + ".json?t=" + Date.now(), { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); }),
     ecrire: (c, v) => envoyer("PUT", c, v), fusionner: (c, v) => envoyer("PATCH", c, v), effacer: (c) => envoyer("DELETE", c || ""),
     // erreur(raison) : "sondage" = le flux est bloqué, on se rabat sur des requêtes ; "reseau" = plus rien ne passe
     ecouter: (chemin, cb, erreur, options) => {
       const url = base + (chemin ? "/" + chemin : "") + ".json", o = options || {};
-      let arbre = null, flux = null, sondage = null, dernier = "\u0000", recu = false;
+      let arbre = null, flux = null, sondage = null, dernier = "\u0000", recu = false, dernierFlux = Date.now(), ecarts = 0;
       // le sondage : de simples requêtes, qui passent là où le flux continu est filtré
       const sonder = () => fetch(url + "?t=" + Date.now(), { cache: "no-store" })
         .then((r) => { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
@@ -342,12 +358,24 @@ function canal(hote, code) {
       if (o.sondage) { basculer(); return; }
       try {
         flux = new EventSource(url);
-        const maj = (fusion) => (e) => { try { const d = JSON.parse(e.data); arbre = appliquer(arbre, d.path, d.data, fusion); recu = true; cb(arbre); } catch (x) {} };
+        const maj = (fusion) => (e) => { dernierFlux = Date.now(); try { const d = JSON.parse(e.data); arbre = appliquer(arbre, d.path, d.data, fusion); recu = true; cb(arbre); } catch (x) {} };
         flux.addEventListener("put", maj(false)); flux.addEventListener("patch", maj(true));
         flux.onerror = () => { if (flux && flux.readyState === 2) basculer(); };
         sources.push(flux);
       } catch (e) { basculer(); return; }
       horloges.push(setTimeout(() => { if (!recu) basculer(); }, 5000));   // le flux reste muet : réseau filtrant
+      // Le flux peut aussi caler après son premier message (un réseau qui le met en tampon) : c'est ce qui laissait le tableau
+      // sans aucun élève. Quand il se tait, une simple requête vérifie qu'il n'a rien manqué ; deux écarts de suite, on passe au sondage.
+      const verifier = () => {
+        if (sondage || !flux || Date.now() - dernierFlux < 1500) { ecarts = 0; return; }
+        fetch(url + "?t=" + Date.now(), { cache: "no-store" })
+          .then((r) => { if (!r.ok) throw new Error("erreur " + r.status); return r.json(); })
+          .then((v) => {
+            if (sondage || Date.now() - dernierFlux < 1500 || memeArbre(v, arbre)) { ecarts = 0; return; }
+            if (++ecarts >= 2) basculer();
+          }, () => {});
+      };
+      horloges.push(setInterval(verifier, o.verif || 2000));
     },
     fermer: () => {
       sources.forEach((s) => { try { s.close(); } catch (e) {} }); sources.length = 0;
@@ -1302,7 +1330,7 @@ function telephone(code, hote) {
       id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
       try { sessionStorage.setItem(cleId, id); } catch (e) {}
       C.ecrire("joueurs/" + id, { p, perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
-        .then(demarrer, (e) => { souci = "base"; soucitxt = (e && e.message) || ""; app.innerHTML = ""; ecran = ""; afficher(); });
+        .then(demarrer, (e) => { souci = e && e.reseau ? "reseau" : "base"; soucitxt = (e && e.message) || ""; app.innerHTML = ""; ecran = ""; afficher(); });
     } });
     app.appendChild(el("section", { class: "ecran" }, [el("div", { class: "boite" }, [
       el("span", { class: "badge", text: "L'Arène" }), el("h1", { text: "Entre dans le tournoi" }),
@@ -1321,7 +1349,13 @@ function telephone(code, hote) {
     }, (r) => { if (r === "reseau" && !souci) { souci = "reseau"; afficher(); } }, { sondage: true });
     // au bout de quelques secondes sans nouvelle du tableau, on explique au lieu de tourner en rond
     setTimeout(() => { if (!tableauVu && hote === "local") { souci = "local"; afficher(); } }, 2500);
-      setTimeout(() => { if (!moi && !souci) { souci = tableauVu ? "attente" : "muet"; afficher(); } }, 8000);
+    setTimeout(() => {
+      if (moi || souci) return;
+      if (!tableauVu) { souci = "muet"; afficher(); return; }
+      // le pseudo est bien dans la base : c'est le tableau qui ne l'a pas encore reçu, on ne le reproche pas à l'élève
+      C.lire("joueurs/" + id).then((j) => { if (!moi && !souci) { souci = j ? "tableau" : "attente"; afficher(); } },
+        () => { if (!moi && !souci) { souci = "attente"; afficher(); } });
+    }, 8000);
     C.ecouter("moi/" + id, (m) => {
       const avant = moi; moi = m;
       if (avant && m && m.pv < avant.pv && navigator.vibrate) try { navigator.vibrate(m.pv <= 0 ? 300 : 80); } catch (x) {}
@@ -1360,8 +1394,11 @@ function telephone(code, hote) {
       else if (souci === "base") m.append(el("h2", { text: "La base du jeu refuse ton inscription" }),
         el("p", { text: soucitxt || "Elle a renvoyé une erreur." }),
         el("p", { text: "Préviens le professeur : c'est un réglage de la base, dans l'Espace professeur." }));
+      else if (souci === "tableau") m.append(el("h2", { text: "Ton pseudo est bien arrivé" }),
+        el("p", { text: "Le tableau ne l'affiche pas encore. Garde cet écran ouvert : tu entreras dans la partie dès qu'il l'aura reçu." }),
+        el("p", { text: "Si rien ne bouge d'ici une minute, préviens le professeur : c'est son ordinateur qui ne reçoit plus la partie." }));
       else if (souci === "reseau") m.append(el("h2", { text: "Le réseau bloque le jeu" }),
-        el("p", { text: "Le Wi-Fi de l'établissement empêche ton téléphone de recevoir la partie. Essaie en coupant le Wi-Fi, en données mobiles, et préviens le professeur." }));
+        el("p", { text: "Ton téléphone n'arrive pas à joindre la partie. Sur le Wi-Fi de l'établissement, coupe-le pour passer en données mobiles ; en données mobiles, vérifie que tu captes bien. Puis touche « Réessayer »." }));
       else if (souci === "attente") m.append(el("h2", { text: "La partie est bien là, mais tu n'y es pas inscrit" }),
         el("p", { text: "Le tableau n'a pas reçu ton arrivée. Touche Réessayer : ton pseudo sera renvoyé." }));
       else m.append(el("h2", { text: "Le tableau ne répond pas" }),
@@ -1472,7 +1509,7 @@ function telephone(code, hote) {
   }
   // à chaque ouverture, on renvoie son pseudo : si le tableau avait raté l'arrivée, il la reçoit enfin
   if (id) C.ecrire("joueurs/" + id, { p: monNom || "Anonyme", perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
-    .then(demarrer, (e) => { souci = "base"; soucitxt = (e && e.message) || ""; afficher(); });
+    .then(demarrer, (e) => { souci = e && e.reseau ? "reseau" : "base"; soucitxt = (e && e.message) || ""; afficher(); });
   else rejoindre();
 }
 
