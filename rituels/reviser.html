@@ -356,6 +356,18 @@
 
   /* ---------- Frise à reconstituer ---------- */
   .consigne-outil { color: var(--sub); margin: 4px 0 14px; }
+  /* ---------- Podcast ---------- */
+  .pod-question { background: var(--histoireSoft); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+  .pod-question strong { display: block; color: var(--histoire); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .pod-episode { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px var(--ombre); }
+  .pod-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pod-tete .pastille { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--histoireSoft); color: var(--histoire); }
+  .pod-reprise .lien-bouton { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; }
+  .pod-tete strong { display: block; font-size: 16px; line-height: 1.3; }
+  .pod-episode audio { width: 100%; }
+  .pod-reprise { font-size: 13.5px; color: var(--sub); margin: 8px 0 0; }
+  .pod-bas { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .pod-bas .segments { margin-bottom: 0; }
   .emplacements { list-style: none; margin: 0; padding: 0; counter-reset: empl; }
   .emplacement {
     display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; margin-bottom: 7px;
@@ -1908,6 +1920,7 @@
     sonCoupe: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
     revoir: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
     plein: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    casque: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
     pont: '<path d="M2 17h20"/><path d="M3 17c4-6 14-6 18 0"/><path d="M7.5 13.2V17M12 12V17M16.5 13.2V17"/>'
   };
   function icone(nom) {
@@ -2563,7 +2576,7 @@
 
   // ---------- Les outils ----------
   var GROUPES_OUTILS = [
-    { num: "1", nom: "Apprendre", aide: "Relire le cours et le mémoriser", ids: ["essentiel", "ppo", "cartes"] },
+    { num: "1", nom: "Apprendre", aide: "Relire le cours et le mémoriser", ids: ["essentiel", "ppo", "cartes", "podcast"] },
     { num: "2", nom: "S'entraîner", aide: "Des exercices sur le cours", ids: ["quiz", "frise", "documents", "carte", "associer", "trous", "classer", "quisuisje"] },
     { num: "3", nom: "Vérifier", aide: "Savoir où j'en suis", ids: ["rituel", "point"] }
   ];
@@ -2592,6 +2605,10 @@
         }
         afficher(blocDemande(ch));
       } },
+    { id: "podcast", nom: "Podcast", icone: "casque",
+      dispo: function (ch) { return liste(ch, "podcasts").length > 0; },
+      info: function (ch) { var p = liste(ch, "podcasts"); return p.length > 1 ? p.length + " épisodes à écouter" : (p[0].duree ? p[0].duree + " à écouter : " : "À écouter : ") + p[0].titre; },
+      vue: vuePodcast },
     { id: "quiz", nom: "Quiz", icone: "quiz",
       dispo: function (ch) { return genererQuiz(ch, 10).length >= 4; },
       info: function (ch) { var b = prog.quiz[ch.id]; return b ? "Meilleur score : " + b.score + " / " + b.sur : "10 questions, corrigées tout de suite"; },
@@ -2885,6 +2902,53 @@
   }
 
   // ---------- L'essentiel ----------
+  // ---------- Podcast ----------
+  // Des épisodes audio du chapitre, à écouter dans le bus ou en faisant autre chose. L'endroit où l'élève s'est arrêté
+  // reste dans son navigateur (rien n'est envoyé ailleurs) : il reprend là où il en était.
+  function minutes(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+  function vuePodcast(ch, cible) {
+    cible.appendChild(el("p", { class: "consigne-outil", text: "Écoute le chapitre raconté à deux voix. Tu peux t'arrêter quand tu veux : la prochaine fois, l'épisode reprend là où tu en étais." }));
+    if (ch.question) cible.appendChild(el("div", { class: "pod-question" }, [el("strong", { text: "Pendant l'écoute, garde en tête la question du chapitre" }), el("span", { text: ch.question })]));
+    liste(ch, "podcasts").forEach(function (p) {
+      var cle = "reviser-podcast-" + p.fichier;
+      var audio = el("audio", { controls: true, preload: "metadata", src: p.fichier });
+      var reprise = el("p", { class: "pod-reprise", hidden: true });
+      var vitesses = el("div", { class: "segments pod-vitesses", role: "group", "aria-label": "Vitesse de lecture" });
+      [1, 1.25, 1.5].forEach(function (v) {
+        vitesses.appendChild(el("button", { class: "opt", type: "button", "aria-pressed": String(v === 1), text: String(v).replace(".", ",") + " ×",
+          onclick: function () {
+            audio.playbackRate = v;
+            Array.prototype.forEach.call(vitesses.children, function (b) { b.setAttribute("aria-pressed", String(b === this)); }, this);
+          } }));
+      });
+      audio.addEventListener("loadedmetadata", function () {
+        var t = Number(lire(cle, 0)) || 0;
+        if (t > 5 && t < audio.duration - 10) {
+          audio.currentTime = t;
+          reprise.hidden = false;
+          reprise.innerHTML = "";
+          ajouter(reprise, ["Reprise à " + minutes(t) + " sur " + minutes(audio.duration) + ". ",
+            el("button", { class: "lien-bouton", type: "button", text: "Recommencer au début", onclick: function () { audio.currentTime = 0; ecrire(cle, 0); reprise.hidden = true; } })]);
+        }
+      });
+      var derniere = 0;
+      audio.addEventListener("timeupdate", function () {
+        if (Math.abs(audio.currentTime - derniere) < 5) return;
+        derniere = audio.currentTime;
+        ecrire(cle, Math.floor(audio.currentTime));
+      });
+      audio.addEventListener("ended", function () { ecrire(cle, 0); });
+      cible.appendChild(el("div", { class: "pod-episode" }, [
+        el("div", { class: "pod-tete" }, [
+          el("span", { class: "pastille", icone: "casque" }),
+          el("div", null, [el("strong", { text: p.titre }), el("span", { class: "petit", text: [p.duree, p.auteur].filter(Boolean).join(" · ") })])
+        ]),
+        audio, reprise,
+        el("div", { class: "pod-bas" }, [el("span", { class: "petit", text: "Vitesse" }), vitesses])
+      ]));
+    });
+  }
+
   function vueEssentiel(ch, cible) {
     // la fiche de cours se lit sur une feuille claire, comme le cahier, même dans le thème sombre
     var feuille = el("div", { class: "lecture" });
