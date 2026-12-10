@@ -140,6 +140,41 @@
   .alerte.ok { background: var(--okSoft); border-left-color: var(--ok); }
   .lp-reglage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 2px; font-size: 13px; color: var(--sub); }
   .lp-parties { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
+  .rl-sommaire { position: sticky; top: calc(62px + env(safe-area-inset-top, 0px)); z-index: 4; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 10px; margin: 4px -2px 6px; background: var(--bg); scrollbar-width: thin; }
+  .rl-sommaire .opt { flex: none; min-height: 36px; padding: 5px 12px; font-size: 13.5px; white-space: nowrap; }
+  .rl-sommaire .opt small { color: inherit; opacity: .7; font-weight: 600; }
+  .rl-parties .opt { min-height: 36px; padding: 5px 12px; font-size: 13.5px; }
+  .rl-parties .opt.rl-opt-ferme { opacity: .55; }
+  .rl-legende { margin: -8px 0 6px; font-size: 12.5px; color: var(--faint); }
+  .rl-section { scroll-margin-top: 140px; margin-top: 24px; }
+  .rl-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 19px; margin: 0 0 6px; }
+  .rl-titre small { font-size: 13px; font-weight: 500; color: var(--faint); }
+  .rl-bloc { margin: 14px 0 8px; }
+  .rl-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .rl-pile { display: grid; gap: 10px; }
+  .rl-tuile, .rl-q { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .rl-cat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
+  .rl-partie, .rl-pas-ouvert { padding: 1px 8px; border-radius: 999px; letter-spacing: 0; text-transform: none; }
+  .rl-partie { background: var(--accentSoft); color: var(--accent); }
+  .rl-pas-ouvert { background: var(--warnSoft); color: var(--warn); }
+  .rl-ferme { opacity: .6; }
+  .rl-tete { font-weight: 700; line-height: 1.35; }
+  .rl-corps { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--sub); }
+  .rl-note { margin-top: 6px; font-size: 13px; color: var(--faint); }
+  .rl-options { list-style: none; display: grid; gap: 4px; margin: 8px 0 0; padding: 0; }
+  .rl-options li { padding: 5px 10px; border-radius: 8px; font-size: 14px; background: var(--bg); }
+  .rl-options li.rl-ok { background: var(--okSoft); color: var(--ok); font-weight: 700; }
+  .rl-options li.rl-ok::before { content: "✓ "; }
+  .rl-options li.rl-intrus { background: var(--koSoft); color: var(--ko); font-weight: 700; }
+  .rl-texte { margin: 8px 0 0; line-height: 1.75; }
+  .rl-trou { padding: 0 4px; border-radius: 4px; background: var(--okSoft); color: var(--ok); font-weight: 700; }
+  .rl-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+  .rl-colonne { padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+  .rl-colonne ul, .rl-ordre { margin: 4px 0 0; padding-left: 18px; }
+  .rl-ordre { font-size: 14px; }
+  .rl-q .btn { margin-top: 8px; }
+  .rl-voisins { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 28px 0 8px; }
+  @media print { .rl-sommaire { position: static; } }
   .bandeau-prof { margin: 10px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--warnSoft); color: var(--warn); font-size: 13.5px; font-weight: 600; }
 
   /* ---------- Espace professeur ---------- */
@@ -180,6 +215,7 @@
   }
 
   .pied { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+  .lp-liens { display: flex; flex-wrap: wrap; gap: 0 14px; }
   .lien-discret { background: none; border: none; padding: 4px 0; color: var(--faint); text-decoration: underline; text-underline-offset: 2px; font-size: 12.5px; }
 
   /* ---------- Chapitre ---------- */
@@ -2502,6 +2538,7 @@
     var entree = aventureDispo(ch.n) ? entreeAventure(ch) : null;
     if (entree) app.appendChild(entree);
     if (defiDispo()) app.appendChild(el("a", { class: "lien-defi", href: "#/defi/" + ch.n + "/" + ch.id }, [el("strong", { text: "Défi de classe" }), " : ce chapitre à projeter, par équipes"]));
+    if (estProf()) app.appendChild(el("a", { class: "lien-defi", href: lienChapitre(ch, "relire") }, [el("strong", { text: "Tout relire" }), " : les cartes, les questions et leurs réponses sur une seule page, pour tout vérifier"]));
 
     // les outils en trois temps, comme une révision : apprendre, s'entraîner, vérifier ce que je sais
     GROUPES_OUTILS.forEach(function (g) {
@@ -2551,7 +2588,7 @@
           if (choix) zone.appendChild(choix);
           var serie = el("div");
           zone.appendChild(serie);
-          vueCartes(serie, cartesChapitre(ch, filtre), { retour: lienChapitre(ch), progresChapitre: ch });
+          vueCartes(serie, cartesChapitre(ch, filtre), { retour: lienChapitre(ch), progresChapitre: ch, parcourir: true, relire: lienChapitre(ch, "relire") });
         }
         afficher(blocDemande(ch));
       } },
@@ -2592,13 +2629,260 @@
       info: function (ch) { return pluriel(cartesRituel(ch).length, "question") + " posée" + (cartesRituel(ch).length > 1 ? "s" : "") + " en début de cours"; },
       vue: function (ch, cible) {
         cible.appendChild(el("p", { class: "consigne-outil", text: "Les questions des rituels de début d'heure sur ce thème. Réponds dans ta tête, puis retourne la carte." }));
-        vueCartes(cible, cartesRituel(ch), { retour: lienChapitre(ch) });
+        vueCartes(cible, cartesRituel(ch), { retour: lienChapitre(ch), parcourir: true, relire: lienChapitre(ch, "relire") });
       } },
     { id: "point", nom: "Je fais le point", icone: "point",
       dispo: function (ch) { return objectifs(ch).length > 0; },
       info: function (ch) { return "Ce que je sais faire, ce que je dois revoir"; },
-      vue: vuePoint }
+      vue: vuePoint },
+    { id: "relire", nom: "Tout relire", icone: "essentiel",
+      dispo: function () { return estProf(); },
+      info: function () { return "Professeur : tout le contenu, réponses visibles"; },
+      vue: vueRelire }
   ];
+
+  // ---------- Tout relire (professeur) : tout le contenu d'un chapitre, réponses visibles ----------
+  // Le chapitre complet, même s'il n'est ouvert aux élèves que jusqu'à une partie : chaque élément porte
+  // le numéro de la partie où il apparaît, et ce que les élèves ne voient pas encore est grisé.
+  function partiesDesElements(c) {
+    var rang = {}, ppo = {}, intrus = null;
+    liste(c, "parties").forEach(function (s, k) {
+      Object.keys(CLES_RANGEMENT).forEach(function (champ) {
+        liste(s, champ).forEach(function (x) { var cle = champ + "|" + x; if (!(cle in rang)) rang[cle] = k; });
+      });
+      liste(s, "ppo").forEach(function (id) { if (!(id in ppo)) ppo[id] = k; });
+      if (s.intrus && intrus === null) intrus = k;
+    });
+    return { rang: rang, ppo: ppo, intrus: intrus };
+  }
+  function vueRelire(ch, cible) {
+    var c = ch.complet || ch;
+    var limite = ch.limite || null;
+    var avecParties = liste(c, "parties").length > 1;
+    var pe = partiesDesElements(c);
+    var filtre = null;   // une partie du plan (son rang), ou null : tout le chapitre
+    cible.appendChild(el("p", { class: "consigne-outil", text: "Tout le contenu que les outils proposent aux élèves, réponses visibles : de quoi tout vérifier sans répondre aux questions. Cette page n'est visible que par vous." }));
+    if (!estVisible(ch)) cible.appendChild(el("p", { class: "bandeau-prof", text: "Ce chapitre est masqué aux élèves : ils ne voient encore rien de cette page." }));
+    else if (limite) cible.appendChild(el("p", { class: "bandeau-prof", text: "Les élèves ne voient que " + partiesVues(ch) + " : ce qui vient après est grisé." }));
+    var filtres = el("div");
+    var sommaire = el("nav", { class: "rl-sommaire", "aria-label": "Sommaire de la page" });
+    var zone = el("div");
+    cible.appendChild(filtres);
+    cible.appendChild(sommaire);
+    cible.appendChild(zone);
+
+    function rangCours(champ, id) { var cle = champ + "|" + id; return cle in pe.rang ? pe.rang[cle] : null; }
+    function rangBloc(b) { return b.id === "cours" ? null : (b.id in pe.ppo ? pe.ppo[b.id] : null); }
+    function ferme(k) { return !!limite && k !== null && k >= limite; }
+    function garde(k) { return filtre === null || k === filtre; }
+    function entete(cat, k) {
+      return el("div", { class: "rl-cat" }, [
+        el("span", { text: cat }),
+        avecParties && k !== null ? el("span", { class: "rl-partie", text: numPartie(c, k) }) : null,
+        ferme(k) ? el("span", { class: "rl-pas-ouvert", text: "pas encore ouvert" }) : null
+      ]);
+    }
+    function boite(classe, k, cat, enfants) {
+      return el("div", { class: classe + (ferme(k) ? " rl-ferme" : "") }, [entete(cat, k)].concat(enfants));
+    }
+    function nomBloc(b) { return b.id === "cours" ? "Cours" : b.nom; }
+
+    // une section : son titre, puis un groupe par bloc (le cours, chaque point de passage) qui a du contenu
+    function section(id, titre, groupes, compte, grille) {
+      var s = el("section", { class: "rl-section", id: "rl-" + id });
+      s.appendChild(el("h2", { class: "rl-titre" }, [titre, el("small", { text: compte })]));
+      var plusieurs = groupes.length > 1;
+      groupes.forEach(function (g) {
+        if (plusieurs || g.nom !== "Cours") s.appendChild(el("div", { class: "etiq rl-bloc", text: g.nom }));
+        s.appendChild(el("div", { class: grille ? "rl-grille" : "rl-pile" }, g.items));
+      });
+      return s;
+    }
+
+    function dessiner() {
+      zone.innerHTML = "";
+      var sections = [];
+
+      // 1. Les cartes mémoire (et les questions du quiz, qui en sont tirées)
+      var gCartes = [], nbCartes = 0, nbElements = 0;
+      blocs(c).forEach(function (b) {
+        var items = [], kb = rangBloc(b);
+        function k(champ, id) { return b.id === "cours" ? rangCours(champ, id) : kb; }
+        function tuile(kk, cat, tete, corps, note, nb) {
+          if (!garde(kk)) return;
+          nbCartes += nb; nbElements++;
+          items.push(boite("rl-tuile", kk, cat, [
+            el("div", { class: "rl-tete", text: tete }),
+            el("div", { class: "rl-corps", text: corps }),
+            note ? el("div", { class: "rl-note", text: note }) : null
+          ]));
+        }
+        liste(b.data, "notions").forEach(function (x) { tuile(k("notions", x.mot), "Notion", x.mot, x.def, "2 cartes : le mot, puis la définition", 2); });
+        liste(b.data, "reperes").forEach(function (x) { tuile(k("reperes", x.date), "Repère", x.date, x.txt, "2 cartes : la date, puis l'événement", 2); });
+        liste(b.data, "personnages").forEach(function (x) { tuile(k("personnages", x.nom), "Personnage", x.nom + (x.dates ? " (" + x.dates + ")" : ""), liste(x, "txt").join(" "), null, 1); });
+        liste(b.data, "lieux").forEach(function (x) { tuile(k("lieux", x.nom), "Lieu", x.nom, x.txt, null, 1); });
+        if (items.length) gCartes.push({ nom: nomBloc(b), items: items });
+      });
+      if (gCartes.length) sections.push({ id: "cartes", nom: "Cartes mémoire", n: nbCartes, el: section("cartes", "Cartes mémoire", gCartes, pluriel(nbCartes, "carte") + " · le quiz, Associer et la carte en sont tirés", true) });
+
+      // 2. Les questions écrites d'après les fiches d'activités
+      var gQ = [], nbQ = 0;
+      blocs(c).forEach(function (b) {
+        var items = [];
+        liste(b.data, "questions").forEach(function (x) {
+          var kk = b.id === "cours" ? (x.p ? x.p - 1 : null) : rangBloc(b);
+          if (!garde(kk)) return;
+          nbQ++;
+          var opts = el("ul", { class: "rl-options" }, [el("li", { class: "rl-ok", text: x.r })].concat(liste(x, "faux").map(function (f) { return el("li", { text: f }); })));
+          items.push(boite("rl-q", kk, "Question", [el("div", { class: "rl-tete", text: x.q }), opts, x.expl ? el("div", { class: "rl-note", text: x.expl }) : null]));
+        });
+        if (items.length) gQ.push({ nom: nomBloc(b), items: items });
+      });
+      if (gQ.length) sections.push({ id: "questions", nom: "Questions", n: nbQ, el: section("questions", "Questions des fiches d'activités", gQ, pluriel(nbQ, "question") + " · la bonne réponse en vert", false) });
+
+      // 3. Les textes à trous : les mots à trouver surlignés
+      var gT = [], nbT = 0;
+      blocs(c).forEach(function (b) {
+        var items = [];
+        liste(b.data, "trous").forEach(function (x) {
+          var kk = b.id === "cours" ? rangCours("trous", x.titre) : rangBloc(b);
+          if (!garde(kk)) return;
+          nbT++;
+          var p = el("p", { class: "rl-texte" });
+          String(x.texte).split(/\[([^\]]+)\]/).forEach(function (m, i) { p.appendChild(i % 2 ? el("mark", { class: "rl-trou", text: m }) : document.createTextNode(m)); });
+          items.push(boite("rl-q", kk, "Texte à trous", [el("div", { class: "rl-tete", text: x.titre }), p]));
+        });
+        if (items.length) gT.push({ nom: nomBloc(b), items: items });
+      });
+      if (gT.length) sections.push({ id: "trous", nom: "Textes à trous", n: nbT, el: section("trous", "Textes à trous", gT, pluriel(nbT, "texte") + " · les mots à trouver surlignés", false) });
+
+      // 4. Classer : les tableaux à remplir et les schémas bilans des PPO
+      var gC = [], nbC = 0;
+      blocs(c).forEach(function (b) {
+        var items = [];
+        liste(b.data, "tris").forEach(function (t) {
+          var kk = b.id === "cours" ? (t.p ? t.p - 1 : null) : rangBloc(b);
+          if (!garde(kk)) return;
+          nbC++;
+          var cols = el("div", { class: "rl-colonnes" }, liste(t, "categories").map(function (cat, i) {
+            return el("div", { class: "rl-colonne" }, [el("strong", { text: cat }), el("ul", null, liste(t, "items").filter(function (x) { return x[1] === i; }).map(function (x) { return el("li", { text: x[0] }); }))]);
+          }));
+          items.push(boite("rl-q", kk, "Classer", [el("div", { class: "rl-tete", text: t.consigne }), cols]));
+        });
+        if (b.id !== "cours" && b.data.schema && garde(rangBloc(b))) {
+          nbC++;
+          var cases = el("div", { class: "rl-colonnes" }, liste(b.data.schema, "cases").map(function (cs) {
+            return el("div", { class: "rl-colonne" }, [el("strong", { text: cs.titre }), el("ul", null, liste(cs, "etiquettes").map(function (e) { return el("li", { text: e }); }))]);
+          }));
+          items.push(boite("rl-q", rangBloc(b), "Schéma bilan (outil Classer)", [el("div", { class: "rl-tete", text: b.data.schema.titre || "" }), cases]));
+        }
+        if (items.length) gC.push({ nom: nomBloc(b), items: items });
+      });
+      if (gC.length) sections.push({ id: "classer", nom: "Classer", n: nbC, el: section("classer", "Classer", gC, pluriel(nbC, "exercice") + " · chaque étiquette dans sa colonne", false) });
+
+      // 5. Remettre dans l'ordre
+      var gS = [], nbS = 0;
+      blocs(c).forEach(function (b) {
+        var items = [];
+        liste(b.data, "suites").forEach(function (t) {
+          var kk = b.id === "cours" ? (t.p ? t.p - 1 : null) : rangBloc(b);
+          if (!garde(kk)) return;
+          nbS++;
+          items.push(boite("rl-q", kk, "Remettre dans l'ordre", [el("div", { class: "rl-tete", text: t.consigne }), el("ol", { class: "rl-ordre" }, liste(t, "items").map(function (x) { return el("li", { text: x }); }))]));
+        });
+        if (items.length) gS.push({ nom: nomBloc(b), items: items });
+      });
+      if (gS.length) sections.push({ id: "ordre", nom: "Remettre dans l'ordre", n: nbS, el: section("ordre", "Remettre dans l'ordre", gS, pluriel(nbS, "exercice") + " · dans le bon ordre", false) });
+
+      // 6. Trouve l'intrus
+      var gI = [], nbI = 0;
+      blocs(c).forEach(function (b) {
+        var items = [];
+        liste(b.data, "intrus").forEach(function (t) {
+          var kk = b.id === "cours" ? pe.intrus : rangBloc(b);
+          if (!garde(kk)) return;
+          nbI++;
+          var ul = el("ul", { class: "rl-options" }, liste(t, "items").map(function (x) { return el("li", { class: x === t.intrus ? "rl-intrus" : null, text: x + (x === t.intrus ? " : l'intrus" : "") }); }));
+          items.push(boite("rl-q", kk, "Trouve l'intrus", [ul, t.expl ? el("div", { class: "rl-note", text: t.expl }) : null]));
+        });
+        if (items.length) gI.push({ nom: nomBloc(b), items: items });
+      });
+      if (gI.length) sections.push({ id: "intrus", nom: "Intrus", n: nbI, el: section("intrus", "Trouve l'intrus", gI, pluriel(nbI, "série") + " · l'intrus en rouge", false) });
+
+      // 7. Qui suis-je ? (les personnages du cours, et les énigmes des rituels sur ce thème)
+      var qsj = [];
+      itemsQuiSuisJe(c).forEach(function (x) {
+        var kk = rangCours("personnages", x.r);
+        if (!garde(kk)) return;
+        qsj.push(boite("rl-q", kk, x.lieu ? "Qui suis-je ? (un lieu)" : "Qui suis-je ?", [
+          el("div", { class: "rl-tete", text: x.r + (x.dates ? " (" + x.dates + ")" : "") }),
+          el("ol", { class: "rl-ordre" }, liste(x, "indices").map(function (t) { return el("li", { text: t }); }))
+        ]));
+      });
+      if (qsj.length) sections.push({ id: "quisuisje", nom: "Qui suis-je ?", n: qsj.length, el: section("quisuisje", "Qui suis-je ?", [{ nom: "Cours", items: qsj }], pluriel(qsj.length, "énigme") + " · les indices dans l'ordre où ils arrivent", true) });
+
+      // 8. Les questions des rituels de début d'heure sur ce thème
+      if (filtre === null) {
+        var rit = cartesRituel(c).map(function (q) {
+          return boite("rl-tuile", null, q.cat, [el("div", { class: "rl-tete", text: q.recto }), el("div", { class: "rl-corps", text: q.verso })]);
+        });
+        if (rit.length) sections.push({ id: "rituel", nom: "Rituels", n: rit.length, el: section("rituel", "Questions des rituels", [{ nom: "Cours", items: rit }], pluriel(rit.length, "question") + " · posées en début de cours sur ce thème", true) });
+      }
+
+      // 9. Les points de passage et les documents, qui se lisent sur leur propre page
+      var liens = [];
+      liste(c, "ppo").forEach(function (p) {
+        var kk = p.id in pe.ppo ? pe.ppo[p.id] : null;
+        if (!garde(kk)) return;
+        var ouvert = liste(ch, "ppo").some(function (x) { return x.id === p.id; });
+        liens.push(boite("rl-q", kk, "Point de passage", [
+          el("div", { class: "rl-tete", text: p.titre }),
+          ouvert ? el("a", { class: "btn", href: lienChapitre(ch, "ppo") + "/" + p.id }, avecIcone("drapeau", "Ouvrir la fiche du PPO"))
+            : el("div", { class: "rl-note", text: "Sa fiche s'ouvrira quand vous ouvrirez sa partie aux élèves (Espace professeur, « Les élèves voient : »)." })
+        ]));
+      });
+      if (filtre === null && imagesChapitre(ch).length) {
+        liens.push(boite("rl-q", null, "Documents", [
+          el("div", { class: "rl-tete", text: pluriel(documentsChapitre(ch).length, "document") + " à présenter et à analyser" }),
+          el("a", { class: "btn", href: lienChapitre(ch, "documents") }, avecIcone("document", "Ouvrir les documents"))
+        ]));
+      }
+      if (liens.length) sections.push({ id: "ppo", nom: "PPO et documents", n: liens.length, el: section("ppo", "Points de passage et documents", [{ nom: "Cours", items: liens }], "à relire sur leur page", false) });
+
+      // le sommaire : un bouton par section, qui y descend
+      sommaire.innerHTML = "";
+      sections.forEach(function (s) {
+        sommaire.appendChild(el("button", { class: "opt", type: "button", onclick: function () { s.el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, [s.nom, el("small", { text: " " + s.n })]));
+        zone.appendChild(s.el);
+      });
+      if (!sections.length) zone.appendChild(el("p", { class: "vide", text: "Rien à relire dans cette partie." }));
+
+      // d'un chapitre à l'autre, dans la même classe
+      var tous = tousChapitresNiveau(ch.n), i = tous.map(function (x) { return x.id; }).indexOf(ch.id);
+      var prec = i > 0 ? tous[i - 1] : null, suiv = i >= 0 && i < tous.length - 1 ? tous[i + 1] : null;
+      if (prec || suiv) zone.appendChild(el("div", { class: "rl-voisins" }, [
+        prec ? el("a", { class: "btn", href: lienChapitre(prec, "relire") }, ["← ", el("span", { text: prec.num + " · " + titreCourt(prec.titre) })]) : el("span"),
+        suiv ? el("a", { class: "btn", href: lienChapitre(suiv, "relire") }, [el("span", { text: suiv.num + " · " + titreCourt(suiv.titre) }), " →"]) : el("span")
+      ]));
+    }
+
+    // une partie du plan à la fois, si le chapitre est rangé par parties
+    function dessinerFiltres() {
+      filtres.innerHTML = "";
+      if (!avecParties || !Object.keys(pe.rang).length) return;
+      var g = el("div", { class: "segments rl-parties", role: "group", "aria-label": "Quelle partie du chapitre ?" });
+      [null].concat(liste(c, "parties").map(function (s, k) { return k; })).forEach(function (k) {
+        g.appendChild(el("button", { class: "opt" + (ferme(k) ? " rl-opt-ferme" : ""), type: "button", "aria-pressed": String(filtre === k), text: k === null ? "Tout le chapitre" : numPartie(c, k),
+          title: k === null ? null : liste(c, "plan")[k] + (ferme(k) ? " (pas encore ouverte aux élèves)" : ""),
+          "aria-label": k === null ? null : libellePartie(c, k) + (ferme(k) ? ", pas encore ouverte aux élèves" : ""),
+          onclick: function () { filtre = k; dessinerFiltres(); dessiner(); } }));
+      });
+      filtres.appendChild(g);
+      filtres.appendChild(el("p", { class: "rl-legende", text: limite ? "Une partie à la fois, ou tout le chapitre. Les parties grisées ne sont pas encore ouvertes aux élèves." : "Une partie à la fois, ou tout le chapitre." }));
+    }
+    dessinerFiltres();
+    dessiner();
+  }
 
   // ---------- L'essentiel ----------
   function vueEssentiel(ch, cible) {
@@ -2828,10 +3112,75 @@
   // ---------- Cartes mémoire ----------
   // options : retour (lien), progresChapitre (chapitre dont on affiche la maîtrise), taille
   function vueCartes(cible, toutes, options) {
+    // le professeur feuillette toutes les cartes, dans l'ordre, sans les noter ; il peut aussi réviser comme un élève
+    var libre = !!options.parcourir && estProf();
+    var mode = libre ? "parcourir" : "reviser";
+    var modes = el("div");
+    cible.appendChild(modes);
     var zone = el("div");
     cible.appendChild(zone);
     var taille = options.taille || TAILLE_SERIE;
     var file, pos, retournee, premierCoup, aRevoirListe, remises;
+    var ici = 0, vue = false;   // la carte feuilletée, et la face montrée
+
+    function dessinerModes() {
+      modes.innerHTML = "";
+      if (!libre) return;
+      modes.appendChild(el("div", { class: "segments", role: "group", "aria-label": "Mode" }, [
+        el("button", { class: "opt", type: "button", "aria-pressed": String(mode === "parcourir"), text: "Parcourir toutes les cartes", onclick: function () { mode = "parcourir"; dessinerModes(); ici = 0; vue = false; feuilleter(); } }),
+        el("button", { class: "opt", type: "button", "aria-pressed": String(mode === "reviser"), text: "Réviser comme un élève", onclick: function () { mode = "reviser"; dessinerModes(); nouvelleSerie(); } })
+      ]));
+    }
+    function feuilleter() {
+      zone.innerHTML = "";
+      if (!toutes.length) { zone.appendChild(el("p", { class: "vide", text: "Aucune carte pour l'instant." })); return; }
+      var c = toutes[ici];
+      var barre = el("div", { class: "barre" }, el("span"));
+      barre.firstChild.style.width = Math.round((ici + 1) / toutes.length * 100) + "%";
+      zone.appendChild(el("div", { class: "compteur" }, [el("span", { text: "Carte " + (ici + 1) + " sur " + toutes.length + " · aperçu professeur, rien n'est noté" }), barre]));
+      var carte = el("button", { class: "flash" + (vue ? " retournee" : ""), type: "button", "aria-label": vue ? "Réponse : " + c.verso : "Retourner la carte" }, [
+        el("span", { class: "flash-in" }, [
+          el("span", { class: "face recto", "aria-hidden": vue ? "true" : null }, [
+            el("span", { class: "cat", text: c.cat }),
+            c.consigne ? el("span", { class: "consigne", text: c.consigne }) : null,
+            el("span", { class: "texte" + (c.grand ? " grand" : ""), text: c.recto }),
+            el("span", { class: "aide", text: "Touche la carte pour la retourner" })
+          ]),
+          el("span", { class: "face verso", "aria-hidden": vue ? null : "true" }, [
+            el("span", { class: "cat", text: "Réponse" }),
+            el("span", { class: "texte" + (c.versoGrand ? " grand" : ""), text: c.verso }),
+            c.rappel ? el("span", { class: "rappel", text: c.rappel }) : null
+          ])
+        ])
+      ]);
+      carte.addEventListener("click", tourner);
+      zone.appendChild(carte);
+      zone.appendChild(el("div", { class: "actions-flash", style: "grid-template-columns:1fr 1fr 1fr" }, [
+        el("button", { class: "btn", type: "button", text: "← Précédente", disabled: ici === 0, onclick: function () { aller(-1); } }),
+        el("button", { class: "btn", type: "button", text: "Retourner", onclick: tourner }),
+        el("button", { class: "btn plein", type: "button", text: "Suivante →", disabled: ici === toutes.length - 1, onclick: function () { aller(1); } })
+      ]));
+      zone.appendChild(el("p", { class: "raccourcis" }, ["Au clavier : ← et → pour passer d'une carte à l'autre, Espace pour la retourner.",
+        options.relire ? el("span", null, [" ", el("a", { href: options.relire, text: "Voir toutes les cartes sur une seule page" })]) : null]));
+    }
+    function tourner() {
+      vue = !vue;
+      var carte = zone.querySelector(".flash");
+      if (!carte) return;
+      carte.classList.toggle("retournee", vue);
+      if (vue) { carte.querySelector(".recto").setAttribute("aria-hidden", "true"); carte.querySelector(".verso").removeAttribute("aria-hidden"); }
+      else { carte.querySelector(".verso").setAttribute("aria-hidden", "true"); carte.querySelector(".recto").removeAttribute("aria-hidden"); }
+      carte.setAttribute("aria-label", vue ? "Réponse : " + toutes[ici].verso : "Retourner la carte");
+      if (vue) annoncer("Réponse : " + toutes[ici].verso);
+    }
+    function aller(d) {
+      var n = Math.max(0, Math.min(toutes.length - 1, ici + d));
+      if (n === ici) return;
+      ici = n; vue = false;
+      feuilleter();
+      var f = zone.querySelector(".flash");
+      if (f) f.focus();
+    }
 
     function nouvelleSerie() {
       file = choisirCartes(toutes, taille);
@@ -2943,6 +3292,13 @@
     }
 
     surToucheVue = function (e) {
+      if (mode === "parcourir") {
+        if (e.key === "ArrowLeft") { e.preventDefault(); aller(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); aller(1); }
+        // l'Espace sur un bouton l'actionne déjà : on ne retourne la carte ici que si le focus n'est sur aucun bouton
+        else if (e.key === " " && document.activeElement === document.body) { e.preventDefault(); tourner(); }
+        return;
+      }
       if (!file || pos >= file.length) return;
       if (e.key === " " || e.key === "Enter") {
         if (!retournee && (document.activeElement === document.body || zone.contains(document.activeElement))) {
@@ -2952,7 +3308,8 @@
       else if (retournee && (e.key === "ArrowRight" || e.key === "2")) { e.preventDefault(); repondre(true); }
     };
 
-    nouvelleSerie();
+    dessinerModes();
+    if (mode === "parcourir") feuilleter(); else nouvelleSerie();
   }
 
   // ---------- Révision express ----------
@@ -11665,7 +12022,10 @@
         el("span", { class: "chap-num" + (modifie ? " modifie" : ""), text: ch.num + (modifie ? " · pas encore publié" : "") }),
         el("span", { class: "lp-titre", text: ch.titre }),
         reglage,
-        el("a", { class: "lien-discret", href: lienChapitre(ch), text: "Aperçu de la fiche" })
+        el("span", { class: "lp-liens" }, [
+          el("a", { class: "lien-discret", href: lienChapitre(ch), text: "Aperçu de la fiche" }),
+          el("a", { class: "lien-discret", href: lienChapitre(ch, "relire"), text: "Tout relire" })
+        ])
       ]),
       inter
     ]);
