@@ -4537,6 +4537,10 @@ const COURS = [
     num: "Chapitre 3",
     titre: "La difficile entrée dans l'âge démocratique : la Deuxième République et le Second Empire",
     question: "Pourquoi l'instauration du suffrage universel masculin en 1848 ne suffit-elle pas à trancher la question du régime politique ouverte depuis 1789 ?",
+    // le podcast du chapitre, fait par le professeur (outil « Podcast »)
+    podcasts: [
+      { titre: "Quand le suffrage universel détruit la République", duree: "22 min", fichier: "docs/1re-h2-c3/podcast-suffrage-universel-republique.m4a" }
+    ],
 
     /* Le plan suit le cours développé à trous dicté en classe (« 1re · H2 ch.3 — Cours développé à trous », version du
        30 novembre 2026), partie par partie : seuls les passages dictés sont repris, pas les notes en italique du professeur.

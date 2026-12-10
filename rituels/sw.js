@@ -6,7 +6,7 @@
 //   la dernière version ; le cache sert hors connexion.
 // - Les images et les polices : le cache d'abord, mis à jour en arrière-plan pour la visite suivante.
 // Le service worker de l'application principale (../sw.js) laisse ce dossier de côté.
-const CACHE = "reviser-v19";
+const CACHE = "reviser-v20";
 const BASE = [
   "./reviser.html", "./cours.js", "./cartes.js", "./questions.js", "./reperes.js", "./methode.js", "./activation.json",
   "../vendor/qrcode-generator-1.4.4.js", "../icon-192.png"
@@ -65,6 +65,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   // l'API GitHub (publication du professeur) et les autres sites : toujours en direct
   if (url.origin !== self.location.origin) return;
+  // les podcasts (fichiers audio lourds, lus morceau par morceau) : le navigateur s'en charge seul, sans le cache
+  if (/\.(m4a|mp3|ogg|wav)$/i.test(url.pathname)) return;
   if (req.mode === "navigate" || /\.(html|js|json)$/.test(url.pathname)) {
     e.respondWith(reseauDabord(req));
     return;
