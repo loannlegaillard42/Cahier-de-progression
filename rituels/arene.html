@@ -209,6 +209,7 @@ function el(tag, attrs, enfants) {
 const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 // le numéro d'une partie du plan : « Introduction », « I. A »… quand la fiche le donne, sinon I, II, III
 const numPartie = (ch, k) => (Array.isArray(ch.parties) && ch.parties[k] && ch.parties[k].num) || ROMAINS[k] || String(k + 1);
+const nomParties = (ch, ks) => { const n = ks.map((k) => numPartie(ch, k)); return n.length > 1 ? n.slice(0, -1).join(", ") + " et " + n[n.length - 1] : n[0] || ""; };
 const libellePartie = (ch, k, t) => { const n = numPartie(ch, k); return n + (/^[IVXLC]+$/.test(n) ? ". " : " · ") + String(t).split(/ : |; | \(/)[0]; };
 // un chapitre ouvert au fil du cours (activation.json, « parties ») : l'arène ne pose rien qui soit rangé plus loin dans le plan
 function chapitreJusqua(c, nb) {
@@ -387,15 +388,18 @@ function canal(hote, code) {
 // =====================================================================
 //  Les questions : tirées des fiches du chapitre choisi (et de la partie du cours)
 // =====================================================================
-function banque(ch, pi) {
-  const part = pi >= 0 && Array.isArray(ch.parties) ? ch.parties[pi] : null;
-  const garde = (l, champ, cle) => part ? (Array.isArray(part[cle]) ? l.filter((x) => part[cle].indexOf(String(x[champ])) >= 0) : []) : l;
+// sel : l'indice d'une partie, une liste de parties (par exemple [0, 1] pour le I et le II), ou -1 pour tout le chapitre
+function banque(ch, sel) {
+  const choisies = (Array.isArray(sel) ? sel : sel >= 0 ? [sel] : []).filter((k) => Array.isArray(ch.parties) && ch.parties[k]).sort((a, b) => a - b);
+  const specs = choisies.map((k) => ch.parties[k]), part = specs.length ? specs : null;
+  const dans = (cle, v) => specs.some((sp) => Array.isArray(sp[cle]) && sp[cle].indexOf(v) >= 0);
+  const garde = (l, champ, cle) => part ? l.filter((x) => dans(cle, String(x[champ]))) : l;
   const T = {
     notions: (ch.notions || []).filter((x) => x && x.mot && x.def), reperes: (ch.reperes || []).filter((x) => x && x.date && x.txt),
     lieux: (ch.lieux || []).filter((x) => x && x.nom && x.txt), perso: (ch.personnages || []).filter((x) => x && x.nom && Array.isArray(x.txt) && x.txt.length)
   };
   const P = { notions: garde(T.notions, "mot", "notions"), reperes: garde(T.reperes, "date", "reperes"), lieux: garde(T.lieux, "nom", "lieux"), perso: garde(T.perso, "nom", "personnages") };
-  const qs = (ch.questions || []).filter((q) => q && q.q && q.r && Array.isArray(q.faux) && q.faux.length && (!part || q.p === pi + 1));
+  const qs = (ch.questions || []).filter((q) => q && q.q && q.r && Array.isArray(q.faux) && q.faux.length && (!part || choisies.indexOf(q.p - 1) >= 0));
   const persoClasse = COURS.filter((c) => c.n === ch.n && c.id !== ch.id).flatMap((c) => (c.personnages || []).map((x) => x.nom)).filter(Boolean);
   function pioche(cle, champ, bonne, extra) {
     const vus = new Set([normaliser(bonne)]), out = [];
@@ -414,7 +418,7 @@ function banque(ch, pi) {
   // « Trouve l'erreur » : une phrase du cours où un mot a été remplacé par un autre mot du chapitre
   const motsTrous = [];
   (ch.trous || []).forEach((t) => { const r = /\[([^\]]+)\]/g; let m; while ((m = r.exec(String(t.texte || "")))) motsTrous.push(m[1]); });
-  const trousPart = part ? (ch.trous || []).filter((t) => (part.trous || []).indexOf(t.titre) >= 0) : (ch.trous || []);
+  const trousPart = part ? (ch.trous || []).filter((t) => dans("trous", t.titre)) : (ch.trous || []);
   trousPart.forEach((t, ti) => {
     const cibles = [];
     (String(t.texte || "").match(/[^.!?]+[.!?]*/g) || []).forEach((ph) => {
@@ -445,14 +449,14 @@ function banque(ch, pi) {
     });
   });
   // « Trouve l'intrus », quand le chapitre en a un
-  if (ch.intrus && Array.isArray(ch.intrus.items) && ch.intrus.intrus && (!part || part.intrus)) {
+  if (ch.intrus && Array.isArray(ch.intrus.items) && ch.intrus.intrus && (!part || specs.some((sp) => sp.intrus))) {
     const it = ch.intrus;
     qcm("intrus", it.intrus, it.items.filter((x) => normaliser(x) !== normaliser(it.intrus)),
       (o) => ({ c: "Lequel n'a rien à voir ?", e: "", o, bonne: it.intrus, expl: it.expl || "" }));
   }
   // « Dans quelle partie du cours ? » : sur tout le chapitre, ou sur les parties déjà étudiées
   const parties = Array.isArray(ch.parties) ? ch.parties : [], plan = Array.isArray(ch.plan) ? ch.plan : [];
-  const jusque = pi < 0 ? parties.length - 1 : pi;
+  const jusque = part ? choisies[choisies.length - 1] : parties.length - 1;
   const plans = [];
   if (parties.length >= 3 && plan.length >= parties.length && jusque >= 1) {
     const titres = plan.slice(0, parties.length).map((t, k) => libellePartie(ch, k, t));
@@ -549,7 +553,10 @@ const presents = () => Object.values(T.joueurs).filter((p) => !p.exclu);
 const dejaCombattu = () => ((lire(CLE_DEJA, {}) || {})[T.ch.n] || []).filter((x) => typeof x === "string");
 
 function tableau() {
-  const choix = Object.assign({ n: null, ch: null, p: 0, duree: 3, rythme: "pose", enLice: 6 }, lire(CLE_CHOIX, {}));
+  const choix = Object.assign({ n: null, ch: null, duree: 3, rythme: "pose", enLice: 6 }, lire(CLE_CHOIX, {}));
+  // les parties choisies (aucune = tout le chapitre) ; l'ancien réglage ne gardait qu'une partie
+  if (!Array.isArray(choix.ps)) choix.ps = choix.p > 0 ? [choix.p - 1] : [];
+  delete choix.p;
   if (!RYTHMES[choix.rythme]) choix.rythme = "pose";
   const params = new URLSearchParams(location.search);
   const hote = params.has("local") ? "local" : (lire(CLE_DIRECT, {}) || {}).hote;
@@ -566,7 +573,7 @@ function tableau() {
     if (!chapitres.some((c) => c.id === choix.ch)) {
       // par défaut : la Méditerranée médiévale en Seconde, sinon le premier chapitre du lycée
       const defaut = chapitres.find((c) => c.id === "2de-h1-c2") || chapitres.find((c) => COLLEGE.indexOf(c.n) < 0) || chapitres[0];
-      choix.ch = defaut ? defaut.id : null; choix.n = defaut ? defaut.n : null; choix.p = 0;
+      choix.ch = defaut ? defaut.id : null; choix.n = defaut ? defaut.n : null; choix.ps = [];
     }
     menu();
   }
@@ -588,21 +595,26 @@ function tableau() {
     const nomClasse = (n) => { const c = (typeof CLASSES !== "undefined" ? CLASSES : []).find((x) => x.id === n); return c ? c.nom : n; };
     if (classes.indexOf(choix.n) < 0) choix.n = classes[0];
     const liste = chapitres.filter((c) => c.n === choix.n);
-    if (!liste.some((c) => c.id === choix.ch)) { choix.ch = liste[0].id; choix.p = 0; }
+    if (!liste.some((c) => c.id === choix.ch)) { choix.ch = liste[0].id; choix.ps = []; }
     const ch = liste.find((c) => c.id === choix.ch);
     const parts = Array.isArray(ch.parties) && Array.isArray(ch.plan) ? ch.plan.slice(0, ch.parties.length) : [];
-    if (choix.p > parts.length || (choix.p > 0 && banque(ch, choix.p - 1).length < 6)) choix.p = 0;
+    choix.ps = choix.ps.filter((k, j, t) => Number.isInteger(k) && k >= 0 && k < parts.length && t.indexOf(k) === j && banque(ch, k).length > 0).sort((a, b) => a - b);
+    if (choix.ps.length === parts.length) choix.ps = [];                     // toutes les parties : c'est le chapitre entier
+    const nbQ = banque(ch, choix.ps.length ? choix.ps : -1).length;
+    const basculerPartie = (i) => { const j = choix.ps.indexOf(i); if (j >= 0) choix.ps.splice(j, 1); else choix.ps.push(i); menu(); };
     boite.append(
       el("div", { class: "champ" }, [el("b", { text: "Classe" }), el("div", { class: "segments" }, classes.map((n) => el("button", { type: "button", "aria-pressed": String(n === choix.n), text: nomClasse(n), onclick: () => { choix.n = n; choix.ch = null; menu(); } })))]),
-      el("div", { class: "champ" }, [el("b", { text: "Chapitre" }), el("div", { class: "liste" }, liste.map((c) => el("button", { type: "button", "aria-pressed": String(c.id === choix.ch), onclick: () => { choix.ch = c.id; choix.p = 0; menu(); } }, [el("small", { text: c.num || "" }), c.titre])))]),
-      el("div", { class: "champ" }, [el("b", { text: "Partie du cours" }), el("div", { class: "liste" }, parts.map((t, i) => el("button", { type: "button", disabled: banque(ch, i).length < 6, "aria-pressed": String(choix.p === i + 1), onclick: () => { choix.p = i + 1; menu(); } }, [el("small", { text: numPartie(ch, i) + (/^[IVXLC]+$/.test(numPartie(ch, i)) ? "." : "") }), t])).concat([el("button", { type: "button", "aria-pressed": String(choix.p === 0), onclick: () => { choix.p = 0; menu(); } }, [el("small", { text: "★" }), ch.limite ? "Tout ce qui a été vu en classe" : "Tout le chapitre"])]))]),
+      el("div", { class: "champ" }, [el("b", { text: "Chapitre" }), el("div", { class: "liste" }, liste.map((c) => el("button", { type: "button", "aria-pressed": String(c.id === choix.ch), onclick: () => { choix.ch = c.id; choix.ps = []; menu(); } }, [el("small", { text: c.num || "" }), c.titre])))]),
+      el("div", { class: "champ" }, [el("b", { text: "Parties du cours" }), el("div", { class: "liste" }, parts.map((t, i) => el("button", { type: "button", disabled: !banque(ch, i).length, "aria-pressed": String(choix.ps.indexOf(i) >= 0), onclick: () => basculerPartie(i) }, [el("small", { text: numPartie(ch, i) + (/^[IVXLC]+$/.test(numPartie(ch, i)) ? "." : "") }), t])).concat([el("button", { type: "button", "aria-pressed": String(!choix.ps.length), onclick: () => { choix.ps = []; menu(); } }, [el("small", { text: "★" }), ch.limite ? "Tout ce qui a été vu en classe" : "Tout le chapitre"])])),
+        parts.length > 1 ? el("p", { class: "note" + (nbQ < 6 ? " alerte" : ""), style: "margin:8px 0 0", text: (choix.ps.length ? "Questions sur " + (choix.ps.length > 1 ? "les parties " : "la partie ") + nomParties(ch, choix.ps) + " : " : "Questions sur tout le chapitre : ") + nbQ + " dans la banque."
+          + (nbQ < 6 ? " C'est trop peu pour une manche : ajoutez une partie." : choix.ps.length ? "" : " Touchez une ou plusieurs parties pour viser le I et le II, par exemple.") }) : null]),
       el("div", { class: "champ" }, [el("b", { text: "Durée d'une manche" }), el("div", { class: "segments" }, [2, 3, 5].map((m) => el("button", { type: "button", "aria-pressed": String(choix.duree === m), text: m + " min", onclick: () => { choix.duree = m; menu(); } })))]),
       el("div", { class: "champ" }, [el("b", { text: "Rythme des questions" }),
         el("div", { class: "segments" }, Object.keys(RYTHMES).map((k) => el("button", { type: "button", "aria-pressed": String(choix.rythme === k), text: RYTHMES[k].nom + (k === "pose" ? " (conseillé)" : ""), onclick: () => { choix.rythme = k; menu(); } }))),
         el("p", { class: "note", style: "margin:8px 0 0", text: RYTHMES[choix.rythme].resume })]),
       el("div", { class: "rangee" }, [
-        hote ? el("button", { class: "bouton", type: "button", id: "ouvrir", text: "Ouvrir l'arène", onclick: () => ouvrir(hote) }) : null,
-        hote !== "local" ? el("button", { class: hote ? "bouton secondaire" : "bouton", type: "button", id: "essai", text: "Essai sur cet ordinateur", onclick: () => ouvrir("local") }) : null
+        hote ? el("button", { class: "bouton", type: "button", id: "ouvrir", disabled: nbQ < 6, text: "Ouvrir l'arène", onclick: () => ouvrir(hote) }) : null,
+        hote !== "local" ? el("button", { class: hote ? "bouton secondaire" : "bouton", type: "button", id: "essai", disabled: nbQ < 6, text: "Essai sur cet ordinateur", onclick: () => ouvrir("local") }) : null
       ]),
       el("a", { class: "lien", href: "reviser.html", text: "Retour aux révisions" })
     );
@@ -610,10 +622,10 @@ function tableau() {
   }
   function ouvrir(h) {
     const ch = chapitres.find((c) => c.id === choix.ch) || COURS.find((c) => c.id === choix.ch);
-    const items = banque(ch, choix.p - 1);
+    const items = banque(ch, choix.ps.length ? choix.ps : -1);
     const code = codePartie();
     T = {
-      hote: h, code, canal: canal(h, code), ch, items, nbOptions: COLLEGE.indexOf(ch.n) >= 0 ? 3 : 4, duree: choix.duree * 60,
+      hote: h, code, canal: canal(h, code), ch, items, titre: ch.titre + (choix.ps.length ? " · " + nomParties(ch, choix.ps) : ""), nbOptions: COLLEGE.indexOf(ch.n) >= 0 ? 3 : 4, duree: choix.duree * 60,
       r: RYTHMES[choix.rythme] || RYTHMES.pose, enLice: choix.enLice,
       phase: "salle", joueurs: {}, bannis: {}, scores: [0, 0], stats: [{ bonnes: 0, ko: 0 }, { bonnes: 0, ko: 0 }], ratees: {},
       reste: 0, prochainBonus: 0, bonus: null, fil: [], effets: [], ondes: [], manche: 0, arbre: null, base: h === "local" ? "local" : "attente"
@@ -751,7 +763,7 @@ function salle() {
           : T.base === "attente" ? "Connexion à la base…" : "Base connectée : les téléphones peuvent rejoindre." })]),
     el("div", {}, [
       el("span", { class: "badge", text: T.manche ? "Manche " + (T.manche + 1) : "Salle d'attente" }),
-      el("h1", { text: T.ch.titre }),
+      el("h1", { text: T.titre }),
       el("p", { class: "intro", text: T.hote === "local"
         ? "Essai sur cet ordinateur : ouvrez le lien de gauche dans d'autres onglets pour simuler des élèves. Les combattants tirés au sort entrent en lice, les autres restent sur les gradins."
         : "Scannez le QR code : toute la classe se connecte. Seuls les combattants tirés au sort entrent en lice ; les autres suivent depuis les gradins et répondent aux questions pour tous." }),
