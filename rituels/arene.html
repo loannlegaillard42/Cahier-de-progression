@@ -559,7 +559,7 @@ function tableau() {
   delete choix.p;
   if (!RYTHMES[choix.rythme]) choix.rythme = "pose";
   const params = new URLSearchParams(location.search);
-  const hote = params.has("local") ? "local" : (lire(CLE_DIRECT, {}) || {}).hote;
+  let hote = params.has("local") ? "local" : (lire(CLE_DIRECT, {}) || {}).hote;
   let chapitres = [];
   async function charger() {
     let visibles = null, parties = lire("reviser-parties-v1", {}) || {};
@@ -588,8 +588,9 @@ function tableau() {
         el("div", { class: "regle" }, [el("b", { text: "🛡️" }), "À terre ? Une bonne réponse pour revenir : +2 pour l'équipe"]),
         el("div", { class: "regle" }, [el("b", { text: "❤️" }), "Chaque bonne réponse donne un cœur de plus et une épée plus longue"])
       ]));
-    if (!hote) boite.append(el("p", { class: "note alerte", html: 'Pour jouer avec les téléphones, branchez d\'abord la base gratuite du jeu en direct dans l\'<a href="reviser.html#/prof">Espace professeur</a> (la même que pour le mode Kahoot). En attendant, vous pouvez faire un essai sur cet ordinateur.' }));
-    else boite.append(el("p", { class: "note ok", text: hote === "local" ? "Essai sur cet ordinateur : ouvrez le lien des élèves dans d'autres onglets." : "Base du jeu en direct branchée : les téléphones peuvent rejoindre l'arène." }));
+    if (!hote) boite.append(brancherBase());
+    else boite.append(el("p", { class: "note ok", text: hote === "local" ? "Essai sur cet ordinateur : ouvrez le lien des élèves dans d'autres onglets."
+      : "Base du jeu en direct branchée : les téléphones peuvent rejoindre l'arène. Son adresse, pour un autre ordinateur : https://" + hote }));
     if (!chapitres.length) { boite.append(el("p", { class: "note", text: "Aucun chapitre ouvert n'a encore assez de questions pour l'arène." })); return; }
     const classes = [...new Set(chapitres.map((c) => c.n))];
     const nomClasse = (n) => { const c = (typeof CLASSES !== "undefined" ? CLASSES : []).find((x) => x.id === n); return c ? c.nom : n; };
@@ -619,6 +620,31 @@ function tableau() {
       el("a", { class: "lien", href: "reviser.html", text: "Retour aux révisions" })
     );
     ecrire(CLE_CHOIX, choix);
+  }
+  // Sur un nouvel ordinateur, l'Espace professeur demande d'abord le jeton GitHub : l'arène prend l'adresse de la base directement.
+  // Elle reste enregistrée dans ce navigateur, au même endroit que pour le jeu en direct.
+  function brancherBase() {
+    const bloc = el("div", { class: "note alerte" });
+    const champ = el("input", { class: "pseudo", type: "url", placeholder: "https://jeu-hg-default-rtdb.europe-west1.firebasedatabase.app", "aria-label": "Adresse de la base", autocomplete: "off", style: "font-size:16px;margin:10px 0 8px" });
+    const retour = el("p", { role: "status", style: "margin:6px 0 0" });
+    const btn = el("button", { class: "bouton", type: "button", id: "brancher", text: "Brancher la base et afficher le QR code", onclick: () => {
+      const h = String(champ.value || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "");
+      if (!hoteValide(h) || h === "local") { retour.textContent = "Cette adresse ne ressemble pas à une base Firebase : elle doit finir par « firebasedatabase.app » ou « firebaseio.com »."; champ.focus(); return; }
+      btn.disabled = true; retour.textContent = "Test de la base…";
+      const c = canal(h, "ESSAI0");
+      c.ecrire("", { t: Date.now() }).then(() => c.effacer("")).then(() => {
+        ecrire(CLE_DIRECT, Object.assign(lire(CLE_DIRECT, {}) || {}, { hote: h }));
+        hote = h; menu();
+      }, (e) => { btn.disabled = false; retour.textContent = (e && e.message) || "La base ne répond pas : vérifiez l'adresse."; });
+    } });
+    champ.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
+    bloc.append(
+      el("b", { text: "Pour jouer avec les téléphones, collez l'adresse de votre base du jeu en direct." }),
+      el("span", { text: " Sans elle, il n'y a pas de QR code : seulement un essai sur cet ordinateur." }),
+      champ, btn, retour,
+      el("p", { style: "margin:10px 0 0;font-size:13px", html: "Où la trouver : sur l'ordinateur où l'arène marchait, elle est écrite en haut de ce menu ; sinon sur <a href=\"https://console.firebase.google.com/\" target=\"_blank\" rel=\"noopener\">console.firebase.google.com</a>, votre projet, « Realtime Database », onglet « Données », tout en haut." })
+    );
+    return bloc;
   }
   function ouvrir(h) {
     const ch = chapitres.find((c) => c.id === choix.ch) || COURS.find((c) => c.id === choix.ch);
