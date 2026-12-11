@@ -1,5 +1,5 @@
 /* Garde le jeu dans l'ordinateur : il s'ouvre même sans Internet, et se met à jour quand une nouvelle version est en ligne. */
-const CACHE = "reliques-9d559fa331";
+const CACHE = "reliques-ac07f4f9d6";
 const FICHIERS = ["./", "index.html", "manifest.webmanifest", "icones/icone-192.png", "icones/icone-512.png", "icones/icone-masque-512.png", "icones/icone-apple-180.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

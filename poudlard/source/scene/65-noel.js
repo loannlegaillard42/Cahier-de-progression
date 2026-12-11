@@ -3,7 +3,7 @@
   function estNoel(P) { if (P.noel === "oui") return true; if (P.noel === "non") return false; const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
 
   /* Neige posée sur un matériau : blanchit les faces tournées vers le ciel (toits, créneaux, branches, rochers) */
-  function neiger(m, force = 1, seuil = 0.5) {
+  function neiger(m, force = 1, seuil = 0.34) {
     if (!NOEL || m.userData.neige) return m; m.userData.neige = true;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uNeige = { value: force }; sh.uniforms.uSeuil = { value: seuil };
@@ -106,7 +106,7 @@
     grappe(lum, g);
     return g;
   }
-  function matSapin() { if (MAT.sapin) return MAT.sapin; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }); m.userData.lin = true; return (MAT.sapin = neiger(m, 0.75, 0.42)); }
+  function matSapin() { if (MAT.sapin) return MAT.sapin; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }); m.userData.lin = true; return (MAT.sapin = neiger(m, 0.9, 0.28)); }
 
   /* Bonnet du Père Noël : cône rouge qui retombe, bord et pompon de fourrure ; (x, y, z) = centre de la base */
   function bonnetNoel(L, r, h, x, y, z, rx = 0, rz = 0) {
@@ -271,24 +271,53 @@
   }
 
   /* ---------- Flocons qui tombent autour de la caméra ---------- */
-  function flocons() {
-    const n = { haute: 3600, moyenne: 2400, basse: 1100 }[Q], B = 42, P = new Float32Array(n * 3), V = new Float32Array(n);
-    for (let i = 0; i < n; i++) { P[i * 3] = (rnd() - 0.5) * 2 * B; P[i * 3 + 1] = rnd() * 60; P[i * 3 + 2] = (rnd() - 0.5) * 2 * B; V[i] = 1.1 + rnd() * 1.2; }
+  function coucheFlocons(n, taille, B, H, proche) {
+    const P = new Float32Array(n * 3), V = new Float32Array(n);
+    for (let i = 0; i < n; i++) { P[i * 3] = (rnd() - 0.5) * 2 * B[0] + B[1]; P[i * 3 + 1] = rnd() * H; P[i * 3 + 2] = (rnd() - 0.5) * 2 * B[2] + B[3]; V[i] = 1.1 + rnd() * 1.3; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xF2F6FF, size: 0.26, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false }));
-    pts.material.userData.lin = true; pts.frustumCulled = false; pts.userData = { V, B }; scene.add(pts); S.flocons = pts;
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xF4F7FF, size: taille, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false }));
+    pts.material.userData.lin = true; pts.frustumCulled = false; pts.userData = { V, B, H, proche }; scene.add(pts); return pts;
+  }
+  function flocons() {
+    const k = { haute: 1, moyenne: 0.7, basse: 0.32 }[Q];
+    S.flocons = [coucheFlocons(Math.round(7000 * k), 0.36, [40, 0, 40, 0], 56, true),                  // autour de la caméra : gros flocons tout proches
+      coucheFlocons(Math.round(14000 * k), 1.05, [105, 8, 95, -4], 75, false)];                           // sur tout le domaine : le rideau de neige vu de loin
   }
   function majFlocons(t, dt) {
-    const f = S.flocons; f.visible = !S.sous; if (!f.visible) return;
-    const a = f.geometry.attributes.position, P = a.array, V = f.userData.V, B = f.userData.B, c = camera.position, vx = Math.sin(t * 0.13) * 0.8 + 0.4;
-    for (let i = 0; i < V.length; i++) {
-      let x = P[i * 3] + (Math.sin(t * 0.9 + i) * 0.35 + vx) * dt, y = P[i * 3 + 1] - V[i] * dt, z = P[i * 3 + 2] + Math.cos(t * 0.7 + i * 1.7) * 0.3 * dt;
-      if (x - c.x > B) x -= 2 * B; else if (x - c.x < -B) x += 2 * B;
-      if (z - c.z > B) z -= 2 * B; else if (z - c.z < -B) z += 2 * B;
-      if (y < c.y - 32) y += 56; else if (y > c.y + 24) y -= 56;
-      P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+    const c = camera.position, vx = Math.sin(t * 0.13) * 0.8 + 0.4;
+    for (const f of S.flocons) {
+      f.visible = !S.sous; if (!f.visible) continue;
+      const a = f.geometry.attributes.position, P = a.array, { V, B, H, proche } = f.userData;
+      const cx = proche ? c.x : B[1], cz = proche ? c.z : B[3], y0 = proche ? c.y - 32 : -2;
+      for (let i = 0; i < V.length; i++) {
+        let x = P[i * 3] + (Math.sin(t * 0.9 + i) * 0.35 + vx) * dt, y = P[i * 3 + 1] - V[i] * dt, z = P[i * 3 + 2] + Math.cos(t * 0.7 + i * 1.7) * 0.3 * dt;
+        if (x - cx > B[0]) x -= 2 * B[0]; else if (x - cx < -B[0]) x += 2 * B[0];
+        if (z - cz > B[2]) z -= 2 * B[2]; else if (z - cz < -B[2]) z += 2 * B[2];
+        if (y < y0) y += H; else if (y > y0 + H) y -= H;
+        P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+      }
+      a.needsUpdate = true;
     }
-    a.needsUpdate = true;
+  }
+  /* Bord du lac gelé : une couronne de glace au contour irrégulier, saupoudrée de neige */
+  function glaceLac() {
+    const n = 160, P = [], I = [];
+    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, ri = 0.84 + fbm(Math.cos(a) * 2 + 5, Math.sin(a) * 2 + 5, 3, 64) * 0.12; P.push(Math.cos(a) * ri, Math.sin(a) * ri, 0, Math.cos(a) * 1.03, Math.sin(a) * 1.03, 0); if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    const m = neiger(std({ color: 0xD4E4EE, roughness: 0.18, metalness: 0.05, transparent: true, opacity: 0.94, envMapIntensity: 1.4 }), 0.75, 0.3);
+    const glace = new THREE.Mesh(g, m); glace.rotation.x = -Math.PI / 2; glace.scale.set(18.5, 14.5, 1); glace.position.set(22, EAU + 0.025, 6); glace.renderOrder = 2; glace.receiveShadow = true; scene.add(glace);
+  }
+  /* Congères : bosses de neige un peu partout (hors sentier, lac, château) */
+  function congeres() {
+    const pts = [], prochesChemin = (x, z) => echantillonsChemin.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 6.5);
+    for (let k = 0; k < 2500 && pts.length < 190; k++) {
+      const x = -62 + rnd() * 128, z = -52 + rnd() * 108, y = hauteur(x, z);
+      if (dansLac(x, z) || Math.hypot((x - 22) / 17, (z - 6) / 13) < 1.12 || Math.hypot(x / 1.25, z + 33) < 19 || surPlateau(x, z) || distVoie(x, z) < 3.5 || Math.hypot((x - 42) / 12.5, (z + 14) / 7.5) < 1.1 || y > 14 || prochesChemin(x, z) || surPisteHagrid(x, z) || VILLAGE.some(([vx, vz]) => Math.hypot(x - vx, z - vz) < 3)) continue;
+      pts.push([x, y, z]);
+    }
+    const m = std({ color: 0xF2F5FA, roughness: 0.9 }), im = new THREE.InstancedMesh(rocher(), m, pts.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), Yv = new THREE.Vector3(0, 1, 0);
+    pts.forEach(([x, y, z], i) => { const r = 0.8 + rnd() * 2.2; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(r * (1 + rnd()), r * 0.32, r); v.set(x, y - r * 0.08, z); M4.compose(v, q, s); im.setMatrixAt(i, M4); });
+    im.receiveShadow = true; im.castShadow = Q === "haute"; scene.add(im);
   }
 
   /* ---------- Mise en place de tout le décor ---------- */
@@ -310,7 +339,7 @@
     // le quai de la gare et le ponton
     { const [a, c] = PONTON; guirlande(a[0] - 0.75, EAU + 1.5, a[1], c[0] - 0.75, EAU + 1.5, c[1], { creux: 0.35 }); guirlande(a[0] + 0.75, EAU + 1.5, a[1], c[0] + 0.75, EAU + 1.5, c[1], { creux: 0.35 }); }
     LD.poser(scene, { recoit: false });
-    flocons();
+    flocons(); congeres(); glaceLac();
     S.traineau = traineau(); scene.add(S.traineau);
     const tr = pointsLueurs(170); tr.material.uniforms.uTaille.value = 0.5; tr.material.uniforms.uMin.value = 1.6; tr.userData = { n: 170, i: 0, age: new Float32Array(170).fill(9) };
     const C = tr.geometry.attributes.teinte.array, F = tr.geometry.attributes.phase.array; for (let i = 0; i < 170; i++) { C.set(i % 4 ? [1, 0.82, 0.4] : [1, 1, 0.9], i * 3); F[i] = Math.random(); }

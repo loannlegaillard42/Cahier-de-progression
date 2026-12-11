@@ -1,6 +1,6 @@
   /* ---------- Matériaux (pierre, ardoise, bois… avec relief) et outils de construction ---------- */
   const MAT = {};
-  const NEIGEUX = { toit: [1, 0.4], tuiles: [1, 0.4], chaume: [1, 0.38], pierre: 0.9, pierreSombre: 0.9, pierreMousse: 1, roche: 1, paves: 0.8, bois: 0.8, boisSombre: 0.8, ecorce: 0.7 };
+  const NEIGEUX = { toit: [1, 0.26], tuiles: [1, 0.26], chaume: [1, 0.24], pierre: 1, pierreSombre: 1, pierreMousse: 1, roche: [1, 0.25], paves: 1, bois: 1, boisSombre: 1, ecorce: 0.9 };
   function mat(nom) {
     if (MAT[nom]) return MAT[nom];
     const T = (n, f) => texture(n, f);

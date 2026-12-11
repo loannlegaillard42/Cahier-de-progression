@@ -26,7 +26,7 @@
     const n = Math.ceil((1 - uPortail) * voieLong / 0.7), pos = [], uvs = [], idx = [];
     for (let i = 0; i <= n; i++) { const u = uPortail + (1 - uPortail) * i / n, p = voie.getPointAt(u), l = lateral(voie.getTangentAt(u)); for (const d of [-1.45, 1.45]) { pos.push(p.x + l.x * d, RAIL_Y - 0.05, p.z + l.z * d); uvs.push(d / 2.9 + 0.5, i * 0.35); } if (i < n) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const gb = new THREE.BufferGeometry(); gb.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gb.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); gb.setIndex(idx); gb.computeVertexNormals();
-    const ballast = new THREE.Mesh(gb, neiger(std({ ...texture("sol", 2), color: 0x8E857A, roughness: 1, side: THREE.DoubleSide }), 0.75)); ballast.receiveShadow = true; scene.add(ballast);
+    const ballast = new THREE.Mesh(gb, neiger(std({ ...texture("sol", 2), color: 0x8E857A, roughness: 1, side: THREE.DoubleSide }), 0.9)); ballast.receiveShadow = true; scene.add(ballast);
     const nb = Math.floor((1 - uPortail) * voieLong / 0.75), trav = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 0.13, 0.32), mat("boisSombre"), nb);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1);
     for (let i = 0; i < nb; i++) { const u = uPortail + (1 - uPortail) * (i + 0.5) / nb, p = voie.getPointAt(u), t = voie.getTangentAt(u); q.setFromAxisAngle(Y, Math.atan2(t.x, t.z)); m4.compose(new THREE.Vector3(p.x, RAIL_Y + 0.02, p.z), q, un); trav.setMatrixAt(i, m4); }

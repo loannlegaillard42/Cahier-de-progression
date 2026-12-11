@@ -2483,7 +2483,7 @@ const Scene3D = (() => {
       const neige = lisse(22.5, 27.5, y + g1 * 6 - 3) * (1 - lisse(0.3, 0.55, pente)); if (neige > 0) c.lerp(K.neige, neige);
       const dl = Math.hypot((x - 22) / 17, (z - 6) / 13);
       if (dl < 1.32) { c.lerp(K.sable, (1 - lisse(1.1, 1.3, dl + (g2 - 0.5) * 0.12)) * (y > EAU - 0.4 ? 0.9 : 1)); if (y < EAU + 0.25) c.lerp(K.mouille, 1 - lisse(EAU - 0.3, EAU + 0.25, y)); if (y < -0.4) c.lerp(K.vase, lisse(-0.4, -3.2, y)); }
-      if (NOEL) { const kn = lisse(0.5, 0.17, pente) * (dl < 1.1 ? lisse(EAU - 0.05, EAU + 0.45, y) : 1) * (ds < 1.7 ? 0.45 + 0.55 * lisse(0.3, 1.7, ds) : 1) * (0.84 + g2 * 0.16) * (1 - foret * 0.25); c.lerp(K.poudreuse, kn); }
+      if (NOEL) { const kn = lisse(0.68, 0.3, pente) * (dl < 1.1 ? lisse(EAU - 0.05, EAU + 0.35, y) : 1) * (ds < 1.7 ? 0.62 + 0.38 * lisse(0.3, 1.7, ds) : 1) * (0.92 + g2 * 0.08) * (1 - foret * 0.08); c.lerp(K.poudreuse, kn); }
       coul[i * 3] = c.r; coul[i * 3 + 1] = c.g; coul[i * 3 + 2] = c.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(coul, 3));
@@ -2515,7 +2515,7 @@ const Scene3D = (() => {
   }
   /* ---------- Matériaux (pierre, ardoise, bois… avec relief) et outils de construction ---------- */
   const MAT = {};
-  const NEIGEUX = { toit: [1, 0.4], tuiles: [1, 0.4], chaume: [1, 0.38], pierre: 0.9, pierreSombre: 0.9, pierreMousse: 1, roche: 1, paves: 0.8, bois: 0.8, boisSombre: 0.8, ecorce: 0.7 };
+  const NEIGEUX = { toit: [1, 0.26], tuiles: [1, 0.26], chaume: [1, 0.24], pierre: 1, pierreSombre: 1, pierreMousse: 1, roche: [1, 0.25], paves: 1, bois: 1, boisSombre: 1, ecorce: 0.9 };
   function mat(nom) {
     if (MAT[nom]) return MAT[nom];
     const T = (n, f) => texture(n, f);
@@ -2758,7 +2758,7 @@ const Scene3D = (() => {
   function quidditch() {
     const cx = 42, cz = -14, y = 0.95, L = lot();
     const pel = dessin("pelouse"); pel.wrapS = pel.wrapT = THREE.RepeatWrapping; pel.repeat.set(2.5, 1);
-    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), neiger(std({ map: pel, roughness: 0.95 }), 0.5)); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
+    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), neiger(std({ map: pel, roughness: 0.95 }), 0.85)); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
     const ligne = new THREE.Mesh(new THREE.RingGeometry(0.965, 0.98, 72), new THREE.MeshBasicMaterial({ color: 0xF4F4EC })); ligne.rotation.x = -Math.PI / 2; ligne.scale.set(10.6, 5.75, 1); ligne.position.set(cx, y + 0.08, cz); scene.add(ligne);
     for (const sx of [-1, 1]) for (const [dz, h] of [[-1.6, 5], [0, 6.2], [1.6, 5]]) {
       L.cyl(0.06, 0.09, h, "or", cx + sx * 9.6, y, cz + dz, 10); L.add(new THREE.TorusGeometry(0.6, 0.07, 10, 32), "or", cx + sx * 9.6, y + h + 0.55, cz + dz, Math.PI / 2);
@@ -2920,7 +2920,7 @@ const Scene3D = (() => {
     const essences = [conifere(T[0], 1.55, 5.6, 3), conifere(T[1], 1.05, 7.2, 8), feuillu(5)];
     const tri = [[], [], []];
     positions.forEach((p) => { const a = rnd(); tri[p[3] ? (a < 0.62 ? 0 : 1) : p[4] ? (a < 0.5 ? 1 : 0) : a < 0.5 ? 2 : a < 0.78 ? 0 : 1].push(p); });
-    const matA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: Q === "basse" ? THREE.FrontSide : THREE.DoubleSide }); matA.userData.lin = true; neiger(matA, 0.9, 0.36);
+    const matA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: Q === "basse" ? THREE.FrontSide : THREE.DoubleSide }); matA.userData.lin = true; neiger(matA, 1, 0.2);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), Yv = new THREE.Vector3(0, 1, 0);
     tri.forEach((liste, e) => {
       const im = new THREE.InstancedMesh(essences[e], matA, liste.length);
@@ -2938,11 +2938,11 @@ const Scene3D = (() => {
     const roc = []; for (let k = 0; k < 420 && roc.length < 130; k++) { const x = -70 + rnd() * 150, z = -55 + rnd() * 115, y = hauteur(x, z), dl = Math.hypot((x - 22) / 17, (z - 6) / 13), rr = Math.hypot(x, z + 5); if ((dl > 1.02 && dl < 1.22 && rnd() < 0.6) || (rr > 56 && rr < 80 && y < 24 && rnd() < 0.5) || (libre(x, z) && rnd() < 0.12)) if (!proche(x, z, 2.2) && distVoie(x, z) > 3.5 && !surPlateau(x, z)) roc.push([x, y, z]); }
     const ir = new THREE.InstancedMesh(rocher(), mat("roche"), roc.length); roc.forEach(([x, y, z], i) => { const k = 0.35 + rnd() * rnd() * 1.9; q.setFromEuler(new THREE.Euler(rnd() * 0.5, rnd() * 6.28, rnd() * 0.5)); s.set(k, k * (0.7 + rnd() * 0.5), k * (0.8 + rnd() * 0.4)); v.set(x, y + k * 0.12, z); m.compose(v, q, s); ir.setMatrixAt(i, m); }); ir.castShadow = true; ir.receiveShadow = true; scene.add(ir);
     // herbes hautes le long du sentier et autour des lieux (invisibles de loin, précieuses dans les scènes)
-    const nh = Math.round({ haute: 9000, moyenne: 4500, basse: 0 }[Q] * (NOEL ? 0.18 : 1));
+    const nh = Math.round({ haute: 9000, moyenne: 4500, basse: 0 }[Q] * (NOEL ? 0.07 : 1));
     if (nh) {
       const pts = [], ech = echantillonsChemin.filter((p, i) => i % 3 === 0 && p.y < hauteur(p.x, p.z) + 1), foyers = [[36, 17, 7], [-33, 15, 8], [-8, 28.5, 7], [3, 22, 8], [-21, 11, 7], [0, -17, 6]];
       for (let k = 0; k < nh * 3 && pts.length < nh; k++) { let x, z; if (rnd() < 0.7) { const e = ech[Math.floor(rnd() * ech.length)], a = rnd() * 6.28, d = 1.2 + rnd() * 7; x = e.x + Math.cos(a) * d; z = e.z + Math.sin(a) * d; } else { const f = foyers[Math.floor(rnd() * foyers.length)], a = rnd() * 6.28, d = rnd() * f[2]; x = f[0] + Math.cos(a) * d; z = f[1] + Math.sin(a) * d; } const y = hauteur(x, z); if (y > EAU + 0.25 && y < 10 && distVoie(x, z) > 1.8 && !proche(x, z, 0.9) && Math.hypot((x - 42) / 12, (z + 14) / 7) > 1.05 && !(z < -19.6 && Math.abs(x) < 22) && Math.hypot((x - 42) / 9, (z - 18) / 4.6) > 1) pts.push([x, y, z]); }
-      const mh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }); mh.userData.lin = true; neiger(mh, 0.45, 0.2);
+      const mh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }); mh.userData.lin = true; neiger(mh, 0.7, 0.2);
       const ih = new THREE.InstancedMesh(touffe(), mh, pts.length); pts.forEach(([x, y, z], i) => { const k = 0.8 + rnd() * 1.1; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(k, k * (0.8 + rnd() * 0.6), k); v.set(x, y - 0.02, z); m.compose(v, q, s); ih.setMatrixAt(i, m); const l = 0.75 + rnd() * 0.4; ih.setColorAt(i, NOEL ? c.setRGB(l * 1.3, l * 1.1, l * 0.55) : c.setRGB(l, l, l * 0.85)); }); ih.receiveShadow = true; scene.add(ih);
     }
   }
@@ -2951,7 +2951,7 @@ const Scene3D = (() => {
   function estNoel(P) { if (P.noel === "oui") return true; if (P.noel === "non") return false; const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
 
   /* Neige posée sur un matériau : blanchit les faces tournées vers le ciel (toits, créneaux, branches, rochers) */
-  function neiger(m, force = 1, seuil = 0.5) {
+  function neiger(m, force = 1, seuil = 0.34) {
     if (!NOEL || m.userData.neige) return m; m.userData.neige = true;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uNeige = { value: force }; sh.uniforms.uSeuil = { value: seuil };
@@ -3054,7 +3054,7 @@ const Scene3D = (() => {
     grappe(lum, g);
     return g;
   }
-  function matSapin() { if (MAT.sapin) return MAT.sapin; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }); m.userData.lin = true; return (MAT.sapin = neiger(m, 0.75, 0.42)); }
+  function matSapin() { if (MAT.sapin) return MAT.sapin; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }); m.userData.lin = true; return (MAT.sapin = neiger(m, 0.9, 0.28)); }
 
   /* Bonnet du Père Noël : cône rouge qui retombe, bord et pompon de fourrure ; (x, y, z) = centre de la base */
   function bonnetNoel(L, r, h, x, y, z, rx = 0, rz = 0) {
@@ -3219,24 +3219,53 @@ const Scene3D = (() => {
   }
 
   /* ---------- Flocons qui tombent autour de la caméra ---------- */
-  function flocons() {
-    const n = { haute: 3600, moyenne: 2400, basse: 1100 }[Q], B = 42, P = new Float32Array(n * 3), V = new Float32Array(n);
-    for (let i = 0; i < n; i++) { P[i * 3] = (rnd() - 0.5) * 2 * B; P[i * 3 + 1] = rnd() * 60; P[i * 3 + 2] = (rnd() - 0.5) * 2 * B; V[i] = 1.1 + rnd() * 1.2; }
+  function coucheFlocons(n, taille, B, H, proche) {
+    const P = new Float32Array(n * 3), V = new Float32Array(n);
+    for (let i = 0; i < n; i++) { P[i * 3] = (rnd() - 0.5) * 2 * B[0] + B[1]; P[i * 3 + 1] = rnd() * H; P[i * 3 + 2] = (rnd() - 0.5) * 2 * B[2] + B[3]; V[i] = 1.1 + rnd() * 1.3; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xF2F6FF, size: 0.26, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false }));
-    pts.material.userData.lin = true; pts.frustumCulled = false; pts.userData = { V, B }; scene.add(pts); S.flocons = pts;
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xF4F7FF, size: taille, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false }));
+    pts.material.userData.lin = true; pts.frustumCulled = false; pts.userData = { V, B, H, proche }; scene.add(pts); return pts;
+  }
+  function flocons() {
+    const k = { haute: 1, moyenne: 0.7, basse: 0.32 }[Q];
+    S.flocons = [coucheFlocons(Math.round(7000 * k), 0.36, [40, 0, 40, 0], 56, true),                  // autour de la caméra : gros flocons tout proches
+      coucheFlocons(Math.round(14000 * k), 1.05, [105, 8, 95, -4], 75, false)];                           // sur tout le domaine : le rideau de neige vu de loin
   }
   function majFlocons(t, dt) {
-    const f = S.flocons; f.visible = !S.sous; if (!f.visible) return;
-    const a = f.geometry.attributes.position, P = a.array, V = f.userData.V, B = f.userData.B, c = camera.position, vx = Math.sin(t * 0.13) * 0.8 + 0.4;
-    for (let i = 0; i < V.length; i++) {
-      let x = P[i * 3] + (Math.sin(t * 0.9 + i) * 0.35 + vx) * dt, y = P[i * 3 + 1] - V[i] * dt, z = P[i * 3 + 2] + Math.cos(t * 0.7 + i * 1.7) * 0.3 * dt;
-      if (x - c.x > B) x -= 2 * B; else if (x - c.x < -B) x += 2 * B;
-      if (z - c.z > B) z -= 2 * B; else if (z - c.z < -B) z += 2 * B;
-      if (y < c.y - 32) y += 56; else if (y > c.y + 24) y -= 56;
-      P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+    const c = camera.position, vx = Math.sin(t * 0.13) * 0.8 + 0.4;
+    for (const f of S.flocons) {
+      f.visible = !S.sous; if (!f.visible) continue;
+      const a = f.geometry.attributes.position, P = a.array, { V, B, H, proche } = f.userData;
+      const cx = proche ? c.x : B[1], cz = proche ? c.z : B[3], y0 = proche ? c.y - 32 : -2;
+      for (let i = 0; i < V.length; i++) {
+        let x = P[i * 3] + (Math.sin(t * 0.9 + i) * 0.35 + vx) * dt, y = P[i * 3 + 1] - V[i] * dt, z = P[i * 3 + 2] + Math.cos(t * 0.7 + i * 1.7) * 0.3 * dt;
+        if (x - cx > B[0]) x -= 2 * B[0]; else if (x - cx < -B[0]) x += 2 * B[0];
+        if (z - cz > B[2]) z -= 2 * B[2]; else if (z - cz < -B[2]) z += 2 * B[2];
+        if (y < y0) y += H; else if (y > y0 + H) y -= H;
+        P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+      }
+      a.needsUpdate = true;
     }
-    a.needsUpdate = true;
+  }
+  /* Bord du lac gelé : une couronne de glace au contour irrégulier, saupoudrée de neige */
+  function glaceLac() {
+    const n = 160, P = [], I = [];
+    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, ri = 0.84 + fbm(Math.cos(a) * 2 + 5, Math.sin(a) * 2 + 5, 3, 64) * 0.12; P.push(Math.cos(a) * ri, Math.sin(a) * ri, 0, Math.cos(a) * 1.03, Math.sin(a) * 1.03, 0); if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    const m = neiger(std({ color: 0xD4E4EE, roughness: 0.18, metalness: 0.05, transparent: true, opacity: 0.94, envMapIntensity: 1.4 }), 0.75, 0.3);
+    const glace = new THREE.Mesh(g, m); glace.rotation.x = -Math.PI / 2; glace.scale.set(18.5, 14.5, 1); glace.position.set(22, EAU + 0.025, 6); glace.renderOrder = 2; glace.receiveShadow = true; scene.add(glace);
+  }
+  /* Congères : bosses de neige un peu partout (hors sentier, lac, château) */
+  function congeres() {
+    const pts = [], prochesChemin = (x, z) => echantillonsChemin.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 6.5);
+    for (let k = 0; k < 2500 && pts.length < 190; k++) {
+      const x = -62 + rnd() * 128, z = -52 + rnd() * 108, y = hauteur(x, z);
+      if (dansLac(x, z) || Math.hypot((x - 22) / 17, (z - 6) / 13) < 1.12 || Math.hypot(x / 1.25, z + 33) < 19 || surPlateau(x, z) || distVoie(x, z) < 3.5 || Math.hypot((x - 42) / 12.5, (z + 14) / 7.5) < 1.1 || y > 14 || prochesChemin(x, z) || surPisteHagrid(x, z) || VILLAGE.some(([vx, vz]) => Math.hypot(x - vx, z - vz) < 3)) continue;
+      pts.push([x, y, z]);
+    }
+    const m = std({ color: 0xF2F5FA, roughness: 0.9 }), im = new THREE.InstancedMesh(rocher(), m, pts.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), Yv = new THREE.Vector3(0, 1, 0);
+    pts.forEach(([x, y, z], i) => { const r = 0.8 + rnd() * 2.2; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(r * (1 + rnd()), r * 0.32, r); v.set(x, y - r * 0.08, z); M4.compose(v, q, s); im.setMatrixAt(i, M4); });
+    im.receiveShadow = true; im.castShadow = Q === "haute"; scene.add(im);
   }
 
   /* ---------- Mise en place de tout le décor ---------- */
@@ -3258,7 +3287,7 @@ const Scene3D = (() => {
     // le quai de la gare et le ponton
     { const [a, c] = PONTON; guirlande(a[0] - 0.75, EAU + 1.5, a[1], c[0] - 0.75, EAU + 1.5, c[1], { creux: 0.35 }); guirlande(a[0] + 0.75, EAU + 1.5, a[1], c[0] + 0.75, EAU + 1.5, c[1], { creux: 0.35 }); }
     LD.poser(scene, { recoit: false });
-    flocons();
+    flocons(); congeres(); glaceLac();
     S.traineau = traineau(); scene.add(S.traineau);
     const tr = pointsLueurs(170); tr.material.uniforms.uTaille.value = 0.5; tr.material.uniforms.uMin.value = 1.6; tr.userData = { n: 170, i: 0, age: new Float32Array(170).fill(9) };
     const C = tr.geometry.attributes.teinte.array, F = tr.geometry.attributes.phase.array; for (let i = 0; i < 170; i++) { C.set(i % 4 ? [1, 0.82, 0.4] : [1, 1, 0.9], i * 3); F[i] = Math.random(); }
@@ -3547,7 +3576,7 @@ const Scene3D = (() => {
     const n = Math.ceil((1 - uPortail) * voieLong / 0.7), pos = [], uvs = [], idx = [];
     for (let i = 0; i <= n; i++) { const u = uPortail + (1 - uPortail) * i / n, p = voie.getPointAt(u), l = lateral(voie.getTangentAt(u)); for (const d of [-1.45, 1.45]) { pos.push(p.x + l.x * d, RAIL_Y - 0.05, p.z + l.z * d); uvs.push(d / 2.9 + 0.5, i * 0.35); } if (i < n) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const gb = new THREE.BufferGeometry(); gb.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gb.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); gb.setIndex(idx); gb.computeVertexNormals();
-    const ballast = new THREE.Mesh(gb, neiger(std({ ...texture("sol", 2), color: 0x8E857A, roughness: 1, side: THREE.DoubleSide }), 0.75)); ballast.receiveShadow = true; scene.add(ballast);
+    const ballast = new THREE.Mesh(gb, neiger(std({ ...texture("sol", 2), color: 0x8E857A, roughness: 1, side: THREE.DoubleSide }), 0.9)); ballast.receiveShadow = true; scene.add(ballast);
     const nb = Math.floor((1 - uPortail) * voieLong / 0.75), trav = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 0.13, 0.32), mat("boisSombre"), nb);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1);
     for (let i = 0; i < nb; i++) { const u = uPortail + (1 - uPortail) * (i + 0.5) / nb, p = voie.getPointAt(u), t = voie.getTangentAt(u); q.setFromAxisAngle(Y, Math.atan2(t.x, t.z)); m4.compose(new THREE.Vector3(p.x, RAIL_Y + 0.02, p.z), q, un); trav.setMatrixAt(i, m4); }

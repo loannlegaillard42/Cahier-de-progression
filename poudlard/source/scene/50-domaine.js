@@ -38,7 +38,7 @@
   function quidditch() {
     const cx = 42, cz = -14, y = 0.95, L = lot();
     const pel = dessin("pelouse"); pel.wrapS = pel.wrapT = THREE.RepeatWrapping; pel.repeat.set(2.5, 1);
-    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), neiger(std({ map: pel, roughness: 0.95 }), 0.5)); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
+    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), neiger(std({ map: pel, roughness: 0.95 }), 0.85)); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
     const ligne = new THREE.Mesh(new THREE.RingGeometry(0.965, 0.98, 72), new THREE.MeshBasicMaterial({ color: 0xF4F4EC })); ligne.rotation.x = -Math.PI / 2; ligne.scale.set(10.6, 5.75, 1); ligne.position.set(cx, y + 0.08, cz); scene.add(ligne);
     for (const sx of [-1, 1]) for (const [dz, h] of [[-1.6, 5], [0, 6.2], [1.6, 5]]) {
       L.cyl(0.06, 0.09, h, "or", cx + sx * 9.6, y, cz + dz, 10); L.add(new THREE.TorusGeometry(0.6, 0.07, 10, 32), "or", cx + sx * 9.6, y + h + 0.55, cz + dz, Math.PI / 2);

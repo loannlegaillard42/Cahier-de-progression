@@ -26,7 +26,7 @@
       const neige = lisse(22.5, 27.5, y + g1 * 6 - 3) * (1 - lisse(0.3, 0.55, pente)); if (neige > 0) c.lerp(K.neige, neige);
       const dl = Math.hypot((x - 22) / 17, (z - 6) / 13);
       if (dl < 1.32) { c.lerp(K.sable, (1 - lisse(1.1, 1.3, dl + (g2 - 0.5) * 0.12)) * (y > EAU - 0.4 ? 0.9 : 1)); if (y < EAU + 0.25) c.lerp(K.mouille, 1 - lisse(EAU - 0.3, EAU + 0.25, y)); if (y < -0.4) c.lerp(K.vase, lisse(-0.4, -3.2, y)); }
-      if (NOEL) { const kn = lisse(0.5, 0.17, pente) * (dl < 1.1 ? lisse(EAU - 0.05, EAU + 0.45, y) : 1) * (ds < 1.7 ? 0.45 + 0.55 * lisse(0.3, 1.7, ds) : 1) * (0.84 + g2 * 0.16) * (1 - foret * 0.25); c.lerp(K.poudreuse, kn); }
+      if (NOEL) { const kn = lisse(0.68, 0.3, pente) * (dl < 1.1 ? lisse(EAU - 0.05, EAU + 0.35, y) : 1) * (ds < 1.7 ? 0.62 + 0.38 * lisse(0.3, 1.7, ds) : 1) * (0.92 + g2 * 0.08) * (1 - foret * 0.08); c.lerp(K.poudreuse, kn); }
       coul[i * 3] = c.r; coul[i * 3 + 1] = c.g; coul[i * 3 + 2] = c.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(coul, 3));
