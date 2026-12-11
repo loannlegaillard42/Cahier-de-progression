@@ -116,7 +116,9 @@
     const raye = MAT["raye-" + maison] || (MAT["raye-" + maison] = std({ map: toile(64, 16, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? M.c2 : M.c; c.fillRect(k * 8, 0, 8, 16); } }, { repete: true }), roughness: 0.9 }));
     const robe = [[0, 1.0], [0.11, 0.99], [0.19, 0.93], [0.2, 0.78], [0.19, 0.62], [0.25, 0.3], [0.33, 0.03], [0.34, 0]].map(([x, y]) => new THREE.Vector2(x, y));
     L.add(new THREE.LatheGeometry(robe, 18), "tissuNoir"); L.add(new THREE.TorusGeometry(0.335, 0.022, 6, 22), tissu, 0, 0.03, 0, 0, Math.PI / 2);
-    for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.05, 0.075, 0.46, 8), "tissuNoir", s * 0.24, 0.7, 0.03, 0, 0.12, s * 0.42); L.add(new THREE.SphereGeometry(0.05, 8, 6), peau, s * 0.33, 0.5, 0.06); }
+    const pull = NOEL ? pullNoel(maison) : "tissuNoir";
+    if (NOEL) L.add(new THREE.LatheGeometry([[0.228, 0.48], [0.212, 0.55], [0.198, 0.62], [0.208, 0.78], [0.198, 0.933], [0.118, 0.993], [0, 1.003]].map(([x, y]) => new THREE.Vector2(x, y)), 18), pull);
+    for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.05, 0.075, 0.46, 8), pull, s * 0.24, 0.7, 0.03, 0, 0.12, s * 0.42); L.add(new THREE.SphereGeometry(0.05, 8, 6), peau, s * 0.33, 0.5, 0.06); }
     const ge = new THREE.TorusGeometry(0.165, 0.058, 8, 18); ge.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 3; }); L.add(ge, raye, 0, 0.955, 0, 0, Math.PI / 2); L.add(new THREE.BoxGeometry(0.1, 0.32, 0.035), raye, 0.1, 0.8, 0.17, 0, 0.12);
     L.add(new THREE.SphereGeometry(0.185, 18, 14), peau, 0, 1.12, 0); L.add(new THREE.SphereGeometry(0.03, 8, 6), peau, 0, 1.1, 0.185);
     for (const s of [-1, 1]) { L.add(new THREE.SphereGeometry(0.026, 8, 6), "noir", s * 0.068, 1.145, 0.165); if (A.lunettes) L.add(new THREE.TorusGeometry(0.045, 0.008, 5, 14), "or", s * 0.068, 1.145, 0.178); }
@@ -125,7 +127,8 @@
     if (A.coupe === "tresses") for (const s of [-1, 1]) { for (let k = 0; k < 4; k++) L.add(new THREE.SphereGeometry(0.05 - k * 0.006, 8, 6), chev, s * 0.17, 1.02 - k * 0.075, 0.03); }
     if (A.coupe === "bataille") for (let k = 0; k < 7; k++) { const a = k * 0.9; L.add(new THREE.ConeGeometry(0.045, 0.13, 5), chev, Math.cos(a) * 0.14, 1.21, Math.sin(a) * 0.14 - 0.02, 0, Math.sin(a) * 0.9, -Math.cos(a) * 0.9); }
     const ch = new THREE.ConeGeometry(0.19, 0.6, 14, 6), pc = ch.attributes.position; for (let k = 0; k < pc.count; k++) { const f = (pc.getY(k) + 0.3) / 0.6; pc.setX(k, pc.getX(k) + f * f * 0.13); pc.setZ(k, pc.getZ(k) - f * f * 0.05); } ch.computeVertexNormals();
-    L.add(ch, tissu, 0, 1.55, 0, 0, 0, 0.06); L.add(new THREE.CylinderGeometry(0.33, 0.34, 0.03, 20), tissu, 0, 1.265, 0, 0, 0, 0.06); L.add(new THREE.TorusGeometry(0.19, 0.022, 6, 18), "or", 0, 1.3, 0, 0, Math.PI / 2, 0);
+    if (NOEL) bonnetNoel(L, 0.2, 0.56, 0, 1.235, -0.01, -0.1, 0.05);
+    else { L.add(ch, tissu, 0, 1.55, 0, 0, 0, 0.06); L.add(new THREE.CylinderGeometry(0.33, 0.34, 0.03, 20), tissu, 0, 1.265, 0, 0, 0, 0.06); L.add(new THREE.TorusGeometry(0.19, 0.022, 6, 18), "or", 0, 1.3, 0, 0, Math.PI / 2, 0); }
     if (A.fleur) { L.add(new THREE.SphereGeometry(0.04, 8, 6), "or", 0.2, 1.32, 0.12); for (let k = 0; k < 5; k++) L.add(new THREE.SphereGeometry(0.035, 6, 5), cle("fl", 0xF4A6C0), 0.2 + Math.cos(k * 1.257) * 0.05, 1.32 + Math.sin(k * 1.257) * 0.05, 0.13); }
     L.add(new THREE.CylinderGeometry(0.012, 0.02, 0.5, 6), "boisSombre", 0.36, 0.68, 0.2, 0, 0.9, -0.35);
     L.poser(g, { recoit: false });
@@ -133,7 +136,7 @@
     return g;
   }
   /* Hagrid, le garde-chasse : deux fois plus grand qu'un élève, manteau de peau de taupe, barbe hirsute, lanterne */
-  function construireHagrid() {
+  function construireHagrid({ lanterne = true } = {}) {
     const g = new THREE.Group(), L = lot(), manteau = std({ color: 0x4A3626, roughness: 0.95 }), poil = std({ color: 0x241710, roughness: 1 });
     const prof = [[0, 2.5], [0.3, 2.48], [0.62, 2.3], [0.7, 1.9], [0.78, 1.3], [0.8, 0.7], [0.86, 0.12], [0.84, 0.05], [0, 0.05]].map(([x, y]) => new THREE.Vector2(x, y));
     L.add(new THREE.LatheGeometry(prof, 20), manteau); for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.19, 0.24, 1.25, 10), manteau, s * 0.82, 1.75, 0.05, 0, 0.1, s * 0.3); L.add(new THREE.SphereGeometry(0.17, 10, 8), "peau", s * 1.02, 1.12, 0.12); L.add(new THREE.BoxGeometry(0.34, 0.2, 0.55), "noir", s * 0.32, 0.1, 0.12); }
@@ -141,8 +144,10 @@
     for (const s of [-1, 1]) L.add(new THREE.SphereGeometry(0.035, 8, 6), "noir", s * 0.12, 2.86, 0.31);
     const touffe2 = (r, x, y, z, sy = 1) => { const t = new THREE.IcosahedronGeometry(r, 2), p = t.attributes.position; for (let k = 0; k < p.count; k++) { const j = 0.78 + fbm(p.getX(k) * 5 + 3, p.getY(k) * 5 + p.getZ(k) * 4 + 3, 3, 64) * 0.6; p.setXYZ(k, p.getX(k) * j, p.getY(k) * j * sy, p.getZ(k) * j); } L.add(t, poil, x, y, z); };
     touffe2(0.5, 0, 2.86, -0.16, 0.95); touffe2(0.42, 0, 2.42, 0.2, 1.15); touffe2(0.3, -0.3, 2.62, 0.08); touffe2(0.3, 0.3, 2.62, 0.08);
-    L.add(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), "noir", 1.05, 0.9, 0.2); L.add(new THREE.BoxGeometry(0.26, 0.34, 0.26), "lampe", 1.05, 0.52, 0.2); L.add(new THREE.ConeGeometry(0.22, 0.14, 4), "noir", 1.05, 0.76, 0.2, Math.PI / 4);
+    if (lanterne) { L.add(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), "noir", 1.05, 0.9, 0.2); L.add(new THREE.BoxGeometry(0.26, 0.34, 0.26), "lampe", 1.05, 0.52, 0.2); L.add(new THREE.ConeGeometry(0.22, 0.14, 4), "noir", 1.05, 0.76, 0.2, Math.PI / 4); }
+    if (NOEL) { bonnetNoel(L, 0.44, 0.95, 0, 3.16, -0.12, -0.24, 0.06); L.add(new THREE.TorusGeometry(0.4, 0.13, 8, 20), mat("noelVert"), 0, 2.44, 0.02, 0, Math.PI / 2 - 0.1); L.add(new THREE.BoxGeometry(0.24, 0.75, 0.1), mat("noelVert"), 0.38, 2.0, 0.66, 0, -0.2, 0.1); for (let k = 0; k < 3; k++) L.add(new THREE.BoxGeometry(0.25, 0.08, 0.11), mat("noelRouge"), 0.38 - (k - 1) * 0.02, 1.8 + k * 0.22, 0.67 - k * 0.04, 0, -0.2, 0.1); }
     L.poser(g);
+    if (!lanterne) return g;
     const lant = new THREE.Object3D(); lant.position.set(1.05, 0.52, 0.2); g.add(lant); g.userData.lanterne = lant;
     if (Q !== "basse") { const h = halo(0xFFC870, 3.2, 0.55); h.position.copy(lant.position); g.add(h); const lum = new THREE.PointLight(lin(0xFFC870), 1.4, 9); lum.position.copy(lant.position); g.add(lum); }
     return g;

@@ -46,6 +46,7 @@
     if (S.drapeau) S.drapeau.rotation.y = Math.sin(t * 2) * 0.25;
     if (S.hippogriffe && scn !== "hippogriffe") S.hippogriffe.rotation.y = 0.8 + Math.sin(t * 0.4) * 0.6;
     if (scn !== "express") majFumees(dt, 1.2);
+    if (NOEL) majNoel(t, dt, scn);
     nuages.forEach((n, i) => { const a = 0.0004 * n.userData.v; const x = n.position.x, z = n.position.z + 5; n.position.x = x * Math.cos(a) - z * Math.sin(a); n.position.z = x * Math.sin(a) + z * Math.cos(a) - 5; });
     for (let i = particules.length - 1; i >= 0; i--) { const pa = particules[i]; const age = (maint - pa.t0) / 1000; const a = pa.pts.geometry.attributes.position; pa.v.forEach((v, j) => { a.array[j * 3] += v.x * 0.016; a.array[j * 3 + 1] += (v.y - age * pa.gravite) * 0.016; a.array[j * 3 + 2] += v.z * 0.016; }); a.needsUpdate = true; pa.pts.material.opacity = Math.max(0, 1 - age / pa.vie); if (age > pa.vie) { scene.remove(pa.pts); pa.pts.geometry.dispose(); particules.splice(i, 1); } }
     if (!cine) controls.update();

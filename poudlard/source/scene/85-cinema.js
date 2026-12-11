@@ -126,6 +126,28 @@
         }
       },
     },
+    noel: {
+      duree: 22,
+      textes: [[0.6, 5.8, "Des grelots tintent dans le ciel… Le traîneau du Père Noël survole Poudlard !"], [6.4, 11.6, "Le château s'est paré de mille guirlandes."], [12.2, 16.4, "Même le Saule cogneur s'est laissé décorer. Pour une fois, il ne cogne personne !"], [16.8, 22, (o) => `Hagrid rapporte le sapin de la Grande Salle. Joyeux Noël${o.classe ? ", " + o.classe : ""} !`]],
+      sons: [[0.3, "grelots"], [6.6, "grelots"], [12.4, "grelots"], [16.8, "noel"]],
+      debut(ctx) {
+        ctx.vol = new THREE.CatmullRomCurve3([[118, 40, 78], [80, 33, 52], [48, 28, 26], [24, 30, 2], [8, 37, -24], [-6, 40, -40], [-24, 38, -40], [-36, 34, -18], [-34, 30, 8], [-20, 31, 30], [6, 36, 44], [34, 44, 40]].map(V3), false, "centripetal");
+        ctx.uH = 0.65; S.capTr = null;
+      },
+      cles(ctx) {
+        const K = [];
+        for (const t of [0, 2.4, 4.8, 7]) { const u = t / 21, p = ctx.vol.getPointAt(u), d = ctx.vol.getTangentAt(u), l = Math.hypot(d.x, d.z), lx = -d.z / l, lz = d.x / l; K.push({ t, p: [p.x - d.x * 9 + lx * 11, p.y + 2.5, p.z - d.z * 9 + lz * 11], c: [p.x + d.x * 5, p.y + 0.5, p.z + d.z * 5] }); }
+        K.push({ t: 10, p: [32, 17, 10], c: [-3, 28, -34] }, { t: 12.6, p: [12, 12, 34], c: [-8, 6, 28.5] }, { t: 15.6, p: [-0.5, 6.4, 37.5], c: [-8, 5.4, 28.5] });
+        const r = S.routeHagrid, h = (u) => { const p = r.getPointAt(u); return [p.x, hauteur(p.x, p.z), p.z]; }, a = h(ctx.uH + 0.135), b = h(ctx.uH + 0.2);
+        K.push({ t: 18.6, p: [a[0] + 7.5, a[1] + 3.4, a[2] + 3.5], c: [a[0] - 0.5, a[1] + 1.6, a[2] + 0.5] }, { t: 22, p: [b[0] + 9, b[1] + 6, b[2] + 8], c: [0, b[1] + 4, -21] });
+        return K;
+      },
+      maj(t, ctx) {
+        const u = Math.min(1, t / 21); placerTraineau(ctx.vol.getPointAt(u), ctx.vol.getTangentAt(u), t);
+        placerConvoi(ctx.uH + Math.max(0, t - 13) / MARCHE_HAGRID, t);
+      },
+      fin() { S.capTr = null; },
+    },
   };
 
   function jouerScene(id, opts = {}) {

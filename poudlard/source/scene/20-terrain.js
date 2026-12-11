@@ -11,7 +11,7 @@
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); pos.setY(i, hauteur(x, z)); uv.setXY(i, x / 9, z / 9); }
     geo.computeVertexNormals();
     const nor = geo.attributes.normal, coul = new Float32Array(pos.count * 3), c = new THREE.Color(), d = new THREE.Color();
-    const K = {}; Object.entries({ herbe1: 0x4F7A34, herbe2: 0x6B9444, herbe3: 0x86A552, foret1: 0x2E4725, foret2: 0x44552D, litiere: 0x54452B, plateau: 0x7E8A58, roche1: 0x8F897E, roche2: 0x6A655D, neige: 0xF4F7FB, sable: 0xCDB98A, mouille: 0x8A7B5C, vase: 0x35453A, terre: 0x846E4C }).forEach(([k, v]) => (K[k] = lin(v)));
+    const K = {}; Object.entries({ herbe1: 0x4F7A34, herbe2: 0x6B9444, herbe3: 0x86A552, foret1: 0x2E4725, foret2: 0x44552D, litiere: 0x54452B, plateau: 0x7E8A58, roche1: 0x8F897E, roche2: 0x6A655D, neige: 0xF4F7FB, sable: 0xCDB98A, mouille: 0x8A7B5C, vase: 0x35453A, terre: 0x846E4C, poudreuse: 0xE4EAF3 }).forEach(([k, v]) => (K[k] = lin(v)));
     const sentier = grilleChemin();
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), pente = 1 - nor.getY(i);
@@ -26,6 +26,7 @@
       const neige = lisse(22.5, 27.5, y + g1 * 6 - 3) * (1 - lisse(0.3, 0.55, pente)); if (neige > 0) c.lerp(K.neige, neige);
       const dl = Math.hypot((x - 22) / 17, (z - 6) / 13);
       if (dl < 1.32) { c.lerp(K.sable, (1 - lisse(1.1, 1.3, dl + (g2 - 0.5) * 0.12)) * (y > EAU - 0.4 ? 0.9 : 1)); if (y < EAU + 0.25) c.lerp(K.mouille, 1 - lisse(EAU - 0.3, EAU + 0.25, y)); if (y < -0.4) c.lerp(K.vase, lisse(-0.4, -3.2, y)); }
+      if (NOEL) { const kn = lisse(0.5, 0.17, pente) * (dl < 1.1 ? lisse(EAU - 0.05, EAU + 0.45, y) : 1) * (ds < 1.7 ? 0.45 + 0.55 * lisse(0.3, 1.7, ds) : 1) * (0.84 + g2 * 0.16) * (1 - foret * 0.25); c.lerp(K.poudreuse, kn); }
       coul[i * 3] = c.r; coul[i * 3 + 1] = c.g; coul[i * 3 + 2] = c.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(coul, 3));

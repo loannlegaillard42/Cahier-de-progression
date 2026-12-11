@@ -2214,6 +2214,7 @@ const Scene3D = (() => {
   let anim = null, tween = null, particules = [];
   let survol = null, onClic = () => {}, onSurvol = () => {};
   const EAU = 0.15;
+  let NOEL = false;
   const MONDE_RND = (graine) => { let a = graine; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const rnd = MONDE_RND(1337);
   const lisse = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -2355,6 +2356,7 @@ const Scene3D = (() => {
     } catch (e) { return false; }
     onClic = rappels.clic; onSurvol = rappels.survol;
     Q = S.qualite = qualite(P); S.adaptatif = !P.qualite && !P.fixe;
+    NOEL = S.noel = estNoel(P); if (NOEL) DIR_SOLEIL.set(-0.6, 0.3, 0.7).normalize();
     S.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     S.ratio = Math.min(window.devicePixelRatio || 1, { haute: 2, moyenne: 1.5, basse: 1 }[Q]);
     renderer.setPixelRatio(S.ratio);
@@ -2371,7 +2373,7 @@ const Scene3D = (() => {
     controls.maxPolarAngle = 1.38; controls.screenSpacePanning = false;
     horloge = new THREE.Clock();
 
-    atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes();
+    atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes(); construireNoel();
     lineariser(scene);
 
     const ro = new ResizeObserver(redim); ro.observe(canvas.parentElement); redim();
@@ -2406,18 +2408,18 @@ const Scene3D = (() => {
   /* ---------- Ciel, soleil, brume, nuages ---------- */
   const DIR_SOLEIL = new THREE.Vector3(-0.56, 0.5, 0.66).normalize();
   function atmosphere() {
-    hemi = new THREE.HemisphereLight(lin(0xC4D8FF), lin(0x6E5C3E), 0.5); scene.add(hemi);
-    soleil = new THREE.DirectionalLight(lin(0xFFE2B6), 3.0);
+    hemi = NOEL ? new THREE.HemisphereLight(lin(0xB9CCF2), lin(0x9AA0B4), 0.62) : new THREE.HemisphereLight(lin(0xC4D8FF), lin(0x6E5C3E), 0.5); scene.add(hemi);
+    soleil = new THREE.DirectionalLight(lin(NOEL ? 0xFFCF9E : 0xFFE2B6), NOEL ? 2.7 : 3.0);
     soleil.position.copy(DIR_SOLEIL).multiplyScalar(150).add(new THREE.Vector3(5, 0, -5)); soleil.target.position.set(5, 0, -5); scene.add(soleil.target);
     soleil.castShadow = true; const t = { haute: 4096, moyenne: 2048, basse: 1024 }[Q]; soleil.shadow.mapSize.set(t, t);
     const sc = soleil.shadow.camera; sc.left = -98; sc.right = 98; sc.top = 98; sc.bottom = -98; sc.near = 20; sc.far = 340;
     soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.06;
     scene.add(soleil);
     S.jour = { soleil: soleil.intensity, hemi: hemi.intensity, couleur: soleil.color.clone() };
-    S.brumes = { jour: new THREE.Fog(0xC6CFD8, 170, 560), nuit: new THREE.Fog(0x0E1430, 120, 420), eau: new THREE.Fog(0x0B3A2E, 0.3, 16) };
-    S.fonds = { jour: new THREE.Color(0x9FB8D6), nuit: new THREE.Color(0x0B1026), eau: new THREE.Color(0x0B3A2E) };
+    S.brumes = { jour: new THREE.Fog(NOEL ? 0xC8D0E0 : 0xC6CFD8, NOEL ? 150 : 170, 560), nuit: new THREE.Fog(0x0E1430, 120, 420), eau: new THREE.Fog(0x0B3A2E, 0.3, 16) };
+    S.fonds = { jour: new THREE.Color(NOEL ? 0xAAB8D4 : 0x9FB8D6), nuit: new THREE.Color(0x0B1026), eau: new THREE.Color(0x0B3A2E) };
     if (THREE.Sky) {
-      const regler = (c) => { const u = c.material.uniforms; u.turbidity.value = 5; u.rayleigh.value = 1.35; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.83; u.sunPosition.value.copy(DIR_SOLEIL); c.scale.setScalar(4000); return c; };
+      const regler = (c) => { const u = c.material.uniforms; u.turbidity.value = NOEL ? 7.5 : 5; u.rayleigh.value = NOEL ? 2.3 : 1.35; u.mieCoefficient.value = NOEL ? 0.008 : 0.006; u.mieDirectionalG.value = 0.83; u.sunPosition.value.copy(DIR_SOLEIL); c.scale.setScalar(4000); return c; };
       ciel3D = regler(new THREE.Sky()); scene.add(ciel3D);
       try {
         const pm = new THREE.PMREMGenerator(renderer), sj = new THREE.Scene(); sj.add(regler(new THREE.Sky()));
@@ -2446,7 +2448,8 @@ const Scene3D = (() => {
     soleil.intensity = S.jour.soleil * (nuit ? 0.1 : sousEau ? 0.45 : 1); hemi.intensity = S.jour.hemi * (nuit ? 0.5 : sousEau ? 0.7 : 1);
     soleil.color.copy(nuit ? lin(0x9DB4FF) : S.jour.couleur);
     etoiles.visible = nuit; nuages.forEach((n) => { n.visible = !sousEau; n.children.forEach((s) => { s.material.color.setScalar(nuit ? 0.22 : 1.7); s.material.opacity = nuit ? 0.18 : 0.72; }); });
-    if (MAT.fenetre) MAT.fenetre.emissiveIntensity = nuit ? 2.6 : 1.25;
+    if (MAT.fenetre) MAT.fenetre.emissiveIntensity = nuit ? 2.6 : NOEL ? 2 : 1.25;
+    if (MAT.fenetreCarree) MAT.fenetreCarree.emissiveIntensity = nuit ? 2.6 : NOEL ? 2 : 1.25;
   }
   /* ---------- Relief : herbe, sous-bois, roche, neige, sable, selon l'altitude, la pente et le lieu ---------- */
   function grilleChemin() {                              // distance au sentier des étapes (pour le tracé de terre battue)
@@ -2461,7 +2464,7 @@ const Scene3D = (() => {
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); pos.setY(i, hauteur(x, z)); uv.setXY(i, x / 9, z / 9); }
     geo.computeVertexNormals();
     const nor = geo.attributes.normal, coul = new Float32Array(pos.count * 3), c = new THREE.Color(), d = new THREE.Color();
-    const K = {}; Object.entries({ herbe1: 0x4F7A34, herbe2: 0x6B9444, herbe3: 0x86A552, foret1: 0x2E4725, foret2: 0x44552D, litiere: 0x54452B, plateau: 0x7E8A58, roche1: 0x8F897E, roche2: 0x6A655D, neige: 0xF4F7FB, sable: 0xCDB98A, mouille: 0x8A7B5C, vase: 0x35453A, terre: 0x846E4C }).forEach(([k, v]) => (K[k] = lin(v)));
+    const K = {}; Object.entries({ herbe1: 0x4F7A34, herbe2: 0x6B9444, herbe3: 0x86A552, foret1: 0x2E4725, foret2: 0x44552D, litiere: 0x54452B, plateau: 0x7E8A58, roche1: 0x8F897E, roche2: 0x6A655D, neige: 0xF4F7FB, sable: 0xCDB98A, mouille: 0x8A7B5C, vase: 0x35453A, terre: 0x846E4C, poudreuse: 0xE4EAF3 }).forEach(([k, v]) => (K[k] = lin(v)));
     const sentier = grilleChemin();
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), pente = 1 - nor.getY(i);
@@ -2476,6 +2479,7 @@ const Scene3D = (() => {
       const neige = lisse(22.5, 27.5, y + g1 * 6 - 3) * (1 - lisse(0.3, 0.55, pente)); if (neige > 0) c.lerp(K.neige, neige);
       const dl = Math.hypot((x - 22) / 17, (z - 6) / 13);
       if (dl < 1.32) { c.lerp(K.sable, (1 - lisse(1.1, 1.3, dl + (g2 - 0.5) * 0.12)) * (y > EAU - 0.4 ? 0.9 : 1)); if (y < EAU + 0.25) c.lerp(K.mouille, 1 - lisse(EAU - 0.3, EAU + 0.25, y)); if (y < -0.4) c.lerp(K.vase, lisse(-0.4, -3.2, y)); }
+      if (NOEL) { const kn = lisse(0.5, 0.17, pente) * (dl < 1.1 ? lisse(EAU - 0.05, EAU + 0.45, y) : 1) * (ds < 1.7 ? 0.45 + 0.55 * lisse(0.3, 1.7, ds) : 1) * (0.84 + g2 * 0.16) * (1 - foret * 0.25); c.lerp(K.poudreuse, kn); }
       coul[i * 3] = c.r; coul[i * 3 + 1] = c.g; coul[i * 3 + 2] = c.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(coul, 3));
@@ -2507,6 +2511,7 @@ const Scene3D = (() => {
   }
   /* ---------- Matériaux (pierre, ardoise, bois… avec relief) et outils de construction ---------- */
   const MAT = {};
+  const NEIGEUX = { toit: [1, 0.4], tuiles: [1, 0.4], chaume: [1, 0.38], pierre: 0.9, pierreSombre: 0.9, pierreMousse: 1, roche: 1, paves: 0.8, bois: 0.8, boisSombre: 0.8, ecorce: 0.7 };
   function mat(nom) {
     if (MAT[nom]) return MAT[nom];
     const T = (n, f) => texture(n, f);
@@ -2524,8 +2529,8 @@ const Scene3D = (() => {
       boisSombre: () => std({ ...T("bois"), color: 0x8A7A68, roughness: 0.88 }),
       ecorce: () => std({ ...T("ecorce"), color: 0xD8CCBC, roughness: 0.98, normalScale: ns(1.4) }),
       colombage: () => std({ ...T("colombage"), color: 0xFFF8EA, roughness: 0.9 }),
-      fenetre: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetre"), emissiveIntensity: 1.25, map: dessin("fenetre"), transparent: true, alphaTest: 0.5, roughness: 0.4 }),
-      fenetreCarree: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetreCarree"), emissiveIntensity: 1.25, roughness: 0.4 }),
+      fenetre: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetre"), emissiveIntensity: NOEL ? 2 : 1.25, map: dessin("fenetre"), transparent: true, alphaTest: 0.5, roughness: 0.4 }),
+      fenetreCarree: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetreCarree"), emissiveIntensity: NOEL ? 2 : 1.25, roughness: 0.4 }),
       lampe: () => std({ color: 0xFFE2A0, emissive: 0xFFC060, emissiveIntensity: 2.2 }),
       verre: () => new THREE.MeshPhysicalMaterial({ color: 0xCFEDE4, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32, envMapIntensity: 1.6, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
       fer: () => std({ color: 0x2A3A30, roughness: 0.55, metalness: 0.7 }),
@@ -2535,9 +2540,17 @@ const Scene3D = (() => {
       cuivre: () => std({ color: 0xC98A5A, roughness: 0.3, metalness: 1 }),
       tissuNoir: () => std({ color: 0x1D1F33, roughness: 0.9 }),
       peau: () => std({ color: 0xEBC9A8, roughness: 0.7 }),
+      noelRouge: () => std({ color: 0xB3131B, roughness: 0.55 }), noelVert: () => std({ color: 0x1E6B3A, roughness: 0.55 }), noelBleu: () => std({ color: 0x2A5CB8, roughness: 0.5 }),
+      noelOr: () => std({ color: 0xE3B341, roughness: 0.35, metalness: 0.6 }), noelBlanc: () => std({ color: 0xF2EEE6, roughness: 0.6 }),
+      houx: () => std({ color: 0x1D5A2E, roughness: 0.6 }), carotte: () => std({ color: 0xE8741E, roughness: 0.6 }), corde: () => std({ color: 0x9A7A50, roughness: 0.95 }),
+      renne: () => std({ color: 0x7A5232, roughness: 0.85 }), renneClair: () => std({ color: 0xD2B08A, roughness: 0.9 }), "bois-renne": () => std({ color: 0xE0CFA6, roughness: 0.7 }),
+      laqueRouge: () => std({ color: 0xA8121A, roughness: 0.28, metalness: 0.15, envMapIntensity: 1.4 }), fourrure: () => std({ color: 0xF7F5F0, roughness: 1 }), nezRose: () => std({ color: 0xF09A8A, roughness: 0.6 }), toileSac: () => std({ color: 0x8A5E36, roughness: 0.95 }),
+      bonnet: () => std({ color: 0xC21D28, roughness: 0.85 }),
       vegetal: () => { const m = std({ vertexColors: true, roughness: 0.9 }); m.userData.lin = true; return m; },
     };
-    return (MAT[nom] = defs[nom]());
+    const m = defs[nom]();
+    if (NEIGEUX[nom]) neiger(m, ...[].concat(NEIGEUX[nom]));
+    return (MAT[nom] = m);
   }
   function ombres(o) { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
 
@@ -2611,6 +2624,8 @@ const Scene3D = (() => {
       const y0 = sol(x, z) - 3;
       L.cyl(r, r * 1.1, haut - y0, "pierre", x, y0, z, 28);
       L.cyl(r + 0.32, r + 0.02, 0.6, "pierreSombre", x, haut - 0.6, z, 28);
+      if (toit) { anneauLumineux(x, haut + 0.02, z, r + 0.66); if (r >= 1.4) spiraleLumineuse(x, haut + 0.1, z, r + 0.6, hToit * 0.9, Math.max(2, Math.round(hToit / 1.5)), { retrait: 0.1 }); }
+      else anneauLumineux(x, haut + 1.0, z, r + 0.12);
       if (toit) { L.cone(r + 0.6, hToit, "toit", x, haut, z, 28); L.add(new THREE.SphereGeometry(0.17, 10, 8), "or", x, haut + hToit + 0.12, z); L.cyl(0.03, 0.03, 0.9, "or", x, haut + hToit, z, 6); }
       else { L.cyl(r + 0.32, r + 0.32, 0.25, "paves", x, haut - 0.02, z, 28); const n = Math.round((2 * Math.PI * (r + 0.1)) / 1.35); for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; merlon(x + Math.sin(a) * (r + 0.07), haut + 0.2, z + Math.cos(a) * (r + 0.07), a); } }
       for (let k = 0; k < fenetres; k++) { const a = k * 2.4 + x * 0.7 + z, y = y0 + 5 + ((haut - y0 - 8) * (k + 0.5)) / fenetres; fen(x + Math.sin(a) * (r + 0.03), y, z + Math.cos(a) * (r + 0.03), a, 0.5, 1.2); }
@@ -2620,6 +2635,9 @@ const Scene3D = (() => {
       const y0 = Math.min(sol(x - w / 2, z - d / 2), sol(x + w / 2, z - d / 2), sol(x - w / 2, z + d / 2), sol(x + w / 2, z + d / 2)) - 2.5, mur = toit ? haut : haut - 0.25;
       L.boite(w, mur - y0, d, "pierre", x, y0, z);
       L.boite(w + 0.35, 0.35, d + 0.35, "pierreSombre", x, haut - (toit ? 0.35 : 0.6), z);
+      if (!toit) { const c = [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]]; for (let j = 0; j < 4; j++) guirlande(c[j][0], haut + 0.95, c[j][1], c[(j + 1) % 4][0], haut + 0.95, c[(j + 1) % 4][1]); }
+      else if (toit === "x") { const ye = haut - 0.45 * hToit / (d / 2) + 0.05; guirlande(x - w / 2, haut + hToit + 0.08, z, x + w / 2, haut + hToit + 0.08, z, { creux: 0.12 }); for (const s of [-1, 1]) guirlande(x - w / 2 - 0.4, ye, z + s * (d / 2 + 0.47), x + w / 2 + 0.4, ye, z + s * (d / 2 + 0.47)); }
+      else { const ye = haut - 0.45 * hToit / (w / 2) + 0.05; guirlande(x, haut + hToit + 0.08, z - d / 2, x, haut + hToit + 0.08, z + d / 2, { creux: 0.12 }); for (const s of [-1, 1]) guirlande(x + s * (w / 2 + 0.47), ye, z - d / 2 - 0.4, x + s * (w / 2 + 0.47), ye, z + d / 2 + 0.4); }
       if (!toit) {
         L.boite(w + 0.3, 0.25, d + 0.3, "paves", x, haut - 0.25, z, 0, 2.5);
         for (let u = -w / 2 + 0.3; u <= w / 2 - 0.25; u += 1.32) { merlon(x + u, haut, z + d / 2 - 0.1); merlon(x + u, haut, z - d / 2 + 0.1); }
@@ -2636,6 +2654,7 @@ const Scene3D = (() => {
     /* Rempart crénelé entre deux points */
     function rempart(x1, z1, x2, z2, haut = b + 5.2, ep = 1.3) {
       const dx = x2 - x1, dz = z2 - z1, lg = Math.hypot(dx, dz), ry = Math.atan2(dx, dz), n = Math.ceil(lg / 4);
+      guirlande(x1, haut + 0.95, z1, x2, haut + 0.95, z2);
       for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = x1 + dx * f, z = z1 + dz * f, y0 = sol(x, z) - 3; L.add(uvMonde(new THREE.BoxGeometry(ep, haut - y0, lg / n + 0.05)), "pierre", x, y0 + (haut - y0) / 2, z, ry); }
       L.add(uvMonde(new THREE.BoxGeometry(ep + 0.3, 0.3, lg)), "pierreSombre", (x1 + x2) / 2, haut - 0.15, (z1 + z2) / 2, ry);
       for (let s = 0.7; s < lg - 0.5; s += 1.32) { const f = s / lg; for (const c of [-1, 1]) { const ox = (Math.cos(ry) * c * (ep / 2 - 0.2)), oz = (-Math.sin(ry) * c * (ep / 2 - 0.2)); if (c === 1 || s % 2.64 < 1.4) L.add(uvMonde(new THREE.BoxGeometry(0.45, 0.75, 0.72), 3), "pierre", x1 + dx * f + ox, haut + 0.37, z1 + dz * f + oz, ry); } }
@@ -2735,7 +2754,7 @@ const Scene3D = (() => {
   function quidditch() {
     const cx = 42, cz = -14, y = 0.95, L = lot();
     const pel = dessin("pelouse"); pel.wrapS = pel.wrapT = THREE.RepeatWrapping; pel.repeat.set(2.5, 1);
-    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), std({ map: pel, roughness: 0.95 })); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
+    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), neiger(std({ map: pel, roughness: 0.95 }), 0.5)); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
     const ligne = new THREE.Mesh(new THREE.RingGeometry(0.965, 0.98, 72), new THREE.MeshBasicMaterial({ color: 0xF4F4EC })); ligne.rotation.x = -Math.PI / 2; ligne.scale.set(10.6, 5.75, 1); ligne.position.set(cx, y + 0.08, cz); scene.add(ligne);
     for (const sx of [-1, 1]) for (const [dz, h] of [[-1.6, 5], [0, 6.2], [1.6, 5]]) {
       L.cyl(0.06, 0.09, h, "or", cx + sx * 9.6, y, cz + dz, 10); L.add(new THREE.TorusGeometry(0.6, 0.07, 10, 32), "or", cx + sx * 9.6, y + h + 0.55, cz + dz, Math.PI / 2);
@@ -2745,7 +2764,7 @@ const Scene3D = (() => {
       const tissu = toile(128, 128, (g) => { g.fillStyle = M.c; g.fillRect(0, 0, 128, 128); g.fillStyle = M.c2; for (let u = 0; u < 4; u++) for (let v = 0; v < 4; v++) if ((u + v) % 2) { g.beginPath(); g.moveTo(u * 32 + 16, v * 32); g.lineTo(u * 32 + 32, v * 32 + 16); g.lineTo(u * 32 + 16, v * 32 + 32); g.lineTo(u * 32, v * 32 + 16); g.fill(); } }, { repete: true });
       const drap = std({ map: tissu, roughness: 0.85, side: THREE.DoubleSide }), uni = std({ color: M.c, roughness: 0.8 });
       L.cyl(0.95, 1.2, 1.4, "bois", px, y - 0.3, pz, 12, 2); L.add(uvCyl(new THREE.CylinderGeometry(1.0, 1.15, 5.6, 16, 1, true), 1.05, 5.6, 1.6), drap, px, y + 1.1 + 2.8, pz);
-      L.cyl(1.3, 1.3, 0.25, "bois", px, y + 6.7, pz, 16, 2); L.add(new THREE.ConeGeometry(1.45, 2.3, 16), uni, px, y + 6.95 + 1.15, pz); L.add(new THREE.SphereGeometry(0.13, 8, 6), "or", px, y + 9.35, pz);
+      L.cyl(1.3, 1.3, 0.25, "bois", px, y + 6.7, pz, 16, 2); anneauLumineux(px, y + 6.85, pz, 1.5); L.add(new THREE.ConeGeometry(1.45, 2.3, 16), uni, px, y + 6.95 + 1.15, pz); L.add(new THREE.SphereGeometry(0.13, 8, 6), "or", px, y + 9.35, pz);
       L.cyl(0.03, 0.03, 1.1, "noir", px, y + 9.3, pz, 5); L.add(new THREE.PlaneGeometry(0.9, 0.5), std({ color: M.c, side: THREE.DoubleSide, roughness: 0.8 }), px + 0.45, y + 10.1, pz);
     });
     for (const s of [-1, 1]) for (let k = -5; k <= 5; k++) { const a = (s > 0 ? Math.PI / 2 : -Math.PI / 2) + k * 0.13, px = cx + Math.cos(a) * 13.2, pz = cz + Math.sin(a) * 8.1, ry = Math.atan2(-Math.cos(a) * 8.1, -Math.sin(a) * 13.2); for (let e = 0; e < 3; e++) L.add(uvMonde(new THREE.BoxGeometry(1.75, 0.5 + e * 0.5, 0.6), 2), "bois", px + Math.cos(a) * e * 0.6, y + (0.5 + e * 0.5) / 2 - 0.1, pz + Math.sin(a) * e * 0.4, ry); }
@@ -2765,7 +2784,7 @@ const Scene3D = (() => {
     const L = lot();
     // Jardin d'Helga : massifs de fleurs, arche de verdure, banc de pierre
     const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), std({ roughness: 0.6 }), 170), c = new THREE.Color(), mtx = new THREE.Matrix4(), sc = new THREE.Vector3(), qq = new THREE.Quaternion(), vv = new THREE.Vector3();
-    for (let i = 0; i < 170; i++) { const a = rnd() * Math.PI * 2, r = 1.8 + rnd() * 4.4, x = -31 + Math.cos(a) * r, z = 2 + Math.sin(a) * r, k = 0.7 + rnd() * 0.8; mtx.compose(vv.set(x, hauteur(x, z) + 0.28 + rnd() * 0.25, z), qq, sc.set(k, k * 0.7, k)); fl.setMatrixAt(i, mtx); fl.setColorAt(i, c.copy(lin([0xF2C94C, 0xE86A92, 0xFFFFFF, 0xB07CE0, 0xF29B4C, 0xD9452F][i % 6]))); }
+    for (let i = 0; i < 170; i++) { const a = rnd() * Math.PI * 2, r = 1.8 + rnd() * 4.4, x = -31 + Math.cos(a) * r, z = 2 + Math.sin(a) * r, k = 0.7 + rnd() * 0.8; mtx.compose(vv.set(x, hauteur(x, z) + 0.28 + rnd() * 0.25, z), qq, sc.set(k, k * 0.7, k)); fl.setMatrixAt(i, mtx); fl.setColorAt(i, c.copy(lin((NOEL ? [0xD9202A, 0xFFFFFF, 0xE9BE55, 0xB3131B, 0xF4F0F8, 0xE04050] : [0xF2C94C, 0xE86A92, 0xFFFFFF, 0xB07CE0, 0xF29B4C, 0xD9452F])[i % 6]))); }
     fl.material.userData.lin = true; fl.castShadow = true; scene.add(fl);
     for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, r = 2 + rnd() * 4.2, x = -31 + Math.cos(a) * r, z = 2 + Math.sin(a) * r; L.add(plante(0.5 + rnd() * 0.35, lin(0x2C4F22), lin(0x6C9440)), "vegetal", x, hauteur(x, z) + 0.12, z); }
     const ya = hauteur(-28.5, -0.5); for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI, px = Math.cos(a) * 1.9, py = Math.sin(a) * 2.5; L.add(plante(0.55, lin(0x2F5524), lin(0x7FA548)), "vegetal", -28.5 + px * Math.cos(0.9), ya + 0.2 + py, -0.5 - px * Math.sin(0.9)); }
@@ -2794,21 +2813,23 @@ const Scene3D = (() => {
 
   /* Le Saule cogneur : tronc noueux et longues branches articulées (le jeu les fait fouetter) */
   function construireSaule() {
-    saule = new THREE.Group(); const sx = -8, sz = 28.5, ecorce = mat("ecorce"), vert = mat("vegetal");
+    saule = new THREE.Group(); const sx = -8, sz = 28.5, ecorce = mat("ecorce"), vert = NOEL ? matSapin() : mat("vegetal");
     const tronc = uvCyl(new THREE.CylinderGeometry(0.42, 1.05, 4.4, 14, 8), 0.7, 4.4, 2), p = tronc.attributes.position;
     for (let k = 0; k < p.count; k++) { const y = p.getY(k) + 2.2, a = Math.atan2(p.getZ(k), p.getX(k)), j = 1 + (bruit((a / Math.PI + 1) * 4, y * 1.2, 8, 64) - 0.5) * 0.55 + (y < 0.6 ? (0.6 - y) * 0.9 : 0); p.setXYZ(k, p.getX(k) * j + Math.sin(y * 0.9) * 0.28, p.getY(k), p.getZ(k) * j + Math.cos(y * 0.7) * 0.18 - 0.18); }
     tronc.computeVertexNormals(); const mt = new THREE.Mesh(tronc, ecorce); mt.position.y = 2.1; saule.add(mt);
     const noeud = new THREE.Mesh(rocher(), ecorce); noeud.scale.set(0.75, 0.9, 0.75); noeud.position.set(0.25, 4.3, -0.1); saule.add(noeud);
-    const feuilles = plante(0.62, lin(0x35561F), lin(0x86A548));
+    const feuilles = NOEL ? plante(0.62, lin(0x15361F), lin(0x3A6E40)) : plante(0.62, lin(0x35561F), lin(0x86A548));
     for (let k = 0; k < 8; k++) {
       const br = new THREE.Group(), lg = 3.6 + rnd() * 1.4;
       const b = uvCyl(new THREE.CylinderGeometry(0.05, 0.2, lg, 7, 6), 0.12, lg, 1.6), pb = b.attributes.position; for (let i = 0; i < pb.count; i++) { const y = pb.getY(i) + lg / 2; pb.setX(i, pb.getX(i) + Math.sin(y * 0.8 + k) * 0.22); pb.setZ(i, pb.getZ(i) + (y * y) / lg * 0.16); }
       b.computeVertexNormals(); const mb = new THREE.Mesh(b, ecorce); mb.position.y = lg / 2; br.add(mb);
-      for (let j = 0; j < 5; j++) { const f = new THREE.Mesh(feuilles, vert), y = lg * (0.55 + j * 0.11); f.position.set(Math.sin(y * 0.8 + k) * 0.22 + (rnd() - 0.5) * 0.5, y, (y * y) / lg * 0.16 + (rnd() - 0.5) * 0.5); f.scale.setScalar(0.7 + rnd() * 0.7); br.add(f); }
+      const fs = [];
+      for (let j = 0; j < 5; j++) { const f = new THREE.Mesh(feuilles, vert), y = lg * (0.55 + j * 0.11); fs.push(f); f.position.set(Math.sin(y * 0.8 + k) * 0.22 + (rnd() - 0.5) * 0.5, y, (y * y) / lg * 0.16 + (rnd() - 0.5) * 0.5); f.scale.setScalar(0.7 + rnd() * 0.7); br.add(f); }
       for (let j = 0; j < 3; j++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.03, 1.3, 4), ecorce); t.position.set((rnd() - 0.5) * 0.7, lg * (0.75 + j * 0.1) - 0.5, 0.5 + rnd() * 0.3); t.rotation.x = 2.6; br.add(t); }
+      if (NOEL) decorerBranche(br, lg, k, fs.map((f) => f.position));
       br.position.set(0.25, 4.2, -0.1); br.rotation.order = "YXZ"; br.rotation.set(0.95, (k / 8) * Math.PI * 2 + rnd() * 0.3, 0); br.userData.base = 0.85 + rnd() * 0.3; saule.add(br);
     }
-    saule.position.set(sx, hauteur(sx, sz) - 0.1, sz); scene.add(ombres(saule));
+    saule.position.set(sx, hauteur(sx, sz) - 0.1, sz); if (NOEL) decorerSaule(saule); scene.add(ombres(saule));
   }
 
   /* Buck l'hippogriffe : arrière-train de cheval, tête, serres et ailes d'aigle. Regarde vers +x. */
@@ -2880,7 +2901,7 @@ const Scene3D = (() => {
     const clairieres = [[-21, 11, 6.5], [-33, 15, 6.5], [-24, 35, 8], [-39, 28, 4], [-31, 2, 6.5], [-6, 31, 9.5], [-17, -14, 5], [-25, -8, 5], [-9, -13, 4]];
     const proche = (x, z, d) => echantillonsChemin.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < d * d);
     const libre = (jx, jz) => !(dansLac(jx, jz) || Math.hypot((jx - 22) / 17, (jz - 6) / 13) < 1.15 || surPlateau(jx, jz) || Math.hypot(jx / 1.25, jz + 33) < 19 || Math.hypot((jx - 42) / 13, (jz + 14) / 8) < 1.1
-      || distVoie(jx, jz) < 9 || Math.hypot(jx - 4, jz - 24) < 9.5 || Math.hypot((jx - 42) / 11, (jz - 17.6) / 6) < 1 || VILLAGE.some(([vx, vz]) => Math.hypot(jx - vx, jz - vz) < 3.6));
+      || distVoie(jx, jz) < 9 || Math.hypot(jx - 4, jz - 24) < 9.5 || Math.hypot((jx - 42) / 11, (jz - 17.6) / 6) < 1 || VILLAGE.some(([vx, vz]) => Math.hypot(jx - vx, jz - vz) < 3.6) || surPisteHagrid(jx, jz));
     for (let x = -60; x <= 60; x += pas) for (let z = -50; z <= 56; z += pas) {
       const jx = x + (rnd() - 0.5) * pas, jz = z + (rnd() - 0.5) * pas; const y = hauteur(jx, jz);
       const foret = jx < -13 && jx > -56 && jz > -4 && jz < 50;
@@ -2895,7 +2916,7 @@ const Scene3D = (() => {
     const essences = [conifere(T[0], 1.55, 5.6, 3), conifere(T[1], 1.05, 7.2, 8), feuillu(5)];
     const tri = [[], [], []];
     positions.forEach((p) => { const a = rnd(); tri[p[3] ? (a < 0.62 ? 0 : 1) : p[4] ? (a < 0.5 ? 1 : 0) : a < 0.5 ? 2 : a < 0.78 ? 0 : 1].push(p); });
-    const matA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: Q === "basse" ? THREE.FrontSide : THREE.DoubleSide }); matA.userData.lin = true;
+    const matA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: Q === "basse" ? THREE.FrontSide : THREE.DoubleSide }); matA.userData.lin = true; neiger(matA, 0.9, 0.36);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), Yv = new THREE.Vector3(0, 1, 0);
     tri.forEach((liste, e) => {
       const im = new THREE.InstancedMesh(essences[e], matA, liste.length);
@@ -2913,13 +2934,348 @@ const Scene3D = (() => {
     const roc = []; for (let k = 0; k < 420 && roc.length < 130; k++) { const x = -70 + rnd() * 150, z = -55 + rnd() * 115, y = hauteur(x, z), dl = Math.hypot((x - 22) / 17, (z - 6) / 13), rr = Math.hypot(x, z + 5); if ((dl > 1.02 && dl < 1.22 && rnd() < 0.6) || (rr > 56 && rr < 80 && y < 24 && rnd() < 0.5) || (libre(x, z) && rnd() < 0.12)) if (!proche(x, z, 2.2) && distVoie(x, z) > 3.5 && !surPlateau(x, z)) roc.push([x, y, z]); }
     const ir = new THREE.InstancedMesh(rocher(), mat("roche"), roc.length); roc.forEach(([x, y, z], i) => { const k = 0.35 + rnd() * rnd() * 1.9; q.setFromEuler(new THREE.Euler(rnd() * 0.5, rnd() * 6.28, rnd() * 0.5)); s.set(k, k * (0.7 + rnd() * 0.5), k * (0.8 + rnd() * 0.4)); v.set(x, y + k * 0.12, z); m.compose(v, q, s); ir.setMatrixAt(i, m); }); ir.castShadow = true; ir.receiveShadow = true; scene.add(ir);
     // herbes hautes le long du sentier et autour des lieux (invisibles de loin, précieuses dans les scènes)
-    const nh = { haute: 9000, moyenne: 4500, basse: 0 }[Q];
+    const nh = Math.round({ haute: 9000, moyenne: 4500, basse: 0 }[Q] * (NOEL ? 0.18 : 1));
     if (nh) {
       const pts = [], ech = echantillonsChemin.filter((p, i) => i % 3 === 0 && p.y < hauteur(p.x, p.z) + 1), foyers = [[36, 17, 7], [-33, 15, 8], [-8, 28.5, 7], [3, 22, 8], [-21, 11, 7], [0, -17, 6]];
       for (let k = 0; k < nh * 3 && pts.length < nh; k++) { let x, z; if (rnd() < 0.7) { const e = ech[Math.floor(rnd() * ech.length)], a = rnd() * 6.28, d = 1.2 + rnd() * 7; x = e.x + Math.cos(a) * d; z = e.z + Math.sin(a) * d; } else { const f = foyers[Math.floor(rnd() * foyers.length)], a = rnd() * 6.28, d = rnd() * f[2]; x = f[0] + Math.cos(a) * d; z = f[1] + Math.sin(a) * d; } const y = hauteur(x, z); if (y > EAU + 0.25 && y < 10 && distVoie(x, z) > 1.8 && !proche(x, z, 0.9) && Math.hypot((x - 42) / 12, (z + 14) / 7) > 1.05 && !(z < -19.6 && Math.abs(x) < 22) && Math.hypot((x - 42) / 9, (z - 18) / 4.6) > 1) pts.push([x, y, z]); }
-      const mh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }); mh.userData.lin = true;
-      const ih = new THREE.InstancedMesh(touffe(), mh, pts.length); pts.forEach(([x, y, z], i) => { const k = 0.8 + rnd() * 1.1; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(k, k * (0.8 + rnd() * 0.6), k); v.set(x, y - 0.02, z); m.compose(v, q, s); ih.setMatrixAt(i, m); const l = 0.75 + rnd() * 0.4; ih.setColorAt(i, c.setRGB(l, l, l * 0.85)); }); ih.receiveShadow = true; scene.add(ih);
+      const mh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }); mh.userData.lin = true; neiger(mh, 0.45, 0.2);
+      const ih = new THREE.InstancedMesh(touffe(), mh, pts.length); pts.forEach(([x, y, z], i) => { const k = 0.8 + rnd() * 1.1; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(k, k * (0.8 + rnd() * 0.6), k); v.set(x, y - 0.02, z); m.compose(v, q, s); ih.setMatrixAt(i, m); const l = 0.75 + rnd() * 0.4; ih.setColorAt(i, NOEL ? c.setRGB(l * 1.3, l * 1.1, l * 0.55) : c.setRGB(l, l, l * 0.85)); }); ih.receiveShadow = true; scene.add(ih);
     }
+  }
+  /* ================= Noël : neige, guirlandes, sapins, bonshommes de neige, traîneau, Hagrid et son sapin ================= */
+  /* Décor actif en décembre et jusqu'à l'Épiphanie, ou forcé dans les réglages (prefs.noel = "oui" / "non") */
+  function estNoel(P) { if (P.noel === "oui") return true; if (P.noel === "non") return false; const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
+
+  /* Neige posée sur un matériau : blanchit les faces tournées vers le ciel (toits, créneaux, branches, rochers) */
+  function neiger(m, force = 1, seuil = 0.5) {
+    if (!NOEL || m.userData.neige) return m; m.userData.neige = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uNeige = { value: force }; sh.uniforms.uSeuil = { value: seuil };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vNeigeN; varying vec3 vNeigeP;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 np = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n np = instanceMatrix * np;\n#endif\n np = modelMatrix * np; vNeigeP = np.xyz; vNeigeN = inverseTransformDirection(transformedNormal, viewMatrix).y; }");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vNeigeN; varying vec3 vNeigeP; uniform float uNeige; uniform float uSeuil;\nfloat hNeige(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat bNeige(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hNeige(i), hNeige(i + vec2(1.0, 0.0)), f.x), mix(hNeige(i + vec2(0.0, 1.0)), hNeige(i + vec2(1.0, 1.0)), f.x), f.y); }")
+        .replace("#include <color_fragment>", "#include <color_fragment>\nfloat kNeige = smoothstep(uSeuil, uSeuil + 0.22, vNeigeN + (bNeige(vNeigeP.xz * 1.7) - 0.5) * 0.3 + (bNeige(vNeigeP.xz * 0.23) - 0.5) * 0.25) * uNeige * step(0.3, vNeigeP.y);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.89, 0.95), kNeige);")
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.8, kNeige);")
+        .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, kNeige);");
+    };
+    m.customProgramCacheKey = () => "neige";
+    return m;
+  }
+
+  /* ---------- Guirlandes lumineuses : des points qui scintillent, visibles de près comme de loin ---------- */
+  const LUMIERES = [];
+  const TEINTES_GUIRLANDE = [[1, 0.86, 0.55], [1, 0.86, 0.55], [1, 0.86, 0.55], [1, 0.32, 0.24], [0.42, 1, 0.5], [1, 0.78, 0.25], [0.45, 0.7, 1]];
+  function lumiere(x, y, z, teinte) { LUMIERES.push(x, y, z, teinte == null ? Math.floor(rnd() * TEINTES_GUIRLANDE.length) : teinte); }
+  /* Fil tendu entre deux points, avec un léger creux entre les attaches */
+  function guirlande(x1, y1, z1, x2, y2, z2, { pas = 0.42, creux = 0.22, portee = 2.6, teinte } = {}) {
+    if (!NOEL) return; const lg = Math.hypot(x2 - x1, y2 - y1, z2 - z1), n = Math.max(1, Math.round(lg / pas)), nb = Math.max(1, Math.round(lg / portee));
+    for (let i = 0; i <= n; i++) { const f = i / n, s = (f * nb) % 1; lumiere(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f - creux * Math.sin(Math.PI * s), z1 + (z2 - z1) * f, teinte); }
+  }
+  function anneauLumineux(x, y, z, r, { pas = 0.42, creux = 0.16, teinte } = {}) {
+    if (!NOEL) return; const n = Math.max(6, Math.round((2 * Math.PI * r) / pas)), nb = Math.max(3, Math.round(n / 6));
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, s = ((i / n) * nb) % 1; lumiere(x + Math.cos(a) * r, y - creux * Math.sin(Math.PI * s), z + Math.sin(a) * r, teinte); }
+  }
+  /* Spirale qui monte autour d'un cône (toit de tour, sapin) */
+  function spiraleLumineuse(x, y, z, r, h, tours = 4, { pas = 0.4, retrait = 0.08, teinte } = {}) {
+    if (!NOEL) return; let a = 0;
+    for (let f = 0; f < 0.97;) { const rr = r * (1 - f) + retrait; lumiere(x + Math.cos(a) * rr, y + h * f, z + Math.sin(a) * rr, teinte); const da = pas / Math.max(0.25, rr); a += da; f += (da / (Math.PI * 2)) / tours; }
+  }
+  function materiauLueurs() {
+    return new THREE.ShaderMaterial({
+      uniforms: { map: { value: dessin("halo") }, uTemps: { value: 0 }, uEchelle: { value: 400 }, uTaille: { value: 0.55 }, uMin: { value: 2.2 } },
+      vertexShader: "attribute vec3 teinte; attribute float phase; attribute float alpha; uniform float uTemps; uniform float uEchelle; uniform float uTaille; uniform float uMin; varying vec3 vC; varying float vA;\nvoid main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vA = alpha * (0.62 + 0.38 * sin(uTemps * 2.3 + phase * 6.2832)); vC = teinte; gl_PointSize = clamp(uTaille * uEchelle / -mv.z, uMin, 34.0); }",
+      fragmentShader: "uniform sampler2D map; varying vec3 vC; varying float vA;\nvoid main() { float a = texture2D(map, gl_PointCoord).a; gl_FragColor = vec4(vC * a * vA * 1.35 + vec3(a * a * a * vA * 0.7), 1.0); }",
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+  }
+  function pointsLueurs(n, materiau) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("teinte", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute("phase", new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute("alpha", new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+    const p = new THREE.Points(g, materiau || materiauLueurs()); p.frustumCulled = false; p.renderOrder = 4; return p;
+  }
+  /* Un bouquet de lumières (liste x, y, z, teinte…) posé dans un parent : il suit ses mouvements */
+  function grappe(liste, parent) {
+    const n = liste.length / 4; if (!n) return null; S.matLueurs = S.matLueurs || materiauLueurs();
+    const pts = pointsLueurs(n, S.matLueurs), g = pts.geometry, P = g.attributes.position.array, C = g.attributes.teinte.array, F = g.attributes.phase.array;
+    for (let i = 0; i < n; i++) { P.set(liste.slice(i * 4, i * 4 + 3), i * 3); C.set(TEINTES_GUIRLANDE[liste[i * 4 + 3]], i * 3); F[i] = rnd(); }
+    g.computeBoundingSphere(); parent.add(pts); return pts;
+  }
+  function poserLumieres() { if (LUMIERES.length) S.lumieres = grappe(LUMIERES, scene); }
+  const auHasard = () => Math.floor(rnd() * TEINTES_GUIRLANDE.length);
+
+  /* ---------- Petits objets de fête ---------- */
+  const COULEURS_BOULES = [0xC4161C, 0xE9BE55, 0x2456B8, 0xE4E9F0, 0x1F7A4A, 0xB0187A];
+  /* Boules et paquets : couleurs portées par les sommets, pour tout dessiner en un seul objet par matériau */
+  const colore = (geo, hex) => { const c = lin(hex); return teinter(geo, (k) => k.copy(c)); };
+  function matCouleurs(nom, o) { if (MAT[nom]) return MAT[nom]; const m = std({ vertexColors: true, ...o }); m.userData.lin = true; return (MAT[nom] = m); }
+  const matBoule = () => matCouleurs("boulesNoel", { roughness: 0.22, metalness: 0.75, envMapIntensity: 1.6 });
+  const matPapier = () => matCouleurs("papierNoel", { roughness: 0.5, metalness: 0.15 });
+  const boule = (r, i) => colore(new THREE.SphereGeometry(r, 10, 8), COULEURS_BOULES[i % COULEURS_BOULES.length]);
+  function etoileGeo(r, ep) {
+    const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; i ? s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    const g = new THREE.ExtrudeGeometry(s, { depth: ep, bevelEnabled: true, bevelThickness: ep * 0.6, bevelSize: r * 0.09, bevelSegments: 2, curveSegments: 1 }); g.translate(0, 0, -ep / 2); return g;
+  }
+  function etoile(r) {
+    const g = new THREE.Group(), m = MAT.etoile || (MAT.etoile = std({ color: 0xFFD45E, emissive: 0xFFB020, emissiveIntensity: 1.5, metalness: 0.5, roughness: 0.3 }));
+    g.add(new THREE.Mesh(etoileGeo(r, r * 0.22), m)); const h = halo(0xFFD88A, r * 6, 0.75); g.add(h); (S.etoilesNoel || (S.etoilesNoel = [])).push(g); return g;
+  }
+  function cadeau(L, x, y, z, w, h, ry, i) {
+    const papier = [0xB3131B, 0x1E6B3A, 0x2A5CB8, 0xE3B341, 0xF2EEE6][i % 5], ruban = i % 5 === 3 ? 0xB3131B : 0xE9BE55, m = matPapier();
+    L.add(colore(new THREE.BoxGeometry(w, h, w), papier), m, x, y + h / 2, z, ry);
+    L.add(colore(new THREE.BoxGeometry(w + 0.02, h + 0.02, w * 0.16), ruban), m, x, y + h / 2, z, ry); L.add(colore(new THREE.BoxGeometry(w * 0.16, h + 0.02, w + 0.02), ruban), m, x, y + h / 2, z, ry);
+    for (const s of [-1, 1]) L.add(colore(new THREE.TorusGeometry(w * 0.16, w * 0.05, 6, 12), ruban), m, x + Math.cos(ry) * s * w * 0.13, y + h + w * 0.12, z - Math.sin(ry) * s * w * 0.13, ry + Math.PI / 2, 0, s * 0.5);
+  }
+  /* Couronne de houx avec son nœud rouge, face vers +z */
+  function couronne(L, x, y, z, r, ry = 0) {
+    const t = new THREE.TorusGeometry(r, r * 0.3, 8, 26), p = t.attributes.position; for (let k = 0; k < p.count; k++) { const j = 0.85 + fbm(p.getX(k) * 9 + 3, p.getY(k) * 9 + p.getZ(k) * 7, 2, 64) * 0.4; p.setZ(k, p.getZ(k) * j); p.setX(k, p.getX(k) * (0.96 + j * 0.05)); p.setY(k, p.getY(k) * (0.96 + j * 0.05)); }
+    t.computeVertexNormals(); L.add(t, mat("houx"), x, y, z, ry);
+    for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.4; L.add(new THREE.SphereGeometry(r * 0.08, 6, 5), mat("noelRouge"), x + Math.cos(a) * r * Math.cos(ry) + Math.sin(ry) * r * 0.25, y + Math.sin(a) * r, z - Math.cos(a) * r * Math.sin(ry) + Math.cos(ry) * r * 0.25); }
+    for (const s of [-1, 1]) L.add(new THREE.ConeGeometry(r * 0.22, r * 0.5, 6), mat("noelRouge"), x + Math.cos(ry) * s * r * 0.2 + Math.sin(ry) * r * 0.3, y - r, z - Math.sin(ry) * s * r * 0.2 + Math.cos(ry) * r * 0.3, ry, 0, s * (Math.PI / 2 + 0.3));
+    L.add(new THREE.SphereGeometry(r * 0.14, 8, 6), mat("noelRouge"), x + Math.sin(ry) * r * 0.3, y - r, z + Math.cos(ry) * r * 0.3);
+  }
+
+  /* Sapin décoré : boules, guirlande en spirale, étoile au sommet */
+  function sapinDecore(x, y, z, haut, rayon, graine, { tronc = true, cadeaux = 5, parent = scene } = {}) {
+    const g = new THREE.Group(), L = lot(), geo = conifere(6, rayon, haut, graine);
+    const s = new THREE.Mesh(geo, matSapin()); s.castShadow = true; s.receiveShadow = true; if (!tronc) s.position.y = -haut * 0.12; g.add(s);
+    const r = MONDE_RND(graine * 7 + 1);
+    for (let k = 0; k < Math.round(haut * 4.2); k++) { const f = r() * 0.85, a = r() * 6.28, rr = rayon * (1 - f * 0.86) * 0.82; L.add(boule(0.11 + haut * 0.012, k), matBoule(), Math.cos(a) * rr, haut * (0.22 + f * 0.72) + s.position.y, Math.sin(a) * rr); }
+    if (cadeaux) for (let k = 0; k < cadeaux; k++) { const a = (k / cadeaux) * 6.28 + 0.4, d = rayon * 0.75 + r() * 0.5, w = 0.38 + r() * 0.3; cadeau(L, Math.cos(a) * d, -0.05, Math.sin(a) * d, w, w * (0.7 + r() * 0.5), r() * 3, k); }
+    L.poser(g, { recoit: false });
+    const e = etoile(0.32 + haut * 0.025); e.position.y = haut * 1.1 + 0.14 + s.position.y; g.add(e);
+    g.position.set(x, y, z); parent.add(g);
+    const lum = []; let a = 0; const tours = 4.5;
+    for (let f = 0; f < 0.95;) { const rr = rayon * (1 - f * 0.9) * 0.86 + 0.06; lum.push(Math.cos(a) * rr, haut * (0.2 + f * 0.82) + s.position.y, Math.sin(a) * rr, auHasard()); const da = 0.38 / Math.max(0.3, rr); a += da; f += da / (Math.PI * 2) / tours; }
+    grappe(lum, g);
+    return g;
+  }
+  function matSapin() { if (MAT.sapin) return MAT.sapin; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }); m.userData.lin = true; return (MAT.sapin = neiger(m, 0.75, 0.42)); }
+
+  /* Bonnet du Père Noël : cône rouge qui retombe, bord et pompon de fourrure ; (x, y, z) = centre de la base */
+  function bonnetNoel(L, r, h, x, y, z, rx = 0, rz = 0) {
+    const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1));
+    const c = new THREE.ConeGeometry(r, h, 14, 6), p = c.attributes.position;
+    for (let k = 0; k < p.count; k++) { const f = (p.getY(k) + h / 2) / h; p.setX(k, p.getX(k) + f * f * r * 1.5); p.setY(k, p.getY(k) - f * f * f * h * 0.22); }
+    c.translate(0, h / 2 + r * 0.1, 0); c.computeVertexNormals(); c.applyMatrix4(m4); L.brut(c, mat("bonnet"));
+    const tip = new THREE.Vector3(r * 1.5, h * 0.78 + r * 0.1, 0).applyMatrix4(m4); L.add(new THREE.SphereGeometry(r * 0.38, 10, 8), mat("fourrure"), tip.x, tip.y, tip.z);
+    const b = new THREE.TorusGeometry(r * 1.03, r * 0.32, 8, 22); b.rotateX(Math.PI / 2); b.translate(0, r * 0.18, 0); b.applyMatrix4(m4); L.brut(b, mat("fourrure"));
+  }
+  /* Pull tricoté de Noël aux couleurs de la maison (bande blanche à motifs, côtes en bas) */
+  function pullNoel(maison) {
+    const k = "pull-" + maison; if (MAT[k]) return MAT[k]; const M = MAISONS[maison];
+    const t = toile(128, 64, (g) => {
+      g.fillStyle = M.c; g.fillRect(0, 0, 128, 64);
+      g.fillStyle = "rgba(0,0,0,.12)"; for (let x = 0; x < 128; x += 4) g.fillRect(x, 0, 1, 64);
+      g.fillStyle = "#F4F1EA"; g.fillRect(0, 0, 128, 7); g.fillRect(0, 27, 128, 14);
+      g.fillStyle = M.c2; for (let x = 0; x < 128; x += 16) { g.beginPath(); g.moveTo(x + 8, 28); g.lineTo(x + 14, 34); g.lineTo(x + 8, 40); g.lineTo(x + 2, 34); g.fill(); }
+      g.fillStyle = M.c; for (let x = 0; x < 128; x += 16) g.fillRect(x + 7, 33, 2, 2);
+      g.fillStyle = "#F4F1EA"; for (let x = 4; x < 128; x += 8) { g.fillRect(x, 16, 2, 2); g.fillRect(x + 4, 50, 2, 2); }
+    }, { repete: true });
+    return (MAT[k] = std({ map: t, roughness: 0.95 }));
+  }
+
+  /* Le Saule cogneur en sapin de Noël : boules et guirlande sur chaque branche (elles suivent ses coups), cadeaux au pied, sapin étoilé au sommet */
+  function decorerBranche(br, lg, k, feuilles) {
+    const L = lot(), lum = [], r = MONDE_RND(90 + k);
+    feuilles.forEach((f, j) => { if (j % 2 && j < 4) return; const a = r() * 6.28; L.add(boule(0.17, k + j), matBoule(), f.x + Math.cos(a) * 0.62, f.y - 0.25, f.z + Math.sin(a) * 0.62); });
+    let a = k; for (let f = 0.3; f <= 1.0; f += 0.045) { const y = lg * f, rr = 0.55 + 0.25 * Math.sin(f * 9); a += 0.85; lum.push(Math.sin(y * 0.8 + k) * 0.22 + Math.cos(a) * rr, y, (y * y) / lg * 0.16 + Math.sin(a) * rr, auHasard()); }
+    L.poser(br, { recoit: false }); grappe(lum, br);
+  }
+  function decorerSaule(saule) {
+    const L = lot(), lum = [], r = MONDE_RND(55);
+    for (let k = 0; k < 7; k++) { const a = (k / 7) * 6.28 + 0.3, d = 1.55 + r() * 0.7, w = 0.42 + r() * 0.35; cadeau(L, Math.cos(a) * d, hauteur(-8 + Math.cos(a) * d, 28.5 + Math.sin(a) * d) - saule.position.y - 0.06, Math.sin(a) * d, w, w * (0.7 + r() * 0.6), r() * 3, k); }
+    const hel = []; for (let f = 0; f <= 1; f += 0.01) { const y = 0.5 + f * 3.6, a = f * Math.PI * 2 * 3.2, rr = melange(1.12, 0.58, f) + 0.06; hel.push(new THREE.Vector3(Math.cos(a) * rr + Math.sin(y * 0.9) * 0.28, y, Math.sin(a) * rr + Math.cos(y * 0.7) * 0.18 - 0.18)); if (Math.round(f * 100) % 3 === 0) lum.push(Math.cos(a + 0.5) * (rr + 0.05) + Math.sin(y * 0.9) * 0.28, y + 0.12, Math.sin(a + 0.5) * (rr + 0.05) + Math.cos(y * 0.7) * 0.18 - 0.18, auHasard()); }
+    L.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hel), 160, 0.07, 6, false), "or");
+    L.poser(saule, { recoit: false }); grappe(lum, saule);
+    sapinDecore(0.25, 3.7, -0.1, 3.6, 1.35, 77, { tronc: false, cadeaux: 0, parent: saule });
+  }
+
+  /* Bonhomme de neige : trois boules, écharpe aux couleurs d'une maison, chapeau, nez-carotte, bras de bois */
+  function bonhomme(x, z, maison, ry) {
+    const L = lot(), F = matFeutre(), C = (geo, hex) => [colore(geo, hex), F], M = MAISONS[maison], y = hauteur(x, z) - 0.15, neige = MAT.boule0neige || (MAT.boule0neige = std({ color: 0xF6F8FC, roughness: 0.9 }));
+    const tas = (r, h) => { const g = new THREE.SphereGeometry(r, 18, 14), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const j = 0.95 + fbm(p.getX(k) * 4 + h, p.getY(k) * 4 + p.getZ(k) * 3, 2, 64) * 0.1; p.setXYZ(k, p.getX(k) * j, p.getY(k) * j, p.getZ(k) * j); } g.computeVertexNormals(); return g; };
+    L.add(tas(0.75, 1), neige, 0, 0.62, 0); L.add(tas(0.55, 2), neige, 0, 1.6, 0); L.add(tas(0.4, 3), neige, 0, 2.38, 0);
+    for (const s of [-1, 1]) L.add(...C(new THREE.SphereGeometry(0.045, 8, 6), 0x1B1B20), s * 0.13, 2.47, 0.35);
+    L.add(...C(new THREE.ConeGeometry(0.06, 0.38, 8), 0xE8741E), 0, 2.38, 0.55, 0, Math.PI / 2);
+    for (let k = 0; k < 5; k++) { const a = -0.7 + k * 0.35; L.add(...C(new THREE.SphereGeometry(0.03, 6, 5), 0x1B1B20), Math.sin(a) * 0.3, 2.22 + Math.cos(a) * 0.02 - Math.abs(a) * 0.08, 0.3 + Math.cos(a) * 0.04); }
+    for (let k = 0; k < 3; k++) L.add(...C(new THREE.SphereGeometry(0.05, 8, 6), 0x1B1B20), 0, 1.85 - k * 0.22, 0.53 - k * 0.02);
+    const tissu = M.c, bande = M.c2;
+    L.add(...C(new THREE.TorusGeometry(0.4, 0.09, 8, 20), tissu), 0, 2.05, 0, 0, Math.PI / 2); L.add(...C(new THREE.BoxGeometry(0.17, 0.55, 0.07), tissu), 0.22, 1.82, 0.38, 0, 0.15, 0.2); L.add(...C(new THREE.BoxGeometry(0.17, 0.08, 0.075), bande), 0.24, 1.62, 0.4, 0, 0.15, 0.2);
+    L.add(...C(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 18), 0x1B1B20), 0, 2.7 + 0.04 / 2, 0); L.add(...C(new THREE.CylinderGeometry(0.25, 0.25, 0.45, 18), 0x1B1B20), 0, 2.72 + 0.45 / 2, 0); L.add(...C(new THREE.CylinderGeometry(0.255, 0.255, 0.09, 18), tissu), 0, 2.76 + 0.09 / 2, 0);
+    for (const s of [-1, 1]) { L.add(...C(new THREE.CylinderGeometry(0.025, 0.04, 1.1, 5), 0x4A3A2C), s * 0.85, 1.9, 0, 0, 0, s * -1.05); L.add(...C(new THREE.CylinderGeometry(0.015, 0.02, 0.3, 4), 0x4A3A2C), s * 1.25, 2.2, 0.05, 0, 0, s * -0.3); }
+    const g = L.poser(scene); g.position.set(x, y, z); g.rotation.y = ry; return g;
+  }
+
+  /* ---------- Le traîneau du Père Noël et ses rennes (avant vers +z) ---------- */
+  const matFeutre = () => matCouleurs("feutre", { roughness: 0.8 });
+  let patteRenne = null;
+  const PATTE_RENNE = () => patteRenne || (patteRenne = fusion([colore(new THREE.CylinderGeometry(0.035, 0.05, 0.62, 6).translate(0, -0.3, 0), 0x7A5232), colore(new THREE.CylinderGeometry(0.045, 0.045, 0.07, 6).translate(0, -0.62, 0), 0x1B1B20)]));
+  function renne(nez) {
+    const g = new THREE.Group(), L = lot(), F = matFeutre(), C = (geo, hex) => [colore(geo, hex), F], brun = 0x7A5232, clair = 0xD2B08A, bois = 0xE0CFA6;
+    const corps = new THREE.SphereGeometry(1, 16, 12); corps.scale(0.3, 0.3, 0.58); L.add(...C(corps, brun), 0, 0, 0);
+    const ventre = new THREE.SphereGeometry(1, 12, 10); ventre.scale(0.24, 0.2, 0.45); L.add(...C(ventre, clair), 0, -0.1, 0.03);
+    L.add(...C(new THREE.CylinderGeometry(0.11, 0.16, 0.6, 10), brun), 0, 0.3, 0.48, 0, 0.75);
+    const tete = new THREE.SphereGeometry(1, 12, 10); tete.scale(0.15, 0.15, 0.24); L.add(...C(tete, brun), 0, 0.55, 0.78);
+    L.add(...C(new THREE.SphereGeometry(0.1, 10, 8), clair), 0, 0.5, 0.98);
+    for (const s of [-1, 1]) {
+      L.add(...C(new THREE.SphereGeometry(0.03, 8, 6), 0x1B1B20), s * 0.1, 0.62, 0.9); L.add(...C(new THREE.ConeGeometry(0.05, 0.16, 6), brun), s * 0.13, 0.7, 0.68, 0, 0, s * -1.1);
+      L.add(...C(new THREE.CylinderGeometry(0.018, 0.026, 0.42, 5), bois), s * 0.12, 0.86, 0.66, 0, -0.35, s * -0.35);
+      L.add(...C(new THREE.CylinderGeometry(0.014, 0.02, 0.2, 5), bois), s * 0.2, 1.0, 0.7, 0, 0.5, s * -0.6); L.add(...C(new THREE.CylinderGeometry(0.014, 0.02, 0.18, 5), bois), s * 0.15, 1.03, 0.58, 0, -0.9, s * -0.2); L.add(...C(new THREE.CylinderGeometry(0.012, 0.018, 0.16, 5), bois), s * 0.26, 0.92, 0.62, 0, -0.3, s * -1.2);
+    }
+    L.add(...C(new THREE.TorusGeometry(0.31, 0.035, 6, 18), 0xB3131B), 0, 0, 0.18); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.5; L.add(...C(new THREE.SphereGeometry(0.035, 6, 5), 0xE9BE55), Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0.2); }
+    L.add(...C(new THREE.SphereGeometry(0.07, 8, 6), clair), 0, 0.12, -0.56);
+    L.poser(g, { recoit: false });
+    if (nez) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), std({ color: 0xFF2A1A, emissive: 0xFF1A0A, emissiveIntensity: 2.4 })); n.position.set(0, 0.52, 1.08); g.add(n); const h = halo(0xFF4A3A, 0.9, 0.8); h.position.copy(n.position); g.add(h); }
+    const pattes = []; for (const [px, pz] of [[-0.15, 0.36], [0.15, 0.36], [-0.15, -0.36], [0.15, -0.36]]) {
+      const piv = new THREE.Group(); piv.position.set(px, -0.12, pz); piv.add(new THREE.Mesh(PATTE_RENNE(), F)); g.add(piv); pattes.push(piv);
+    }
+    g.userData.pattes = pattes; return g;
+  }
+  function traineau() {
+    const g = new THREE.Group(), L = lot(), rouge = mat("laqueRouge");
+    const prof = new THREE.Shape(); prof.moveTo(-1.1, 0.2); prof.lineTo(-1.18, 1.25); prof.quadraticCurveTo(-1.12, 1.48, -0.86, 1.32); prof.lineTo(-0.55, 0.98); prof.lineTo(0.55, 0.82); prof.quadraticCurveTo(0.98, 0.8, 1.08, 1.18); prof.quadraticCurveTo(1.18, 1.5, 0.92, 1.45); prof.quadraticCurveTo(0.8, 1.42, 0.86, 1.3); prof.lineTo(0.9, 0.42); prof.quadraticCurveTo(0.86, 0.2, 0.55, 0.2); prof.lineTo(-1.1, 0.2);
+    const caisse = new THREE.ExtrudeGeometry(prof, { depth: 1.15, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2, curveSegments: 8 }); caisse.translate(0, 0, -0.575); caisse.rotateY(-Math.PI / 2); L.add(caisse, rouge);
+    for (const s of [-1, 1]) {
+      const pts = [[-1.25, 0, 0], [0.6, 0, 0], [1.15, 0.12, 0], [1.42, 0.5, 0], [1.3, 0.78, 0], [1.12, 0.66, 0]].map(([zz, yy]) => new THREE.Vector3(s * 0.52, yy - 0.12, zz));
+      L.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.045, 6, false), "or");
+      for (const zz of [-0.8, 0, 0.6]) L.add(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 5), "or", s * 0.52, 0.06, zz);
+      L.add(new THREE.BoxGeometry(0.05, 0.08, 1.7), "or", s * 0.64, 0.86, -0.15, 0, -0.18);
+    }
+    // le Père Noël, assis à l'avant de la caisse
+    const F = matFeutre(), C = (geo, hex) => [colore(geo, hex), F], manteau = 0xB3131B, blanc = 0xF7F5F0;
+    const corps = [[0.38, 0], [0.42, 0.25], [0.4, 0.5], [0.36, 0.8], [0.25, 0.98], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y)); L.add(...C(new THREE.LatheGeometry(corps, 16), manteau), 0, 0.9, -0.05);
+    L.add(...C(new THREE.TorusGeometry(0.4, 0.05, 6, 18), 0x1B1B20), 0, 1.22, -0.2, 0, Math.PI / 2); L.add(...C(new THREE.BoxGeometry(0.14, 0.12, 0.04), 0xE9BE55), 0, 1.22, 0.2);
+    L.add(...C(new THREE.SphereGeometry(0.21, 14, 10), 0xEBC9A8), 0, 2.08, -0.2); L.add(...C(new THREE.SphereGeometry(0.045, 8, 6), 0xF09A8A), 0, 2.07, 0.02);
+    for (const s of [-1, 1]) { L.add(...C(new THREE.SphereGeometry(0.022, 6, 5), 0x1B1B20), s * 0.07, 2.13, -0.02); L.add(...C(new THREE.SphereGeometry(0.06, 8, 6), blanc), s * 0.06, 2.0, -0.01); }
+    const barbe = new THREE.IcosahedronGeometry(0.24, 2), pb = barbe.attributes.position; for (let k = 0; k < pb.count; k++) { const j = 0.8 + fbm(pb.getX(k) * 6, pb.getY(k) * 6 + pb.getZ(k) * 5, 3, 64) * 0.5; pb.setXYZ(k, pb.getX(k) * j, pb.getY(k) * j * 1.3, pb.getZ(k) * j * 0.8); } barbe.computeVertexNormals(); L.add(...C(barbe, blanc), 0, 1.86, -0.08);
+    L.add(...C(new THREE.TorusGeometry(0.21, 0.06, 8, 18), blanc), 0, 2.2, -0.2, 0, Math.PI / 2); L.add(...C(new THREE.ConeGeometry(0.2, 0.5, 12), manteau), 0.05, 2.42, -0.28, 0, -0.5, -0.35); L.add(...C(new THREE.SphereGeometry(0.08, 8, 6), blanc), 0.22, 2.56, -0.45);
+    L.add(...C(new THREE.CylinderGeometry(0.08, 0.1, 0.5, 8), manteau), 0.3, 1.55, -0.02, 0, 1.1, -0.35); L.add(...C(new THREE.SphereGeometry(0.075, 8, 6), 0x1B1B20), 0.36, 1.42, 0.22);
+    // la hotte pleine de cadeaux
+    const sac = new THREE.SphereGeometry(0.42, 14, 10); sac.scale(1.05, 1.15, 0.9); L.add(...C(sac, 0x8A5E36), 0, 1.4, -0.92);
+    for (let k = 0; k < 4; k++) cadeau(L, -0.22 + (k % 2) * 0.42, 1.74 + (k > 1 ? 0.05 : 0), -1.02 + (k > 1 ? 0.2 : -0.05), 0.22, 0.2, k, k + 1);
+    L.poser(g, { recoit: false });
+    const bras = new THREE.Group(); bras.position.set(-0.32, 1.7, -0.15); const mb = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.55, 8), mat("noelRouge")); mb.position.y = 0.25; bras.add(mb); const main = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), mat("noir")); main.position.y = 0.55; bras.add(main); g.add(bras); g.userData.bras = bras;
+    // l'attelage : quatre rennes en paires, un cinquième en tête au nez rouge
+    const rennes = [], reins = [];
+    [[-0.45, 2.4], [0.45, 2.4], [-0.45, 3.85], [0.45, 3.85], [0, 5.3]].forEach(([x, z], i) => { const r = renne(i === 4); r.position.set(x, 0.85, z); r.userData.i = i; g.add(r); rennes.push(r); });
+    const fil = mat("or"); for (const [x, z] of [[-0.45, 2.4], [0.45, 2.4], [0, 5.3]]) { const d = Math.hypot(x - (x > 0 ? 0.36 : -0.36), z - 0.22), c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, d, 4), fil); c.position.set(x * 0.6, 1.2, (z + 0.22) / 2); c.rotation.x = Math.PI / 2 - 0.1; c.rotation.z = -x * 0.05; g.add(c); reins.push(c); }
+    g.userData.rennes = rennes;
+    if (Q !== "basse") { const h = halo(0xFFE2A0, 3.5, 0.35); h.position.set(0, 1.4, 0); g.add(h); }
+    g.scale.setScalar(2.1); g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });   // vole trop haut pour que son ombre se voie
+    return g;
+  }
+  /* Le traîneau en (p) dans la direction (d) ; galop des rennes, bras qui salue */
+  const _v = new THREE.Vector3();
+  function placerTraineau(p, d, t) {
+    const g = S.traineau; g.position.copy(p);
+    const lh = Math.hypot(d.x, d.z) || 1, cap = Math.atan2(d.x, d.z), pente = Math.atan2(d.y, lh);
+    const vir = S.capTr == null ? 0 : Math.atan2(Math.sin(cap - S.capTr), Math.cos(cap - S.capTr)); S.capTr = cap; S.roulis = melange(S.roulis || 0, Math.max(-0.4, Math.min(0.4, -vir * 30)), 0.05);
+    g.rotation.set(-pente * 0.6, cap, S.roulis, "YXZ"); g.updateMatrixWorld();
+    g.userData.rennes.forEach((r) => { const ph = t * 7 + r.userData.i * 1.3; r.position.y = 0.85 + Math.sin(ph) * 0.08; r.userData.pattes.forEach((pt, j) => (pt.rotation.x = (j < 2 ? 1 : -1) * (0.55 + Math.sin(ph + (j % 2) * 0.4) * 0.5))); });
+    g.userData.bras.rotation.z = 0.6 + Math.sin(t * 6) * 0.35;
+    // traînée d'étincelles dorées
+    const T = S.traineeNoel; if (!T) return; const P = T.geometry.attributes.position.array;
+    T.userData.reste = (T.userData.reste || 0) + 70 * (S.dtNoel || 0.016);
+    while (T.userData.reste >= 1) { T.userData.reste -= 1; const i = T.userData.i = (T.userData.i + 1) % T.userData.n; _v.set((Math.random() - 0.5) * 1.4, 0.1 + Math.random() * 0.5, -1.4 - Math.random() * 0.8); g.localToWorld(_v); P[i * 3] = _v.x; P[i * 3 + 1] = _v.y; P[i * 3 + 2] = _v.z; T.userData.age[i] = 0; }
+  }
+  function majTrainee(dt) {
+    const T = S.traineeNoel; if (!T) return; const a = T.geometry.attributes, P = a.position.array, A = a.alpha.array, age = T.userData.age;
+    for (let i = 0; i < T.userData.n; i++) { age[i] += dt; const k = age[i] / 2.6; A[i] = k < 1 ? (1 - k) * (1 - k) : 0; P[i * 3 + 1] -= dt * 0.7; }
+    a.position.needsUpdate = true; a.alpha.needsUpdate = true;
+  }
+
+  /* ---------- Hagrid tire le grand sapin de la Grande Salle, de la forêt jusqu'à la porte du château ---------- */
+  const ROUTE_HAGRID = [[-40, 9.5], [-31, 8.6], [-25.5, 6.8], [-17.5, 4.6], [-11, -1], [-6.2, -8.5], [-2.6, -14.5], [-0.4, -19], [0, -21.2], [0, -24]];
+  let pisteHagrid = null;
+  function surPisteHagrid(x, z) {                      // une trouée dans la forêt pour le passage du convoi
+    if (!NOEL) return false;
+    pisteHagrid = pisteHagrid || new THREE.CatmullRomCurve3(ROUTE_HAGRID.map(([a, b]) => new THREE.Vector3(a, 0, b)), false, "centripetal").getSpacedPoints(90);
+    return pisteHagrid.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 10.5);
+  }
+  function convoiHagrid() {
+    const g = new THREE.Group(), h = construireHagrid({ lanterne: false }); h.rotation.x = 0.16; g.add(h);
+    const nu = MAT.sapinNu || (MAT.sapinNu = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })); nu.userData.lin = true;
+    const s = new THREE.Mesh(conifere(6, 1.8, 7.6, 21), nu); s.castShadow = true; s.rotation.x = -Math.PI / 2 + 0.06; s.position.set(-0.15, 0.95, -1.6);
+    const queue = new THREE.Group(); queue.add(s); g.add(queue);
+    const corde = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 5), mat("corde")); g.add(corde);
+    const a = new THREE.Vector3(-1.02, 1.12, 0.12), b = new THREE.Vector3(-0.15, 0.95, -1.75), m = a.clone().add(b).multiplyScalar(0.5), d = b.clone().sub(a);
+    corde.position.copy(m); corde.scale.y = d.length(); corde.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    g.userData = { hagrid: h, queue }; scene.add(g);
+    S.routeHagrid = new THREE.CatmullRomCurve3(ROUTE_HAGRID.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
+    return g;
+  }
+  function placerConvoi(u, t) {
+    const g = S.convoi; if (u < 0 || u > 1) { g.visible = false; return; } g.visible = true;
+    const r = S.routeHagrid, p = r.getPointAt(u), d = r.getTangentAt(u), cap = Math.atan2(d.x, d.z);
+    const y = hauteur(p.x, p.z) - 0.05, yq = hauteur(p.x - d.x * 7, p.z - d.z * 7);
+    g.position.set(p.x, y, p.z); g.rotation.y = cap;
+    g.userData.queue.rotation.x = -Math.atan2(yq - y, 7) * 0.9; g.userData.queue.rotation.z = Math.sin(t * 2.6) * 0.03;
+    const h = g.userData.hagrid; h.position.y = Math.abs(Math.sin(t * 2.6)) * 0.09; h.rotation.z = Math.sin(t * 2.6) * 0.05;
+  }
+
+  /* ---------- Flocons qui tombent autour de la caméra ---------- */
+  function flocons() {
+    const n = { haute: 3600, moyenne: 2400, basse: 1100 }[Q], B = 42, P = new Float32Array(n * 3), V = new Float32Array(n);
+    for (let i = 0; i < n; i++) { P[i * 3] = (rnd() - 0.5) * 2 * B; P[i * 3 + 1] = rnd() * 60; P[i * 3 + 2] = (rnd() - 0.5) * 2 * B; V[i] = 1.1 + rnd() * 1.2; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: dessin("halo"), color: 0xF2F6FF, size: 0.26, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false }));
+    pts.material.userData.lin = true; pts.frustumCulled = false; pts.userData = { V, B }; scene.add(pts); S.flocons = pts;
+  }
+  function majFlocons(t, dt) {
+    const f = S.flocons; f.visible = !S.sous; if (!f.visible) return;
+    const a = f.geometry.attributes.position, P = a.array, V = f.userData.V, B = f.userData.B, c = camera.position, vx = Math.sin(t * 0.13) * 0.8 + 0.4;
+    for (let i = 0; i < V.length; i++) {
+      let x = P[i * 3] + (Math.sin(t * 0.9 + i) * 0.35 + vx) * dt, y = P[i * 3 + 1] - V[i] * dt, z = P[i * 3 + 2] + Math.cos(t * 0.7 + i * 1.7) * 0.3 * dt;
+      if (x - c.x > B) x -= 2 * B; else if (x - c.x < -B) x += 2 * B;
+      if (z - c.z > B) z -= 2 * B; else if (z - c.z < -B) z += 2 * B;
+      if (y < c.y - 32) y += 56; else if (y > c.y + 24) y -= 56;
+      P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+    }
+    a.needsUpdate = true;
+  }
+
+  /* ---------- Mise en place de tout le décor ---------- */
+  function construireNoel() {
+    if (!NOEL) return;
+    const b = hauteur(0, -33) - 0.6, LD = lot();
+    // devant la Grande Salle : deux grands sapins, couronnes sur la porte et le pignon
+    for (const s of [-1, 1]) { const x = s * 5.4, z = -19.4; sapinDecore(x, hauteur(x, z) - 0.1, z, 6.2, 1.9, 30 + s); }
+    couronne(LD, 0, b + 2.55, -21.66, 0.52); couronne(LD, 0, b + 5.75, -21.78, 0.38);
+    for (const x of [-3.3, 3.3]) couronne(LD, x, b + 6.1, -22.42, 0.34);
+    // un sapin sur la place de Pré-au-Lard, un autre près de la cabane de Hagrid
+    sapinDecore(55.5, hauteur(55.5, 13.5) - 0.1, 13.5, 5.2, 1.6, 41);
+    sapinDecore(-17.2, hauteur(-17.2, 16.5) - 0.1, 16.5, 3.6, 1.15, 43, { cadeaux: 3 });
+    // bonshommes de neige aux couleurs des quatre maisons
+    [[-1.5, 24.5, "gry", 2.6], [-13.5, -6.5, "ser", 0.6], [46, 7, "pou", 3.4], [-29.5, 27.5, "sep", 1.2]].forEach(([x, z, m, r]) => bonhomme(x, z, m, r));
+    // des lumières aux maisons du village
+    VILLAGE.forEach(([x, z, r], i) => { const w = 2.6 + (i % 3) * 0.5, d = 2.5 + ((i + 1) % 2) * 0.5, h = 2.9 + (i % 2) * 0.7, y = hauteur(x, z) - 0.3 + h + 0.12, c = Math.cos(r), s = Math.sin(r), P = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+      const k = [P(-w / 2 - 0.2, -d / 2 - 0.2), P(w / 2 + 0.2, -d / 2 - 0.2), P(w / 2 + 0.2, d / 2 + 0.2), P(-w / 2 - 0.2, d / 2 + 0.2)]; for (let j = 0; j < 4; j++) guirlande(k[j][0], y, k[j][1], k[(j + 1) % 4][0], y, k[(j + 1) % 4][1], { portee: 1.3, creux: 0.18 }); });
+    // le quai de la gare et le ponton
+    { const [a, c] = PONTON; guirlande(a[0] - 0.75, EAU + 1.5, a[1], c[0] - 0.75, EAU + 1.5, c[1], { creux: 0.35 }); guirlande(a[0] + 0.75, EAU + 1.5, a[1], c[0] + 0.75, EAU + 1.5, c[1], { creux: 0.35 }); }
+    LD.poser(scene, { recoit: false });
+    flocons();
+    S.traineau = traineau(); scene.add(S.traineau);
+    const tr = pointsLueurs(170); tr.material.uniforms.uTaille.value = 0.5; tr.material.uniforms.uMin.value = 1.6; tr.userData = { n: 170, i: 0, age: new Float32Array(170).fill(9) };
+    const C = tr.geometry.attributes.teinte.array, F = tr.geometry.attributes.phase.array; for (let i = 0; i < 170; i++) { C.set(i % 4 ? [1, 0.82, 0.4] : [1, 1, 0.9], i * 3); F[i] = Math.random(); }
+    scene.add(tr); S.traineeNoel = tr;
+    S.convoi = convoiHagrid();
+    poserLumieres();
+  }
+  /* Le traîneau tourne autour du domaine ; Hagrid fait l'aller de la forêt au château en boucle */
+  const CYCLE_HAGRID = 56, MARCHE_HAGRID = 42;
+  function majNoel(t, dt, scn) {
+    S.dtNoel = dt;
+    if (S.matLueurs) { const u = S.matLueurs.uniforms; u.uTemps.value = t; u.uEchelle.value = renderer.domElement.height / 2; }
+    if (S.traineeNoel) { const u = S.traineeNoel.material.uniforms; u.uTemps.value = t * 3; u.uEchelle.value = renderer.domElement.height / 2; }
+    if (S.etoilesNoel) S.etoilesNoel.forEach((e, i) => (e.rotation.y = t * 0.9 + i));
+    if (S.flocons) majFlocons(t, dt);
+    if (S.traineau && scn !== "noel") {
+      const a = S.traineauA != null ? S.traineauA : t * 0.085, p = new THREE.Vector3(6 + Math.cos(a) * 84, 44 + Math.sin(a * 2) * 6, -6 + Math.sin(a) * 68), d = new THREE.Vector3(-Math.sin(a) * 84, Math.cos(a * 2) * 12, Math.cos(a) * 68);
+      placerTraineau(p, d, t);
+    }
+    majTrainee(dt);
+    if (S.convoi && scn !== "noel") { const k = S.convoiU != null ? S.convoiU : (t % CYCLE_HAGRID) / MARCHE_HAGRID; placerConvoi(k > 1 ? -1 : k, t); }
   }
   /* ---------- Chemin, pierres et marqueurs ---------- */
   let echantillonsChemin = [];
@@ -3039,7 +3395,9 @@ const Scene3D = (() => {
     const raye = MAT["raye-" + maison] || (MAT["raye-" + maison] = std({ map: toile(64, 16, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? M.c2 : M.c; c.fillRect(k * 8, 0, 8, 16); } }, { repete: true }), roughness: 0.9 }));
     const robe = [[0, 1.0], [0.11, 0.99], [0.19, 0.93], [0.2, 0.78], [0.19, 0.62], [0.25, 0.3], [0.33, 0.03], [0.34, 0]].map(([x, y]) => new THREE.Vector2(x, y));
     L.add(new THREE.LatheGeometry(robe, 18), "tissuNoir"); L.add(new THREE.TorusGeometry(0.335, 0.022, 6, 22), tissu, 0, 0.03, 0, 0, Math.PI / 2);
-    for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.05, 0.075, 0.46, 8), "tissuNoir", s * 0.24, 0.7, 0.03, 0, 0.12, s * 0.42); L.add(new THREE.SphereGeometry(0.05, 8, 6), peau, s * 0.33, 0.5, 0.06); }
+    const pull = NOEL ? pullNoel(maison) : "tissuNoir";
+    if (NOEL) L.add(new THREE.LatheGeometry([[0.228, 0.48], [0.212, 0.55], [0.198, 0.62], [0.208, 0.78], [0.198, 0.933], [0.118, 0.993], [0, 1.003]].map(([x, y]) => new THREE.Vector2(x, y)), 18), pull);
+    for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.05, 0.075, 0.46, 8), pull, s * 0.24, 0.7, 0.03, 0, 0.12, s * 0.42); L.add(new THREE.SphereGeometry(0.05, 8, 6), peau, s * 0.33, 0.5, 0.06); }
     const ge = new THREE.TorusGeometry(0.165, 0.058, 8, 18); ge.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 3; }); L.add(ge, raye, 0, 0.955, 0, 0, Math.PI / 2); L.add(new THREE.BoxGeometry(0.1, 0.32, 0.035), raye, 0.1, 0.8, 0.17, 0, 0.12);
     L.add(new THREE.SphereGeometry(0.185, 18, 14), peau, 0, 1.12, 0); L.add(new THREE.SphereGeometry(0.03, 8, 6), peau, 0, 1.1, 0.185);
     for (const s of [-1, 1]) { L.add(new THREE.SphereGeometry(0.026, 8, 6), "noir", s * 0.068, 1.145, 0.165); if (A.lunettes) L.add(new THREE.TorusGeometry(0.045, 0.008, 5, 14), "or", s * 0.068, 1.145, 0.178); }
@@ -3048,7 +3406,8 @@ const Scene3D = (() => {
     if (A.coupe === "tresses") for (const s of [-1, 1]) { for (let k = 0; k < 4; k++) L.add(new THREE.SphereGeometry(0.05 - k * 0.006, 8, 6), chev, s * 0.17, 1.02 - k * 0.075, 0.03); }
     if (A.coupe === "bataille") for (let k = 0; k < 7; k++) { const a = k * 0.9; L.add(new THREE.ConeGeometry(0.045, 0.13, 5), chev, Math.cos(a) * 0.14, 1.21, Math.sin(a) * 0.14 - 0.02, 0, Math.sin(a) * 0.9, -Math.cos(a) * 0.9); }
     const ch = new THREE.ConeGeometry(0.19, 0.6, 14, 6), pc = ch.attributes.position; for (let k = 0; k < pc.count; k++) { const f = (pc.getY(k) + 0.3) / 0.6; pc.setX(k, pc.getX(k) + f * f * 0.13); pc.setZ(k, pc.getZ(k) - f * f * 0.05); } ch.computeVertexNormals();
-    L.add(ch, tissu, 0, 1.55, 0, 0, 0, 0.06); L.add(new THREE.CylinderGeometry(0.33, 0.34, 0.03, 20), tissu, 0, 1.265, 0, 0, 0, 0.06); L.add(new THREE.TorusGeometry(0.19, 0.022, 6, 18), "or", 0, 1.3, 0, 0, Math.PI / 2, 0);
+    if (NOEL) bonnetNoel(L, 0.2, 0.56, 0, 1.235, -0.01, -0.1, 0.05);
+    else { L.add(ch, tissu, 0, 1.55, 0, 0, 0, 0.06); L.add(new THREE.CylinderGeometry(0.33, 0.34, 0.03, 20), tissu, 0, 1.265, 0, 0, 0, 0.06); L.add(new THREE.TorusGeometry(0.19, 0.022, 6, 18), "or", 0, 1.3, 0, 0, Math.PI / 2, 0); }
     if (A.fleur) { L.add(new THREE.SphereGeometry(0.04, 8, 6), "or", 0.2, 1.32, 0.12); for (let k = 0; k < 5; k++) L.add(new THREE.SphereGeometry(0.035, 6, 5), cle("fl", 0xF4A6C0), 0.2 + Math.cos(k * 1.257) * 0.05, 1.32 + Math.sin(k * 1.257) * 0.05, 0.13); }
     L.add(new THREE.CylinderGeometry(0.012, 0.02, 0.5, 6), "boisSombre", 0.36, 0.68, 0.2, 0, 0.9, -0.35);
     L.poser(g, { recoit: false });
@@ -3056,7 +3415,7 @@ const Scene3D = (() => {
     return g;
   }
   /* Hagrid, le garde-chasse : deux fois plus grand qu'un élève, manteau de peau de taupe, barbe hirsute, lanterne */
-  function construireHagrid() {
+  function construireHagrid({ lanterne = true } = {}) {
     const g = new THREE.Group(), L = lot(), manteau = std({ color: 0x4A3626, roughness: 0.95 }), poil = std({ color: 0x241710, roughness: 1 });
     const prof = [[0, 2.5], [0.3, 2.48], [0.62, 2.3], [0.7, 1.9], [0.78, 1.3], [0.8, 0.7], [0.86, 0.12], [0.84, 0.05], [0, 0.05]].map(([x, y]) => new THREE.Vector2(x, y));
     L.add(new THREE.LatheGeometry(prof, 20), manteau); for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.19, 0.24, 1.25, 10), manteau, s * 0.82, 1.75, 0.05, 0, 0.1, s * 0.3); L.add(new THREE.SphereGeometry(0.17, 10, 8), "peau", s * 1.02, 1.12, 0.12); L.add(new THREE.BoxGeometry(0.34, 0.2, 0.55), "noir", s * 0.32, 0.1, 0.12); }
@@ -3064,8 +3423,10 @@ const Scene3D = (() => {
     for (const s of [-1, 1]) L.add(new THREE.SphereGeometry(0.035, 8, 6), "noir", s * 0.12, 2.86, 0.31);
     const touffe2 = (r, x, y, z, sy = 1) => { const t = new THREE.IcosahedronGeometry(r, 2), p = t.attributes.position; for (let k = 0; k < p.count; k++) { const j = 0.78 + fbm(p.getX(k) * 5 + 3, p.getY(k) * 5 + p.getZ(k) * 4 + 3, 3, 64) * 0.6; p.setXYZ(k, p.getX(k) * j, p.getY(k) * j * sy, p.getZ(k) * j); } L.add(t, poil, x, y, z); };
     touffe2(0.5, 0, 2.86, -0.16, 0.95); touffe2(0.42, 0, 2.42, 0.2, 1.15); touffe2(0.3, -0.3, 2.62, 0.08); touffe2(0.3, 0.3, 2.62, 0.08);
-    L.add(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), "noir", 1.05, 0.9, 0.2); L.add(new THREE.BoxGeometry(0.26, 0.34, 0.26), "lampe", 1.05, 0.52, 0.2); L.add(new THREE.ConeGeometry(0.22, 0.14, 4), "noir", 1.05, 0.76, 0.2, Math.PI / 4);
+    if (lanterne) { L.add(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), "noir", 1.05, 0.9, 0.2); L.add(new THREE.BoxGeometry(0.26, 0.34, 0.26), "lampe", 1.05, 0.52, 0.2); L.add(new THREE.ConeGeometry(0.22, 0.14, 4), "noir", 1.05, 0.76, 0.2, Math.PI / 4); }
+    if (NOEL) { bonnetNoel(L, 0.44, 0.95, 0, 3.16, -0.12, -0.24, 0.06); L.add(new THREE.TorusGeometry(0.4, 0.13, 8, 20), mat("noelVert"), 0, 2.44, 0.02, 0, Math.PI / 2 - 0.1); L.add(new THREE.BoxGeometry(0.24, 0.75, 0.1), mat("noelVert"), 0.38, 2.0, 0.66, 0, -0.2, 0.1); for (let k = 0; k < 3; k++) L.add(new THREE.BoxGeometry(0.25, 0.08, 0.11), mat("noelRouge"), 0.38 - (k - 1) * 0.02, 1.8 + k * 0.22, 0.67 - k * 0.04, 0, -0.2, 0.1); }
     L.poser(g);
+    if (!lanterne) return g;
     const lant = new THREE.Object3D(); lant.position.set(1.05, 0.52, 0.2); g.add(lant); g.userData.lanterne = lant;
     if (Q !== "basse") { const h = halo(0xFFC870, 3.2, 0.55); h.position.copy(lant.position); g.add(h); const lum = new THREE.PointLight(lin(0xFFC870), 1.4, 9); lum.position.copy(lant.position); g.add(lum); }
     return g;
@@ -3182,7 +3543,7 @@ const Scene3D = (() => {
     const n = Math.ceil((1 - uPortail) * voieLong / 0.7), pos = [], uvs = [], idx = [];
     for (let i = 0; i <= n; i++) { const u = uPortail + (1 - uPortail) * i / n, p = voie.getPointAt(u), l = lateral(voie.getTangentAt(u)); for (const d of [-1.45, 1.45]) { pos.push(p.x + l.x * d, RAIL_Y - 0.05, p.z + l.z * d); uvs.push(d / 2.9 + 0.5, i * 0.35); } if (i < n) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
     const gb = new THREE.BufferGeometry(); gb.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gb.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); gb.setIndex(idx); gb.computeVertexNormals();
-    const ballast = new THREE.Mesh(gb, std({ ...texture("sol", 2), color: 0x8E857A, roughness: 1, side: THREE.DoubleSide })); ballast.receiveShadow = true; scene.add(ballast);
+    const ballast = new THREE.Mesh(gb, neiger(std({ ...texture("sol", 2), color: 0x8E857A, roughness: 1, side: THREE.DoubleSide }), 0.75)); ballast.receiveShadow = true; scene.add(ballast);
     const nb = Math.floor((1 - uPortail) * voieLong / 0.75), trav = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 0.13, 0.32), mat("boisSombre"), nb);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1);
     for (let i = 0; i < nb; i++) { const u = uPortail + (1 - uPortail) * (i + 0.5) / nb, p = voie.getPointAt(u), t = voie.getTangentAt(u); q.setFromAxisAngle(Y, Math.atan2(t.x, t.z)); m4.compose(new THREE.Vector3(p.x, RAIL_Y + 0.02, p.z), q, un); trav.setMatrixAt(i, m4); }
@@ -3521,6 +3882,28 @@ const Scene3D = (() => {
         }
       },
     },
+    noel: {
+      duree: 22,
+      textes: [[0.6, 5.8, "Des grelots tintent dans le ciel… Le traîneau du Père Noël survole Poudlard !"], [6.4, 11.6, "Le château s'est paré de mille guirlandes."], [12.2, 16.4, "Même le Saule cogneur s'est laissé décorer. Pour une fois, il ne cogne personne !"], [16.8, 22, (o) => `Hagrid rapporte le sapin de la Grande Salle. Joyeux Noël${o.classe ? ", " + o.classe : ""} !`]],
+      sons: [[0.3, "grelots"], [6.6, "grelots"], [12.4, "grelots"], [16.8, "noel"]],
+      debut(ctx) {
+        ctx.vol = new THREE.CatmullRomCurve3([[118, 40, 78], [80, 33, 52], [48, 28, 26], [24, 30, 2], [8, 37, -24], [-6, 40, -40], [-24, 38, -40], [-36, 34, -18], [-34, 30, 8], [-20, 31, 30], [6, 36, 44], [34, 44, 40]].map(V3), false, "centripetal");
+        ctx.uH = 0.65; S.capTr = null;
+      },
+      cles(ctx) {
+        const K = [];
+        for (const t of [0, 2.4, 4.8, 7]) { const u = t / 21, p = ctx.vol.getPointAt(u), d = ctx.vol.getTangentAt(u), l = Math.hypot(d.x, d.z), lx = -d.z / l, lz = d.x / l; K.push({ t, p: [p.x - d.x * 9 + lx * 11, p.y + 2.5, p.z - d.z * 9 + lz * 11], c: [p.x + d.x * 5, p.y + 0.5, p.z + d.z * 5] }); }
+        K.push({ t: 10, p: [32, 17, 10], c: [-3, 28, -34] }, { t: 12.6, p: [12, 12, 34], c: [-8, 6, 28.5] }, { t: 15.6, p: [-0.5, 6.4, 37.5], c: [-8, 5.4, 28.5] });
+        const r = S.routeHagrid, h = (u) => { const p = r.getPointAt(u); return [p.x, hauteur(p.x, p.z), p.z]; }, a = h(ctx.uH + 0.135), b = h(ctx.uH + 0.2);
+        K.push({ t: 18.6, p: [a[0] + 7.5, a[1] + 3.4, a[2] + 3.5], c: [a[0] - 0.5, a[1] + 1.6, a[2] + 0.5] }, { t: 22, p: [b[0] + 9, b[1] + 6, b[2] + 8], c: [0, b[1] + 4, -21] });
+        return K;
+      },
+      maj(t, ctx) {
+        const u = Math.min(1, t / 21); placerTraineau(ctx.vol.getPointAt(u), ctx.vol.getTangentAt(u), t);
+        placerConvoi(ctx.uH + Math.max(0, t - 13) / MARCHE_HAGRID, t);
+      },
+      fin() { S.capTr = null; },
+    },
   };
 
   function jouerScene(id, opts = {}) {
@@ -3608,6 +3991,7 @@ const Scene3D = (() => {
     if (S.drapeau) S.drapeau.rotation.y = Math.sin(t * 2) * 0.25;
     if (S.hippogriffe && scn !== "hippogriffe") S.hippogriffe.rotation.y = 0.8 + Math.sin(t * 0.4) * 0.6;
     if (scn !== "express") majFumees(dt, 1.2);
+    if (NOEL) majNoel(t, dt, scn);
     nuages.forEach((n, i) => { const a = 0.0004 * n.userData.v; const x = n.position.x, z = n.position.z + 5; n.position.x = x * Math.cos(a) - z * Math.sin(a); n.position.z = x * Math.sin(a) + z * Math.cos(a) - 5; });
     for (let i = particules.length - 1; i >= 0; i--) { const pa = particules[i]; const age = (maint - pa.t0) / 1000; const a = pa.pts.geometry.attributes.position; pa.v.forEach((v, j) => { a.array[j * 3] += v.x * 0.016; a.array[j * 3 + 1] += (v.y - age * pa.gravite) * 0.016; a.array[j * 3 + 2] += v.z * 0.016; }); a.needsUpdate = true; pa.pts.material.opacity = Math.max(0, 1 - age / pa.vie); if (age > pa.vie) { scene.remove(pa.pts); pa.pts.geometry.dispose(); particules.splice(i, 1); } }
     if (!cine) controls.update();
@@ -3844,6 +4228,8 @@ const Son = {
       if (type === "sifflet") { note(698, 1.3, 0.06, "triangle"); note(880, 1.3, 0.05, "triangle"); note(1047, 1.3, 0.03, "sine"); }
       if (type === "feu") { note(70 + Math.random() * 40, 0.5, 0.16, "sine"); for (let i = 0; i < 6; i++) note(1800 + Math.random() * 2400, 0.12, 0.025, "square", 0.08 + i * 0.05); }
       if (type === "vague") [140, 110, 90].forEach((f, i) => note(f, 1.2, 0.1, "sine", i * 0.25));
+      if (type === "grelots") for (let i = 0; i < 16; i++) note(2100 + Math.random() * 900, 0.16, 0.035, "triangle", i * 0.085 + Math.random() * 0.03);
+      if (type === "noel") { [[659, 0], [659, 0.24], [659, 0.48, 0.45], [659, 0.96], [659, 1.2], [659, 1.44, 0.45], [659, 1.92], [784, 2.16], [523, 2.4], [587, 2.64], [659, 2.88, 1.1]].forEach(([f, d, l]) => note(f, l || 0.26, 0.1, "triangle", d)); for (let i = 0; i < 18; i++) note(2200 + Math.random() * 700, 0.12, 0.022, "triangle", i * 0.21); }
     } catch (e) {}
   },
 };
@@ -4343,6 +4729,8 @@ function fenetreReglages() {
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Plein écran"), el("p", {}, "Pour projeter la carte au tableau.")), el("button", { class: "b", onclick: () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => toast("Le plein écran n'est pas disponible ici.")); } }, "Basculer")),
         Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Qualité des graphismes"), el("p", {}, `Actuellement : ${Scene3D.qualite}${prefs.qualite ? "" : " (choix automatique, allégé tout seul si l'ordinateur peine)"}. Baissez-la si la carte saccade ; le changement recharge la page.`)),
           el("div", { class: "rangee" }, [["", "Auto"], ["haute", "Haute"], ["moyenne", "Moyenne"], ["basse", "Basse"]].map(([v, t]) => el("button", { class: "b" + ((prefs.qualite || "") === v ? " or" : ""), onclick: () => { if (v) prefs.qualite = v; else delete prefs.qualite; sauverPrefs(); location.reload(); } }, t)))),
+        Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Décor de Noël"), el("p", {}, `Neige, guirlandes, sapins, bonnets et traîneau du Père Noël. En automatique, il s'installe en décembre et disparaît après l'Épiphanie. Actuellement : ${Scene3D.noel ? "affiché" : "masqué"}. Le changement recharge la page.`)),
+          el("div", { class: "rangee" }, [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]].map(([v, t]) => el("button", { class: "b" + ((prefs.noel || "") === v ? " or" : ""), onclick: () => { if (v) prefs.noel = v; else delete prefs.noel; sauverPrefs(); location.reload(); } }, t)))),
         !Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Carte 3D"), el("p", {}, prefs.force3d ? "La 3D est forcée sur cet ordinateur. Si elle est trop lente, revenez à la carte 2D." : "Cet ordinateur n'a pas d'accélération graphique : le jeu affiche la carte 2D, sans les scènes animées. Vous pouvez forcer la 3D (elle risque d'être lente).")), el("button", { class: "b", onclick: () => { prefs.force3d = !prefs.force3d; sauverPrefs(); location.reload(); } }, prefs.force3d ? "Revenir à la 2D" : "Forcer la 3D")),
         Scene3D.ok && prefs.force3d && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Carte 3D forcée"), el("p", {}, "Si la carte est trop lente sur cet ordinateur, revenez à la carte 2D.")), el("button", { class: "b", onclick: () => { prefs.force3d = false; sauverPrefs(); location.reload(); } }, "Revenir à la 2D")),
         el("div", { class: "reglage", style: "display:grid" }, el("b", {}, "Journal de la partie"), el("ul", { class: "journal" }, etat.journal.length ? etat.journal.map((j) => el("li", {}, new Date(j.d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " · " + j.t)) : el("li", {}, "Rien pour l'instant.")))));
@@ -4564,10 +4952,10 @@ function lancerEtape() {
 function fenetreScenes() {
   const ouverte = (n) => n === 0 || prefs.prep || etat.etape >= n - 1;
   const c = el("div", { class: "f-corps" }, el("h2", {}, "Revoir une scène"),
-    el("div", { class: "menu-grille" }, Object.entries(NOMS_SCENES).map(([id, [nom, n]]) => {
+    el("div", { class: "menu-grille" }, Object.entries(Scene3D.noel ? { noel: ["Joyeux Noël à Poudlard", 0], ...NOMS_SCENES } : NOMS_SCENES).map(([id, [nom, n]]) => {
       const ok = ouverte(n);
       return el("button", { class: "menu-item", disabled: !ok, onclick: () => { Fen.tout(); jouerScene(id); } }, ico(ok ? "film" : "oeil"),
-        el("span", {}, el("b", {}, ok ? nom : "Scène encore cachée"), el("small", {}, n === 0 ? "Le début de l'aventure" : n === 17 ? "La grande finale" : `Étape ${n} · ${nomVisible(n)}`)));
+        el("span", {}, el("b", {}, ok ? nom : "Scène encore cachée"), el("small", {}, id === "noel" ? "Spécial fêtes de fin d'année" : n === 0 ? "Le début de l'aventure" : n === 17 ? "La grande finale" : `Étape ${n} · ${nomVisible(n)}`)));
     })));
   Fen.ouvrir(c, { classe: "sombre", etroite: true });
 }
@@ -4598,7 +4986,9 @@ function ouvrirClasse(id, { train = false } = {}) {
   Scene3D.ok && Scene3D.orbite(false);
   rendreTout(); Son.jouer("magie");
   const montrer = () => { $("#hud").hidden = false; Scene3D.ok && Scene3D.suivreEquipe(true); const e = Store.etat(); if (e.c === "alerte" && !Store.prevenu) { Store.prevenu = true; toast(e.t + "."); } };
+  const d = new Date(), cleNoel = `noel-${id}-${d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear()}`;
   if ((train || !etat.introVue) && Scene3D.ok) jouerScene("express", () => { if (!etat.introVue) { etat.introVue = true; Store.sauver(); } montrer(); });
+  else if (Scene3D.ok && Scene3D.noel && !prefs[cleNoel]) { prefs[cleNoel] = 1; sauverPrefs(); jouerScene("noel", montrer); }
   else { if (!etat.introVue) { etat.introVue = true; Store.sauver(); } montrer(); }
 }
 function afficherAccueil() {
@@ -4612,6 +5002,7 @@ function demarrer() {
   etat = parties[registre.liste[0].id];
   const ok = Scene3D.init($("#scene"), { clic: clicLieu, survol: survolLieu });
   if (!ok) $("#scene").hidden = true;
+  if (ok && Scene3D.noel) $("#accueil .surtitre").textContent = "Domaine de Poudlard · Édition de Noël";
   rendreTout(); rendreAccueil(); majSync();
   if (ok) Scene3D.orbite(true);
   $("#btn-etape").addEventListener("click", lancerEtape);

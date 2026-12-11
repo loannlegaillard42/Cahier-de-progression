@@ -38,7 +38,7 @@
   function quidditch() {
     const cx = 42, cz = -14, y = 0.95, L = lot();
     const pel = dessin("pelouse"); pel.wrapS = pel.wrapT = THREE.RepeatWrapping; pel.repeat.set(2.5, 1);
-    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), std({ map: pel, roughness: 0.95 })); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
+    const sol = new THREE.Mesh(new THREE.CircleGeometry(1, 56), neiger(std({ map: pel, roughness: 0.95 }), 0.5)); sol.rotation.x = -Math.PI / 2; sol.scale.set(11, 6, 1); sol.position.set(cx, y + 0.06, cz); sol.receiveShadow = true; scene.add(sol);
     const ligne = new THREE.Mesh(new THREE.RingGeometry(0.965, 0.98, 72), new THREE.MeshBasicMaterial({ color: 0xF4F4EC })); ligne.rotation.x = -Math.PI / 2; ligne.scale.set(10.6, 5.75, 1); ligne.position.set(cx, y + 0.08, cz); scene.add(ligne);
     for (const sx of [-1, 1]) for (const [dz, h] of [[-1.6, 5], [0, 6.2], [1.6, 5]]) {
       L.cyl(0.06, 0.09, h, "or", cx + sx * 9.6, y, cz + dz, 10); L.add(new THREE.TorusGeometry(0.6, 0.07, 10, 32), "or", cx + sx * 9.6, y + h + 0.55, cz + dz, Math.PI / 2);
@@ -48,7 +48,7 @@
       const tissu = toile(128, 128, (g) => { g.fillStyle = M.c; g.fillRect(0, 0, 128, 128); g.fillStyle = M.c2; for (let u = 0; u < 4; u++) for (let v = 0; v < 4; v++) if ((u + v) % 2) { g.beginPath(); g.moveTo(u * 32 + 16, v * 32); g.lineTo(u * 32 + 32, v * 32 + 16); g.lineTo(u * 32 + 16, v * 32 + 32); g.lineTo(u * 32, v * 32 + 16); g.fill(); } }, { repete: true });
       const drap = std({ map: tissu, roughness: 0.85, side: THREE.DoubleSide }), uni = std({ color: M.c, roughness: 0.8 });
       L.cyl(0.95, 1.2, 1.4, "bois", px, y - 0.3, pz, 12, 2); L.add(uvCyl(new THREE.CylinderGeometry(1.0, 1.15, 5.6, 16, 1, true), 1.05, 5.6, 1.6), drap, px, y + 1.1 + 2.8, pz);
-      L.cyl(1.3, 1.3, 0.25, "bois", px, y + 6.7, pz, 16, 2); L.add(new THREE.ConeGeometry(1.45, 2.3, 16), uni, px, y + 6.95 + 1.15, pz); L.add(new THREE.SphereGeometry(0.13, 8, 6), "or", px, y + 9.35, pz);
+      L.cyl(1.3, 1.3, 0.25, "bois", px, y + 6.7, pz, 16, 2); anneauLumineux(px, y + 6.85, pz, 1.5); L.add(new THREE.ConeGeometry(1.45, 2.3, 16), uni, px, y + 6.95 + 1.15, pz); L.add(new THREE.SphereGeometry(0.13, 8, 6), "or", px, y + 9.35, pz);
       L.cyl(0.03, 0.03, 1.1, "noir", px, y + 9.3, pz, 5); L.add(new THREE.PlaneGeometry(0.9, 0.5), std({ color: M.c, side: THREE.DoubleSide, roughness: 0.8 }), px + 0.45, y + 10.1, pz);
     });
     for (const s of [-1, 1]) for (let k = -5; k <= 5; k++) { const a = (s > 0 ? Math.PI / 2 : -Math.PI / 2) + k * 0.13, px = cx + Math.cos(a) * 13.2, pz = cz + Math.sin(a) * 8.1, ry = Math.atan2(-Math.cos(a) * 8.1, -Math.sin(a) * 13.2); for (let e = 0; e < 3; e++) L.add(uvMonde(new THREE.BoxGeometry(1.75, 0.5 + e * 0.5, 0.6), 2), "bois", px + Math.cos(a) * e * 0.6, y + (0.5 + e * 0.5) / 2 - 0.1, pz + Math.sin(a) * e * 0.4, ry); }
@@ -68,7 +68,7 @@
     const L = lot();
     // Jardin d'Helga : massifs de fleurs, arche de verdure, banc de pierre
     const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), std({ roughness: 0.6 }), 170), c = new THREE.Color(), mtx = new THREE.Matrix4(), sc = new THREE.Vector3(), qq = new THREE.Quaternion(), vv = new THREE.Vector3();
-    for (let i = 0; i < 170; i++) { const a = rnd() * Math.PI * 2, r = 1.8 + rnd() * 4.4, x = -31 + Math.cos(a) * r, z = 2 + Math.sin(a) * r, k = 0.7 + rnd() * 0.8; mtx.compose(vv.set(x, hauteur(x, z) + 0.28 + rnd() * 0.25, z), qq, sc.set(k, k * 0.7, k)); fl.setMatrixAt(i, mtx); fl.setColorAt(i, c.copy(lin([0xF2C94C, 0xE86A92, 0xFFFFFF, 0xB07CE0, 0xF29B4C, 0xD9452F][i % 6]))); }
+    for (let i = 0; i < 170; i++) { const a = rnd() * Math.PI * 2, r = 1.8 + rnd() * 4.4, x = -31 + Math.cos(a) * r, z = 2 + Math.sin(a) * r, k = 0.7 + rnd() * 0.8; mtx.compose(vv.set(x, hauteur(x, z) + 0.28 + rnd() * 0.25, z), qq, sc.set(k, k * 0.7, k)); fl.setMatrixAt(i, mtx); fl.setColorAt(i, c.copy(lin((NOEL ? [0xD9202A, 0xFFFFFF, 0xE9BE55, 0xB3131B, 0xF4F0F8, 0xE04050] : [0xF2C94C, 0xE86A92, 0xFFFFFF, 0xB07CE0, 0xF29B4C, 0xD9452F])[i % 6]))); }
     fl.material.userData.lin = true; fl.castShadow = true; scene.add(fl);
     for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, r = 2 + rnd() * 4.2, x = -31 + Math.cos(a) * r, z = 2 + Math.sin(a) * r; L.add(plante(0.5 + rnd() * 0.35, lin(0x2C4F22), lin(0x6C9440)), "vegetal", x, hauteur(x, z) + 0.12, z); }
     const ya = hauteur(-28.5, -0.5); for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI, px = Math.cos(a) * 1.9, py = Math.sin(a) * 2.5; L.add(plante(0.55, lin(0x2F5524), lin(0x7FA548)), "vegetal", -28.5 + px * Math.cos(0.9), ya + 0.2 + py, -0.5 - px * Math.sin(0.9)); }
@@ -97,21 +97,23 @@
 
   /* Le Saule cogneur : tronc noueux et longues branches articulées (le jeu les fait fouetter) */
   function construireSaule() {
-    saule = new THREE.Group(); const sx = -8, sz = 28.5, ecorce = mat("ecorce"), vert = mat("vegetal");
+    saule = new THREE.Group(); const sx = -8, sz = 28.5, ecorce = mat("ecorce"), vert = NOEL ? matSapin() : mat("vegetal");
     const tronc = uvCyl(new THREE.CylinderGeometry(0.42, 1.05, 4.4, 14, 8), 0.7, 4.4, 2), p = tronc.attributes.position;
     for (let k = 0; k < p.count; k++) { const y = p.getY(k) + 2.2, a = Math.atan2(p.getZ(k), p.getX(k)), j = 1 + (bruit((a / Math.PI + 1) * 4, y * 1.2, 8, 64) - 0.5) * 0.55 + (y < 0.6 ? (0.6 - y) * 0.9 : 0); p.setXYZ(k, p.getX(k) * j + Math.sin(y * 0.9) * 0.28, p.getY(k), p.getZ(k) * j + Math.cos(y * 0.7) * 0.18 - 0.18); }
     tronc.computeVertexNormals(); const mt = new THREE.Mesh(tronc, ecorce); mt.position.y = 2.1; saule.add(mt);
     const noeud = new THREE.Mesh(rocher(), ecorce); noeud.scale.set(0.75, 0.9, 0.75); noeud.position.set(0.25, 4.3, -0.1); saule.add(noeud);
-    const feuilles = plante(0.62, lin(0x35561F), lin(0x86A548));
+    const feuilles = NOEL ? plante(0.62, lin(0x15361F), lin(0x3A6E40)) : plante(0.62, lin(0x35561F), lin(0x86A548));
     for (let k = 0; k < 8; k++) {
       const br = new THREE.Group(), lg = 3.6 + rnd() * 1.4;
       const b = uvCyl(new THREE.CylinderGeometry(0.05, 0.2, lg, 7, 6), 0.12, lg, 1.6), pb = b.attributes.position; for (let i = 0; i < pb.count; i++) { const y = pb.getY(i) + lg / 2; pb.setX(i, pb.getX(i) + Math.sin(y * 0.8 + k) * 0.22); pb.setZ(i, pb.getZ(i) + (y * y) / lg * 0.16); }
       b.computeVertexNormals(); const mb = new THREE.Mesh(b, ecorce); mb.position.y = lg / 2; br.add(mb);
-      for (let j = 0; j < 5; j++) { const f = new THREE.Mesh(feuilles, vert), y = lg * (0.55 + j * 0.11); f.position.set(Math.sin(y * 0.8 + k) * 0.22 + (rnd() - 0.5) * 0.5, y, (y * y) / lg * 0.16 + (rnd() - 0.5) * 0.5); f.scale.setScalar(0.7 + rnd() * 0.7); br.add(f); }
+      const fs = [];
+      for (let j = 0; j < 5; j++) { const f = new THREE.Mesh(feuilles, vert), y = lg * (0.55 + j * 0.11); fs.push(f); f.position.set(Math.sin(y * 0.8 + k) * 0.22 + (rnd() - 0.5) * 0.5, y, (y * y) / lg * 0.16 + (rnd() - 0.5) * 0.5); f.scale.setScalar(0.7 + rnd() * 0.7); br.add(f); }
       for (let j = 0; j < 3; j++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.03, 1.3, 4), ecorce); t.position.set((rnd() - 0.5) * 0.7, lg * (0.75 + j * 0.1) - 0.5, 0.5 + rnd() * 0.3); t.rotation.x = 2.6; br.add(t); }
+      if (NOEL) decorerBranche(br, lg, k, fs.map((f) => f.position));
       br.position.set(0.25, 4.2, -0.1); br.rotation.order = "YXZ"; br.rotation.set(0.95, (k / 8) * Math.PI * 2 + rnd() * 0.3, 0); br.userData.base = 0.85 + rnd() * 0.3; saule.add(br);
     }
-    saule.position.set(sx, hauteur(sx, sz) - 0.1, sz); scene.add(ombres(saule));
+    saule.position.set(sx, hauteur(sx, sz) - 0.1, sz); if (NOEL) decorerSaule(saule); scene.add(ombres(saule));
   }
 
   /* Buck l'hippogriffe : arrière-train de cheval, tête, serres et ailes d'aigle. Regarde vers +x. */

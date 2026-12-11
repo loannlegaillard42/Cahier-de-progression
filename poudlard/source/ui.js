@@ -210,6 +210,8 @@ const Son = {
       if (type === "sifflet") { note(698, 1.3, 0.06, "triangle"); note(880, 1.3, 0.05, "triangle"); note(1047, 1.3, 0.03, "sine"); }
       if (type === "feu") { note(70 + Math.random() * 40, 0.5, 0.16, "sine"); for (let i = 0; i < 6; i++) note(1800 + Math.random() * 2400, 0.12, 0.025, "square", 0.08 + i * 0.05); }
       if (type === "vague") [140, 110, 90].forEach((f, i) => note(f, 1.2, 0.1, "sine", i * 0.25));
+      if (type === "grelots") for (let i = 0; i < 16; i++) note(2100 + Math.random() * 900, 0.16, 0.035, "triangle", i * 0.085 + Math.random() * 0.03);
+      if (type === "noel") { [[659, 0], [659, 0.24], [659, 0.48, 0.45], [659, 0.96], [659, 1.2], [659, 1.44, 0.45], [659, 1.92], [784, 2.16], [523, 2.4], [587, 2.64], [659, 2.88, 1.1]].forEach(([f, d, l]) => note(f, l || 0.26, 0.1, "triangle", d)); for (let i = 0; i < 18; i++) note(2200 + Math.random() * 700, 0.12, 0.022, "triangle", i * 0.21); }
     } catch (e) {}
   },
 };
@@ -709,6 +711,8 @@ function fenetreReglages() {
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Plein écran"), el("p", {}, "Pour projeter la carte au tableau.")), el("button", { class: "b", onclick: () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => toast("Le plein écran n'est pas disponible ici.")); } }, "Basculer")),
         Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Qualité des graphismes"), el("p", {}, `Actuellement : ${Scene3D.qualite}${prefs.qualite ? "" : " (choix automatique, allégé tout seul si l'ordinateur peine)"}. Baissez-la si la carte saccade ; le changement recharge la page.`)),
           el("div", { class: "rangee" }, [["", "Auto"], ["haute", "Haute"], ["moyenne", "Moyenne"], ["basse", "Basse"]].map(([v, t]) => el("button", { class: "b" + ((prefs.qualite || "") === v ? " or" : ""), onclick: () => { if (v) prefs.qualite = v; else delete prefs.qualite; sauverPrefs(); location.reload(); } }, t)))),
+        Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Décor de Noël"), el("p", {}, `Neige, guirlandes, sapins, bonnets et traîneau du Père Noël. En automatique, il s'installe en décembre et disparaît après l'Épiphanie. Actuellement : ${Scene3D.noel ? "affiché" : "masqué"}. Le changement recharge la page.`)),
+          el("div", { class: "rangee" }, [["", "Auto"], ["oui", "Toujours"], ["non", "Jamais"]].map(([v, t]) => el("button", { class: "b" + ((prefs.noel || "") === v ? " or" : ""), onclick: () => { if (v) prefs.noel = v; else delete prefs.noel; sauverPrefs(); location.reload(); } }, t)))),
         !Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Carte 3D"), el("p", {}, prefs.force3d ? "La 3D est forcée sur cet ordinateur. Si elle est trop lente, revenez à la carte 2D." : "Cet ordinateur n'a pas d'accélération graphique : le jeu affiche la carte 2D, sans les scènes animées. Vous pouvez forcer la 3D (elle risque d'être lente).")), el("button", { class: "b", onclick: () => { prefs.force3d = !prefs.force3d; sauverPrefs(); location.reload(); } }, prefs.force3d ? "Revenir à la 2D" : "Forcer la 3D")),
         Scene3D.ok && prefs.force3d && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Carte 3D forcée"), el("p", {}, "Si la carte est trop lente sur cet ordinateur, revenez à la carte 2D.")), el("button", { class: "b", onclick: () => { prefs.force3d = false; sauverPrefs(); location.reload(); } }, "Revenir à la 2D")),
         el("div", { class: "reglage", style: "display:grid" }, el("b", {}, "Journal de la partie"), el("ul", { class: "journal" }, etat.journal.length ? etat.journal.map((j) => el("li", {}, new Date(j.d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " · " + j.t)) : el("li", {}, "Rien pour l'instant.")))));
@@ -930,10 +934,10 @@ function lancerEtape() {
 function fenetreScenes() {
   const ouverte = (n) => n === 0 || prefs.prep || etat.etape >= n - 1;
   const c = el("div", { class: "f-corps" }, el("h2", {}, "Revoir une scène"),
-    el("div", { class: "menu-grille" }, Object.entries(NOMS_SCENES).map(([id, [nom, n]]) => {
+    el("div", { class: "menu-grille" }, Object.entries(Scene3D.noel ? { noel: ["Joyeux Noël à Poudlard", 0], ...NOMS_SCENES } : NOMS_SCENES).map(([id, [nom, n]]) => {
       const ok = ouverte(n);
       return el("button", { class: "menu-item", disabled: !ok, onclick: () => { Fen.tout(); jouerScene(id); } }, ico(ok ? "film" : "oeil"),
-        el("span", {}, el("b", {}, ok ? nom : "Scène encore cachée"), el("small", {}, n === 0 ? "Le début de l'aventure" : n === 17 ? "La grande finale" : `Étape ${n} · ${nomVisible(n)}`)));
+        el("span", {}, el("b", {}, ok ? nom : "Scène encore cachée"), el("small", {}, id === "noel" ? "Spécial fêtes de fin d'année" : n === 0 ? "Le début de l'aventure" : n === 17 ? "La grande finale" : `Étape ${n} · ${nomVisible(n)}`)));
     })));
   Fen.ouvrir(c, { classe: "sombre", etroite: true });
 }
@@ -964,7 +968,9 @@ function ouvrirClasse(id, { train = false } = {}) {
   Scene3D.ok && Scene3D.orbite(false);
   rendreTout(); Son.jouer("magie");
   const montrer = () => { $("#hud").hidden = false; Scene3D.ok && Scene3D.suivreEquipe(true); const e = Store.etat(); if (e.c === "alerte" && !Store.prevenu) { Store.prevenu = true; toast(e.t + "."); } };
+  const d = new Date(), cleNoel = `noel-${id}-${d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear()}`;
   if ((train || !etat.introVue) && Scene3D.ok) jouerScene("express", () => { if (!etat.introVue) { etat.introVue = true; Store.sauver(); } montrer(); });
+  else if (Scene3D.ok && Scene3D.noel && !prefs[cleNoel]) { prefs[cleNoel] = 1; sauverPrefs(); jouerScene("noel", montrer); }
   else { if (!etat.introVue) { etat.introVue = true; Store.sauver(); } montrer(); }
 }
 function afficherAccueil() {
@@ -978,6 +984,7 @@ function demarrer() {
   etat = parties[registre.liste[0].id];
   const ok = Scene3D.init($("#scene"), { clic: clicLieu, survol: survolLieu });
   if (!ok) $("#scene").hidden = true;
+  if (ok && Scene3D.noel) $("#accueil .surtitre").textContent = "Domaine de Poudlard · Édition de Noël";
   rendreTout(); rendreAccueil(); majSync();
   if (ok) Scene3D.orbite(true);
   $("#btn-etape").addEventListener("click", lancerEtape);

@@ -21,6 +21,8 @@
       const y0 = sol(x, z) - 3;
       L.cyl(r, r * 1.1, haut - y0, "pierre", x, y0, z, 28);
       L.cyl(r + 0.32, r + 0.02, 0.6, "pierreSombre", x, haut - 0.6, z, 28);
+      if (toit) { anneauLumineux(x, haut + 0.02, z, r + 0.66); if (r >= 1.4) spiraleLumineuse(x, haut + 0.1, z, r + 0.6, hToit * 0.9, Math.max(2, Math.round(hToit / 1.5)), { retrait: 0.1 }); }
+      else anneauLumineux(x, haut + 1.0, z, r + 0.12);
       if (toit) { L.cone(r + 0.6, hToit, "toit", x, haut, z, 28); L.add(new THREE.SphereGeometry(0.17, 10, 8), "or", x, haut + hToit + 0.12, z); L.cyl(0.03, 0.03, 0.9, "or", x, haut + hToit, z, 6); }
       else { L.cyl(r + 0.32, r + 0.32, 0.25, "paves", x, haut - 0.02, z, 28); const n = Math.round((2 * Math.PI * (r + 0.1)) / 1.35); for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; merlon(x + Math.sin(a) * (r + 0.07), haut + 0.2, z + Math.cos(a) * (r + 0.07), a); } }
       for (let k = 0; k < fenetres; k++) { const a = k * 2.4 + x * 0.7 + z, y = y0 + 5 + ((haut - y0 - 8) * (k + 0.5)) / fenetres; fen(x + Math.sin(a) * (r + 0.03), y, z + Math.cos(a) * (r + 0.03), a, 0.5, 1.2); }
@@ -30,6 +32,9 @@
       const y0 = Math.min(sol(x - w / 2, z - d / 2), sol(x + w / 2, z - d / 2), sol(x - w / 2, z + d / 2), sol(x + w / 2, z + d / 2)) - 2.5, mur = toit ? haut : haut - 0.25;
       L.boite(w, mur - y0, d, "pierre", x, y0, z);
       L.boite(w + 0.35, 0.35, d + 0.35, "pierreSombre", x, haut - (toit ? 0.35 : 0.6), z);
+      if (!toit) { const c = [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]]; for (let j = 0; j < 4; j++) guirlande(c[j][0], haut + 0.95, c[j][1], c[(j + 1) % 4][0], haut + 0.95, c[(j + 1) % 4][1]); }
+      else if (toit === "x") { const ye = haut - 0.45 * hToit / (d / 2) + 0.05; guirlande(x - w / 2, haut + hToit + 0.08, z, x + w / 2, haut + hToit + 0.08, z, { creux: 0.12 }); for (const s of [-1, 1]) guirlande(x - w / 2 - 0.4, ye, z + s * (d / 2 + 0.47), x + w / 2 + 0.4, ye, z + s * (d / 2 + 0.47)); }
+      else { const ye = haut - 0.45 * hToit / (w / 2) + 0.05; guirlande(x, haut + hToit + 0.08, z - d / 2, x, haut + hToit + 0.08, z + d / 2, { creux: 0.12 }); for (const s of [-1, 1]) guirlande(x + s * (w / 2 + 0.47), ye, z - d / 2 - 0.4, x + s * (w / 2 + 0.47), ye, z + d / 2 + 0.4); }
       if (!toit) {
         L.boite(w + 0.3, 0.25, d + 0.3, "paves", x, haut - 0.25, z, 0, 2.5);
         for (let u = -w / 2 + 0.3; u <= w / 2 - 0.25; u += 1.32) { merlon(x + u, haut, z + d / 2 - 0.1); merlon(x + u, haut, z - d / 2 + 0.1); }
@@ -46,6 +51,7 @@
     /* Rempart crénelé entre deux points */
     function rempart(x1, z1, x2, z2, haut = b + 5.2, ep = 1.3) {
       const dx = x2 - x1, dz = z2 - z1, lg = Math.hypot(dx, dz), ry = Math.atan2(dx, dz), n = Math.ceil(lg / 4);
+      guirlande(x1, haut + 0.95, z1, x2, haut + 0.95, z2);
       for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = x1 + dx * f, z = z1 + dz * f, y0 = sol(x, z) - 3; L.add(uvMonde(new THREE.BoxGeometry(ep, haut - y0, lg / n + 0.05)), "pierre", x, y0 + (haut - y0) / 2, z, ry); }
       L.add(uvMonde(new THREE.BoxGeometry(ep + 0.3, 0.3, lg)), "pierreSombre", (x1 + x2) / 2, haut - 0.15, (z1 + z2) / 2, ry);
       for (let s = 0.7; s < lg - 0.5; s += 1.32) { const f = s / lg; for (const c of [-1, 1]) { const ox = (Math.cos(ry) * c * (ep / 2 - 0.2)), oz = (-Math.sin(ry) * c * (ep / 2 - 0.2)); if (c === 1 || s % 2.64 < 1.4) L.add(uvMonde(new THREE.BoxGeometry(0.45, 0.75, 0.72), 3), "pierre", x1 + dx * f + ox, haut + 0.37, z1 + dz * f + oz, ry); } }

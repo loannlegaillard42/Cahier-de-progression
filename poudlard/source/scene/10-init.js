@@ -6,6 +6,7 @@
     } catch (e) { return false; }
     onClic = rappels.clic; onSurvol = rappels.survol;
     Q = S.qualite = qualite(P); S.adaptatif = !P.qualite && !P.fixe;
+    NOEL = S.noel = estNoel(P); if (NOEL) DIR_SOLEIL.set(-0.6, 0.3, 0.7).normalize();
     S.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     S.ratio = Math.min(window.devicePixelRatio || 1, { haute: 2, moyenne: 1.5, basse: 1 }[Q]);
     renderer.setPixelRatio(S.ratio);
@@ -22,7 +23,7 @@
     controls.maxPolarAngle = 1.38; controls.screenSpacePanning = false;
     horloge = new THREE.Clock();
 
-    atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes();
+    atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes(); construireNoel();
     lineariser(scene);
 
     const ro = new ResizeObserver(redim); ro.observe(canvas.parentElement); redim();
@@ -57,18 +58,18 @@
   /* ---------- Ciel, soleil, brume, nuages ---------- */
   const DIR_SOLEIL = new THREE.Vector3(-0.56, 0.5, 0.66).normalize();
   function atmosphere() {
-    hemi = new THREE.HemisphereLight(lin(0xC4D8FF), lin(0x6E5C3E), 0.5); scene.add(hemi);
-    soleil = new THREE.DirectionalLight(lin(0xFFE2B6), 3.0);
+    hemi = NOEL ? new THREE.HemisphereLight(lin(0xB9CCF2), lin(0x9AA0B4), 0.62) : new THREE.HemisphereLight(lin(0xC4D8FF), lin(0x6E5C3E), 0.5); scene.add(hemi);
+    soleil = new THREE.DirectionalLight(lin(NOEL ? 0xFFCF9E : 0xFFE2B6), NOEL ? 2.7 : 3.0);
     soleil.position.copy(DIR_SOLEIL).multiplyScalar(150).add(new THREE.Vector3(5, 0, -5)); soleil.target.position.set(5, 0, -5); scene.add(soleil.target);
     soleil.castShadow = true; const t = { haute: 4096, moyenne: 2048, basse: 1024 }[Q]; soleil.shadow.mapSize.set(t, t);
     const sc = soleil.shadow.camera; sc.left = -98; sc.right = 98; sc.top = 98; sc.bottom = -98; sc.near = 20; sc.far = 340;
     soleil.shadow.bias = -0.0004; soleil.shadow.normalBias = 0.06;
     scene.add(soleil);
     S.jour = { soleil: soleil.intensity, hemi: hemi.intensity, couleur: soleil.color.clone() };
-    S.brumes = { jour: new THREE.Fog(0xC6CFD8, 170, 560), nuit: new THREE.Fog(0x0E1430, 120, 420), eau: new THREE.Fog(0x0B3A2E, 0.3, 16) };
-    S.fonds = { jour: new THREE.Color(0x9FB8D6), nuit: new THREE.Color(0x0B1026), eau: new THREE.Color(0x0B3A2E) };
+    S.brumes = { jour: new THREE.Fog(NOEL ? 0xC8D0E0 : 0xC6CFD8, NOEL ? 150 : 170, 560), nuit: new THREE.Fog(0x0E1430, 120, 420), eau: new THREE.Fog(0x0B3A2E, 0.3, 16) };
+    S.fonds = { jour: new THREE.Color(NOEL ? 0xAAB8D4 : 0x9FB8D6), nuit: new THREE.Color(0x0B1026), eau: new THREE.Color(0x0B3A2E) };
     if (THREE.Sky) {
-      const regler = (c) => { const u = c.material.uniforms; u.turbidity.value = 5; u.rayleigh.value = 1.35; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.83; u.sunPosition.value.copy(DIR_SOLEIL); c.scale.setScalar(4000); return c; };
+      const regler = (c) => { const u = c.material.uniforms; u.turbidity.value = NOEL ? 7.5 : 5; u.rayleigh.value = NOEL ? 2.3 : 1.35; u.mieCoefficient.value = NOEL ? 0.008 : 0.006; u.mieDirectionalG.value = 0.83; u.sunPosition.value.copy(DIR_SOLEIL); c.scale.setScalar(4000); return c; };
       ciel3D = regler(new THREE.Sky()); scene.add(ciel3D);
       try {
         const pm = new THREE.PMREMGenerator(renderer), sj = new THREE.Scene(); sj.add(regler(new THREE.Sky()));
@@ -97,5 +98,6 @@
     soleil.intensity = S.jour.soleil * (nuit ? 0.1 : sousEau ? 0.45 : 1); hemi.intensity = S.jour.hemi * (nuit ? 0.5 : sousEau ? 0.7 : 1);
     soleil.color.copy(nuit ? lin(0x9DB4FF) : S.jour.couleur);
     etoiles.visible = nuit; nuages.forEach((n) => { n.visible = !sousEau; n.children.forEach((s) => { s.material.color.setScalar(nuit ? 0.22 : 1.7); s.material.opacity = nuit ? 0.18 : 0.72; }); });
-    if (MAT.fenetre) MAT.fenetre.emissiveIntensity = nuit ? 2.6 : 1.25;
+    if (MAT.fenetre) MAT.fenetre.emissiveIntensity = nuit ? 2.6 : NOEL ? 2 : 1.25;
+    if (MAT.fenetreCarree) MAT.fenetreCarree.emissiveIntensity = nuit ? 2.6 : NOEL ? 2 : 1.25;
   }

@@ -1,5 +1,6 @@
   /* ---------- Matériaux (pierre, ardoise, bois… avec relief) et outils de construction ---------- */
   const MAT = {};
+  const NEIGEUX = { toit: [1, 0.4], tuiles: [1, 0.4], chaume: [1, 0.38], pierre: 0.9, pierreSombre: 0.9, pierreMousse: 1, roche: 1, paves: 0.8, bois: 0.8, boisSombre: 0.8, ecorce: 0.7 };
   function mat(nom) {
     if (MAT[nom]) return MAT[nom];
     const T = (n, f) => texture(n, f);
@@ -17,8 +18,8 @@
       boisSombre: () => std({ ...T("bois"), color: 0x8A7A68, roughness: 0.88 }),
       ecorce: () => std({ ...T("ecorce"), color: 0xD8CCBC, roughness: 0.98, normalScale: ns(1.4) }),
       colombage: () => std({ ...T("colombage"), color: 0xFFF8EA, roughness: 0.9 }),
-      fenetre: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetre"), emissiveIntensity: 1.25, map: dessin("fenetre"), transparent: true, alphaTest: 0.5, roughness: 0.4 }),
-      fenetreCarree: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetreCarree"), emissiveIntensity: 1.25, roughness: 0.4 }),
+      fenetre: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetre"), emissiveIntensity: NOEL ? 2 : 1.25, map: dessin("fenetre"), transparent: true, alphaTest: 0.5, roughness: 0.4 }),
+      fenetreCarree: () => std({ color: 0x241808, emissive: 0xFFD08A, emissiveMap: dessin("fenetreCarree"), emissiveIntensity: NOEL ? 2 : 1.25, roughness: 0.4 }),
       lampe: () => std({ color: 0xFFE2A0, emissive: 0xFFC060, emissiveIntensity: 2.2 }),
       verre: () => new THREE.MeshPhysicalMaterial({ color: 0xCFEDE4, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32, envMapIntensity: 1.6, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
       fer: () => std({ color: 0x2A3A30, roughness: 0.55, metalness: 0.7 }),
@@ -28,9 +29,17 @@
       cuivre: () => std({ color: 0xC98A5A, roughness: 0.3, metalness: 1 }),
       tissuNoir: () => std({ color: 0x1D1F33, roughness: 0.9 }),
       peau: () => std({ color: 0xEBC9A8, roughness: 0.7 }),
+      noelRouge: () => std({ color: 0xB3131B, roughness: 0.55 }), noelVert: () => std({ color: 0x1E6B3A, roughness: 0.55 }), noelBleu: () => std({ color: 0x2A5CB8, roughness: 0.5 }),
+      noelOr: () => std({ color: 0xE3B341, roughness: 0.35, metalness: 0.6 }), noelBlanc: () => std({ color: 0xF2EEE6, roughness: 0.6 }),
+      houx: () => std({ color: 0x1D5A2E, roughness: 0.6 }), carotte: () => std({ color: 0xE8741E, roughness: 0.6 }), corde: () => std({ color: 0x9A7A50, roughness: 0.95 }),
+      renne: () => std({ color: 0x7A5232, roughness: 0.85 }), renneClair: () => std({ color: 0xD2B08A, roughness: 0.9 }), "bois-renne": () => std({ color: 0xE0CFA6, roughness: 0.7 }),
+      laqueRouge: () => std({ color: 0xA8121A, roughness: 0.28, metalness: 0.15, envMapIntensity: 1.4 }), fourrure: () => std({ color: 0xF7F5F0, roughness: 1 }), nezRose: () => std({ color: 0xF09A8A, roughness: 0.6 }), toileSac: () => std({ color: 0x8A5E36, roughness: 0.95 }),
+      bonnet: () => std({ color: 0xC21D28, roughness: 0.85 }),
       vegetal: () => { const m = std({ vertexColors: true, roughness: 0.9 }); m.userData.lin = true; return m; },
     };
-    return (MAT[nom] = defs[nom]());
+    const m = defs[nom]();
+    if (NEIGEUX[nom]) neiger(m, ...[].concat(NEIGEUX[nom]));
+    return (MAT[nom] = m);
   }
   function ombres(o) { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
 

@@ -41,7 +41,7 @@
     const clairieres = [[-21, 11, 6.5], [-33, 15, 6.5], [-24, 35, 8], [-39, 28, 4], [-31, 2, 6.5], [-6, 31, 9.5], [-17, -14, 5], [-25, -8, 5], [-9, -13, 4]];
     const proche = (x, z, d) => echantillonsChemin.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < d * d);
     const libre = (jx, jz) => !(dansLac(jx, jz) || Math.hypot((jx - 22) / 17, (jz - 6) / 13) < 1.15 || surPlateau(jx, jz) || Math.hypot(jx / 1.25, jz + 33) < 19 || Math.hypot((jx - 42) / 13, (jz + 14) / 8) < 1.1
-      || distVoie(jx, jz) < 9 || Math.hypot(jx - 4, jz - 24) < 9.5 || Math.hypot((jx - 42) / 11, (jz - 17.6) / 6) < 1 || VILLAGE.some(([vx, vz]) => Math.hypot(jx - vx, jz - vz) < 3.6));
+      || distVoie(jx, jz) < 9 || Math.hypot(jx - 4, jz - 24) < 9.5 || Math.hypot((jx - 42) / 11, (jz - 17.6) / 6) < 1 || VILLAGE.some(([vx, vz]) => Math.hypot(jx - vx, jz - vz) < 3.6) || surPisteHagrid(jx, jz));
     for (let x = -60; x <= 60; x += pas) for (let z = -50; z <= 56; z += pas) {
       const jx = x + (rnd() - 0.5) * pas, jz = z + (rnd() - 0.5) * pas; const y = hauteur(jx, jz);
       const foret = jx < -13 && jx > -56 && jz > -4 && jz < 50;
@@ -56,7 +56,7 @@
     const essences = [conifere(T[0], 1.55, 5.6, 3), conifere(T[1], 1.05, 7.2, 8), feuillu(5)];
     const tri = [[], [], []];
     positions.forEach((p) => { const a = rnd(); tri[p[3] ? (a < 0.62 ? 0 : 1) : p[4] ? (a < 0.5 ? 1 : 0) : a < 0.5 ? 2 : a < 0.78 ? 0 : 1].push(p); });
-    const matA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: Q === "basse" ? THREE.FrontSide : THREE.DoubleSide }); matA.userData.lin = true;
+    const matA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: Q === "basse" ? THREE.FrontSide : THREE.DoubleSide }); matA.userData.lin = true; neiger(matA, 0.9, 0.36);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color(), Yv = new THREE.Vector3(0, 1, 0);
     tri.forEach((liste, e) => {
       const im = new THREE.InstancedMesh(essences[e], matA, liste.length);
@@ -74,11 +74,11 @@
     const roc = []; for (let k = 0; k < 420 && roc.length < 130; k++) { const x = -70 + rnd() * 150, z = -55 + rnd() * 115, y = hauteur(x, z), dl = Math.hypot((x - 22) / 17, (z - 6) / 13), rr = Math.hypot(x, z + 5); if ((dl > 1.02 && dl < 1.22 && rnd() < 0.6) || (rr > 56 && rr < 80 && y < 24 && rnd() < 0.5) || (libre(x, z) && rnd() < 0.12)) if (!proche(x, z, 2.2) && distVoie(x, z) > 3.5 && !surPlateau(x, z)) roc.push([x, y, z]); }
     const ir = new THREE.InstancedMesh(rocher(), mat("roche"), roc.length); roc.forEach(([x, y, z], i) => { const k = 0.35 + rnd() * rnd() * 1.9; q.setFromEuler(new THREE.Euler(rnd() * 0.5, rnd() * 6.28, rnd() * 0.5)); s.set(k, k * (0.7 + rnd() * 0.5), k * (0.8 + rnd() * 0.4)); v.set(x, y + k * 0.12, z); m.compose(v, q, s); ir.setMatrixAt(i, m); }); ir.castShadow = true; ir.receiveShadow = true; scene.add(ir);
     // herbes hautes le long du sentier et autour des lieux (invisibles de loin, précieuses dans les scènes)
-    const nh = { haute: 9000, moyenne: 4500, basse: 0 }[Q];
+    const nh = Math.round({ haute: 9000, moyenne: 4500, basse: 0 }[Q] * (NOEL ? 0.18 : 1));
     if (nh) {
       const pts = [], ech = echantillonsChemin.filter((p, i) => i % 3 === 0 && p.y < hauteur(p.x, p.z) + 1), foyers = [[36, 17, 7], [-33, 15, 8], [-8, 28.5, 7], [3, 22, 8], [-21, 11, 7], [0, -17, 6]];
       for (let k = 0; k < nh * 3 && pts.length < nh; k++) { let x, z; if (rnd() < 0.7) { const e = ech[Math.floor(rnd() * ech.length)], a = rnd() * 6.28, d = 1.2 + rnd() * 7; x = e.x + Math.cos(a) * d; z = e.z + Math.sin(a) * d; } else { const f = foyers[Math.floor(rnd() * foyers.length)], a = rnd() * 6.28, d = rnd() * f[2]; x = f[0] + Math.cos(a) * d; z = f[1] + Math.sin(a) * d; } const y = hauteur(x, z); if (y > EAU + 0.25 && y < 10 && distVoie(x, z) > 1.8 && !proche(x, z, 0.9) && Math.hypot((x - 42) / 12, (z + 14) / 7) > 1.05 && !(z < -19.6 && Math.abs(x) < 22) && Math.hypot((x - 42) / 9, (z - 18) / 4.6) > 1) pts.push([x, y, z]); }
-      const mh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }); mh.userData.lin = true;
-      const ih = new THREE.InstancedMesh(touffe(), mh, pts.length); pts.forEach(([x, y, z], i) => { const k = 0.8 + rnd() * 1.1; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(k, k * (0.8 + rnd() * 0.6), k); v.set(x, y - 0.02, z); m.compose(v, q, s); ih.setMatrixAt(i, m); const l = 0.75 + rnd() * 0.4; ih.setColorAt(i, c.setRGB(l, l, l * 0.85)); }); ih.receiveShadow = true; scene.add(ih);
+      const mh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }); mh.userData.lin = true; neiger(mh, 0.45, 0.2);
+      const ih = new THREE.InstancedMesh(touffe(), mh, pts.length); pts.forEach(([x, y, z], i) => { const k = 0.8 + rnd() * 1.1; q.setFromAxisAngle(Yv, rnd() * 6.28); s.set(k, k * (0.8 + rnd() * 0.6), k); v.set(x, y - 0.02, z); m.compose(v, q, s); ih.setMatrixAt(i, m); const l = 0.75 + rnd() * 0.4; ih.setColorAt(i, NOEL ? c.setRGB(l * 1.3, l * 1.1, l * 0.55) : c.setRGB(l, l, l * 0.85)); }); ih.receiveShadow = true; scene.add(ih);
     }
   }
