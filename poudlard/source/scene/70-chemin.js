@@ -110,6 +110,7 @@
   const ALLURES = { gry: { cheveux: 0xB5502A, peau: 0xF0CDAA, coupe: "bataille" }, ser: { cheveux: 0x1E1A22, peau: 0xE8C39E, coupe: "long", lunettes: true }, pou: { cheveux: 0xE2C36A, peau: 0xF3D2B2, coupe: "tresses", fleur: true }, sep: { cheveux: 0x5A3E28, peau: 0xD9AE86, coupe: "peigne" } };
   const VARIANTES = [[0x3A2A1E, 0xF0CDAA, "peigne"], [0x1E1A22, 0xB98A62, "long"], [0xD9B25A, 0xF3D2B2, "bataille"], [0x7A4A2A, 0x8E6444, "peigne"], [0xA85A2A, 0xE8C39E, "long"], [0x2A2A30, 0xD9AE86, "bataille"]];
   function sorcier(maison, variante = -1) {
+    if (PLATEAU) return figurine(maison, variante);
     const g = new THREE.Group(), M = MAISONS[maison], L = lot();
     const A = variante < 0 ? ALLURES[maison] : { cheveux: VARIANTES[variante % 6][0], peau: VARIANTES[variante % 6][1], coupe: VARIANTES[variante % 6][2] };
     const tissu = MAT["tissu-" + maison] || (MAT["tissu-" + maison] = std({ color: M.c, roughness: 0.85 })), cle = (p, c) => MAT[p + c] || (MAT[p + c] = std({ color: c, roughness: p === "ch" ? 0.75 : 0.65 })), peau = cle("pe", A.peau), chev = cle("ch", A.cheveux);

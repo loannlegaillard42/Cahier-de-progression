@@ -32,7 +32,7 @@
     geo.setAttribute("color", new THREE.BufferAttribute(coul, 3));
     const T = texture("sol", 2);
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: T.map, normalMap: T.normalMap, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.95, metalness: 0 }));
-    m.material.userData.lin = true; m.receiveShadow = true; m.castShadow = Q !== "basse"; scene.add(m); S.sol = m;
+    if (PLATEAU) plateauSol(m.material); m.material.userData.lin = true; m.receiveShadow = true; m.castShadow = Q !== "basse"; scene.add(m); S.sol = m;
   }
 
   /* ---------- Le lac : reflets du ciel et du château (haute et moyenne), eau simple sinon ---------- */

@@ -118,6 +118,7 @@
 
   /* Buck l'hippogriffe : arrière-train de cheval, tête, serres et ailes d'aigle. Regarde vers +x. */
   function hippogriffe() {
+    if (PLATEAU) return hippogriffePlateau();
     const g = new THREE.Group(), corps = new THREE.Group(); g.add(corps);
     const gris = std({ color: 0x64646E, roughness: 0.8 }), clair = std({ color: 0xA8A49C, roughness: 0.85 }), bec = std({ color: 0xD9A441, roughness: 0.45 }), sombre = std({ color: 0x3A3A42, roughness: 0.7 }), plume = std({ color: 0x74747E, roughness: 0.85, side: THREE.DoubleSide });
     const piece = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, parent = corps) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.z = rz; parent.add(o); return o; };

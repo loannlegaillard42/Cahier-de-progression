@@ -6,7 +6,7 @@
     } catch (e) { return false; }
     onClic = rappels.clic; onSurvol = rappels.survol;
     Q = S.qualite = qualite(P); S.adaptatif = !P.qualite && !P.fixe;
-    NOEL = S.noel = estNoel(P); if (NOEL) DIR_SOLEIL.set(-0.6, 0.3, 0.7).normalize();
+    PLATEAU = S.plateau = P.style === "plateau"; NOEL = S.noel = estNoel(P); if (NOEL) DIR_SOLEIL.set(-0.6, 0.3, 0.7).normalize();
     S.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     S.ratio = Math.min(window.devicePixelRatio || 1, { haute: 2, moyenne: 1.5, basse: 1 }[Q]);
     renderer.setPixelRatio(S.ratio);
@@ -25,6 +25,7 @@
 
     atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes(); construireNoel();
     lineariser(scene);
+    if (PLATEAU) ambiancePlateau();
 
     const ro = new ResizeObserver(redim); ro.observe(canvas.parentElement); redim();
     evenements(canvas);

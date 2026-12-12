@@ -2233,6 +2233,7 @@ const Scene3D = (() => {
   let anim = null, tween = null, particules = [];
   let survol = null, onClic = () => {}, onSurvol = () => {};
   const EAU = 0.15;
+  let PLATEAU = false;                                  // style « plateau de jeu » (essai) : figurines, cases hexagonales
   let NOEL = false;
   const MONDE_RND = (graine) => { let a = graine; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const rnd = MONDE_RND(1337);
@@ -2375,7 +2376,7 @@ const Scene3D = (() => {
     } catch (e) { return false; }
     onClic = rappels.clic; onSurvol = rappels.survol;
     Q = S.qualite = qualite(P); S.adaptatif = !P.qualite && !P.fixe;
-    NOEL = S.noel = estNoel(P); if (NOEL) DIR_SOLEIL.set(-0.6, 0.3, 0.7).normalize();
+    PLATEAU = S.plateau = P.style === "plateau"; NOEL = S.noel = estNoel(P); if (NOEL) DIR_SOLEIL.set(-0.6, 0.3, 0.7).normalize();
     S.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     S.ratio = Math.min(window.devicePixelRatio || 1, { haute: 2, moyenne: 1.5, basse: 1 }[Q]);
     renderer.setPixelRatio(S.ratio);
@@ -2394,6 +2395,7 @@ const Scene3D = (() => {
 
     atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes(); construireNoel();
     lineariser(scene);
+    if (PLATEAU) ambiancePlateau();
 
     const ro = new ResizeObserver(redim); ro.observe(canvas.parentElement); redim();
     evenements(canvas);
@@ -2504,7 +2506,7 @@ const Scene3D = (() => {
     geo.setAttribute("color", new THREE.BufferAttribute(coul, 3));
     const T = texture("sol", 2);
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: T.map, normalMap: T.normalMap, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.95, metalness: 0 }));
-    m.material.userData.lin = true; m.receiveShadow = true; m.castShadow = Q !== "basse"; scene.add(m); S.sol = m;
+    if (PLATEAU) plateauSol(m.material); m.material.userData.lin = true; m.receiveShadow = true; m.castShadow = Q !== "basse"; scene.add(m); S.sol = m;
   }
 
   /* ---------- Le lac : reflets du ciel et du château (haute et moyenne), eau simple sinon ---------- */
@@ -2853,6 +2855,7 @@ const Scene3D = (() => {
 
   /* Buck l'hippogriffe : arrière-train de cheval, tête, serres et ailes d'aigle. Regarde vers +x. */
   function hippogriffe() {
+    if (PLATEAU) return hippogriffePlateau();
     const g = new THREE.Group(), corps = new THREE.Group(); g.add(corps);
     const gris = std({ color: 0x64646E, roughness: 0.8 }), clair = std({ color: 0xA8A49C, roughness: 0.85 }), bec = std({ color: 0xD9A441, roughness: 0.45 }), sombre = std({ color: 0x3A3A42, roughness: 0.7 }), plume = std({ color: 0x74747E, roughness: 0.85, side: THREE.DoubleSide });
     const piece = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, parent = corps) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.z = rz; parent.add(o); return o; };
@@ -3325,6 +3328,218 @@ const Scene3D = (() => {
     majTrainee(dt);
     if (S.convoi && scn !== "noel") { const k = S.convoiU != null ? S.convoiU : (t % CYCLE_HAGRID) / MARCHE_HAGRID; placerConvoi(k > 1 ? -1 : k, t); }
   }
+  /* ================= Style « plateau de jeu » (essai) =================
+     Figurines aux proportions de jouet (grosse tête, grosses mains, bottes), contour encré,
+     hippogriffe à plumes, cases hexagonales sur le relief et couleurs plus vives.
+     Activé par prefs.style === "plateau". */
+
+  /* Contour encré : une coque retournée, gonflée le long des normales, d'épaisseur à peu près constante à l'écran */
+  const MAT_CONTOUR = {};
+  function matContour(ep, couleur) {
+    const k = ep + "-" + couleur; if (MAT_CONTOUR[k]) return MAT_CONTOUR[k];
+    const m = new THREE.MeshBasicMaterial({ color: couleur, side: THREE.BackSide }); m.userData.lin = true; m.color.convertSRGBToLinear();
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uEp = { value: ep };
+      sh.vertexShader = "uniform float uEp;\n" + sh.vertexShader.replace("#include <project_vertex>",
+        "vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0); vec3 nv = normalize(normalMatrix * normal); mvPosition.xyz += nv * uEp * clamp(-mvPosition.z, 8.0, 36.0); gl_Position = projectionMatrix * mvPosition;");
+    };
+    m.customProgramCacheKey = () => "contour";
+    return (MAT_CONTOUR[k] = m);
+  }
+  function contour(g, ep = 0.0024, couleur = 0x24170D) {
+    if (Q === "basse") return g;
+    const liste = []; g.traverse((o) => { if (o.isMesh && !o.userData.sansContour && !o.material.transparent && o.material.side !== THREE.DoubleSide) liste.push(o); });
+    liste.forEach((o) => { const c = new THREE.Mesh(o.geometry, matContour(ep, couleur)); c.userData.sansContour = true; c.castShadow = false; c.receiveShadow = false; o.add(c); });
+    return g;
+  }
+  /* Couleurs par sommet (en sRGB, converties pour le rendu linéaire) */
+  function degrade(geo, f) {
+    const p = geo.attributes.position, a = new Float32Array(p.count * 3), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { f(c, p.getX(i), p.getY(i), p.getZ(i)); c.convertSRGBToLinear(); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+    geo.setAttribute("color", new THREE.BufferAttribute(a, 3)); return geo;
+  }
+  const ellipsoide = (rx, ry, rz, seg = 16) => { const g = new THREE.SphereGeometry(1, seg, Math.max(8, seg * 0.7 | 0)); g.scale(rx, ry, rz); return g; };
+
+  /* ---------- Figurine d'élève sorcier ---------- */
+  function figurine(maison, variante = -1) {
+    const g = new THREE.Group(), M = MAISONS[maison], L = lot();
+    const A = variante < 0 ? ALLURES[maison] : { cheveux: VARIANTES[variante % 6][0], peau: VARIANTES[variante % 6][1], coupe: VARIANTES[variante % 6][2] };
+    const cle = (p, c, o = {}) => MAT[p + c] || (MAT[p + c] = std({ color: c, roughness: 0.62, ...o }));
+    const tissu = cle("fig-t", M.c, { roughness: 0.78 }), peau = cle("fig-p", new THREE.Color(A.peau).multiply(new THREE.Color(0.8, 0.72, 0.66)).getHex(), { roughness: 0.6 }), chev = cle("fig-c", A.cheveux, { roughness: 0.6 });
+    const cape = MAT["fig-cape"] || (MAT["fig-cape"] = std({ color: 0x23202C, roughness: 0.85, side: THREE.DoubleSide }));
+    const cuir = cle("fig-cuir", 0x6B4426, { roughness: 0.7 }), botte = cle("fig-b", 0x3B2618, { roughness: 0.6 }), pantalon = cle("fig-pa", 0x3A3441, { roughness: 0.85 });
+    const blanc = cle("fig-bl", 0xFAF7F0, { roughness: 0.35 }), pupille = cle("fig-pu", 0x1E1410, { roughness: 0.2 }), joue = cle("fig-j", 0xEE9A8C, { roughness: 0.7 }), bouche = cle("fig-bo", 0x8A3328, { roughness: 0.6 });
+    const raye = MAT["raye-" + maison] || (MAT["raye-" + maison] = std({ map: toile(64, 16, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? M.c2 : M.c; c.fillRect(k * 8, 0, 8, 16); } }, { repete: true }), roughness: 0.9 }));
+    const haut = NOEL ? pullNoel(maison) : tissu;
+    // bottes, jambes
+    for (const s of [-1, 1]) { L.add(ellipsoide(0.115, 0.085, 0.16), botte, s * 0.11, 0.07, 0.04); L.add(new THREE.CylinderGeometry(0.088, 0.095, 0.12, 12), botte, s * 0.11, 0.17, 0); L.add(new THREE.CylinderGeometry(0.072, 0.08, 0.14, 10), pantalon, s * 0.11, 0.29, 0); }
+    // tunique aux couleurs de la maison, ceinture, cape noire ouverte devant
+    const prof = [[0, 0.31], [0.25, 0.31], [0.28, 0.35], [0.265, 0.48], [0.235, 0.6], [0.24, 0.7], [0.205, 0.77], [0.12, 0.81], [0, 0.82]].map(([x, y]) => new THREE.Vector2(x, y));
+    L.add(new THREE.LatheGeometry(prof, 20), haut);
+    L.add(new THREE.TorusGeometry(0.262, 0.032, 6, 22), cuir, 0, 0.41, 0, 0, Math.PI / 2); L.add(new THREE.BoxGeometry(0.075, 0.06, 0.03), "or", 0, 0.41, 0.285);
+    const cg = new THREE.CylinderGeometry(0.235, 0.34, 0.6, 18, 1, true, Math.PI * 0.42, Math.PI * 1.16); L.add(cg, cape, 0, 0.5, -0.015);
+    L.add(new THREE.TorusGeometry(0.2, 0.035, 6, 18, Math.PI * 1.2), cape, 0, 0.79, -0.01, 0, Math.PI / 2, Math.PI * 0.9);
+    // besace en bandoulière
+    L.add(new THREE.BoxGeometry(0.17, 0.15, 0.08), cuir, -0.27, 0.43, 0.06, 0.3); L.add(new THREE.BoxGeometry(0.17, 0.05, 0.085), cle("fig-cuir2", 0x553419), -0.27, 0.5, 0.065, 0.3);
+    L.add(new THREE.BoxGeometry(0.05, 0.52, 0.03), cuir, 0.02, 0.6, 0.235, 0, 0, 0.72);
+    // bras et grosses mains
+    for (const s of [-1, 1]) {
+      L.add(new THREE.CylinderGeometry(0.068, 0.085, 0.34, 10), cape, s * 0.3, 0.6, 0.02, 0, 0.1, s * 0.38);
+      L.add(new THREE.TorusGeometry(0.07, 0.022, 6, 14), tissu, s * 0.36, 0.46, 0.04, 0, Math.PI / 2 - 0.1, s * 0.38);
+      L.add(ellipsoide(0.085, 0.09, 0.08, 12), peau, s * 0.38, 0.4, 0.06);
+    }
+    // écharpe rayée
+    const ge = new THREE.TorusGeometry(0.15, 0.062, 8, 18); ge.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 3; }); L.add(ge, raye, 0, 0.82, 0.01, 0, Math.PI / 2);
+    L.add(new THREE.BoxGeometry(0.1, 0.3, 0.04), raye, 0.11, 0.67, 0.2, 0, 0.15, 0.12);
+    // grosse tête ronde, yeux de dessin animé
+    const T = 1.08; L.add(ellipsoide(0.275, 0.262, 0.255, 22), peau, 0, T, 0);
+    for (const s of [-1, 1]) {
+      L.add(ellipsoide(0.055, 0.065, 0.04), peau, s * 0.27, T - 0.02, -0.01);
+      L.add(ellipsoide(0.036, 0.046, 0.025, 12), pupille, s * 0.09, T + 0.02, 0.243);
+      L.add(new THREE.SphereGeometry(0.011, 6, 5), blanc, s * 0.08, T + 0.036, 0.264);
+      L.add(new THREE.BoxGeometry(0.085, 0.022, 0.02), chev, s * 0.095, T + 0.11, 0.235, 0, -0.2, -s * 0.18);
+      L.add(ellipsoide(0.045, 0.028, 0.015, 10), joue, s * 0.155, T - 0.06, 0.21, s * 0.5);
+      if (A.lunettes) L.add(new THREE.TorusGeometry(0.06, 0.01, 5, 16), "or", s * 0.09, T + 0.022, 0.262);
+    }
+    L.add(ellipsoide(0.042, 0.038, 0.04, 10), peau, 0, T - 0.03, 0.262);
+    L.add(new THREE.TorusGeometry(0.045, 0.012, 5, 12, Math.PI), bouche, 0, T - 0.085, 0.238, 0, 0.25, Math.PI);
+    if (A.lunettes) L.add(new THREE.BoxGeometry(0.05, 0.012, 0.012), "or", 0, T + 0.03, 0.27);
+    // cheveux
+    L.add(new THREE.SphereGeometry(0.288, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), chev, 0, T + 0.01, -0.02, 0, -0.38);
+    if (A.coupe === "long") { L.add(ellipsoide(0.27, 0.36, 0.15), chev, 0, T - 0.17, -0.13); for (const s of [-1, 1]) L.add(ellipsoide(0.07, 0.25, 0.08), chev, s * 0.25, T - 0.13, 0.02); }
+    if (A.coupe === "tresses") for (const s of [-1, 1]) for (let k = 0; k < 5; k++) L.add(new THREE.SphereGeometry(0.068 - k * 0.007, 10, 8), chev, s * (0.26 + k * 0.012), T - 0.06 - k * 0.09, 0.0);
+    if (A.coupe === "bataille") for (let k = 0; k < 9; k++) { const a = k * 0.72; L.add(new THREE.ConeGeometry(0.07, 0.2, 5), chev, Math.cos(a) * 0.19, T + 0.2, Math.sin(a) * 0.19 - 0.02, 0, Math.sin(a) * 0.95, -Math.cos(a) * 0.95); }
+    if (A.coupe === "peigne") { L.add(ellipsoide(0.2, 0.07, 0.12), chev, 0.06, T + 0.22, 0.14, 0, -0.5, -0.25); }
+    // chapeau pointu (ou bonnet de Noël)
+    const ch = new THREE.ConeGeometry(0.27, 0.78, 16, 8), pc = ch.attributes.position; for (let k = 0; k < pc.count; k++) { const f = (pc.getY(k) + 0.39) / 0.78; pc.setX(k, pc.getX(k) + f * f * 0.2); pc.setZ(k, pc.getZ(k) - f * f * 0.08); } ch.computeVertexNormals();
+    if (NOEL) bonnetNoel(L, 0.29, 0.72, 0, T + 0.2, -0.02, -0.14, 0.06);
+    else { L.add(ch, tissu, 0, T + 0.58, -0.01, 0, -0.05, 0.08); L.add(new THREE.CylinderGeometry(0.44, 0.45, 0.04, 22), tissu, 0, T + 0.2, -0.01, 0, -0.05, 0.08); L.add(new THREE.TorusGeometry(0.265, 0.03, 6, 20), "or", 0, T + 0.245, -0.01, 0, Math.PI / 2 - 0.05, 0.08); }
+    if (A.fleur) { L.add(new THREE.SphereGeometry(0.05, 8, 6), "or", 0.26, T + 0.14, 0.1); for (let k = 0; k < 6; k++) L.add(new THREE.SphereGeometry(0.045, 6, 5), blanc, 0.26 + Math.cos(k * 1.047) * 0.065, T + 0.14 + Math.sin(k * 1.047) * 0.065, 0.12); }
+    // baguette tenue dans la main droite
+    L.add(new THREE.CylinderGeometry(0.014, 0.024, 0.46, 6), "boisSombre", 0.44, 0.55, 0.2, 0, 0.75, -0.3);
+    L.poser(g, { recoit: false });
+    if (variante < 0) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat("lampe")); b.position.set(0.51, 0.73, 0.37); g.add(b); if (Q !== "basse") { const h = halo(0xFFF0B0, 0.6, 0.6); h.position.copy(b.position); g.add(h); } }
+    return contour(g);
+  }
+
+  /* ---------- Hippogriffe : tête, poitrail et serres d'aigle, arrière-train de cheval, ailes de vraies plumes ---------- */
+  function hippogriffePlateau() {
+    const g = new THREE.Group(), corps = new THREE.Group(); g.add(corps);
+    const LC = lot(), LP = lot();
+    const robe = std({ color: 0x8C867E, roughness: 0.72 }), plume = std({ color: 0xDCD6CB, roughness: 0.8 }), sabot = std({ color: 0x2E2A28, roughness: 0.5 });
+    const bec = std({ color: 0xD9A441, roughness: 0.35 }), becSombre = std({ color: 0x4A3A2A, roughness: 0.35 }), patte = std({ color: 0xE0B04A, roughness: 0.55 });
+    const oeil = std({ color: 0xF2A23A, emissive: 0x7A3E08, roughness: 0.2 }), noir = std({ color: 0x15110E, roughness: 0.25 }), queue = std({ color: 0x5E5A57, roughness: 0.8 });
+    const matPlumes = std({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }); matPlumes.userData.lin = true;
+    // corps de cheval
+    LC.add(ellipsoide(1.0, 0.56, 0.5, 22), robe, -0.35, 1.3, 0); LC.add(ellipsoide(0.58, 0.6, 0.52, 18), robe, -0.98, 1.38, 0);
+    // poitrail et cou emplumés
+    LC.add(ellipsoide(0.62, 0.66, 0.54, 20), plume, 0.38, 1.45, 0);
+    const cou = new THREE.CylinderGeometry(0.27, 0.42, 1.0, 14); LC.add(cou, plume, 0.86, 1.98, 0, 0, 0, -0.6);
+    // tête
+    LC.add(ellipsoide(0.36, 0.33, 0.3, 18), plume, 1.22, 2.45, 0);
+    for (const s of [-1, 1]) {
+      LC.add(ellipsoide(0.075, 0.08, 0.05, 12), oeil, 1.42, 2.52, s * 0.235); LC.add(new THREE.SphereGeometry(0.038, 8, 6), noir, 1.45, 2.52, s * 0.272);
+      LC.add(new THREE.BoxGeometry(0.22, 0.05, 0.09), plume, 1.4, 2.61, s * 0.22, 0, 0, -0.3);
+    }
+    // bec crochu : mâchoire supérieure, crochet, mâchoire inférieure, cire
+    const bs = new THREE.ConeGeometry(0.15, 0.48, 12); bs.rotateZ(-Math.PI / 2); bs.scale(1, 0.9, 0.75); LC.add(bs, bec, 1.68, 2.4, 0, 0, 0, -0.18);
+    const crochet = new THREE.ConeGeometry(0.07, 0.24, 8); LC.add(crochet, becSombre, 1.9, 2.29, 0, 0, 0, Math.PI + 0.45);
+    const bi = new THREE.ConeGeometry(0.09, 0.32, 10); bi.rotateZ(-Math.PI / 2); bi.scale(1, 0.7, 0.7); LC.add(bi, bec, 1.62, 2.27, 0, 0, 0, 0.12);
+    LC.add(new THREE.CylinderGeometry(0.16, 0.17, 0.07, 14), patte, 1.47, 2.42, 0, 0, 0, Math.PI / 2 - 0.18);
+    // pattes avant d'aigle : culottes de plumes, tarses écailleux, serres
+    for (const s of [-1, 1]) {
+      LC.add(ellipsoide(0.2, 0.32, 0.17), plume, 0.55, 1.02, s * 0.26);
+      LC.add(new THREE.CylinderGeometry(0.06, 0.075, 0.7, 10), patte, 0.62, 0.44, s * 0.26);
+      for (let k = 0; k < 4; k++) LC.add(new THREE.TorusGeometry(0.068, 0.012, 5, 12), patte, 0.62, 0.22 + k * 0.13, s * 0.26, 0, Math.PI / 2);
+      for (const [a, l] of [[-0.45, 0.24], [0, 0.28], [0.45, 0.24], [Math.PI, 0.18]]) {
+        const dx = Math.cos(a), dz = Math.sin(a); LC.add(new THREE.CylinderGeometry(0.03, 0.04, l, 6), patte, 0.62 + dx * l * 0.5, 0.06, s * 0.26 + dz * l * 0.5, -a, 0, -Math.PI / 2);
+        LC.add(new THREE.ConeGeometry(0.03, 0.12, 6), noir, 0.62 + dx * (l + 0.04), 0.04, s * 0.26 + dz * (l + 0.04), -a, 0, -Math.PI / 2 - 0.6);
+      }
+    }
+    // pattes arrière de cheval : cuisse, canon, boulet, sabot
+    for (const s of [-1, 1]) {
+      LC.add(ellipsoide(0.3, 0.46, 0.2), robe, -1.05, 1.05, s * 0.3);
+      LC.add(new THREE.CylinderGeometry(0.09, 0.11, 0.6, 10), robe, -1.13, 0.48, s * 0.3, 0, 0, -0.08);
+      LC.add(new THREE.SphereGeometry(0.11, 10, 8), robe, -1.12, 0.2, s * 0.3);
+      LC.add(new THREE.CylinderGeometry(0.11, 0.135, 0.14, 12), sabot, -1.1, 0.07, s * 0.3);
+    }
+    // queue de cheval en mèches
+    for (const [dz, dy] of [[0, 0], [0.07, -0.05], [-0.07, -0.04]]) {
+      const pts = [new THREE.Vector3(-1.48, 1.55, 0), new THREE.Vector3(-1.72, 1.35 + dy, dz), new THREE.Vector3(-1.85, 0.95 + dy, dz * 1.6), new THREE.Vector3(-1.82, 0.55 + dy, dz * 2.2)];
+      const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.08, 7, false), p = t.attributes.position;
+      for (let i = 0; i < p.count; i++) { const f = Math.floor(i / 8) / 16, c = new THREE.CatmullRomCurve3(pts).getPointAt(f); p.setXYZ(i, c.x + (p.getX(i) - c.x) * (1.1 - f * 0.7), c.y + (p.getY(i) - c.y) * (1.1 - f * 0.7), c.z + (p.getZ(i) - c.z) * (1.1 - f * 0.7)); }
+      t.computeVertexNormals(); LC.add(t, queue);
+    }
+    LC.poser(corps);
+    // plumage : petites plumes posées en écailles sur la tête, le cou et le poitrail
+    const feuille = (long, large) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(long * 0.45, large, long, 0); sh.quadraticCurveTo(long * 0.45, -large, 0, 0); const gg = new THREE.ShapeGeometry(sh, 4); gg.rotateX(-Math.PI / 2); return gg; };
+    const ecaille = (cx, cy, cz, rx, ry, rz, n, l, base, bout, graine) => {
+      let a = graine;
+      for (let i = 0; i < n; i++) {
+        a = (a * 9301 + 49297) % 233280; const u = a / 233280; a = (a * 9301 + 49297) % 233280; const v = a / 233280;
+        const th = u * Math.PI * 2, ph = 0.15 + v * 0.75 * Math.PI;   // pas sous le ventre
+        const nx = Math.sin(ph) * Math.cos(th), ny = Math.cos(ph), nz = Math.sin(ph) * Math.sin(th);
+        if (nx < -0.3) continue;                                           // l'arrière du poitrail est caché par le corps
+        const ll = l * (0.8 + u * 0.4), f = feuille(ll, l * 0.34); degrade(f, (c, x) => c.set(base).lerp(new THREE.Color(bout), Math.min(1, x / ll) ** 1.6));
+        f.rotateZ(0.18);                                                    // le bout se soulève un peu
+        const n = new THREE.Vector3(nx / rx, ny / ry, nz / rz).normalize(), t = new THREE.Vector3(-0.35, -1, 0).addScaledVector(n, -(-0.35 * n.x - n.y)).normalize(), b = new THREE.Vector3().crossVectors(t, n);
+        f.applyMatrix4(new THREE.Matrix4().makeBasis(t, n, b).setPosition(cx + nx * rx * 0.99, cy + ny * ry * 0.99, cz + nz * rz * 0.99));
+        LP.brut(f, matPlumes);
+      }
+    };
+    ecaille(0.38, 1.45, 0, 0.62, 0.66, 0.54, 170, 0.28, 0xF2EEE6, 0xA39C90, 11);
+    ecaille(0.86, 1.98, 0, 0.36, 0.5, 0.36, 110, 0.22, 0xF2EEE6, 0xA8A196, 23);
+    ecaille(1.18, 2.5, 0, 0.33, 0.3, 0.29, 70, 0.15, 0xFFFFFF, 0xB8B2A7, 37);
+    // aigrette : plumes rabattues vers l'arrière sur le crâne
+    for (let k = 0; k < 7; k++) { const f = feuille(0.42 - k * 0.03, 0.08); degrade(f, (c, x) => c.set(0xF4F1EA).lerp(new THREE.Color(0x8C877E), x / 0.42)); f.rotateY(Math.PI); f.rotateZ(-0.12 - k * 0.03); LP.add(f, matPlumes, 1.16 - k * 0.03, 2.7 - k * 0.025, (k - 3) * 0.045, (k - 3) * 0.1); }
+    LP.poser(corps, { recoit: false });
+    // ailes : rémiges primaires et secondaires séparées, couvertures claires
+    const ailes = [];
+    for (const s of [-1, 1]) {
+      const piv = new THREE.Group(); piv.position.set(0.2, 1.72, s * 0.36); piv.userData.s = s; const LA = lot();
+      const plumeAile = (long, large, x, z, a, y, base, bout) => { const f = feuille(long, large); degrade(f, (c, px) => c.set(base).lerp(new THREE.Color(bout), Math.min(1, px / long) ** 1.5)); f.rotateY(Math.PI + s * a); LA.add(f, matPlumes, x, y, z); };
+      // voile de l'aile (pas de trou entre les plumes), dégradé blanc vers gris
+      const sil = new THREE.Shape(); [[0.42, 0], [0.5, 0.9], [0.34, 1.9], [-0.05, 2.75], [-0.55, 3.05], [-1.0, 2.6], [-1.25, 1.9], [-1.1, 1.0], [-0.88, 0.25], [-0.5, 0]].forEach(([x, y], i) => (i ? sil.lineTo(x, -s * y) : sil.moveTo(x, -s * y)));
+      const voile = new THREE.ShapeGeometry(sil, 6); voile.rotateX(-Math.PI / 2); degrade(voile, (c, x, y, z) => c.set(0xE4DFD6).lerp(new THREE.Color(0x7A756F), Math.min(1, Math.max(0, -x - 0.2) / 1.0 * 0.7 + Math.abs(z) / 3.1 * 0.4)));
+      LA.add(voile, matPlumes, 0, -0.01, 0);
+      for (let k = 0; k < 10; k++) { const f = k / 9; plumeAile(1.0 + f * 0.5, 0.24, -0.05 - f * 0.2, s * (1.05 + f * 1.25), 0.2 + f * 0.9, 0.012 + k * 0.004, 0xE9E5DD, 0x5F5B57); }
+      for (let k = 0; k < 10; k++) { const f = k / 9; plumeAile(0.95 - f * 0.1, 0.26, -0.02, s * (0.12 + f * 1.0), 0.08 + f * 0.2, 0.006 + k * 0.003, 0xEDE9E1, 0x7E7A74); }
+      for (let k = 0; k < 12; k++) { const f = k / 11; plumeAile(0.55, 0.2, 0.3, s * (0.08 + f * 2.2), 0.2 + f * 0.7, 0.06 + k * 0.002, 0xFFFFFF, 0xBDB7AC); }
+      for (let k = 0; k < 9; k++) { const f = k / 8; plumeAile(0.34, 0.16, 0.42, s * (0.06 + f * 1.7), 0.25 + f * 0.6, 0.085, 0xFFFFFF, 0xD8D3C9); }
+      LA.poser(piv, { recoit: false });
+      piv.rotation.x = s * 0.9; piv.scale.z = 0.35; corps.add(piv); ailes.push(piv);
+    }
+    g.userData.ailes = ailes; g.userData.corps = corps;
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    return contour(g, 0.0018);
+  }
+
+  /* ---------- Plateau : cases hexagonales sur le relief, teinte légèrement différente d'une case à l'autre ---------- */
+  function plateauSol(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = "varying vec3 vMondeP; varying float vPlat;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvMondeP = (modelMatrix * vec4(transformed, 1.0)).xyz; vPlat = smoothstep(0.82, 0.93, normalize(mat3(modelMatrix) * objectNormal).y);");
+      sh.fragmentShader = "varying vec3 vMondeP; varying float vPlat;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        {
+          vec2 p = vMondeP.xz / 2.6; vec2 s = vec2(1.0, 1.7320508);
+          vec4 hc = floor(vec4(p, p - vec2(0.5, 1.0)) / s.xyxy) + 0.5;
+          vec4 h = vec4(p - hc.xy * s, p - (hc.zw + 0.5) * s);
+          vec4 cell = dot(h.xy, h.xy) < dot(h.zw, h.zw) ? vec4(h.xy, hc.xy) : vec4(h.zw, hc.zw + 0.5);
+          vec2 q = abs(cell.xy); float e = max(dot(q, s * 0.5), q.x);
+          float id = fract(sin(dot(cell.zw, vec2(12.9898, 78.233))) * 43758.5453);
+          float sec = smoothstep(${(EAU - 0.1).toFixed(2)}, ${(EAU + 0.3).toFixed(2)}, vMondeP.y) * vPlat;
+          float bord = smoothstep(0.47, 0.5, e) * sec, biseau = smoothstep(0.41, 0.46, e) * (1.0 - smoothstep(0.46, 0.475, e)) * sec;
+          diffuseColor.rgb *= mix(1.0, 0.9 + 0.2 * id, sec);
+          diffuseColor.rgb *= 1.0 - bord * 0.34;
+          diffuseColor.rgb += biseau * 0.05;
+        }`);
+    };
+    m.customProgramCacheKey = () => "plateau-sol";
+    m.needsUpdate = true;
+  }
+  /* Couleurs plus franches et lumière plus chaude, à la manière d'une figurine peinte */
+  function ambiancePlateau() {
+    renderer.domElement.style.filter = "saturate(1.18) contrast(1.05)";
+  }
   /* ---------- Chemin, pierres et marqueurs ---------- */
   let echantillonsChemin = [];
   function pointLieu(l) { return new THREE.Vector3(l.x, l.y != null ? l.y : hauteur(l.x, l.z) + 0.35, l.z); }
@@ -3437,6 +3652,7 @@ const Scene3D = (() => {
   const ALLURES = { gry: { cheveux: 0xB5502A, peau: 0xF0CDAA, coupe: "bataille" }, ser: { cheveux: 0x1E1A22, peau: 0xE8C39E, coupe: "long", lunettes: true }, pou: { cheveux: 0xE2C36A, peau: 0xF3D2B2, coupe: "tresses", fleur: true }, sep: { cheveux: 0x5A3E28, peau: 0xD9AE86, coupe: "peigne" } };
   const VARIANTES = [[0x3A2A1E, 0xF0CDAA, "peigne"], [0x1E1A22, 0xB98A62, "long"], [0xD9B25A, 0xF3D2B2, "bataille"], [0x7A4A2A, 0x8E6444, "peigne"], [0xA85A2A, 0xE8C39E, "long"], [0x2A2A30, 0xD9AE86, "bataille"]];
   function sorcier(maison, variante = -1) {
+    if (PLATEAU) return figurine(maison, variante);
     const g = new THREE.Group(), M = MAISONS[maison], L = lot();
     const A = variante < 0 ? ALLURES[maison] : { cheveux: VARIANTES[variante % 6][0], peau: VARIANTES[variante % 6][1], coupe: VARIANTES[variante % 6][2] };
     const tissu = MAT["tissu-" + maison] || (MAT["tissu-" + maison] = std({ color: M.c, roughness: 0.85 })), cle = (p, c) => MAT[p + c] || (MAT[p + c] = std({ color: c, roughness: p === "ch" ? 0.75 : 0.65 })), peau = cle("pe", A.peau), chev = cle("ch", A.cheveux);
