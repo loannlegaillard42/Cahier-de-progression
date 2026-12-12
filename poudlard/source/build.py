@@ -25,7 +25,7 @@ def insec(o):
 quetes = insec(quetes)
 QUETES = "const QUETES = " + json.dumps(quetes, ensure_ascii=False) + ";"
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Lexend:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">'
-LIBS = "\n".join(['<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'] + [f'<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/{f}"></script>' for f in ["controls/OrbitControls.js", "objects/Sky.js", "objects/Water.js"]])
+LIBS = "\n".join(['<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'] + [f'<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/{f}"></script>' for f in ["controls/OrbitControls.js", "objects/Sky.js", "objects/Water.js", "loaders/GLTFLoader.js"]])
 TITLE = "Les Reliques des Fondateurs"
 # le moteur 3D est découpé en fichiers dans scene/, assemblés dans l'ordre de leur nom
 scene = "".join(lire(os.path.join("scene", f)) for f in sorted(os.listdir(os.path.join(D, "scene"))) if f.endswith(".js"))
@@ -33,7 +33,10 @@ scene = "".join(lire(os.path.join("scene", f)) for f in sorted(os.listdir(os.pat
 import base64 as _b64
 _dimg = os.path.join(D, "images")
 IMAGES = "const IMAGES = " + json.dumps({f[:-5]: "data:image/webp;base64," + _b64.b64encode(open(os.path.join(_dimg, f), "rb").read()).decode() for f in sorted(os.listdir(_dimg)) if f.endswith(".webp")}) + ";"
-script = "\n".join([QUETES, IMAGES, lire("data.js"), scene, lire("ui.js")])
+# modèles 3D (.glb) : intégrés en base64 pour que les versions en ligne, hors-ligne et PWA les aient sans téléchargement à part
+_dmod = os.path.join(D, "modeles")
+MODELES = "const MODELES = " + json.dumps({f[:-4]: _b64.b64encode(open(os.path.join(_dmod, f), "rb").read()).decode() for f in sorted(os.listdir(_dmod)) if f.endswith(".glb")} if os.path.isdir(_dmod) else {}) + ";"
+script = "\n".join([QUETES, IMAGES, MODELES, lire("data.js"), scene, lire("ui.js")])
 corps = lire("body.html") + "\n" + LIBS + "\n<script>\n" + script + "\n</script>\n"
 frag = f"<title>{TITLE}</title>\n{FONTS}\n<style>\n{lire('style.css')}\n</style>\n{corps}"
 full = f'''<!DOCTYPE html>
@@ -60,7 +63,7 @@ open(art_out, "w", encoding="utf-8").write(frag)
 # ---------- Versions autonomes : tout est dans le fichier (moteur 3D, polices), fonctionnent sans Internet ----------
 import base64, shutil
 SORTIE = os.path.dirname(os.path.abspath(repo_out))
-LIBS_LOCALES = "\n".join(f"<script>\n{lire(os.path.join('vendor', f))}\n</script>" for f in ["three.min.js", "OrbitControls.js", "Sky.js", "Water.js"])
+LIBS_LOCALES = "\n".join(f"<script>\n{lire(os.path.join('vendor', f))}\n</script>" for f in ["three.min.js", "OrbitControls.js", "Sky.js", "Water.js", "GLTFLoader.js"])
 def polices_integrees():
     css = lire(os.path.join("polices", "polices.css"))
     for f in os.listdir(os.path.join(D, "polices")):

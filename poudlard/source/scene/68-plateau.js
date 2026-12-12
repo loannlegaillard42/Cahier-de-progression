@@ -105,9 +105,9 @@
   function hippogriffePlateau() {
     const g = new THREE.Group(), corps = new THREE.Group(); g.add(corps);
     const LC = lot(), LP = lot();
-    const robe = std({ color: 0x8C867E, roughness: 0.72 }), plume = std({ color: 0xDCD6CB, roughness: 0.8 }), sabot = std({ color: 0x2E2A28, roughness: 0.5 });
-    const bec = std({ color: 0xD9A441, roughness: 0.35 }), becSombre = std({ color: 0x4A3A2A, roughness: 0.35 }), patte = std({ color: 0xE0B04A, roughness: 0.55 });
-    const oeil = std({ color: 0xF2A23A, emissive: 0x7A3E08, roughness: 0.2 }), noir = std({ color: 0x15110E, roughness: 0.25 }), queue = std({ color: 0x5E5A57, roughness: 0.8 });
+    const robe = std({ color: 0xB4B7BA, roughness: 0.68 }), plume = std({ color: 0xE9E8E4, roughness: 0.8 }), sabot = std({ color: 0x1C1D20, roughness: 0.45 }), jambe = std({ color: 0x34363B, roughness: 0.6 });
+    const bec = std({ color: 0xD9A441, roughness: 0.35 }), becSombre = std({ color: 0x4A3A2A, roughness: 0.35 }), patte = std({ color: 0x2A2C31, roughness: 0.42 }), cire = std({ color: 0xE3B24A, roughness: 0.4 });
+    const oeil = std({ color: 0xF2A23A, emissive: 0x7A3E08, roughness: 0.2 }), noir = std({ color: 0x15110E, roughness: 0.25 }), queue = std({ color: 0x3E4045, roughness: 0.75 });
     const matPlumes = std({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }); matPlumes.userData.lin = true;
     // corps de cheval
     LC.add(ellipsoide(1.0, 0.56, 0.5, 22), robe, -0.35, 1.3, 0); LC.add(ellipsoide(0.58, 0.6, 0.52, 18), robe, -0.98, 1.38, 0);
@@ -118,13 +118,13 @@
     LC.add(ellipsoide(0.36, 0.33, 0.3, 18), plume, 1.22, 2.45, 0);
     for (const s of [-1, 1]) {
       LC.add(ellipsoide(0.075, 0.08, 0.05, 12), oeil, 1.42, 2.52, s * 0.235); LC.add(new THREE.SphereGeometry(0.038, 8, 6), noir, 1.45, 2.52, s * 0.272);
-      LC.add(new THREE.BoxGeometry(0.22, 0.05, 0.09), plume, 1.4, 2.61, s * 0.22, 0, 0, -0.3);
+      LC.add(ellipsoide(0.15, 0.045, 0.07, 12), plume, 1.4, 2.6, s * 0.215, s * -0.25, 0, -0.32);
     }
     // bec crochu : mâchoire supérieure, crochet, mâchoire inférieure, cire
     const bs = new THREE.ConeGeometry(0.15, 0.48, 12); bs.rotateZ(-Math.PI / 2); bs.scale(1, 0.9, 0.75); LC.add(bs, bec, 1.68, 2.4, 0, 0, 0, -0.18);
     const crochet = new THREE.ConeGeometry(0.07, 0.24, 8); LC.add(crochet, becSombre, 1.9, 2.29, 0, 0, 0, Math.PI + 0.45);
     const bi = new THREE.ConeGeometry(0.09, 0.32, 10); bi.rotateZ(-Math.PI / 2); bi.scale(1, 0.7, 0.7); LC.add(bi, bec, 1.62, 2.27, 0, 0, 0, 0.12);
-    LC.add(new THREE.CylinderGeometry(0.16, 0.17, 0.07, 14), patte, 1.47, 2.42, 0, 0, 0, Math.PI / 2 - 0.18);
+    LC.add(new THREE.CylinderGeometry(0.16, 0.17, 0.07, 14), cire, 1.47, 2.42, 0, 0, 0, Math.PI / 2 - 0.18);
     // pattes avant d'aigle : culottes de plumes, tarses écailleux, serres
     for (const s of [-1, 1]) {
       LC.add(ellipsoide(0.2, 0.32, 0.17), plume, 0.55, 1.02, s * 0.26);
@@ -138,8 +138,8 @@
     // pattes arrière de cheval : cuisse, canon, boulet, sabot
     for (const s of [-1, 1]) {
       LC.add(ellipsoide(0.3, 0.46, 0.2), robe, -1.05, 1.05, s * 0.3);
-      LC.add(new THREE.CylinderGeometry(0.09, 0.11, 0.6, 10), robe, -1.13, 0.48, s * 0.3, 0, 0, -0.08);
-      LC.add(new THREE.SphereGeometry(0.11, 10, 8), robe, -1.12, 0.2, s * 0.3);
+      LC.add(new THREE.CylinderGeometry(0.09, 0.11, 0.6, 10), jambe, -1.13, 0.48, s * 0.3, 0, 0, -0.08);
+      LC.add(new THREE.SphereGeometry(0.11, 10, 8), jambe, -1.12, 0.2, s * 0.3);
       LC.add(new THREE.CylinderGeometry(0.11, 0.135, 0.14, 12), sabot, -1.1, 0.07, s * 0.3);
     }
     // queue de cheval en mèches
@@ -171,26 +171,28 @@
     ecaille(1.18, 2.5, 0, 0.33, 0.3, 0.29, 70, 0.15, 0xFFFFFF, 0xB8B2A7, 37);
     // aigrette : plumes rabattues vers l'arrière sur le crâne
     for (let k = 0; k < 7; k++) { const f = feuille(0.42 - k * 0.03, 0.08); degrade(f, (c, x) => c.set(0xF4F1EA).lerp(new THREE.Color(0x8C877E), x / 0.42)); f.rotateY(Math.PI); f.rotateZ(-0.12 - k * 0.03); LP.add(f, matPlumes, 1.16 - k * 0.03, 2.7 - k * 0.025, (k - 3) * 0.045, (k - 3) * 0.1); }
+    // collerette : longues plumes de nuque, pointes vers l'arrière
+    for (let k = 0; k < 12; k++) { const a = (k / 11 - 0.5) * 2.2, f = feuille(0.34 + (k % 3) * 0.06, 0.07); degrade(f, (c, x) => c.set(0xF4F3F0).lerp(new THREE.Color(0x8E9AA6), Math.min(1, x / 0.4) ** 1.4)); f.rotateY(Math.PI - a * 0.35); f.rotateZ(0.5 + (k % 2) * 0.12); LP.add(f, matPlumes, 1.02 - Math.cos(a) * 0.08, 2.32 + (k % 2) * 0.05, Math.sin(a) * 0.26); }
     LP.poser(corps, { recoit: false });
     // ailes : rémiges primaires et secondaires séparées, couvertures claires
     const ailes = [];
     for (const s of [-1, 1]) {
       const piv = new THREE.Group(); piv.position.set(0.2, 1.72, s * 0.36); piv.userData.s = s; const LA = lot();
-      const plumeAile = (long, large, x, z, a, y, base, bout) => { const f = feuille(long, large); degrade(f, (c, px) => c.set(base).lerp(new THREE.Color(bout), Math.min(1, px / long) ** 1.5)); f.rotateY(Math.PI + s * a); LA.add(f, matPlumes, x, y, z); };
+      const MI = new THREE.Color(0x7E96AC), plumeAile = (long, large, x, z, a, y, base, bout) => { const f = feuille(long, large), B = new THREE.Color(base), E = new THREE.Color(bout); degrade(f, (c, px) => { const u = Math.min(1, px / long); if (u < 0.5) c.copy(B).lerp(MI, (u / 0.5) ** 1.3); else c.copy(MI).lerp(E, ((u - 0.5) / 0.5) ** 0.9); }); f.rotateY(Math.PI + s * a); LA.add(f, matPlumes, x, y, z); };
       // voile de l'aile (pas de trou entre les plumes), dégradé blanc vers gris
       const sil = new THREE.Shape(); [[0.42, 0], [0.5, 0.9], [0.34, 1.9], [-0.05, 2.75], [-0.55, 3.05], [-1.0, 2.6], [-1.25, 1.9], [-1.1, 1.0], [-0.88, 0.25], [-0.5, 0]].forEach(([x, y], i) => (i ? sil.lineTo(x, -s * y) : sil.moveTo(x, -s * y)));
-      const voile = new THREE.ShapeGeometry(sil, 6); voile.rotateX(-Math.PI / 2); degrade(voile, (c, x, y, z) => c.set(0xE4DFD6).lerp(new THREE.Color(0x7A756F), Math.min(1, Math.max(0, -x - 0.2) / 1.0 * 0.7 + Math.abs(z) / 3.1 * 0.4)));
+      const voile = new THREE.ShapeGeometry(sil, 6); voile.rotateX(-Math.PI / 2); degrade(voile, (c, x, y, z) => { const u = Math.min(1, Math.max(0, -x - 0.1) / 1.1 * 0.75 + Math.abs(z) / 3.1 * 0.45); if (u < 0.5) c.set(0xEDEDEA).lerp(new THREE.Color(0x7E96AC), u / 0.5); else c.set(0x7E96AC).lerp(new THREE.Color(0x1E2633), (u - 0.5) / 0.5); });
       LA.add(voile, matPlumes, 0, -0.01, 0);
-      for (let k = 0; k < 10; k++) { const f = k / 9; plumeAile(1.0 + f * 0.5, 0.24, -0.05 - f * 0.2, s * (1.05 + f * 1.25), 0.2 + f * 0.9, 0.012 + k * 0.004, 0xE9E5DD, 0x5F5B57); }
-      for (let k = 0; k < 10; k++) { const f = k / 9; plumeAile(0.95 - f * 0.1, 0.26, -0.02, s * (0.12 + f * 1.0), 0.08 + f * 0.2, 0.006 + k * 0.003, 0xEDE9E1, 0x7E7A74); }
-      for (let k = 0; k < 12; k++) { const f = k / 11; plumeAile(0.55, 0.2, 0.3, s * (0.08 + f * 2.2), 0.2 + f * 0.7, 0.06 + k * 0.002, 0xFFFFFF, 0xBDB7AC); }
-      for (let k = 0; k < 9; k++) { const f = k / 8; plumeAile(0.34, 0.16, 0.42, s * (0.06 + f * 1.7), 0.25 + f * 0.6, 0.085, 0xFFFFFF, 0xD8D3C9); }
+      for (let k = 0; k < 10; k++) { const f = k / 9; plumeAile(1.0 + f * 0.5, 0.24, -0.05 - f * 0.2, s * (1.05 + f * 1.25), 0.2 + f * 0.9, 0.012 + k * 0.004, 0xF2F2F0, 0x1A212C); }
+      for (let k = 0; k < 10; k++) { const f = k / 9; plumeAile(0.95 - f * 0.1, 0.26, -0.02, s * (0.12 + f * 1.0), 0.08 + f * 0.2, 0.006 + k * 0.003, 0xF4F4F2, 0x2A3442); }
+      for (let k = 0; k < 12; k++) { const f = k / 11; plumeAile(0.55, 0.2, 0.3, s * (0.08 + f * 2.2), 0.2 + f * 0.7, 0.06 + k * 0.002, 0xFFFFFF, 0x9FB0C0); }
+      for (let k = 0; k < 9; k++) { const f = k / 8; plumeAile(0.34, 0.16, 0.42, s * (0.06 + f * 1.7), 0.25 + f * 0.6, 0.085, 0xFFFFFF, 0xDDE3E8); }
       LA.poser(piv, { recoit: false });
       piv.rotation.x = s * 0.9; piv.scale.z = 0.35; corps.add(piv); ailes.push(piv);
     }
     g.userData.ailes = ailes; g.userData.corps = corps;
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    return contour(g, 0.0018);
+    return PLATEAU ? contour(g, 0.0018) : g;
   }
 
   /* ---------- Plateau : cases hexagonales sur le relief, teinte légèrement différente d'une case à l'autre ---------- */

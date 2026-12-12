@@ -1,7 +1,7 @@
   /* ---------- Scénographies : caméra sur rails, sous-titres, sons ---------- */
   let cine = null;
   const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
-  function ailesHippo(angle, ouverture) { S.hippogriffe.userData.ailes.forEach((p) => { p.rotation.x = -p.userData.s * angle; p.scale.z = ouverture; }); }
+  function ailesHippo(angle, ouverture) { S.hippogriffe.userData.ailes.forEach((p) => { if (p.userData.regler) return p.userData.regler(angle, ouverture); p.rotation.x = -p.userData.s * angle; p.scale.z = ouverture; }); }
   function vifSur(courbe, u, t) { const p = courbe.getPointAt(Math.min(1, Math.max(0, u))); vif.position.copy(p); vif.children.forEach((c) => { if (c.userData.s) c.rotation.y = c.userData.s * Math.sin(t * 40) * 0.9; }); }
   const COULEURS_FEUX = [0xFF8A7A, 0xA9C0FF, 0xFFD45E, 0x74E3A6, 0xFFE3A0];
 

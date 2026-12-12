@@ -91,7 +91,7 @@
     const pv = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.2), std({ color: 0x0E2A1C, emissive: 0x2FE08A, emissiveIntensity: 0.55, emissiveMap: dessin("fenetre"), map: dessin("fenetre"), transparent: true, alphaTest: 0.4 })); pv.position.set(11, yc + 1.25, -10.86); scene.add(pv);
     const lueur = new THREE.PointLight(lin(0x3EE08A), 1.6, 14); lueur.position.set(23, -0.4, 2); if (Q !== "basse") scene.add(lueur);
     const hl = new THREE.Mesh(new THREE.CircleGeometry(4, 40), new THREE.MeshBasicMaterial({ map: dessin("halo"), color: 0x3EE08A, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending })); hl.rotation.x = -Math.PI / 2; hl.position.set(23, EAU + 0.03, 2); hl.renderOrder = 3; scene.add(hl); S.haloLac = hl;
-    const hip = hippogriffe(); hip.position.set(-35, hauteur(-35, 16), 16); hip.rotation.y = 0.8; scene.add(hip); S.hippogriffe = hip;
+    const hip = buckGLB(hippogriffe()); hip.position.set(-35, hauteur(-35, 16), 16); hip.rotation.y = 0.8; scene.add(hip); S.hippogriffe = hip;
     construireSaule();
   }
 
@@ -118,7 +118,7 @@
 
   /* Buck l'hippogriffe : arrière-train de cheval, tête, serres et ailes d'aigle. Regarde vers +x. */
   function hippogriffe() {
-    if (PLATEAU) return hippogriffePlateau();
+    if (PLATEAU || S.hippoNouveau) return hippogriffePlateau();
     const g = new THREE.Group(), corps = new THREE.Group(); g.add(corps);
     const gris = std({ color: 0x64646E, roughness: 0.8 }), clair = std({ color: 0xA8A49C, roughness: 0.85 }), bec = std({ color: 0xD9A441, roughness: 0.45 }), sombre = std({ color: 0x3A3A42, roughness: 0.7 }), plume = std({ color: 0x74747E, roughness: 0.85, side: THREE.DoubleSide });
     const piece = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, parent = corps) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.z = rz; parent.add(o); return o; };

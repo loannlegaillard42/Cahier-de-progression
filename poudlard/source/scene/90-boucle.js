@@ -45,6 +45,7 @@
     if (S.fumeeCabane && S.fumeeCabane.length) S.fumeeCabane.forEach((sp, i) => { const k = (t * 0.16 + i / S.fumeeCabane.length) % 1; sp.position.set(S.cheminee.x + k * 1.6 + Math.sin(t + i) * 0.15, S.cheminee.y + k * 4.2, S.cheminee.z + Math.sin(i * 2.1) * 0.3 * k); sp.scale.setScalar(0.6 + k * 2.6); sp.material.opacity = 0.42 * Math.sin(k * Math.PI) * (S.nuit ? 0.3 : 1); });
     if (S.drapeau) S.drapeau.rotation.y = Math.sin(t * 2) * 0.25;
     if (S.hippogriffe && scn !== "hippogriffe") S.hippogriffe.rotation.y = 0.8 + Math.sin(t * 0.4) * 0.6;
+    if (S.hippogriffe && S.hippogriffe.userData.anim) S.hippogriffe.userData.anim(t, scn === "hippogriffe");
     if (scn !== "express") majFumees(dt, 1.2);
     if (NOEL) majNoel(t, dt, scn);
     nuages.forEach((n, i) => { const a = 0.0004 * n.userData.v; const x = n.position.x, z = n.position.z + 5; n.position.x = x * Math.cos(a) - z * Math.sin(a); n.position.z = x * Math.sin(a) + z * Math.cos(a) - 5; });
