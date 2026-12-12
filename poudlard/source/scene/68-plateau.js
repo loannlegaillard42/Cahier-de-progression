@@ -30,66 +30,75 @@
   }
   const ellipsoide = (rx, ry, rz, seg = 16) => { const g = new THREE.SphereGeometry(1, seg, Math.max(8, seg * 0.7 | 0)); g.scale(rx, ry, rz); return g; };
 
-  /* ---------- Figurine d'élève sorcier ---------- */
+  /* ---------- Élève sorcier aux proportions d'un enfant de 11 ans (style figurine peinte, plus réaliste) ----------
+     Uniforme d'école : chemise blanche, cravate et pull gris bordé aux couleurs de la maison, robe noire ouverte devant. */
+  function tissuTrame(nom, couleur, rugo = 0.85, deuxFaces = false) {
+    if (MAT[nom]) return MAT[nom];
+    const t = toile(64, 64, (g) => { g.fillStyle = "#808080"; g.fillRect(0, 0, 64, 64); const r = MONDE_RND(nom.length * 7); for (let y = 0; y < 64; y += 2) for (let x = 0; x < 64; x += 2) { const v = 112 + r() * 40 + ((x + y) % 4 ? 8 : -8); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); } }, { repete: true });
+    t.encoding = THREE.LinearEncoding; t.repeat.set(3, 3);
+    return (MAT[nom] = std({ color: couleur, roughness: rugo, roughnessMap: t, bumpMap: t, bumpScale: 0.004, side: deuxFaces ? THREE.DoubleSide : THREE.FrontSide }));
+  }
   function figurine(maison, variante = -1) {
     const g = new THREE.Group(), M = MAISONS[maison], L = lot();
     const A = variante < 0 ? ALLURES[maison] : { cheveux: VARIANTES[variante % 6][0], peau: VARIANTES[variante % 6][1], coupe: VARIANTES[variante % 6][2] };
     const cle = (p, c, o = {}) => MAT[p + c] || (MAT[p + c] = std({ color: c, roughness: 0.62, ...o }));
-    const tissu = cle("fig-t", M.c, { roughness: 0.78 }), peau = cle("fig-p", new THREE.Color(A.peau).multiply(new THREE.Color(0.8, 0.72, 0.66)).getHex(), { roughness: 0.6 }), chev = cle("fig-c", A.cheveux, { roughness: 0.6 });
-    const cape = MAT["fig-cape"] || (MAT["fig-cape"] = std({ color: 0x23202C, roughness: 0.85, side: THREE.DoubleSide }));
-    const cuir = cle("fig-cuir", 0x6B4426, { roughness: 0.7 }), botte = cle("fig-b", 0x3B2618, { roughness: 0.6 }), pantalon = cle("fig-pa", 0x3A3441, { roughness: 0.85 });
-    const blanc = cle("fig-bl", 0xFAF7F0, { roughness: 0.35 }), pupille = cle("fig-pu", 0x1E1410, { roughness: 0.2 }), joue = cle("fig-j", 0xEE9A8C, { roughness: 0.7 }), bouche = cle("fig-bo", 0x8A3328, { roughness: 0.6 });
+    const peauC = new THREE.Color(A.peau).multiply(new THREE.Color(0.84, 0.76, 0.7)).getHex();
+    const peau = cle("fig-p", peauC, { roughness: 0.58 }), levres = cle("fig-l", new THREE.Color(peauC).multiply(new THREE.Color(0.86, 0.6, 0.58)).getHex(), { roughness: 0.5 }), chev = cle("fig-c", A.cheveux, { roughness: 0.55 });
+    const robe = tissuTrame("fig-robe", 0x1F1D26, 0.85, true), pull = NOEL ? pullNoel(maison) : tissuTrame("fig-pull", 0x6A6C74, 0.95), chemise = tissuTrame("fig-chemise", 0xEDEBE6, 0.8), jupe = tissuTrame("fig-pant", 0x3A3B42, 0.9);
+    const bord = cle("fig-t", M.c, { roughness: 0.8 }), botte = cle("fig-b", 0x2B1E16, { roughness: 0.45 }), blanc = cle("fig-bl", 0xF2EFE8, { roughness: 0.3 }), iris = cle("fig-ir", 0x3A2616, { roughness: 0.15 }), noir = cle("fig-no", 0x120D0A, { roughness: 0.2 });
     const raye = MAT["raye-" + maison] || (MAT["raye-" + maison] = std({ map: toile(64, 16, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? M.c2 : M.c; c.fillRect(k * 8, 0, 8, 16); } }, { repete: true }), roughness: 0.9 }));
-    const haut = NOEL ? pullNoel(maison) : tissu;
-    // bottes, jambes
-    for (const s of [-1, 1]) { L.add(ellipsoide(0.115, 0.085, 0.16), botte, s * 0.11, 0.07, 0.04); L.add(new THREE.CylinderGeometry(0.088, 0.095, 0.12, 12), botte, s * 0.11, 0.17, 0); L.add(new THREE.CylinderGeometry(0.072, 0.08, 0.14, 10), pantalon, s * 0.11, 0.29, 0); }
-    // tunique aux couleurs de la maison, ceinture, cape noire ouverte devant
-    const prof = [[0, 0.31], [0.25, 0.31], [0.28, 0.35], [0.265, 0.48], [0.235, 0.6], [0.24, 0.7], [0.205, 0.77], [0.12, 0.81], [0, 0.82]].map(([x, y]) => new THREE.Vector2(x, y));
-    L.add(new THREE.LatheGeometry(prof, 20), haut);
-    L.add(new THREE.TorusGeometry(0.262, 0.032, 6, 22), cuir, 0, 0.41, 0, 0, Math.PI / 2); L.add(new THREE.BoxGeometry(0.075, 0.06, 0.03), "or", 0, 0.41, 0.285);
-    const cg = new THREE.CylinderGeometry(0.235, 0.34, 0.6, 18, 1, true, Math.PI * 0.42, Math.PI * 1.16); L.add(cg, cape, 0, 0.5, -0.015);
-    L.add(new THREE.TorusGeometry(0.2, 0.035, 6, 18, Math.PI * 1.2), cape, 0, 0.79, -0.01, 0, Math.PI / 2, Math.PI * 0.9);
-    // besace en bandoulière
-    L.add(new THREE.BoxGeometry(0.17, 0.15, 0.08), cuir, -0.27, 0.43, 0.06, 0.3); L.add(new THREE.BoxGeometry(0.17, 0.05, 0.085), cle("fig-cuir2", 0x553419), -0.27, 0.5, 0.065, 0.3);
-    L.add(new THREE.BoxGeometry(0.05, 0.52, 0.03), cuir, 0.02, 0.6, 0.235, 0, 0, 0.72);
-    // bras et grosses mains
+    const lathe = (pts, mt, seg = 22, p0 = 0, pl = Math.PI * 2) => L.add(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg, p0, pl), mt);
+    // chaussures et jambes
     for (const s of [-1, 1]) {
-      L.add(new THREE.CylinderGeometry(0.068, 0.085, 0.34, 10), cape, s * 0.3, 0.6, 0.02, 0, 0.1, s * 0.38);
-      L.add(new THREE.TorusGeometry(0.07, 0.022, 6, 14), tissu, s * 0.36, 0.46, 0.04, 0, Math.PI / 2 - 0.1, s * 0.38);
-      L.add(ellipsoide(0.085, 0.09, 0.08, 12), peau, s * 0.38, 0.4, 0.06);
+      L.add(ellipsoide(0.068, 0.05, 0.12, 14), botte, s * 0.085, 0.045, 0.03); L.add(new THREE.CylinderGeometry(0.056, 0.06, 0.12, 12), botte, s * 0.085, 0.12, 0);
+      L.add(new THREE.CylinderGeometry(0.07, 0.062, 0.46, 12), jupe, s * 0.088, 0.41, 0);
     }
-    // écharpe rayée
-    const ge = new THREE.TorusGeometry(0.15, 0.062, 8, 18); ge.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 3; }); L.add(ge, raye, 0, 0.82, 0.01, 0, Math.PI / 2);
-    L.add(new THREE.BoxGeometry(0.1, 0.3, 0.04), raye, 0.11, 0.67, 0.2, 0, 0.15, 0.12);
-    // grosse tête ronde, yeux de dessin animé
-    const T = 1.08; L.add(ellipsoide(0.275, 0.262, 0.255, 22), peau, 0, T, 0);
+    // pull gris bordé, chemise, cravate
+    lathe([[0, 0.6], [0.165, 0.6], [0.19, 0.64], [0.2, 0.8], [0.205, 0.98], [0.2, 1.1], [0.16, 1.18], [0.07, 1.22], [0, 1.22]], pull);
+    L.add(new THREE.TorusGeometry(0.185, 0.018, 6, 24), bord, 0, 0.635, 0, 0, Math.PI / 2);
+    L.add(new THREE.BoxGeometry(0.11, 0.16, 0.02), chemise, 0, 1.12, 0.155, 0, -0.32); for (const s of [-1, 1]) L.add(new THREE.BoxGeometry(0.06, 0.035, 0.02), chemise, s * 0.04, 1.2, 0.13, s * 0.5, -0.5);
+    L.add(new THREE.BoxGeometry(0.035, 0.2, 0.012), raye, 0, 1.06, 0.18, 0, -0.18); L.add(new THREE.BoxGeometry(0.04, 0.035, 0.02), raye, 0, 1.165, 0.158);
+    for (const s of [-1, 1]) L.add(new THREE.BoxGeometry(0.012, 0.15, 0.012), bord, s * 0.045, 1.12, 0.168, 0, -0.3, -s * 0.38);
+    // robe noire ouverte devant, avec capuche dans le dos
+    lathe([[0.29, 0.22], [0.265, 0.4], [0.245, 0.55], [0.225, 0.7], [0.215, 0.9], [0.22, 1.05], [0.205, 1.15], [0.15, 1.22], [0.1, 1.255]], robe, 24, 0.62, Math.PI * 2 - 1.24);
+    L.add(ellipsoide(0.13, 0.08, 0.07), robe, 0, 1.2, -0.17, 0, -0.5);
+    // bras : manches de robe évasées, mains
     for (const s of [-1, 1]) {
-      L.add(ellipsoide(0.055, 0.065, 0.04), peau, s * 0.27, T - 0.02, -0.01);
-      L.add(ellipsoide(0.036, 0.046, 0.025, 12), pupille, s * 0.09, T + 0.02, 0.243);
-      L.add(new THREE.SphereGeometry(0.011, 6, 5), blanc, s * 0.08, T + 0.036, 0.264);
-      L.add(new THREE.BoxGeometry(0.085, 0.022, 0.02), chev, s * 0.095, T + 0.11, 0.235, 0, -0.2, -s * 0.18);
-      L.add(ellipsoide(0.045, 0.028, 0.015, 10), joue, s * 0.155, T - 0.06, 0.21, s * 0.5);
-      if (A.lunettes) L.add(new THREE.TorusGeometry(0.06, 0.01, 5, 16), "or", s * 0.09, T + 0.022, 0.262);
+      L.add(new THREE.CylinderGeometry(0.055, 0.06, 0.3, 10), robe, s * 0.235, 1.03, -0.01, 0, 0, s * 0.18);
+      L.add(new THREE.CylinderGeometry(0.06, 0.085, 0.28, 12, 1, true), robe, s * 0.275, 0.77, 0.03, 0, -0.18, s * 0.08);
+      L.add(new THREE.CylinderGeometry(0.035, 0.04, 0.1, 8), pull, s * 0.282, 0.66, 0.05, 0, -0.18, s * 0.08);
+      L.add(ellipsoide(0.038, 0.055, 0.03, 10), peau, s * 0.29, 0.6, 0.065, s * 0.3, -0.1);
     }
-    L.add(ellipsoide(0.042, 0.038, 0.04, 10), peau, 0, T - 0.03, 0.262);
-    L.add(new THREE.TorusGeometry(0.045, 0.012, 5, 12, Math.PI), bouche, 0, T - 0.085, 0.238, 0, 0.25, Math.PI);
-    if (A.lunettes) L.add(new THREE.BoxGeometry(0.05, 0.012, 0.012), "or", 0, T + 0.03, 0.27);
+    // cou et tête (environ 1/5 de la taille)
+    L.add(new THREE.CylinderGeometry(0.05, 0.056, 0.1, 10), peau, 0, 1.27, 0);
+    const T = 1.44; L.add(ellipsoide(0.152, 0.172, 0.158, 24), peau, 0, T, 0); L.add(ellipsoide(0.1, 0.085, 0.1, 16), peau, 0, T - 0.085, 0.035);
+    for (const s of [-1, 1]) {
+      L.add(ellipsoide(0.024, 0.04, 0.02, 10), peau, s * 0.14, T - 0.005, -0.005, s * 0.3);
+      L.add(ellipsoide(0.027, 0.018, 0.012, 12), blanc, s * 0.052, T + 0.012, 0.135); L.add(new THREE.SphereGeometry(0.0125, 10, 8), iris, s * 0.051, T + 0.011, 0.143); L.add(new THREE.SphereGeometry(0.006, 6, 5), noir, s * 0.051, T + 0.011, 0.152);
+      L.add(new THREE.BoxGeometry(0.05, 0.009, 0.012), chev, s * 0.053, T + 0.045, 0.138, 0, -0.15, -s * 0.12);
+      if (A.lunettes) { L.add(new THREE.TorusGeometry(0.032, 0.005, 5, 18), noir, s * 0.052, T + 0.012, 0.152); L.add(new THREE.BoxGeometry(0.06, 0.005, 0.005), noir, s * 0.115, T + 0.018, 0.09, s * 1.3); }
+    }
+    const nez = new THREE.ConeGeometry(0.02, 0.05, 8); nez.rotateX(Math.PI / 2 + 0.35); L.add(nez, peau, 0, T - 0.025, 0.158); L.add(ellipsoide(0.018, 0.013, 0.014, 8), peau, 0, T - 0.045, 0.156);
+    L.add(new THREE.TorusGeometry(0.026, 0.006, 5, 12, Math.PI), levres, 0, T - 0.07, 0.14, 0, 0.1, Math.PI);
     // cheveux
-    L.add(new THREE.SphereGeometry(0.288, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), chev, 0, T + 0.01, -0.02, 0, -0.38);
-    if (A.coupe === "long") { L.add(ellipsoide(0.27, 0.36, 0.15), chev, 0, T - 0.17, -0.13); for (const s of [-1, 1]) L.add(ellipsoide(0.07, 0.25, 0.08), chev, s * 0.25, T - 0.13, 0.02); }
-    if (A.coupe === "tresses") for (const s of [-1, 1]) for (let k = 0; k < 5; k++) L.add(new THREE.SphereGeometry(0.068 - k * 0.007, 10, 8), chev, s * (0.26 + k * 0.012), T - 0.06 - k * 0.09, 0.0);
-    if (A.coupe === "bataille") for (let k = 0; k < 9; k++) { const a = k * 0.72; L.add(new THREE.ConeGeometry(0.07, 0.2, 5), chev, Math.cos(a) * 0.19, T + 0.2, Math.sin(a) * 0.19 - 0.02, 0, Math.sin(a) * 0.95, -Math.cos(a) * 0.95); }
-    if (A.coupe === "peigne") { L.add(ellipsoide(0.2, 0.07, 0.12), chev, 0.06, T + 0.22, 0.14, 0, -0.5, -0.25); }
+    L.add(new THREE.SphereGeometry(0.152, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), chev, 0, T + 0.012, -0.012, 0, -0.42);
+    if (A.coupe === "long") { L.add(ellipsoide(0.15, 0.24, 0.085, 18), chev, 0, T - 0.1, -0.085); for (const s of [-1, 1]) L.add(ellipsoide(0.04, 0.17, 0.05, 10), chev, s * 0.135, T - 0.07, 0.03); L.add(ellipsoide(0.13, 0.03, 0.06), chev, 0.01, T + 0.095, 0.1, 0, -0.6, -0.1); }
+    if (A.coupe === "tresses") { for (const s of [-1, 1]) for (let k = 0; k < 7; k++) L.add(new THREE.SphereGeometry(0.034 - k * 0.0025, 10, 8), chev, s * (0.135 + k * 0.004), T - 0.06 - k * 0.048, 0.01 - k * 0.004, 0, 0, 0); L.add(ellipsoide(0.13, 0.03, 0.07), chev, -0.02, T + 0.1, 0.09, 0, -0.55, 0.15); }
+    if (A.coupe === "bataille") for (let k = 0; k < 14; k++) { const a = k * 0.9, r = 0.09 + (k % 3) * 0.02; L.add(new THREE.ConeGeometry(0.035, 0.1, 5), chev, Math.cos(a) * r, T + 0.13, Math.sin(a) * r, 0, Math.sin(a) * 1.0, -Math.cos(a) * 1.0); }
+    if (A.coupe === "peigne") { L.add(ellipsoide(0.12, 0.04, 0.08), chev, 0.03, T + 0.13, 0.07, 0, -0.4, -0.25); }
     // chapeau pointu (ou bonnet de Noël)
-    const ch = new THREE.ConeGeometry(0.27, 0.78, 16, 8), pc = ch.attributes.position; for (let k = 0; k < pc.count; k++) { const f = (pc.getY(k) + 0.39) / 0.78; pc.setX(k, pc.getX(k) + f * f * 0.2); pc.setZ(k, pc.getZ(k) - f * f * 0.08); } ch.computeVertexNormals();
-    if (NOEL) bonnetNoel(L, 0.29, 0.72, 0, T + 0.2, -0.02, -0.14, 0.06);
-    else { L.add(ch, tissu, 0, T + 0.58, -0.01, 0, -0.05, 0.08); L.add(new THREE.CylinderGeometry(0.44, 0.45, 0.04, 22), tissu, 0, T + 0.2, -0.01, 0, -0.05, 0.08); L.add(new THREE.TorusGeometry(0.265, 0.03, 6, 20), "or", 0, T + 0.245, -0.01, 0, Math.PI / 2 - 0.05, 0.08); }
-    if (A.fleur) { L.add(new THREE.SphereGeometry(0.05, 8, 6), "or", 0.26, T + 0.14, 0.1); for (let k = 0; k < 6; k++) L.add(new THREE.SphereGeometry(0.045, 6, 5), blanc, 0.26 + Math.cos(k * 1.047) * 0.065, T + 0.14 + Math.sin(k * 1.047) * 0.065, 0.12); }
-    // baguette tenue dans la main droite
-    L.add(new THREE.CylinderGeometry(0.014, 0.024, 0.46, 6), "boisSombre", 0.44, 0.55, 0.2, 0, 0.75, -0.3);
+    const ch = new THREE.ConeGeometry(0.16, 0.48, 16, 8), pc = ch.attributes.position; for (let k = 0; k < pc.count; k++) { const f = (pc.getY(k) + 0.24) / 0.48; pc.setX(k, pc.getX(k) + f * f * 0.1); pc.setZ(k, pc.getZ(k) - f * f * 0.04); } ch.computeVertexNormals();
+    if (NOEL) bonnetNoel(L, 0.17, 0.44, 0, T + 0.13, -0.02, -0.14, 0.06);
+    else { L.add(ch, robe, 0, T + 0.37, -0.01, 0, -0.06, 0.07); L.add(new THREE.CylinderGeometry(0.27, 0.28, 0.02, 24), robe, 0, T + 0.135, -0.01, 0, -0.06, 0.07); L.add(new THREE.TorusGeometry(0.158, 0.016, 6, 20), bord, 0, T + 0.16, -0.01, 0, Math.PI / 2 - 0.06, 0.07); }
+    if (A.fleur) { L.add(new THREE.SphereGeometry(0.018, 8, 6), "or", 0.13, T + 0.07, 0.07); for (let k = 0; k < 6; k++) L.add(new THREE.SphereGeometry(0.017, 6, 5), blanc, 0.13 + Math.cos(k * 1.047) * 0.025, T + 0.07 + Math.sin(k * 1.047) * 0.025, 0.08); }
+    // écharpe rayée et baguette
+    const ge = new THREE.TorusGeometry(0.085, 0.038, 8, 18); ge.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 3; }); L.add(ge, raye, 0, 1.235, 0.01, 0, Math.PI / 2);
+    L.add(new THREE.BoxGeometry(0.065, 0.26, 0.025), raye, 0.07, 1.09, 0.19, 0, 0.12, 0.1);
+    L.add(new THREE.CylinderGeometry(0.007, 0.012, 0.3, 6), "boisSombre", 0.32, 0.68, 0.17, 0, 0.9, -0.25);
     L.poser(g, { recoit: false });
-    if (variante < 0) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat("lampe")); b.position.set(0.51, 0.73, 0.37); g.add(b); if (Q !== "basse") { const h = halo(0xFFF0B0, 0.6, 0.6); h.position.copy(b.position); g.add(h); } }
-    return contour(g);
+    if (variante < 0) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), mat("lampe")); b.position.set(0.355, 0.79, 0.3); g.add(b); if (Q !== "basse") { const h = halo(0xFFF0B0, 0.45, 0.6); h.position.copy(b.position); g.add(h); } }
+    g.scale.setScalar(1.04);
+    return contour(g, 0.0013, 0x1A120C);
   }
 
   /* ---------- Hippogriffe : tête, poitrail et serres d'aigle, arrière-train de cheval, ailes de vraies plumes ---------- */
