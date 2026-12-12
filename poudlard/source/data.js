@@ -134,6 +134,10 @@ function sablierSVG(couleur, ratio) {
   <rect x="6" y="${48 - h}" width="22" height="${h}" fill="${couleur}" clip-path="url(#cl-${couleur.slice(1)})"/></svg>`;
 }
 
+// Portraits peints des héros et blasons des maisons (images intégrées par build.py dans IMAGES)
+const portraitImg = (h, cls = "portrait") => el("img", { class: cls, src: IMAGES[h], alt: "", draggable: "false", style: `--hc:${MAISONS[HEROS[h].maison].c};--hcc:${MAISONS[HEROS[h].maison].clair}` });
+const blasonImg = (m, cls = "blason") => el("img", { class: cls, src: IMAGES[m], alt: "", draggable: "false" });
+
 function portraitSVG(maison, cls = "portrait") {
   const m = MAISONS[maison];
   return `<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="${m.c}" opacity=".28"/><circle cx="60" cy="60" r="56" fill="none" stroke="${m.clair}" stroke-width="3"/>

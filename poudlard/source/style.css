@@ -331,3 +331,17 @@ details.secours summary { cursor: pointer; color: var(--doux); }
   .h-chap { font-size: 1rem; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Portraits peints des héros et blasons des maisons */
+img.portrait { display: block; border-radius: 50%; object-fit: cover; background: #1B1D33; box-shadow: 0 0 0 2px var(--hcc, var(--or)); }
+img.blason { display: block; height: 22px; width: auto; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.heros-mini img.portrait { width: 42px; height: 42px; margin-bottom: 2px; }
+.sablier img.blason { height: 22px; margin-bottom: 1px; }
+.chip.h img.portrait { width: 26px; height: 26px; margin: -2px 0 -2px -6px; box-shadow: 0 0 0 2px var(--hc); }
+.m-choix img.blason { height: 30px; flex: none; }
+.b img.blason { height: 18px; display: inline-block; vertical-align: -4px; margin-right: 6px; }
+.objet img.portrait { width: 52px; height: 52px; }
+@media (max-width: 560px) {
+  .heros-mini img.portrait { width: 32px; height: 32px; }
+  .sablier img.blason { height: 17px; }
+}

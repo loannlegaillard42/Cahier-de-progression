@@ -29,7 +29,11 @@ LIBS = "\n".join(['<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/
 TITLE = "Les Reliques des Fondateurs"
 # le moteur 3D est découpé en fichiers dans scene/, assemblés dans l'ordre de leur nom
 scene = "".join(lire(os.path.join("scene", f)) for f in sorted(os.listdir(os.path.join(D, "scene"))) if f.endswith(".js"))
-script = "\n".join([QUETES, lire("data.js"), scene, lire("ui.js")])
+# portraits des héros et blasons des maisons (images peintes), intégrés en data URI pour fonctionner partout, même hors-ligne
+import base64 as _b64
+_dimg = os.path.join(D, "images")
+IMAGES = "const IMAGES = " + json.dumps({f[:-5]: "data:image/webp;base64," + _b64.b64encode(open(os.path.join(_dimg, f), "rb").read()).decode() for f in sorted(os.listdir(_dimg)) if f.endswith(".webp")}) + ";"
+script = "\n".join([QUETES, IMAGES, lire("data.js"), scene, lire("ui.js")])
 corps = lire("body.html") + "\n" + LIBS + "\n<script>\n" + script + "\n</script>\n"
 frag = f"<title>{TITLE}</title>\n{FONTS}\n<style>\n{lire('style.css')}\n</style>\n{corps}"
 full = f'''<!DOCTYPE html>

@@ -270,11 +270,11 @@ function rendreHud() {
   $("#hud-heros").replaceChildren(...ORDRE_HEROS.map((h) => {
     const H = HEROS[h], M = MAISONS[H.maison], pts = etat.maitrise[h];
     return el("div", { class: "heros-mini" + (h === lead && !fini ? " lead" : ""), style: `--hc:${M.c};--hcc:${M.clair}`, title: `${H.nom} · ${M.nom} · ${H.spe} · ${pts} ★` },
-      el("span", { html: portraitSVG(H.maison), style: "display:contents" }), el("b", {}, H.court), el("small", {}, rangDe(h, pts)));
+      portraitImg(h), el("b", {}, H.court), el("small", {}, rangDe(h, pts)));
   }));
   const max = Math.max(100, ...Object.values(etat.points));
   $("#hud-sabliers").replaceChildren(...ORDRE_MAISONS.map((m) => el("button", { class: "sablier", title: `Points de ${MAISONS[m].nom} : cliquer pour en ajouter ou en retirer`, onclick: (e) => popoverMaison(m, e.currentTarget) },
-    el("span", { html: sablierSVG(MAISONS[m].c, etat.points[m] / max), style: "display:contents" }), el("b", {}, etat.points[m]))));
+    blasonImg(m), el("span", { html: sablierSVG(MAISONS[m].c, etat.points[m] / max), style: "display:contents" }), el("b", {}, etat.points[m]))));
   const defis = defisEnAttente().length;
   $("#btn-defi-attente").hidden = !defis;
   const p = $("#pastille-menu"); p.hidden = !defis; p.textContent = defis;
@@ -327,7 +327,7 @@ function survolLieu(n, x, y) {
 const TYPES = { qcm: "Questionnaire", enigmes: "Énigmes", association: "Associations", ordre: "Remettre dans l'ordre", code: "Message codé", defi_equipe: "Défi d'équipe" };
 const SEANCE = { n: 0, loc: null };
 function ouvrirQuete(n, mode) {
-  const q = quete(n); const L = LIEUX[n], ch = chapitreDe(n), H = HEROS[(q && q.heros) || ch.heros];
+  const q = quete(n); const L = LIEUX[n], ch = chapitreDe(n), hid = (q && q.heros) || ch.heros, H = HEROS[hid];
   const M = MAISONS[H.maison];
   const corps = el("div", { class: "f-corps" });
   const fen = Fen.ouvrir(corps, { bloquante: mode === "jouer" });
@@ -335,7 +335,7 @@ function ouvrirQuete(n, mode) {
   if (mode === "jouer") { SEANCE.n = n; SEANCE.loc = loc; }
   const tete = el("div", { class: "q-tete" },
     el("div", {}, el("div", { class: "surtitre" }, `Étape ${n} sur 16 · Chapitre ${ch.n} · ${ch.titre}`), el("h2", {}, (q && q.titre) || L.nom), el("div", { class: "surtitre", style: "font-size:.95rem;margin-top:4px" }, L.nom + (L.cp ? " · relique en jeu" : ""))),
-    el("div", { class: "chips" }, el("span", { class: "chip h", style: `--hc:${M.c}` }, `En tête : ${H.court} (${M.nom})`), q && el("span", { class: "chip" }, `${TYPES[q.epreuve.type] || "Épreuve"} · ${q.epreuve.duree} min`)));
+    el("div", { class: "chips" }, el("span", { class: "chip h", style: `--hc:${M.c}` }, portraitImg(hid), `En tête : ${H.court} (${M.nom})`), q && el("span", { class: "chip" }, `${TYPES[q.epreuve.type] || "Épreuve"} · ${q.epreuve.duree} min`)));
   const onglets = el("div", { class: "onglets", role: "tablist" });
   const zone = el("div", {});
   corps.append(tete);
@@ -446,7 +446,7 @@ function ouvrirQuete(n, mode) {
     if (n === 16 && sortDispo(patronum)) extra.push(el("button", { class: "b" + (loc.patronum ? " plein" : ""), onclick: () => { loc.patronum = !loc.patronum; rendre(); } }, loc.patronum ? "Spero Patronum sera lancé : +20 points par maison" : "Lancer Spero Patronum contre l'Ombre (+20 points par maison)"));
     if (extra.length) v.append(el("div", { class: "rangee" }, extra));
     v.append(el("h3", {}, "Quelles maisons ont brillé ? (+10 points et +1 ★ pour leur héros)"),
-      el("div", { class: "maisons-choix" }, ORDRE_MAISONS.map((m) => el("button", { class: "m-choix", style: `--hc:${MAISONS[m].c}`, "aria-pressed": String(loc.maisons.has(m)), onclick: () => { loc.maisons.has(m) ? loc.maisons.delete(m) : loc.maisons.add(m); rendre(); } }, el("i", {}), `${MAISONS[m].nom} · ${HEROS[HEROS_DE_MAISON[m]].court}`))));
+      el("div", { class: "maisons-choix" }, ORDRE_MAISONS.map((m) => el("button", { class: "m-choix", style: `--hc:${MAISONS[m].c}`, "aria-pressed": String(loc.maisons.has(m)), onclick: () => { loc.maisons.has(m) ? loc.maisons.delete(m) : loc.maisons.add(m); rendre(); } }, blasonImg(m), `${MAISONS[m].nom} · ${HEROS[HEROS_DE_MAISON[m]].court}`))));
     const r = resFinal();
     const gainObj = GAINS[n][0];
     const resume = [];
@@ -591,7 +591,7 @@ function fenetreDestin(dejaRetire = false) {
     face.replaceChildren(el("h3", {}, carte.titre), el("p", {}, carte.texte));
     zone.classList.add("retournee");
     if (carte.effet.choix) {
-      face.append(el("p", { class: "effet" }, "Quelle maison ?"), el("div", { class: "rangee", style: "justify-content:center" }, ORDRE_MAISONS.map((m) => el("button", { class: "b", style: `border-color:${MAISONS[m].c}`, onclick: () => { etat.points[m] += carte.effet.choix; noter(`Choixpeau : +${carte.effet.choix} pour ${MAISONS[m].nom}`); Store.sauver(); rendreHud(); Son.jouer("tinte"); face.querySelector(".rangee").replaceWith(el("p", { class: "effet" }, `+${carte.effet.choix} points pour ${MAISONS[m].nom}`)); finir(); } }, MAISONS[m].nom))));
+      face.append(el("p", { class: "effet" }, "Quelle maison ?"), el("div", { class: "rangee", style: "justify-content:center" }, ORDRE_MAISONS.map((m) => el("button", { class: "b", style: `border-color:${MAISONS[m].c}`, onclick: () => { etat.points[m] += carte.effet.choix; noter(`Choixpeau : +${carte.effet.choix} pour ${MAISONS[m].nom}`); Store.sauver(); rendreHud(); Son.jouer("tinte"); face.querySelector(".rangee").replaceWith(el("p", { class: "effet" }, `+${carte.effet.choix} points pour ${MAISONS[m].nom}`)); finir(); } }, blasonImg(m), MAISONS[m].nom))));
       actions.replaceChildren(); return;
     }
     const ex = SORTS.find((s) => s.id === "expelliarmus"), exDispo = sortDispo(ex);
@@ -638,7 +638,7 @@ function fenetreSac() {
           el("div", {}, el("b", {}, O.nom, el("span", { class: "qte" }, "×" + q)), el("small", {}, O.effet),
             el("small", {}, ({ epreuve: "À utiliser pendant une épreuve.", resultat: "À utiliser au moment du résultat.", destin: "À utiliser sur une carte du destin.", libre: "Utilisable maintenant." })[O.quand]),
             q && libre(id) ? (choix === id
-              ? el("div", { class: "rangee" }, el("small", { style: "flex:1 1 100%" }, "Pour quelle maison ?"), ORDRE_MAISONS.map((m) => el("button", { class: "b", style: `border-color:${MAISONS[m].c}`, onclick: () => { choix = null; utiliserLibre(id, m, rendre); } }, MAISONS[m].nom)))
+              ? el("div", { class: "rangee" }, el("small", { style: "flex:1 1 100%" }, "Pour quelle maison ?"), ORDRE_MAISONS.map((m) => el("button", { class: "b", style: `border-color:${MAISONS[m].c}`, onclick: () => { choix = null; utiliserLibre(id, m, rendre); } }, blasonImg(m), MAISONS[m].nom)))
               : el("div", { class: "rangee" }, el("button", { class: "b or", onclick: () => { choix = id; rendre(); } }, "Utiliser"))) : null));
       })),
       el("h3", {}, "Compagnons"),
@@ -734,7 +734,7 @@ function fenetreAide() {
     el("h3", {}, "À l'écran"),
     el("div", { class: "grille-objets" },
       el("div", { class: "objet" }, el("span", { html: ICONES.coupe, style: "display:contents" }), el("div", {}, el("b", {}, "En haut"), el("small", {}, "La classe, le chapitre et les 16 étapes ; les 4 grands ronds sont les reliques."))),
-      el("div", { class: "objet" }, el("span", { html: portraitSVG("pou"), style: "display:contents" }), el("div", {}, el("b", {}, "En bas à gauche"), el("small", {}, "Les 4 héros. Une maison qui brille donne +1 ★ à son héros : Novice, Adepte, Expert, Légende."))),
+      el("div", { class: "objet" }, portraitImg("capucine"), el("div", {}, el("b", {}, "En bas à gauche"), el("small", {}, "Les 4 héros. Une maison qui brille donne +1 ★ à son héros : Novice, Adepte, Expert, Légende."))),
       el("div", { class: "objet" }, el("span", { html: sablierSVG("#E2B12C", 0.6), style: "display:contents" }), el("div", {}, el("b", {}, "En bas à droite"), el("small", {}, "Les sabliers des maisons. Cliquez sur un sablier pour ajouter ou retirer des points."))),
       el("div", { class: "objet" }, el("span", { html: '<svg viewBox="0 0 64 64"><rect x="10" y="16" width="44" height="6" rx="3" fill="#E8C978"/><rect x="10" y="29" width="44" height="6" rx="3" fill="#E8C978"/><rect x="10" y="42" width="44" height="6" rx="3" fill="#E8C978"/></svg>', style: "display:contents" }), el("div", {}, el("b", {}, "Le menu ☰"), el("small", {}, "Défis maison, sac, sorts, sauvegardes, scènes à revoir et réglages.")))),
     el("h3", {}, "Pour le professeur"),
