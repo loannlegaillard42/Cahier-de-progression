@@ -14,7 +14,7 @@ const ico = (id, cls = "ico") => el("span", { html: `<svg class="${cls}" aria-hi
 const icone = (id) => el("span", { html: ICONES[id] || "", style: "display:contents" });
 const normaliser = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const rangDe = (h, pts) => { let r = RANGS[0]; RANGS.forEach((x) => { if (pts >= x[0]) r = x; }); return HEROS[h].f ? r[2] : r[1]; };
-const quete = (n) => (typeof QUETES !== "undefined" && QUETES[n]) || null;
+const quete = (n) => Enigmes.de(n);   // énigme modifiée par le professeur, sinon celle d'origine (editeur.js)
 function melangeFixe(liste, graine) { const a = liste.map((v, i) => [v, i]); let s = graine * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (a.length > 2 && a.every(([, i], k) => i === k)) a.push(a.shift()); return a; }
 
 /* ================= État et sauvegarde ================= */
@@ -93,6 +93,7 @@ function creerLien(chemin, cle, lire, adopter, conflit) {
 const Store = {
   mode: "local", db: null, lecture: false, panne: false, liens: {}, conflits: {},
   charger() {
+    Enigmes.charger();
     const r = ls.lire(CLE2 + "-classes");
     if (r && r.liste && r.liste.length) registre = r;
     else {
@@ -139,11 +140,12 @@ const Store = {
       majSync();
       this.liens.registre = creerLien("jeu/classes", "classes", () => registre, (d) => this.adopterRegistre(d), (d, lien) => { if ((d.maj || "") > (registre.maj || "")) { lien.accorder(d.rev || 0); this.adopterRegistre(d); } else lien.garderIci(d.rev || 0); });
       this.liens.registre.brancher();
+      Enigmes.brancher();
       this.relier();
     } catch (e) { majSync(); }
   },
   adopterRegistre(d) { if (!Array.isArray(d.liste) || !d.liste.length) return; registre = d; ls.ecrire(CLE2 + "-classes", registre); this.relier(); rendreAccueil(); if (courante) $("#hud-classe").textContent = nomClasse(courante); },
-  perdu() { this.mode = "local"; Object.values(this.liens).forEach((l) => l.couper()); this.liens = {}; this.db = null; majSync(); },
+  perdu() { this.mode = "local"; Object.values(this.liens).forEach((l) => l.couper()); this.liens = {}; Enigmes.couper(); this.db = null; majSync(); },
   enLigne(ok) { if (this.panne === !ok) return; this.panne = !ok; majSync(); },
   sauver(id = courante) {
     if (!id) return; if (id === courante) parties[id] = etat;
@@ -326,7 +328,7 @@ function survolLieu(n, x, y) {
 /* ================= La quête ================= */
 const TYPES = { qcm: "Questionnaire", enigmes: "Énigmes", association: "Associations", ordre: "Remettre dans l'ordre", code: "Message codé", defi_equipe: "Défi d'équipe" };
 const SEANCE = { n: 0, loc: null };
-function ouvrirQuete(n, mode) {
+function ouvrirQuete(n, mode, { editeur = false } = {}) {
   const q = quete(n); const L = LIEUX[n], ch = chapitreDe(n), hid = (q && q.heros) || ch.heros, H = HEROS[hid];
   const M = MAISONS[H.maison];
   const corps = el("div", { class: "f-corps" });
@@ -339,7 +341,7 @@ function ouvrirQuete(n, mode) {
   const onglets = el("div", { class: "onglets", role: "tablist" });
   const zone = el("div", {});
   corps.append(tete);
-  if (mode === "apercu") corps.append(el("div", { class: "bandeau-prep" }, "Aperçu du professeur : cette étape n'est pas encore jouable. Rien n'est enregistré."));
+  if (mode === "apercu") corps.append(el("div", { class: "bandeau-prep" }, editeur ? "Aperçu de l'énigme telle que les élèves la verront. Rien n'est enregistré dans la partie." : "Aperçu du professeur : cette étape n'est pas encore jouable. Rien n'est enregistré."));
   if (mode === "revoir") { const r = etat.resultats[n]; corps.append(el("div", { class: "bandeau-prep" }, r ? `Étape franchie : ${({ reussite: "réussite", partielle: "réussite partielle", echec: "échec" })[r.r]}${r.m && r.m.length ? " · ont brillé : " + r.m.map((m) => MAISONS[m].nom).join(", ") : ""}` : "Étape franchie.")); }
   corps.append(onglets, zone);
   if (!q) { zone.append(el("p", { class: "consigne" }, "Le contenu de cette étape n'est pas encore chargé.")); }
@@ -706,6 +708,7 @@ function fenetreReglages() {
     corps.replaceChildren(el("h2", {}, "Réglages du professeur"),
       el("div", { class: "reglages" },
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Mode préparation"), el("p", {}, "Affiche le nom des lieux à venir et permet d'ouvrir leurs épreuves en aperçu. À couper avant de projeter.")), el("button", { class: "b" + (prefs.prep ? " or" : ""), onclick: () => { prefs.prep = !prefs.prep; sauverPrefs(); rendreTout(); rendre(); } }, prefs.prep ? "Activé" : "Désactivé")),
+        el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Modifier les énigmes"), el("p", {}, `Changer les questions, réponses, paires, messages codés et défis maison, sans coder. Protégé par un code ; valable pour toutes les classes.${Enigmes.nbModifiees() ? " Étapes modifiées : " + Enigmes.nbModifiees() + "." : ""}`)), el("button", { class: "b", onclick: () => { Fen.fermer(); ouvrirEditeur(); } }, ico("grimoire"), "Ouvrir l'éditeur")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Sons"), el("p", {}, "Carillons, fanfares, sifflet du train et cloche du chronomètre.")), el("button", { class: "b" + (!prefs.muet ? " or" : ""), onclick: () => { prefs.muet = !prefs.muet; sauverPrefs(); rendre(); } }, prefs.muet ? "Coupés" : "Activés")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Annuler la dernière étape"), el("p", {}, etat.pile.length ? "Revient à la situation d'avant la dernière validation (erreur de clic, mauvais résultat)." : "Rien à annuler pour l'instant.")), el("button", { class: "b", disabled: !etat.pile.length, onclick: () => { const rev = etat.rev; const pile = etat.pile.slice(1); etat = completer(JSON.parse(etat.pile[0])); etat.pile = pile; etat.rev = rev; noter("Dernière étape annulée"); Store.sauver(); rendreTout(); Scene3D.ok && Scene3D.suivreEquipe(); toast("Dernière étape annulée."); rendre(); } }, "Annuler")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Plein écran"), el("p", {}, "Pour projeter la carte au tableau.")), el("button", { class: "b", onclick: () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => toast("Le plein écran n'est pas disponible ici.")); } }, "Basculer")),
@@ -869,10 +872,12 @@ function fenetreEtatSauvegarde() {
 }
 async function exporterFichier() {
   const donnees = JSON.stringify({ jeu: "reliques-des-fondateurs", v: 2, date: new Date().toISOString(), liste: registre.liste, parties: Object.fromEntries(registre.liste.map((c) => [c.id, { ...partieDe(c.id), pile: [] }])) });
-  const nom = `poudlard-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
-  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename: nom, data: donnees }); toast("Sauvegarde téléchargée."); return; } }
+  return telecharger(`poudlard-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, donnees, "Sauvegarde téléchargée.");
+}
+async function telecharger(nom, donnees, message) {
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename: nom, data: donnees }); toast(message); return; } }
   catch (e) { if (e && e.code === "declined") return; }
-  try { const a = el("a", { href: URL.createObjectURL(new Blob([donnees], { type: "application/json" })), download: nom }); document.body.append(a); a.click(); a.remove(); toast("Sauvegarde téléchargée."); }
+  try { const a = el("a", { href: URL.createObjectURL(new Blob([donnees], { type: "application/json" })), download: nom }); document.body.append(a); a.click(); a.remove(); toast(message); }
   catch (e) { montrerTexte(donnees); }
 }
 function importerFichier(f) {

@@ -345,3 +345,49 @@ img.blason { display: block; height: 22px; width: auto; filter: drop-shadow(0 1p
   .heros-mini img.portrait { width: 32px; height: 32px; }
   .sablier img.blason { height: 17px; }
 }
+
+/* ---------- Éditeur des énigmes (professeur) ---------- */
+.ed { gap: 14px; }
+.ed-tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--filet); padding-bottom: 12px; }
+.ed-ou { margin: 4px 0 0; color: var(--doux); font-size: .88rem; }
+.ed-grille { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
+.ed-liste { display: grid; gap: 4px; position: sticky; top: 0; max-height: 72vh; overflow: auto; padding-right: 4px; }
+.ed-etape { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; width: 100%; gap: 8px; align-items: center; text-align: left; padding: 7px 8px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--texte); }
+.ed-etape:hover { border-color: var(--filet); }
+.ed-etape[aria-current="true"] { border-color: var(--or); background: rgba(232,201,120,.1); }
+.ed-etape .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); font-size: .8rem; font-weight: 700; }
+.ed-etape[aria-current="true"] .n { background: var(--or); color: var(--nuit); }
+.ed-etape b { display: block; font-size: .88rem; font-weight: 400; line-height: 1.2; }
+.ed-etape small { color: var(--doux); font-size: .74rem; }
+.ed-modif { font-size: .62rem; padding: 2px 6px; border-radius: 99px; background: var(--or); color: var(--nuit); font-weight: 700; }
+.ed-zone { display: grid; gap: 14px; min-width: 0; }
+.ed-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: rgba(232,201,120,.08); border: 1px solid var(--filet); }
+.ed-etat { color: var(--doux); font-size: .85rem; margin-top: 2px; }
+.ed-statut { color: var(--or); }
+.ed-section { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1px solid var(--filet); }
+.ed-aide { margin: -4px 0 0; color: var(--doux); font-size: .86rem; }
+.ed-champ { display: grid; gap: 4px; }
+.ed-champ > span { font-size: .85rem; color: var(--doux); }
+.ed-champ > span small { margin-left: 8px; opacity: .8; font-size: .78rem; }
+.ed .champ { font-size: 1rem; padding: 9px 12px; }
+.ed textarea.champ { resize: vertical; line-height: 1.4; }
+.ed .champ.mono { font-family: ui-monospace, monospace; letter-spacing: .08em; }
+.ed-deux { display: grid; grid-template-columns: 1fr 140px; gap: 10px; }
+.ed-cartes { display: grid; gap: 10px; }
+.ed-carte { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--filet); }
+.ed-carte-tete { display: flex; justify-content: space-between; align-items: center; }
+.ed-carte-tete b { color: var(--or); }
+.ed-outils { display: inline-flex; gap: 4px; }
+.ed .b.petit { padding: 4px 9px; font-size: .85rem; }
+.ed .b.petit .ico { width: 14px; height: 14px; }
+.ed .b:disabled { opacity: .35; }
+.ed-choix { display: grid; grid-template-columns: 22px 18px 1fr auto; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 8px; }
+.ed-choix.bon { background: rgba(116,227,166,.12); }
+.ed-choix input[type="radio"] { width: 18px; height: 18px; accent-color: #74E3A6; }
+.ed-alerte { margin: 0; color: #FF8A7A; font-size: .85rem; }
+.ed-paire { display: grid; grid-template-columns: 28px 1fr 1.6fr auto; gap: 8px; align-items: end; }
+.ed-ordre { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; }
+.ed .num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); font-size: .8rem; align-self: center; }
+.ed-ajout { justify-self: start; }
+.ed-code { font-size: 1.6rem; letter-spacing: .4em; text-align: center; max-width: 220px; }
+@media (max-width: 760px) { .ed-grille { grid-template-columns: 1fr; } .ed-liste { position: static; max-height: 30vh; } .ed-paire { grid-template-columns: 28px 1fr auto; } .ed-paire > .ed-champ:nth-of-type(2) { grid-column: 2; } }

@@ -22,7 +22,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
 
 ## Architecture (`source/`)
 - JavaScript sans framework, **three.js r128** (objet global `THREE`), avec OrbitControls, Sky, Water et GLTFLoader (`vendor/`).
-- `build.py` assemble, dans cet ordre : `QUETES` (`quetes.json`), `IMAGES` (`images/*.webp` en data URI), `MODELES` (`modeles/*.glb` en base64), `data.js`, `scene/*.js` (concaténés par ordre de nom dans une seule IIFE `Scene3D`), `ui.js`. Puis `body.html` et `style.css`.
+- `build.py` assemble, dans cet ordre : `QUETES` (`quetes.json`), `IMAGES` (`images/*.webp` en data URI), `MODELES` (`modeles/*.glb` en base64), `data.js`, `scene/*.js` (concaténés par ordre de nom dans une seule IIFE `Scene3D`), `editeur.js`, `ui.js`. Puis `body.html` et `style.css`.
 - `scene/` :
   - `00-monde.js` : état partagé `S`, variables globales ;
   - `05-tex.js` : textures peintes au canvas ;
@@ -41,6 +41,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `82-lac.js` : le lac ;
   - `85-cinema.js` : scènes cinématiques ;
   - `90-boucle.js` : boucle d'animation et points d'accroche des tests (`__vue`, `__aller`, `__scene`, `__info`).
+- `editeur.js` : mode éditeur des énigmes (Réglages › Modifier les énigmes). Les énigmes d'origine (`QUETES`) ne changent jamais ; `quete(n)` renvoie le remplacement du professeur s'il existe (`Enigmes.de`). Remplacements : un seul document pour toutes les classes (`jeu/enigmes` en ligne, sinon `localStorage` `reliques-v2-enigmes`), export/import en fichier `.json`. Entrée protégée par un code à 4 chiffres (empreinte stockée dans le document).
 - Couleurs : `lineariser(scene)` convertit les couleurs sRGB en linéaire, sauf les matériaux marqués `userData.lin = true`. Tout matériau créé après coup (chargement asynchrone) doit être déjà linéaire et marqué.
 - Préférences, stockées dans `localStorage` sous `reliques-fondateurs-v1-prefs` :
   - `qualite`, `noel`, `muet`, `prep` ;
@@ -63,6 +64,7 @@ Chromium sans écran (Playwright déjà installé dans l'environnement cloud). L
 cd poudlard/tests
 node t-flux-noel.js                             # parcours de Noël (7 vérifications)
 node t-portraits.js                             # portraits et blasons
+node t-editeur.js [hors-ligne.html|app/index.html]  # éditeur des énigmes (15 vérifications)
 node t-buck.js index.html en-ligne              # Buck : version en ligne (SCENE=1 pour filmer l'envol)
 node t-buck.js hors-ligne.html hors-ligne
 node t-buck.js app/index.html pwa

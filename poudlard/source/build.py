@@ -36,7 +36,7 @@ IMAGES = "const IMAGES = " + json.dumps({f[:-5]: "data:image/webp;base64," + _b6
 # modèles 3D (.glb) : intégrés en base64 pour que les versions en ligne, hors-ligne et PWA les aient sans téléchargement à part
 _dmod = os.path.join(D, "modeles")
 MODELES = "const MODELES = " + json.dumps({f[:-4]: _b64.b64encode(open(os.path.join(_dmod, f), "rb").read()).decode() for f in sorted(os.listdir(_dmod)) if f.endswith(".glb")} if os.path.isdir(_dmod) else {}) + ";"
-script = "\n".join([QUETES, IMAGES, MODELES, lire("data.js"), scene, lire("ui.js")])
+script = "\n".join([QUETES, IMAGES, MODELES, lire("data.js"), scene, lire("editeur.js"), lire("ui.js")])
 corps = lire("body.html") + "\n" + LIBS + "\n<script>\n" + script + "\n</script>\n"
 frag = f"<title>{TITLE}</title>\n{FONTS}\n<style>\n{lire('style.css')}\n</style>\n{corps}"
 full = f'''<!DOCTYPE html>

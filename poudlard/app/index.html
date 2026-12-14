@@ -409,6 +409,52 @@ img.blason { display: block; height: 22px; width: auto; filter: drop-shadow(0 1p
   .sablier img.blason { height: 17px; }
 }
 
+/* ---------- Éditeur des énigmes (professeur) ---------- */
+.ed { gap: 14px; }
+.ed-tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--filet); padding-bottom: 12px; }
+.ed-ou { margin: 4px 0 0; color: var(--doux); font-size: .88rem; }
+.ed-grille { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
+.ed-liste { display: grid; gap: 4px; position: sticky; top: 0; max-height: 72vh; overflow: auto; padding-right: 4px; }
+.ed-etape { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; width: 100%; gap: 8px; align-items: center; text-align: left; padding: 7px 8px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--texte); }
+.ed-etape:hover { border-color: var(--filet); }
+.ed-etape[aria-current="true"] { border-color: var(--or); background: rgba(232,201,120,.1); }
+.ed-etape .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); font-size: .8rem; font-weight: 700; }
+.ed-etape[aria-current="true"] .n { background: var(--or); color: var(--nuit); }
+.ed-etape b { display: block; font-size: .88rem; font-weight: 400; line-height: 1.2; }
+.ed-etape small { color: var(--doux); font-size: .74rem; }
+.ed-modif { font-size: .62rem; padding: 2px 6px; border-radius: 99px; background: var(--or); color: var(--nuit); font-weight: 700; }
+.ed-zone { display: grid; gap: 14px; min-width: 0; }
+.ed-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: rgba(232,201,120,.08); border: 1px solid var(--filet); }
+.ed-etat { color: var(--doux); font-size: .85rem; margin-top: 2px; }
+.ed-statut { color: var(--or); }
+.ed-section { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1px solid var(--filet); }
+.ed-aide { margin: -4px 0 0; color: var(--doux); font-size: .86rem; }
+.ed-champ { display: grid; gap: 4px; }
+.ed-champ > span { font-size: .85rem; color: var(--doux); }
+.ed-champ > span small { margin-left: 8px; opacity: .8; font-size: .78rem; }
+.ed .champ { font-size: 1rem; padding: 9px 12px; }
+.ed textarea.champ { resize: vertical; line-height: 1.4; }
+.ed .champ.mono { font-family: ui-monospace, monospace; letter-spacing: .08em; }
+.ed-deux { display: grid; grid-template-columns: 1fr 140px; gap: 10px; }
+.ed-cartes { display: grid; gap: 10px; }
+.ed-carte { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid var(--filet); }
+.ed-carte-tete { display: flex; justify-content: space-between; align-items: center; }
+.ed-carte-tete b { color: var(--or); }
+.ed-outils { display: inline-flex; gap: 4px; }
+.ed .b.petit { padding: 4px 9px; font-size: .85rem; }
+.ed .b.petit .ico { width: 14px; height: 14px; }
+.ed .b:disabled { opacity: .35; }
+.ed-choix { display: grid; grid-template-columns: 22px 18px 1fr auto; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 8px; }
+.ed-choix.bon { background: rgba(116,227,166,.12); }
+.ed-choix input[type="radio"] { width: 18px; height: 18px; accent-color: #74E3A6; }
+.ed-alerte { margin: 0; color: #FF8A7A; font-size: .85rem; }
+.ed-paire { display: grid; grid-template-columns: 28px 1fr 1.6fr auto; gap: 8px; align-items: end; }
+.ed-ordre { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; }
+.ed .num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); font-size: .8rem; align-self: center; }
+.ed-ajout { justify-self: start; }
+.ed-code { font-size: 1.6rem; letter-spacing: .4em; text-align: center; max-width: 220px; }
+@media (max-width: 760px) { .ed-grille { grid-template-columns: 1fr; } .ed-liste { position: static; max-height: 30vh; } .ed-paire { grid-template-columns: 28px 1fr auto; } .ed-paire > .ed-champ:nth-of-type(2) { grid-column: 2; } }
+
 </style>
 </head>
 <body>
@@ -8000,6 +8046,283 @@ const Scene3D = (() => {
     jouerScene, passerScene: () => terminerScene(true), orbite });
 })();
 
+/* ================= Énigmes modifiées par le professeur (mode éditeur) ================= */
+/* Les énigmes d'origine sont dans QUETES (quetes.json) et ne changent jamais.
+   Le professeur peut remplacer le contenu d'une étape : les remplacements sont rangés dans un seul
+   document, le même pour toutes les classes (en ligne : jeu/enigmes ; sinon : le navigateur).
+   « Revenir à l'énigme d'origine » supprime le remplacement de l'étape.
+   L'éditeur est fermé par un code à 4 chiffres choisi par le professeur (un verrou contre les curieux,
+   pas un coffre-fort : les réponses sont de toute façon dans la page). */
+const Enigmes = {
+  doc: { rev: 0, etapes: {}, code: null },
+  lien: null, ouvert: false, surChange: null,
+  cle: () => CLE2 + "-enigmes",
+  charger() { const d = ls.lire(this.cle()); if (d && d.etapes && typeof d.etapes === "object") this.doc = d; },
+  origine(n) { return (typeof QUETES !== "undefined" && QUETES[n]) || null; },
+  de(n) { const p = this.doc.etapes && this.doc.etapes[n]; return p || this.origine(n); },
+  modifiee(n) { return !!(this.doc.etapes && this.doc.etapes[n]); },
+  nbModifiees() { return Object.keys(this.doc.etapes || {}).length; },
+  sauver() {
+    this.doc.rev = (this.doc.rev || 0) + 1; this.doc.maj = new Date().toISOString();
+    ls.ecrire(this.cle(), this.doc);
+    if (this.lien) this.lien.ecrire();
+  },
+  adopter(d) {
+    if (!d || typeof d.etapes !== "object" || !d.etapes) return;
+    this.doc = d; ls.ecrire(this.cle(), d);
+    if (this.surChange) this.surChange();
+  },
+  brancher() {
+    if (!Store.db || this.lien) return;
+    this.lien = creerLien("jeu/enigmes", "enigmes", () => this.doc, (d) => this.adopter(d),
+      (d, lien) => { if ((d.maj || "") > (this.doc.maj || "")) { lien.accorder(d.rev || 0); this.adopter(d); } else lien.garderIci(d.rev || 0); });
+    this.lien.brancher();
+  },
+  couper() { if (this.lien) this.lien.couper(); this.lien = null; },
+  /* Même typographie que build.py : espace fine avant ! ? : ; » et après « */
+  typo(o) {
+    if (Array.isArray(o)) return o.map((v) => this.typo(v));
+    if (o && typeof o === "object") return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, this.typo(v)]));
+    if (typeof o === "string") return o.replace(/ ([!?:;»])/g, " $1").replace(/« /g, "« ");
+    return o;
+  },
+  /* Enregistre la version modifiée d'une étape ; identique à l'origine = plus de remplacement. */
+  enregistrer(n, w) {
+    const t = this.typo(JSON.parse(JSON.stringify(w)));
+    if (JSON.stringify(t) === JSON.stringify(this.origine(n))) delete this.doc.etapes[n]; else this.doc.etapes[n] = t;
+    this.sauver();
+  },
+  retablir(n) { delete this.doc.etapes[n]; this.sauver(); },
+};
+const empreinteCode = (s) => { let h = 2166136261; for (const c of "reliques:" + s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+
+/* ---------- Entrée dans l'éditeur : code à 4 chiffres ---------- */
+function ouvrirEditeur() {
+  if (Enigmes.ouvert) return fenetreEditeur();
+  if (!Enigmes.doc.code) return fenetreChoisirCode(() => { Enigmes.ouvert = true; fenetreEditeur(); });
+  const champ = el("input", { class: "champ ed-code", type: "password", inputmode: "numeric", maxlength: "4", autocomplete: "off", placeholder: "• • • •", "aria-label": "Code du professeur" });
+  const essayer = () => {
+    if (empreinteCode(champ.value.trim()) === Enigmes.doc.code) { Enigmes.ouvert = true; Fen.fermer(); fenetreEditeur(); return; }
+    Son.jouer("grave"); champ.value = ""; champ.placeholder = "Code faux";
+    champ.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 });
+  };
+  champ.addEventListener("keydown", (e) => { if (e.key === "Enter") essayer(); });
+  Fen.ouvrir(el("div", { class: "f-corps" }, el("h2", {}, "Modifier les énigmes"),
+    el("p", { style: "margin:0;color:var(--doux)" }, "Réservé aux professeurs : tapez le code à 4 chiffres."),
+    el("div", { class: "rangee", style: "flex-wrap:nowrap" }, champ, el("button", { class: "b or", onclick: essayer }, "Entrer"))),
+    { classe: "sombre", etroite: true });
+  setTimeout(() => champ.focus(), 60);
+}
+function fenetreChoisirCode(suite) {
+  const c1 = el("input", { class: "champ ed-code", type: "password", inputmode: "numeric", maxlength: "4", autocomplete: "off", placeholder: "Code", "aria-label": "Nouveau code" });
+  const c2 = el("input", { class: "champ ed-code", type: "password", inputmode: "numeric", maxlength: "4", autocomplete: "off", placeholder: "Encore", "aria-label": "Confirmer le code" });
+  const valider = () => {
+    const a = c1.value.trim(), b = c2.value.trim();
+    if (!/^\d{4}$/.test(a)) { toast("Le code doit faire exactement 4 chiffres."); return; }
+    if (a !== b) { toast("Les deux codes ne sont pas identiques."); c2.value = ""; return; }
+    Enigmes.doc.code = empreinteCode(a); Enigmes.sauver(); Fen.fermer(); toast("Code enregistré."); suite && suite();
+  };
+  c2.addEventListener("keydown", (e) => { if (e.key === "Enter") valider(); });
+  Fen.ouvrir(el("div", { class: "f-corps" }, el("h2", {}, Enigmes.doc.code ? "Changer le code" : "Choisir un code"),
+    el("p", { style: "margin:0;color:var(--doux);line-height:1.5" }, "Ce code à 4 chiffres protège l'éditeur des énigmes. Il sera demandé sur tous les ordinateurs, pour les deux classes. Ne le donnez pas aux élèves."),
+    el("div", { class: "rangee", style: "flex-wrap:nowrap" }, c1, c2, el("button", { class: "b or", onclick: valider }, "Enregistrer"))),
+    { classe: "sombre", etroite: true });
+  setTimeout(() => c1.focus(), 60);
+}
+
+/* ---------- La fenêtre de l'éditeur ---------- */
+function fenetreEditeur(choisie) {
+  const ED = { n: choisie || Math.min(16, Math.max(1, (etat && etat.etape || 0) + 1)), w: null, minuteur: null, statut: null };
+  const corps = el("div", { class: "f-corps ed" });
+  const liste = el("div", { class: "ed-liste", role: "list" });
+  const zone = el("div", { class: "ed-zone" });
+  const statut = el("span", { class: "ed-statut" });
+  const fichier = el("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: (ev) => { importerEnigmes(ev.target.files[0], () => { charger(ED.n); rendreListe(); }); ev.target.value = ""; } });
+  const ouLaSauvegarde = () => Store.mode === "db" && !Store.lecture ? "Enregistrement en ligne : les deux classes et tous les ordinateurs ont la même version."
+    : Store.mode === "db" ? "Ce compte ne peut pas modifier le jeu partagé : les changements restent dans ce navigateur."
+      : "Pas de sauvegarde en ligne ici : les changements restent dans ce navigateur. Pour les emporter, utilisez « Exporter mes énigmes ».";
+  corps.append(
+    el("div", { class: "ed-tete" }, el("div", {}, el("h2", {}, "Modifier les énigmes"), el("p", { class: "ed-ou" }, ouLaSauvegarde())),
+      el("div", { class: "rangee" },
+        el("button", { class: "b", onclick: exporterEnigmes }, ico("disque"), "Exporter mes énigmes"),
+        el("button", { class: "b", onclick: () => fichier.click() }, "Importer un fichier"), fichier,
+        el("button", { class: "b", onclick: () => fenetreChoisirCode() }, "Changer le code"))),
+    el("div", { class: "ed-grille" }, liste, zone));
+
+  function charger(n) { clearTimeout(ED.minuteur); ED.minuteur = null; ED.sale = false; ED.n = n; ED.w = JSON.parse(JSON.stringify(Enigmes.de(n))); completerEtape(ED.w); rendreForm(); }
+  function rendreListe() {
+    liste.replaceChildren(...[...Array(16)].map((_, i) => {
+      const n = i + 1, q = Enigmes.de(n);
+      return el("button", { class: "ed-etape", role: "listitem", "aria-current": String(n === ED.n), onclick: () => { enregistrerMaintenant(); charger(n); rendreListe(); zone.scrollIntoView({ block: "start", behavior: "smooth" }); } },
+        el("span", { class: "n" }, n), el("span", {}, el("b", {}, (q && q.titre) || LIEUX[n].nom), el("small", {}, TYPES[q && q.epreuve.type] || "Épreuve")),
+        Enigmes.modifiee(n) ? el("span", { class: "ed-modif", title: "Modifiée par le professeur" }, "modifiée") : el("span", {}));
+    }));
+  }
+  function changer(immediat) {
+    ED.sale = true; statut.textContent = "Modification en cours…";
+    clearTimeout(ED.minuteur);
+    if (immediat) enregistrerMaintenant(); else ED.minuteur = setTimeout(enregistrerMaintenant, 700);
+  }
+  function enregistrerMaintenant() {
+    clearTimeout(ED.minuteur); ED.minuteur = null;
+    if (!ED.sale) return; ED.sale = false;
+    const avant = Enigmes.modifiee(ED.n);
+    Enigmes.enregistrer(ED.n, ED.w);
+    statut.textContent = "Enregistré à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    if (avant !== Enigmes.modifiee(ED.n)) { rendreListe(); boutonsHaut(); }
+    else { const b = liste.querySelector('[aria-current="true"] b'); if (b) b.textContent = ED.w.titre || LIEUX[ED.n].nom; }
+  }
+  /* Un champ de texte relié à obj[cle] */
+  function champ(titre, obj, cle, { long = false, aide = null, nombre = false, mono = false, lignes = 3 } = {}) {
+    const c = el(long ? "textarea" : "input", { class: "champ" + (mono ? " mono" : ""), rows: long ? lignes : null, type: long ? null : nombre ? "number" : "text", min: nombre ? "1" : null, max: nombre ? "120" : null });
+    c.value = obj[cle] == null ? "" : obj[cle];
+    c.addEventListener("input", () => { obj[cle] = nombre ? Math.max(1, Math.min(120, parseInt(c.value, 10) || 1)) : c.value; changer(); });
+    return el("label", { class: "ed-champ" }, el("span", {}, titre, aide && el("small", {}, aide)), c);
+  }
+  /* Petits boutons monter / descendre / supprimer pour un élément de liste */
+  function outils(tab, i, quoi) {
+    const bouger = (d) => { const j = i + d; if (j < 0 || j >= tab.length) return; [tab[i], tab[j]] = [tab[j], tab[i]]; changer(true); rendreForm(); };
+    return el("span", { class: "ed-outils" },
+      el("button", { class: "b petit", title: "Monter", "aria-label": "Monter " + quoi, disabled: i === 0, onclick: () => bouger(-1) }, "↑"),
+      el("button", { class: "b petit", title: "Descendre", "aria-label": "Descendre " + quoi, disabled: i === tab.length - 1, onclick: () => bouger(1) }, "↓"),
+      el("button", { class: "b petit", title: "Supprimer", "aria-label": "Supprimer " + quoi, onclick: () => { tab.splice(i, 1); changer(true); rendreForm(); } }, ico("x")));
+  }
+  const ajouter = (texte, action) => el("button", { class: "b ed-ajout", onclick: () => { action(); changer(true); rendreForm(); } }, ico("plus"), texte);
+  const section = (titre, aide, ...contenu) => el("section", { class: "ed-section" }, el("h3", {}, titre), aide && el("p", { class: "ed-aide" }, aide), ...contenu);
+
+  const haut = el("div", { class: "ed-haut" });
+  function boutonsHaut() {
+    const n = ED.n, ch = chapitreDe(n);
+    const jouees = registre.liste.filter((c) => { const e = partieDe(c.id); return e && e.etape >= n; }).map((c) => c.nom);
+    haut.replaceChildren(
+      el("div", {}, el("div", { class: "surtitre" }, `Étape ${n} sur 16 · Chapitre ${ch.n} · ${LIEUX[n].nom}`),
+        el("div", { class: "ed-etat" }, Enigmes.modifiee(n) ? "Version modifiée par le professeur" : "Version d'origine", jouees.length ? ` · déjà jouée par : ${jouees.join(", ")} (les résultats ne changent pas)` : "", " · ", statut)),
+      el("div", { class: "rangee" },
+        el("button", { class: "b or", onclick: () => { enregistrerMaintenant(); ouvrirQuete(n, "apercu", { editeur: true }); } }, ico("oeil"), "Voir comme les élèves"),
+        Enigmes.modifiee(n) && el("button", { class: "b", onclick: () => confirmerRetablir(n) }, ico("reset"), "Revenir à l'énigme d'origine")));
+  }
+  function confirmerRetablir(n) {
+    Fen.ouvrir(el("div", { class: "f-corps" }, el("h2", {}, "Revenir à l'énigme d'origine ?"),
+      el("p", { style: "margin:0;color:var(--doux)" }, `Toutes vos modifications de l'étape ${n} seront effacées, pour les deux classes.`),
+      el("div", { class: "rangee" }, el("button", { class: "b or", onclick: () => { Fen.fermer(); clearTimeout(ED.minuteur); ED.minuteur = null; ED.sale = false; Enigmes.retablir(n); charger(n); rendreListe(); toast("Étape " + n + " : énigme d'origine rétablie."); } }, "Oui, revenir à l'origine"), el("button", { class: "b", onclick: () => Fen.fermer() }, "Annuler"))),
+      { classe: "sombre", etroite: true });
+  }
+
+  function rendreForm() {
+    const w = ED.w, E = w.epreuve, t = E.type, y = zone.scrollTop;
+    boutonsHaut();
+    const blocs = [haut];
+    blocs.push(section("La lettre de Moka", null,
+      champ("Titre de l'étape", w, "titre"),
+      champ("Le récit", w, "recit", { long: true, lignes: 8 }),
+      champ("Le message de l'Ombre", w, "message_ombre", { long: true, lignes: 3, aide: "Facultatif" })));
+    blocs.push(section(`L'épreuve · ${TYPES[t] || t}`, null,
+      el("div", { class: "ed-deux" }, champ("Titre de l'épreuve", E, "titre"), champ("Durée (minutes)", E, "duree", { nombre: true })),
+      champ("Consigne (projetée aux élèves)", E, "consigne", { long: true, lignes: 3 }),
+      champ("Indice", E, "indice", { long: true, lignes: 2, aide: "Montré quand l'équipe utilise un joker" })));
+
+    if (["qcm", "enigmes", "defi_equipe", "code"].includes(t) || E.questions.length) {
+      const qcm = t === "qcm" || E.questions.some((Q) => Q.choix && Q.choix.length);
+      blocs.push(section("Les questions", qcm ? "Cochez la bonne réponse de chaque question." : "Les questions apparaissent une par une au tableau ; la réponse reste cachée jusqu'à « Révéler ».",
+        el("div", { class: "ed-cartes" }, E.questions.map((Q, i) => {
+          if (!Array.isArray(Q.choix)) Q.choix = [];
+          const bonne = Q.choix.findIndex((c) => normaliser(c) === normaliser(Q.reponse));
+          const lignesChoix = Q.choix.map((c, k) => {
+            const inp = el("input", { class: "champ", type: "text", "aria-label": `Choix ${String.fromCharCode(65 + k)} de la question ${i + 1}` }); inp.value = c;
+            inp.addEventListener("input", () => { const etaitBonne = normaliser(Q.choix[k]) === normaliser(Q.reponse); Q.choix[k] = inp.value; if (etaitBonne) Q.reponse = inp.value; changer(); });
+            const radio = el("input", { type: "radio", name: `bonne-${ED.n}-${i}`, title: "Bonne réponse", "aria-label": `Choix ${String.fromCharCode(65 + k)} : bonne réponse` }); radio.checked = k === bonne;
+            radio.addEventListener("change", () => { Q.reponse = Q.choix[k]; changer(true); rendreForm(); });
+            return el("div", { class: "ed-choix" + (k === bonne ? " bon" : "") }, radio, el("b", {}, String.fromCharCode(65 + k)), inp,
+              el("button", { class: "b petit", title: "Supprimer ce choix", "aria-label": "Supprimer ce choix", onclick: () => { Q.choix.splice(k, 1); changer(true); rendreForm(); } }, ico("x")));
+          });
+          return el("div", { class: "ed-carte" },
+            el("div", { class: "ed-carte-tete" }, el("b", {}, "Question " + (i + 1)), outils(E.questions, i, "la question " + (i + 1))),
+            champ("Question", Q, "q", { long: true, lignes: 2 }),
+            qcm ? el("div", { class: "ed-champ" }, el("span", {}, "Choix proposés"), ...lignesChoix,
+              bonne < 0 && el("p", { class: "ed-alerte" }, "Aucune bonne réponse cochée."),
+              Q.choix.length < 6 && ajouter("Ajouter un choix", () => Q.choix.push("")))
+              : champ("Réponse", Q, "reponse"),
+            champ("Explication (après la réponse)", Q, "explication", { long: true, lignes: 2, aide: "Facultatif" }));
+        })),
+        ajouter("Ajouter une question", () => E.questions.push(qcm ? { q: "", choix: ["", "", "", ""], reponse: "", explication: "" } : { q: "", choix: [], reponse: "", explication: "" }))));
+    }
+    if (t === "association" || E.paires.length) {
+      blocs.push(section("Les paires à associer", "Écrivez chaque paire sur la même ligne : le jeu mélange tout seul la colonne de droite.",
+        el("div", { class: "ed-cartes" }, E.paires.map((P, i) => el("div", { class: "ed-paire" }, el("b", { class: "num" }, i + 1),
+          champ("À gauche", P, "gauche"), champ("À droite", P, "droite", { long: true, lignes: 2 }), outils(E.paires, i, "la paire " + (i + 1))))),
+        ajouter("Ajouter une paire", () => E.paires.push({ gauche: "", droite: "" }))));
+    }
+    if (t === "ordre" || E.ordre.length) {
+      blocs.push(section("Les étapes à remettre dans l'ordre", "Écrivez-les dans le BON ordre, de haut en bas : le jeu les mélange tout seul.",
+        el("div", { class: "ed-cartes" }, E.ordre.map((_, i) => {
+          const c = el("textarea", { class: "champ", rows: 2, "aria-label": "Étape " + (i + 1) }); c.value = E.ordre[i];
+          c.addEventListener("input", () => { E.ordre[i] = c.value; changer(); });
+          return el("div", { class: "ed-ordre" }, el("b", { class: "num" }, i + 1), c, outils(E.ordre, i, "l'étape " + (i + 1)));
+        })),
+        ajouter("Ajouter une étape", () => E.ordre.push(""))));
+    }
+    if (t === "code" || (E.code && E.code.message)) {
+      blocs.push(section("Le message codé", null,
+        champ("Message codé (projeté)", E.code, "message", { long: true, lignes: 3, mono: true }),
+        champ("La clé du code", E.code, "cle", { long: true, lignes: 3 }),
+        champ("Message déchiffré (la solution)", E.code, "reponse", { long: true, lignes: 2 })));
+    }
+    blocs.push(section("Pour le professeur", "Jamais projeté : visible seulement en ouvrant « Pour le professeur » ou dans la fiche à imprimer.",
+      champ("Critères de réussite", E, "reussite", { long: true, lignes: 2 }),
+      champ("Déroulement", E, "deroulement", { long: true, lignes: 5 }),
+      champ("À préparer avant la séance", w, "note_prof", { long: true, lignes: 2 })));
+    blocs.push(section("Le défi maison", "Le défi à faire à la maison après la séance, avec son coffre.",
+      champ("Titre", w.defi_maison, "titre"),
+      champ("Consigne", w.defi_maison, "consigne", { long: true, lignes: 2 }),
+      champ("Contenu", w.defi_maison, "contenu", { long: true, lignes: 3 }),
+      champ("Mot de passe du coffre", w.defi_maison, "mot_de_passe", { aide: "Laissez vide si c'est une création que vous validez vous-même" })));
+    zone.replaceChildren(...blocs);
+    zone.scrollTop = y;
+  }
+
+  Enigmes.surChange = () => { if (!document.body.contains(corps)) { Enigmes.surChange = null; return; } if (!ED.sale) charger(ED.n); rendreListe(); };
+  charger(ED.n); rendreListe();
+  statut.textContent = "Les changements s'enregistrent tout seuls";
+  Fen.ouvrir(corps, { classe: "sombre", onFermer: () => { enregistrerMaintenant(); Enigmes.surChange = null; if (courante) rendreTout(); } });
+}
+function completerEtape(w) {
+  w.epreuve = w.epreuve || { type: "enigmes" };
+  const E = w.epreuve;
+  ["questions", "paires", "ordre"].forEach((k) => { if (!Array.isArray(E[k])) E[k] = []; });
+  if (!E.code || typeof E.code !== "object") E.code = {};
+  if (!w.defi_maison || typeof w.defi_maison !== "object") w.defi_maison = { titre: "", consigne: "", contenu: "", mot_de_passe: "" };
+  return w;
+}
+
+/* ---------- Partager les énigmes par fichier (version hors ligne, appli, collègue) ---------- */
+function exporterEnigmes() {
+  const n = Enigmes.nbModifiees();
+  if (!n) { toast("Aucune énigme modifiée pour l'instant : rien à exporter."); return; }
+  telecharger(`poudlard-enigmes-${new Date().toISOString().slice(0, 10)}.json`,
+    JSON.stringify({ jeu: "reliques-des-fondateurs", type: "enigmes", v: 1, date: new Date().toISOString(), etapes: Enigmes.doc.etapes }), "Énigmes exportées.");
+}
+function importerEnigmes(f, apres) {
+  if (!f) return; const r = new FileReader();
+  r.onerror = () => toast("Ce fichier est illisible.");
+  r.onload = () => {
+    let d; try {
+      d = JSON.parse(r.result);
+      if (d.jeu !== "reliques-des-fondateurs" || d.type !== "enigmes" || !d.etapes || typeof d.etapes !== "object") throw 0;
+      const propres = {};
+      Object.entries(d.etapes).forEach(([k, v]) => { const n = +k; if (Number.isInteger(n) && n >= 1 && n <= 16 && v && typeof v === "object" && v.epreuve && typeof v.epreuve === "object") propres[n] = completerEtape(v); });
+      if (!Object.keys(propres).length) throw 0;
+      d.etapes = propres;
+    } catch (e) { toast("Ce fichier ne contient pas d'énigmes du jeu."); return; }
+    const nums = Object.keys(d.etapes).map(Number).sort((a, b) => a - b);
+    Fen.ouvrir(el("div", { class: "f-corps" }, el("h2", {}, "Importer ces énigmes ?"),
+      el("p", { style: "margin:0;color:var(--doux);line-height:1.5" }, `Le fichier contient ${nums.length} étape${nums.length > 1 ? "s" : ""} modifiée${nums.length > 1 ? "s" : ""} (${nums.join(", ")}). Elles remplaceront vos énigmes modifiées actuelles, pour les deux classes. Les autres étapes reviennent à l'origine.`),
+      el("div", { class: "rangee" }, el("button", { class: "b or", onclick: () => { Enigmes.doc.etapes = Object.fromEntries(nums.map((n) => [n, Enigmes.typo(d.etapes[n])])); Enigmes.sauver(); Fen.fermer(); toast("Énigmes importées."); apres && apres(); } }, "Importer"),
+        el("button", { class: "b", onclick: () => Fen.fermer() }, "Annuler"))),
+      { classe: "sombre", etroite: true });
+  };
+  r.readAsText(f);
+}
+
 /* ================= Outils ================= */
 const $ = (s) => document.querySelector(s);
 function el(tag, attrs, ...enfants) {
@@ -8016,7 +8339,7 @@ const ico = (id, cls = "ico") => el("span", { html: `<svg class="${cls}" aria-hi
 const icone = (id) => el("span", { html: ICONES[id] || "", style: "display:contents" });
 const normaliser = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const rangDe = (h, pts) => { let r = RANGS[0]; RANGS.forEach((x) => { if (pts >= x[0]) r = x; }); return HEROS[h].f ? r[2] : r[1]; };
-const quete = (n) => (typeof QUETES !== "undefined" && QUETES[n]) || null;
+const quete = (n) => Enigmes.de(n);   // énigme modifiée par le professeur, sinon celle d'origine (editeur.js)
 function melangeFixe(liste, graine) { const a = liste.map((v, i) => [v, i]); let s = graine * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (a.length > 2 && a.every(([, i], k) => i === k)) a.push(a.shift()); return a; }
 
 /* ================= État et sauvegarde ================= */
@@ -8095,6 +8418,7 @@ function creerLien(chemin, cle, lire, adopter, conflit) {
 const Store = {
   mode: "local", db: null, lecture: false, panne: false, liens: {}, conflits: {},
   charger() {
+    Enigmes.charger();
     const r = ls.lire(CLE2 + "-classes");
     if (r && r.liste && r.liste.length) registre = r;
     else {
@@ -8141,11 +8465,12 @@ const Store = {
       majSync();
       this.liens.registre = creerLien("jeu/classes", "classes", () => registre, (d) => this.adopterRegistre(d), (d, lien) => { if ((d.maj || "") > (registre.maj || "")) { lien.accorder(d.rev || 0); this.adopterRegistre(d); } else lien.garderIci(d.rev || 0); });
       this.liens.registre.brancher();
+      Enigmes.brancher();
       this.relier();
     } catch (e) { majSync(); }
   },
   adopterRegistre(d) { if (!Array.isArray(d.liste) || !d.liste.length) return; registre = d; ls.ecrire(CLE2 + "-classes", registre); this.relier(); rendreAccueil(); if (courante) $("#hud-classe").textContent = nomClasse(courante); },
-  perdu() { this.mode = "local"; Object.values(this.liens).forEach((l) => l.couper()); this.liens = {}; this.db = null; majSync(); },
+  perdu() { this.mode = "local"; Object.values(this.liens).forEach((l) => l.couper()); this.liens = {}; Enigmes.couper(); this.db = null; majSync(); },
   enLigne(ok) { if (this.panne === !ok) return; this.panne = !ok; majSync(); },
   sauver(id = courante) {
     if (!id) return; if (id === courante) parties[id] = etat;
@@ -8328,7 +8653,7 @@ function survolLieu(n, x, y) {
 /* ================= La quête ================= */
 const TYPES = { qcm: "Questionnaire", enigmes: "Énigmes", association: "Associations", ordre: "Remettre dans l'ordre", code: "Message codé", defi_equipe: "Défi d'équipe" };
 const SEANCE = { n: 0, loc: null };
-function ouvrirQuete(n, mode) {
+function ouvrirQuete(n, mode, { editeur = false } = {}) {
   const q = quete(n); const L = LIEUX[n], ch = chapitreDe(n), hid = (q && q.heros) || ch.heros, H = HEROS[hid];
   const M = MAISONS[H.maison];
   const corps = el("div", { class: "f-corps" });
@@ -8341,7 +8666,7 @@ function ouvrirQuete(n, mode) {
   const onglets = el("div", { class: "onglets", role: "tablist" });
   const zone = el("div", {});
   corps.append(tete);
-  if (mode === "apercu") corps.append(el("div", { class: "bandeau-prep" }, "Aperçu du professeur : cette étape n'est pas encore jouable. Rien n'est enregistré."));
+  if (mode === "apercu") corps.append(el("div", { class: "bandeau-prep" }, editeur ? "Aperçu de l'énigme telle que les élèves la verront. Rien n'est enregistré dans la partie." : "Aperçu du professeur : cette étape n'est pas encore jouable. Rien n'est enregistré."));
   if (mode === "revoir") { const r = etat.resultats[n]; corps.append(el("div", { class: "bandeau-prep" }, r ? `Étape franchie : ${({ reussite: "réussite", partielle: "réussite partielle", echec: "échec" })[r.r]}${r.m && r.m.length ? " · ont brillé : " + r.m.map((m) => MAISONS[m].nom).join(", ") : ""}` : "Étape franchie.")); }
   corps.append(onglets, zone);
   if (!q) { zone.append(el("p", { class: "consigne" }, "Le contenu de cette étape n'est pas encore chargé.")); }
@@ -8708,6 +9033,7 @@ function fenetreReglages() {
     corps.replaceChildren(el("h2", {}, "Réglages du professeur"),
       el("div", { class: "reglages" },
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Mode préparation"), el("p", {}, "Affiche le nom des lieux à venir et permet d'ouvrir leurs épreuves en aperçu. À couper avant de projeter.")), el("button", { class: "b" + (prefs.prep ? " or" : ""), onclick: () => { prefs.prep = !prefs.prep; sauverPrefs(); rendreTout(); rendre(); } }, prefs.prep ? "Activé" : "Désactivé")),
+        el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Modifier les énigmes"), el("p", {}, `Changer les questions, réponses, paires, messages codés et défis maison, sans coder. Protégé par un code ; valable pour toutes les classes.${Enigmes.nbModifiees() ? " Étapes modifiées : " + Enigmes.nbModifiees() + "." : ""}`)), el("button", { class: "b", onclick: () => { Fen.fermer(); ouvrirEditeur(); } }, ico("grimoire"), "Ouvrir l'éditeur")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Sons"), el("p", {}, "Carillons, fanfares, sifflet du train et cloche du chronomètre.")), el("button", { class: "b" + (!prefs.muet ? " or" : ""), onclick: () => { prefs.muet = !prefs.muet; sauverPrefs(); rendre(); } }, prefs.muet ? "Coupés" : "Activés")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Annuler la dernière étape"), el("p", {}, etat.pile.length ? "Revient à la situation d'avant la dernière validation (erreur de clic, mauvais résultat)." : "Rien à annuler pour l'instant.")), el("button", { class: "b", disabled: !etat.pile.length, onclick: () => { const rev = etat.rev; const pile = etat.pile.slice(1); etat = completer(JSON.parse(etat.pile[0])); etat.pile = pile; etat.rev = rev; noter("Dernière étape annulée"); Store.sauver(); rendreTout(); Scene3D.ok && Scene3D.suivreEquipe(); toast("Dernière étape annulée."); rendre(); } }, "Annuler")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Plein écran"), el("p", {}, "Pour projeter la carte au tableau.")), el("button", { class: "b", onclick: () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => toast("Le plein écran n'est pas disponible ici.")); } }, "Basculer")),
@@ -8871,10 +9197,12 @@ function fenetreEtatSauvegarde() {
 }
 async function exporterFichier() {
   const donnees = JSON.stringify({ jeu: "reliques-des-fondateurs", v: 2, date: new Date().toISOString(), liste: registre.liste, parties: Object.fromEntries(registre.liste.map((c) => [c.id, { ...partieDe(c.id), pile: [] }])) });
-  const nom = `poudlard-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
-  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename: nom, data: donnees }); toast("Sauvegarde téléchargée."); return; } }
+  return telecharger(`poudlard-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, donnees, "Sauvegarde téléchargée.");
+}
+async function telecharger(nom, donnees, message) {
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename: nom, data: donnees }); toast(message); return; } }
   catch (e) { if (e && e.code === "declined") return; }
-  try { const a = el("a", { href: URL.createObjectURL(new Blob([donnees], { type: "application/json" })), download: nom }); document.body.append(a); a.click(); a.remove(); toast("Sauvegarde téléchargée."); }
+  try { const a = el("a", { href: URL.createObjectURL(new Blob([donnees], { type: "application/json" })), download: nom }); document.body.append(a); a.click(); a.remove(); toast(message); }
   catch (e) { montrerTexte(donnees); }
 }
 function importerFichier(f) {
