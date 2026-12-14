@@ -36,6 +36,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `65-noel.js` : décor de Noël ;
   - `68-plateau.js` : essai de style plateau, **désactivé** ;
   - `70-chemin.js` : chemin, marqueurs, héros ;
+  - `72-ambiance.js` : brume sur le lac, feuilles d'automne qui tombent (pas à Noël), poussière dorée autour des étapes (coupé en qualité basse et en style plateau) ;
   - `75-etat.js` : affichage de l'état de la partie ;
   - `80-gare.js` : la gare et le train ;
   - `82-lac.js` : le lac ;

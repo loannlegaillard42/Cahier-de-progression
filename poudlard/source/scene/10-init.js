@@ -23,7 +23,7 @@
     controls.maxPolarAngle = 1.38; controls.screenSpacePanning = false;
     horloge = new THREE.Clock();
 
-    atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes(); construireNoel();
+    atmosphere(); construireChemin(); terrain(); eau(); chateau(); serres(); cabane(); quidditch(); decorsLieux(); construireGare(); construireLac(); arbres(); construireMarqueurs(); construireEquipe(); decorsAnimes(); construireAmbiance(); construireNoel();
     lineariser(scene);
     if (PLATEAU) ambiancePlateau();
 
