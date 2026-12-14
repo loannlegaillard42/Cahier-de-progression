@@ -48,7 +48,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `hippo: "procedural"` pour l'ancien hippogriffe en formes simples, `hippo: "nouveau"` pour l'hippogriffe de l'essai plateau.
 
 ### Buck (modèle GLB)
-- Fichier : `source/modeles/buck_hippogriffe.glb`. Export trimesh : 129 pièces nommées, 16 couleurs, environ 86 000 triangles, sans normales ni animations.
+- Fichier : `source/modeles/buck_hippogriffe.glb`. Export trimesh : 129 pièces nommées, 16 couleurs, sans normales ni animations. Allégé avec meshoptimizer (`gltfpack -si 0.3 -kn -km -noq`) : environ 26 000 triangles au lieu de 86 000 (14/12/2026).
 - `buckGLB(hippogriffe())` affiche d'abord l'ancien modèle (affichage provisoire, et secours si le chargement échoue), puis le remplace.
   - `S.buckEtat` vaut `formes`, `chargement`, `glb` ou `echec`.
 - Le modèle est ramené à 2,6 de haut et regarde vers +X.
@@ -79,4 +79,4 @@ Le seul message attendu dans la console est `Failed to load resource` : ce sont 
   - une musique originale « dans l'esprit », composée en WebAudio.
 - **Style « plateau »** (inspiré de *For the King*) : prototype dans `68-plateau.js`, désactivé. Pour aller plus loin dans le réalisme, il faut de vrais modèles GLB ou des images SpriteCook.
 - **GitHub Pages** : faire servir cette branche ou fusionner dans `main` (voir plus haut).
-- **Buck** : 86 000 triangles. Si les postes du collège ralentissent, alléger le modèle.
+- **Buck** : allégé à 26 000 triangles (fait). Si les postes ralentissent encore, regarder le reste de la scène (environ 280 000 triangles).
