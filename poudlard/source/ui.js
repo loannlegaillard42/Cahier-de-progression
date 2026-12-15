@@ -232,8 +232,17 @@ const Fen = {
 };
 document.addEventListener("keydown", (e) => { const t = Fen.pile[Fen.pile.length - 1]; if (e.key === "Escape" && t && !t.bloquante) Fen.fermer(); });
 function toast(t) { const n = el("div", { class: "toast" }, t); $("#toasts").append(n); setTimeout(() => n.remove(), 4300); }
-function etincelles(n = 120) {
-  const z = $("#etincelles"); const coul = ["#E8C978", "#FF8A7A", "#A9C0FF", "#FFD45E", "#74E3A6", "#ffffff"];
+function etincelles(n = 120, couleurs) {
+  // vrais confettis (canvas-confetti) : deux canons depuis les côtés, papiers qui tournoient et retombent ; sinon l'ancienne pluie
+  const coul = couleurs || ["#E8C978", "#FF8A7A", "#A9C0FF", "#FFD45E", "#74E3A6", "#ffffff"];
+  if (window.confetti && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!etincelles.tir) { const cv = el("canvas", { style: "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999" }); document.body.append(cv); etincelles.tir = confetti.create(cv, { resize: true, useWorker: false }); }
+    const tir = etincelles.tir, base = { colors: coul, ticks: 320, gravity: 0.9, scalar: 1.1, shapes: ["square", "circle"], disableForReducedMotion: true };
+    const vague = (k) => { tir({ ...base, particleCount: Math.round(n / 2), angle: 60, spread: 55, startVelocity: 55, origin: { x: 0, y: 0.75 } }); tir({ ...base, particleCount: Math.round(n / 2), angle: 120, spread: 55, startVelocity: 55, origin: { x: 1, y: 0.75 } }); };
+    vague(); if (n >= 120) setTimeout(vague, 350); if (n >= 200) setTimeout(() => tir({ ...base, particleCount: n, spread: 160, startVelocity: 35, origin: { x: 0.5, y: 0.25 } }), 700);
+    return;
+  }
+  const z = $("#etincelles");
   for (let i = 0; i < n; i++) { const p = el("i", { style: `left:${Math.random() * 100}%;background:${coul[i % coul.length]};animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 0.8}s` }); z.append(p); setTimeout(() => p.remove(), 6000); }
 }
 
@@ -527,7 +536,7 @@ function validerEtape(n, { resultat, maisons, felix, protego, patronum }) {
 }
 
 function fenetreRelique(r, suite) {
-  Son.jouer("fanfare"); etincelles(140);
+  Son.jouer("fanfare"); etincelles(140, ORDRE_MAISONS.flatMap((m) => [MAISONS[m].c, MAISONS[m].clair]).concat("#E8C978"));
   const R = RELIQUES[r];
   const c = el("div", { class: "f-corps centre" }, el("p", { class: "surtitre" }, "Relique des Fondateurs"), el("div", { class: "relique-scene", html: ICONES[r] }), el("h2", {}, R.nom), el("p", { class: "consigne" }, R.pouvoir),
     el("p", {}, `${etat.reliques.length} relique${etat.reliques.length > 1 ? "s" : ""} sur 4`), el("button", { class: "b or", onclick: () => { Fen.fermer(); } }, "Continuer"));
@@ -613,8 +622,8 @@ function fenetreDestin(dejaRetire = false) {
 }
 
 function fenetreFinale() {
-  Son.jouer("fanfare"); etincelles(220);
   const classement = [...ORDRE_MAISONS].sort((a, b) => etat.points[b] - etat.points[a]);
+  Son.jouer("fanfare"); etincelles(220, [MAISONS[classement[0]].c, MAISONS[classement[0]].clair, MAISONS[classement[0]].c2, "#E8C978", "#ffffff"]);
   const c = el("div", { class: "f-corps centre" },
     el("p", { class: "surtitre" }, "Juin · La Grande Salle"), el("h2", {}, "Méfait accompli !"),
     el("p", { class: "consigne" }, "Les quatre reliques des Fondateurs sont réunies et l'Ombre est démasquée. Poudlard est sauvé."),

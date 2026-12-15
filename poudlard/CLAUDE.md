@@ -21,7 +21,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
 - **GitHub Pages** : `…github.io/Cahier-de-progression/poudlard/app/` ne marche que si Pages sert cette branche (réglage à faire par l'utilisateur : Settings › Pages) ou si la branche est fusionnée dans `main`. Aujourd'hui Pages sert `main`, donc l'adresse renvoie 404.
 
 ## Architecture (`source/`)
-- JavaScript sans framework, **three.js r128** (objet global `THREE`), avec OrbitControls, Sky, Water et GLTFLoader (`vendor/`).
+- JavaScript sans framework, **three.js r128** (objet global `THREE`), avec OrbitControls, Sky, Water et GLTFLoader, plus **canvas-confetti 1.9.4** (licence ISC) pour les confettis de `etincelles()` dans `ui.js` (`vendor/`).
 - `build.py` assemble, dans cet ordre : `QUETES` (`quetes.json`), `IMAGES` (`images/*.webp` en data URI), `MODELES` (`modeles/*.glb` en base64), `data.js`, `scene/*.js` (concaténés par ordre de nom dans une seule IIFE `Scene3D`), `ui.js`. Puis `body.html` et `style.css`.
 - `scene/` :
   - `00-monde.js` : état partagé `S`, variables globales ;
@@ -68,6 +68,7 @@ node t-buck.js index.html en-ligne              # Buck : version en ligne (SCENE
 node t-buck.js hors-ligne.html hors-ligne
 node t-buck.js app/index.html pwa
 node t-buck-echec.js                            # modèle abîmé → l'ancien hippogriffe reste
+node t-confettis.js                             # confettis (canvas-confetti) : fin de chapitre et fin de partie
 node t-scene.js moyenne hippogriffe 1,5,8,14    # captures d'une scène cinématique
 python3 -I examen_glb.py modele.glb             # contenu d'un fichier .glb
 ```
