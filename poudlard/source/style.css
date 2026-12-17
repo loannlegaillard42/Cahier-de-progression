@@ -34,6 +34,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--or); outlin
 .barre i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--or-fonce), var(--or)); border-radius: 99px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
 .btn-rond { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--verre); border: 1px solid var(--filet); position: relative; }
 .btn-rond:hover { border-color: var(--or); }
+.btn-rond.allume { border-color: var(--or); color: var(--or); box-shadow: 0 0 12px rgba(232,201,120,.35); }
 .btn-rond.petit { width: 38px; height: 38px; }
 .pastille { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--or); color: var(--nuit); font-size: .75rem; font-weight: 700; display: grid; place-items: center; }
 

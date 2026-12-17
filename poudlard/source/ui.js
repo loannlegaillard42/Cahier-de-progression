@@ -218,6 +218,25 @@ const Son = {
   },
 };
 
+/* ================= Musique d'ambiance (fenêtre et bouton) ================= */
+const VOLUMES = [["doux", "Douce", 0.35], ["moyen", "Moyenne", 0.6], ["fort", "Forte", 0.9]];
+const volMusique = () => (VOLUMES.find((v) => v[0] === prefs.volMusique) || VOLUMES[1])[2];
+async function basculerMusique(oui) { prefs.musique = oui; sauverPrefs(); if (oui) await Musique.demarrer(volMusique()); else Musique.arreter(); majBoutonMusique(); }
+function majBoutonMusique() { const b = $("#btn-musique"); if (!b) return; b.classList.toggle("allume", Musique.actif); b.title = Musique.actif ? "Musique : " + Musique.titre : "Musique d'ambiance (coupée)"; }
+Musique.ecouter(majBoutonMusique);
+function fenetreMusique() {
+  const corps = el("div", { class: "f-corps" });
+  const rendre = () => corps.replaceChildren(el("h2", {}, "Musique d'ambiance"),
+    el("p", { style: "margin:0;color:var(--doux)" }, `${Musique.nb} morceaux originaux, enchaînés en boucle dans un ordre mélangé ; l'orchestration change à chaque tour, de quoi couvrir une heure de cours sans entendre deux fois la même chose.`),
+    el("div", { class: "reglages" },
+      el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Musique"), el("p", {}, Musique.actif ? "En cours : « " + Musique.titre + " »" : "Coupée. Elle reprendra toute seule au prochain lancement du jeu si vous l'activez.")), el("button", { class: "b" + (Musique.actif ? " or" : ""), onclick: async () => { await basculerMusique(!Musique.actif); rendre(); } }, Musique.actif ? "Activée" : "Coupée")),
+      el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Volume"), el("p", {}, "Douce pour le travail en groupe, plus forte pour les scènes.")), el("div", { class: "rangee" }, VOLUMES.map(([v, t, x]) => el("button", { class: "b" + ((prefs.volMusique || "moyen") === v ? " or" : ""), onclick: () => { prefs.volMusique = v; sauverPrefs(); Musique.volume(x); rendre(); } }, t)))),
+      el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Morceau suivant"), el("p", {}, "Passe au morceau suivant avec un fondu.")), el("button", { class: "b", disabled: !Musique.actif, onclick: () => { Musique.suivant(); setTimeout(rendre, 50); } }, ico("play"), "Suivant"))));
+  rendre(); Fen.ouvrir(corps, { classe: "sombre", etroite: true });
+}
+// le navigateur n'autorise le son qu'après un premier clic : la musique (si elle était activée) démarre à ce moment-là
+document.addEventListener("pointerdown", function premierClic() { document.removeEventListener("pointerdown", premierClic, true); if (prefs.musique && !Musique.actif) { Musique.demarrer(volMusique()); setTimeout(majBoutonMusique, 400); } }, true);
+
 /* ================= Fenêtres et messages ================= */
 const Fen = {
   pile: [],
@@ -710,6 +729,7 @@ function fenetreReglages() {
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Mode préparation"), el("p", {}, "Affiche le nom des lieux à venir et permet d'ouvrir leurs épreuves en aperçu. À couper avant de projeter.")), el("button", { class: "b" + (prefs.prep ? " or" : ""), onclick: () => { prefs.prep = !prefs.prep; sauverPrefs(); rendreTout(); rendre(); } }, prefs.prep ? "Activé" : "Désactivé")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Modifier les énigmes"), el("p", {}, `Changer les questions, réponses, paires, messages codés et défis maison, sans coder. Protégé par un code ; valable pour toutes les classes.${Enigmes.nbModifiees() ? " Étapes modifiées : " + Enigmes.nbModifiees() + "." : ""}`)), el("button", { class: "b", onclick: () => { Fen.fermer(); ouvrirEditeur(); } }, ico("grimoire"), "Ouvrir l'éditeur")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Sons"), el("p", {}, "Carillons, fanfares, sifflet du train et cloche du chronomètre.")), el("button", { class: "b" + (!prefs.muet ? " or" : ""), onclick: () => { prefs.muet = !prefs.muet; sauverPrefs(); rendre(); } }, prefs.muet ? "Coupés" : "Activés")),
+        el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Musique d'ambiance"), el("p", {}, `${Musique.nb} morceaux originaux en boucle (environ 30 min par tour, orchestration différente à chaque tour). Aussi accessible par le bouton en forme de note, en haut à droite.`)), el("button", { class: "b", onclick: () => { Fen.fermer(); fenetreMusique(); } }, ico("note"), Musique.actif ? "Activée · régler" : "Coupée · régler")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Annuler la dernière étape"), el("p", {}, etat.pile.length ? "Revient à la situation d'avant la dernière validation (erreur de clic, mauvais résultat)." : "Rien à annuler pour l'instant.")), el("button", { class: "b", disabled: !etat.pile.length, onclick: () => { const rev = etat.rev; const pile = etat.pile.slice(1); etat = completer(JSON.parse(etat.pile[0])); etat.pile = pile; etat.rev = rev; noter("Dernière étape annulée"); Store.sauver(); rendreTout(); Scene3D.ok && Scene3D.suivreEquipe(); toast("Dernière étape annulée."); rendre(); } }, "Annuler")),
         el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Plein écran"), el("p", {}, "Pour projeter la carte au tableau.")), el("button", { class: "b", onclick: () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen ? d.requestFullscreen() : Promise.reject()).catch(() => toast("Le plein écran n'est pas disponible ici.")); } }, "Basculer")),
         Scene3D.ok && el("div", { class: "reglage" }, el("div", {}, el("b", {}, "Qualité des graphismes"), el("p", {}, `Actuellement : ${Scene3D.qualite}${prefs.qualite ? "" : " (choix automatique, allégé tout seul si l'ordinateur peine)"}. Baissez-la si la carte saccade ; le changement recharge la page.`)),
@@ -994,6 +1014,7 @@ function demarrer() {
   if (ok) Scene3D.orbite(true);
   $("#btn-etape").addEventListener("click", lancerEtape);
   $("#btn-menu").addEventListener("click", fenetreMenu);
+  $("#btn-musique").addEventListener("click", fenetreMusique); majBoutonMusique();
   $("#btn-accueil").addEventListener("click", afficherAccueil);
   $("#btn-defi-attente").addEventListener("click", fenetreDefis);
   $("#btn-ajouter-classe").addEventListener("click", () => fenetreNomClasse(null));

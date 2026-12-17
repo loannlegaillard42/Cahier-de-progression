@@ -22,7 +22,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
 
 ## Architecture (`source/`)
 - JavaScript sans framework, **three.js r128** (objet global `THREE`), avec OrbitControls, Sky, Water et GLTFLoader (`vendor/`).
-- `build.py` assemble, dans cet ordre : `QUETES` (`quetes.json`), `IMAGES` (`images/*.webp` en data URI), `MODELES` (`modeles/*.glb` en base64), `data.js`, `scene/*.js` (concaténés par ordre de nom dans une seule IIFE `Scene3D`), `editeur.js`, `ui.js`. Puis `body.html` et `style.css`.
+- `build.py` assemble, dans cet ordre : `QUETES` (`quetes.json`), `IMAGES` (`images/*.webp` en data URI), `MODELES` (`modeles/*.glb` en base64), `data.js`, `scene/*.js` (concaténés par ordre de nom dans une seule IIFE `Scene3D`), `editeur.js`, `musique.js`, `ui.js`. Puis `body.html` et `style.css`.
 - `scene/` :
   - `00-monde.js` : état partagé `S`, variables globales ;
   - `05-tex.js` : textures peintes au canvas ;
@@ -42,6 +42,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `85-cinema.js` : scènes cinématiques ;
   - `90-boucle.js` : boucle d'animation et points d'accroche des tests (`__vue`, `__aller`, `__scene`, `__info`).
 - `editeur.js` : mode éditeur des énigmes (Réglages › Modifier les énigmes). Les énigmes d'origine (`QUETES`) ne changent jamais ; `quete(n)` renvoie le remplacement du professeur s'il existe (`Enigmes.de`). Remplacements : un seul document pour toutes les classes (`jeu/enigmes` en ligne, sinon `localStorage` `reliques-v2-enigmes`), export/import en fichier `.json`. Entrée protégée par un code à 4 chiffres (empreinte stockée dans le document).
+- `musique.js` : musique d'ambiance originale en WebAudio, sans fichier audio ni bibliothèque. 13 morceaux (grille d'accords + cellules rythmiques, mélodie tirée une fois pour toutes à partir du titre ; la Valse est écrite à la main). Playlist mélangée en boucle, orchestration différente à chaque tour (environ 28 min par tour). Bouton note dans le HUD (`fenetreMusique` dans `ui.js`), préférences `musique` et `volMusique` ; démarre au premier clic si elle était activée. `Musique.rendre(i, tour)` fait un rendu hors temps réel pour les aperçus.
 - Couleurs : `lineariser(scene)` convertit les couleurs sRGB en linéaire, sauf les matériaux marqués `userData.lin = true`. Tout matériau créé après coup (chargement asynchrone) doit être déjà linéaire et marqué.
 - Préférences, stockées dans `localStorage` sous `reliques-fondateurs-v1-prefs` :
   - `qualite`, `noel`, `muet`, `prep` ;
@@ -68,6 +69,7 @@ node t-editeur.js [hors-ligne.html|app/index.html]  # éditeur des énigmes (15 
 node t-buck.js index.html en-ligne              # Buck : version en ligne (SCENE=1 pour filmer l'envol)
 node t-buck.js hors-ligne.html hors-ligne
 node t-buck.js app/index.html pwa
+node t-musique.js [hors-ligne.html]             # musique d'ambiance (12 vérifications)
 node t-buck-echec.js                            # modèle abîmé → l'ancien hippogriffe reste
 node t-scene.js moyenne hippogriffe 1,5,8,14    # captures d'une scène cinématique
 python3 -I examen_glb.py modele.glb             # contenu d'un fichier .glb
@@ -76,9 +78,6 @@ python3 -I examen_glb.py modele.glb             # contenu d'un fichier .glb
 Le seul message attendu dans la console est `Failed to load resource` : ce sont les polices Google, bloquées exprès par le banc de test.
 
 ## Décisions en attente (à reprendre avec l'utilisateur)
-- **Musique d'ambiance** : la musique des films est sous droits, donc pas dans une version publique. Deux options proposées :
-  - un bouton « Choisir ma musique » qui lit un fichier local, sans le mettre en ligne ;
-  - une musique originale « dans l'esprit », composée en WebAudio.
 - **Style « plateau »** (inspiré de *For the King*) : prototype dans `68-plateau.js`, désactivé. Pour aller plus loin dans le réalisme, il faut de vrais modèles GLB ou des images SpriteCook.
 - **GitHub Pages** : faire servir cette branche ou fusionner dans `main` (voir plus haut).
 - **Buck** : 86 000 triangles. Si les postes du collège ralentissent, alléger le modèle.
