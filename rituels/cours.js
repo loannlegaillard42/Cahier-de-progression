@@ -179,16 +179,33 @@ const COURS = [
       "Une religion chrétienne, deux Églises"
     ],
     parties: [
-      { notions: ["Empire", "Empereur", "Basileus", "Comte", "Missi dominici", "Invasions barbares"], reperes: ["395", "476", "527-565", "800", "843", "1453"], personnages: ["Justinien", "Charlemagne"], lieux: ["Constantinople", "Aix-la-Chapelle", "Ravenne"], trous: ["La fin de l'Empire romain", "Deux empires chrétiens"] },
-      { notions: ["Chrétienté", "Pape", "Patriarche", "Catholique", "Orthodoxe", "Schisme"], reperes: ["1054", "1204"], lieux: ["Rome"], trous: ["Une religion, deux Églises"] }
+      { notions: ["Empire", "Empereur", "Basileus", "Comte", "Missi dominici", "Invasions barbares"], reperes: ["395", "476", "527-565", "800", "843", "1453"], personnages: ["Justinien", "Charlemagne"], lieux: ["Constantinople", "Aix-la-Chapelle", "Ravenne"], trous: ["La fin de l'Empire romain", "Deux empires chrétiens"],
+        essentiel: [
+          "En 395, l'Empire romain est partagé en deux. L'Empire d'Occident disparaît en 476, envahi par les peuples barbares. L'Empire d'Orient survit : c'est l'Empire byzantin.",
+          "L'empereur byzantin, le basileus, est chef de l'État et de l'armée ; il est considéré comme l'élu de Dieu. Justinien (527-565) agrandit l'Empire et impose le Code Justinien. L'Empire recule ensuite et disparaît en 1453.",
+          "En 800, Charlemagne, roi des Francs, est sacré empereur par le pape. Il gouverne depuis Aix-la-Chapelle avec les comtes, surveillés par les missi dominici. En 843, le traité de Verdun partage l'Empire entre ses trois petits-fils."
+        ],
+        capable: [
+          "Expliquer ce qui se passe en 395, en 476 et en 800.",
+          "Dire ce qu'est un empire et qui est à sa tête.",
+          "Expliquer pourquoi les deux empereurs se disent héritiers de Rome.",
+          "Expliquer comment le basileus gouverne son empire.",
+          "Expliquer comment Charlemagne administre le sien (comtes, missi dominici).",
+          "Lire une carte et dire si un empire grandit ou recule."
+        ] },
+      { notions: ["Chrétienté", "Pape", "Patriarche", "Catholique", "Orthodoxe", "Schisme"], reperes: ["1054", "1204"], lieux: ["Rome"], trous: ["Une religion, deux Églises"],
+        essentiel: [
+          "Les deux Églises ne pratiquent pas le christianisme de la même façon. En 1054, le pape et le patriarche s'excluent : c'est le schisme. En 1204, le pillage de Constantinople par les croisés rend la séparation définitive : Église catholique à l'ouest, Église orthodoxe à l'est."
+        ],
+        capable: [
+          "Placer les 8 dates du chapitre sur une frise.",
+          "Donner deux différences entre catholiques et orthodoxes.",
+          "Expliquer ce qu'est le schisme de 1054.",
+          "Utiliser correctement les 12 mots du vocabulaire.",
+          "Répondre à la question de départ du chapitre."
+        ] }
     ],
     cle: "Les deux empires se disent héritiers de Rome et sont chrétiens, mais l'un dure plus de mille ans et l'autre moins de cinquante.",
-    essentiel: [
-      "En 395, l'Empire romain est partagé en deux. L'Empire d'Occident disparaît en 476, envahi par les peuples barbares. L'Empire d'Orient survit : c'est l'Empire byzantin.",
-      "L'empereur byzantin, le basileus, est chef de l'État et de l'armée ; il est considéré comme l'élu de Dieu. Justinien (527-565) agrandit l'Empire et impose le Code Justinien. L'Empire recule ensuite et disparaît en 1453.",
-      "En 800, Charlemagne, roi des Francs, est sacré empereur par le pape. Il gouverne depuis Aix-la-Chapelle avec les comtes, surveillés par les missi dominici. En 843, le traité de Verdun partage l'Empire entre ses trois petits-fils.",
-      "Les deux Églises ne pratiquent pas le christianisme de la même façon. En 1054, le pape et le patriarche s'excluent : c'est le schisme. En 1204, le pillage de Constantinople par les croisés rend la séparation définitive : Église catholique à l'ouest, Église orthodoxe à l'est."
-    ],
     periodes: [
       { de: 395, a: 1453, nom: "Empire byzantin" },
       { de: 800, a: 843, nom: "Empire carolingien" }
@@ -242,19 +259,6 @@ const COURS = [
       { titre: "Deux empires chrétiens", texte: "Au VIᵉ siècle, l'empereur [Justinien] agrandit l'Empire byzantin et y impose les lois romaines. L'empereur byzantin, le [basileus], est considéré comme l'élu de Dieu. En [800], Charlemagne est sacré empereur par le pape. Il gouverne depuis [Aix-la-Chapelle] avec l'aide des [comtes], surveillés par les [missi dominici]. En 843, le traité de [Verdun] partage son empire." },
       { titre: "Une religion, deux Églises", texte: "En Occident, l'Église est dirigée par le [pape], à Rome ; en Orient, par le [patriarche], à Constantinople. En [1054], les deux chefs s'excluent l'un l'autre : c'est le [schisme] d'Orient. En [1204], des croisés venus d'Occident pillent Constantinople : la séparation devient définitive." }
     ],
-    capable: [
-      "Placer les 8 dates du chapitre sur une frise.",
-      "Expliquer ce qui se passe en 395, en 476 et en 800.",
-      "Dire ce qu'est un empire et qui est à sa tête.",
-      "Expliquer pourquoi les deux empereurs se disent héritiers de Rome.",
-      "Expliquer comment le basileus gouverne son empire.",
-      "Expliquer comment Charlemagne administre le sien (comtes, missi dominici).",
-      "Lire une carte et dire si un empire grandit ou recule.",
-      "Donner deux différences entre catholiques et orthodoxes.",
-      "Expliquer ce qu'est le schisme de 1054.",
-      "Utiliser correctement les 12 mots du vocabulaire.",
-      "Répondre à la question de départ du chapitre."
-    ]
   },
 
   /* =====================================================================
@@ -274,18 +278,38 @@ const COURS = [
       "Sociétés et cultures en contact"
     ],
     parties: [
-      { notions: ["Hégire", "Calife", "Empire", "Sunnites et chiites"], reperes: ["622", "632", "661", "750", "762", "1258"], personnages: ["Mahomet", "Abu Bakr", "Ali", "Moawiya"], lieux: ["La Mecque", "Médine", "Damas", "Bagdad"], trous: ["Les débuts de l'islam"] },
-      { notions: ["Islam", "Musulman", "Coran", "Mosquée", "Cinq piliers"] },
-      { notions: ["Souk", "Dhimmi"], lieux: ["Cordoue", "Tolède"], trous: ["Une religion, des sociétés"] }
+      { notions: ["Hégire", "Calife", "Empire", "Sunnites et chiites"], reperes: ["622", "632", "661", "750", "762", "1258"], personnages: ["Mahomet", "Abu Bakr", "Ali", "Moawiya"], lieux: ["La Mecque", "Médine", "Damas", "Bagdad"], trous: ["Les débuts de l'islam"],
+        essentiel: [
+          "Selon la tradition musulmane, Mahomet, marchand de La Mecque, prêche un dieu unique. En 622, il part pour Médine : c'est l'Hégire, l'an 1 du calendrier musulman.",
+          "Après sa mort en 632, ses successeurs, les califes, conquièrent un immense empire. Les Omeyyades gouvernent depuis Damas (661), puis les Abbassides depuis Bagdad, fondée en 762.",
+          "L'empire se divise : politiquement, avec plusieurs califats (Bagdad, Cordoue, Le Caire) ; religieusement, entre sunnites et chiites."
+        ],
+        capable: [
+          "Situer l'Arabie, La Mecque et Médine sur une carte.",
+          "Raconter les débuts de l'islam selon la tradition musulmane.",
+          "Placer les 6 dates du chapitre sur une frise.",
+          "Expliquer qui est le calife et comment il dirige l'empire.",
+          "Décrire Bagdad, capitale des Abbassides.",
+          "Expliquer pourquoi l'empire se divise, politiquement et religieusement."
+        ] },
+      { notions: ["Islam", "Musulman", "Coran", "Mosquée", "Cinq piliers"],
+        essentiel: [
+          "Les musulmans suivent le Coran et les cinq piliers de l'islam."
+        ],
+        capable: [
+          "Citer les cinq piliers de l'islam."
+        ] },
+      { notions: ["Souk", "Dhimmi"], lieux: ["Cordoue", "Tolède"], trous: ["Une religion, des sociétés"],
+        essentiel: [
+          "Dans les grandes villes comme Damas, musulmans, juifs et chrétiens vivent ensemble ; juifs et chrétiens ont le statut de dhimmis. Marchandises, savoirs et hommes circulent entre chrétientés et islam."
+        ],
+        capable: [
+          "Décrire la vie dans une grande ville du monde musulman.",
+          "Montrer que marchandises, savoirs et hommes circulent en Méditerranée.",
+          "Présenter un document : nature, auteur, date."
+        ] }
     ],
     cle: "Né au VIIᵉ siècle en Arabie, l'islam est à l'origine d'un immense empire dirigé par les califes, où se rencontrent des peuples, des religions et des savoirs.",
-    essentiel: [
-      "Selon la tradition musulmane, Mahomet, marchand de La Mecque, prêche un dieu unique. En 622, il part pour Médine : c'est l'Hégire, l'an 1 du calendrier musulman.",
-      "Après sa mort en 632, ses successeurs, les califes, conquièrent un immense empire. Les Omeyyades gouvernent depuis Damas (661), puis les Abbassides depuis Bagdad, fondée en 762.",
-      "L'empire se divise : politiquement, avec plusieurs califats (Bagdad, Cordoue, Le Caire) ; religieusement, entre sunnites et chiites.",
-      "Les musulmans suivent le Coran et les cinq piliers de l'islam.",
-      "Dans les grandes villes comme Damas, musulmans, juifs et chrétiens vivent ensemble ; juifs et chrétiens ont le statut de dhimmis. Marchandises, savoirs et hommes circulent entre chrétientés et islam."
-    ],
     periodes: [
       { de: 661, a: 750, nom: "Omeyyades (Damas)" },
       { de: 750, a: 1258, nom: "Abbassides (Bagdad)" }
@@ -346,18 +370,6 @@ const COURS = [
       { titre: "Les débuts de l'islam", texte: "Selon la tradition musulmane, en [622], Mahomet quitte La Mecque pour Médine : c'est l'[Hégire]. Après sa mort en 632, ses successeurs, les [califes], dirigent les musulmans et conquièrent un immense [empire]. En 661, les Omeyyades installent leur capitale à [Damas] ; en 762, les Abbassides fondent [Bagdad]." },
       { titre: "Une religion, des sociétés", texte: "Les musulmans lisent le [Coran], leur livre sacré, et respectent les cinq [piliers] de l'islam. Ils prient à la [mosquée]. Dans les villes, juifs et chrétiens gardent leur religion : ce sont des [dhimmis], qui paient un impôt spécial. Les marchandises s'échangent dans les [souks]." }
     ],
-    capable: [
-      "Situer l'Arabie, La Mecque et Médine sur une carte.",
-      "Raconter les débuts de l'islam selon la tradition musulmane.",
-      "Placer les 6 dates du chapitre sur une frise.",
-      "Expliquer qui est le calife et comment il dirige l'empire.",
-      "Décrire Bagdad, capitale des Abbassides.",
-      "Expliquer pourquoi l'empire se divise, politiquement et religieusement.",
-      "Citer les cinq piliers de l'islam.",
-      "Décrire la vie dans une grande ville du monde musulman.",
-      "Montrer que marchandises, savoirs et hommes circulent en Méditerranée.",
-      "Présenter un document : nature, auteur, date."
-    ]
   },
 
   /* =====================================================================
@@ -376,18 +388,34 @@ const COURS = [
       "Le dynamisme économique de la seigneurie : les obligations des paysans, les défrichements"
     ],
     parties: [
-      { notions: ["Seigneurie", "Réserve", "Tenure", "Hommage", "Vassal", "Fief", "Féodalité", "Chevalier"], reperes: ["1020", "vers 1030"], personnages: ["Fulbert de Chartres", "Adalbéron de Laon"], lieux: ["Couvent des Billettes (Paris)", "Chartres", "Laon"], trous: ["La seigneurie", "Seigneurs et vassaux"] },
-      { notions: ["Serf", "Vilain", "Corvée", "Banalités", "Dîme", "Défrichement", "Croissance agricole"], reperes: ["XIᵉ-XIIIᵉ siècle", "1000-1300", "XIIᵉ siècle", "1187", "XIIIᵉ siècle", "1248"], lieux: ["Verson", "Lorris", "Saint-Denis"], trous: ["Les paysans et l'essor des campagnes"] }
+      { notions: ["Seigneurie", "Réserve", "Tenure", "Hommage", "Vassal", "Fief", "Féodalité", "Chevalier"], reperes: ["1020", "vers 1030"], personnages: ["Fulbert de Chartres", "Adalbéron de Laon"], lieux: ["Couvent des Billettes (Paris)", "Chartres", "Laon"], trous: ["La seigneurie", "Seigneurs et vassaux"],
+        essentiel: [
+          "Au Moyen Âge, les campagnes sont organisées en seigneuries. Le seigneur y exerce son pouvoir : il possède les terres, rend la justice et protège les habitants. Une seigneurie comprend le château, le village, les champs (tenures et réserve), les moulins et l'église.",
+          "Il existe des seigneuries laïques, dirigées par un noble, et des seigneuries ecclésiastiques, dirigées par des membres du clergé, comme celle du couvent des Billettes, près de Paris.",
+          "Les seigneurs sont unis entre eux par la cérémonie de l'hommage : le vassal jure fidélité à un seigneur plus puissant, qui lui donne un fief. Le vassal doit conseil et aide ; le seigneur doit protection et soutien. Ces liens forment la féodalité.",
+          "Les seigneurs sont des chevaliers : ils combattent aux côtés de leur seigneur, s'entraînent dans des tournois, organisent des banquets et pratiquent l'amour courtois. Chrétiens, ils font appel à un prêtre à l'approche de la mort."
+        ],
+        capable: [
+          "Décrire l'organisation d'une seigneurie : ses lieux et leur fonction.",
+          "Distinguer une seigneurie laïque d'une seigneurie ecclésiastique.",
+          "Décrire la cérémonie de l'hommage et les devoirs réciproques du seigneur et du vassal.",
+          "Expliquer ce qu'est la féodalité.",
+          "Décrire la vie des seigneurs : banquets, tournois, guerre, amour courtois, vie chrétienne."
+        ] },
+      { notions: ["Serf", "Vilain", "Corvée", "Banalités", "Dîme", "Défrichement", "Croissance agricole"], reperes: ["XIᵉ-XIIIᵉ siècle", "1000-1300", "XIIᵉ siècle", "1187", "XIIIᵉ siècle", "1248"], lieux: ["Verson", "Lorris", "Saint-Denis"], trous: ["Les paysans et l'essor des campagnes"],
+        essentiel: [
+          "Les paysans, serfs ou vilains (libres), doivent au seigneur des corvées, des taxes en nature (comme le champart, une part de la récolte) et en argent (le cens), et des banalités pour utiliser le moulin et le four. Ils versent aussi la dîme à l'Église. En échange, le seigneur les protège.",
+          "Entre le XIᵉ et le début du XIVᵉ siècle, les campagnes sont en plein essor : la charrue se répand, la population de l'Europe passe d'environ 42 à 73 millions d'habitants entre 1000 et 1300, et les défrichements créent de nouveaux champs et de nouveaux villages, qui rapportent de nouveaux revenus au seigneur. Peu à peu, la domination seigneuriale s'assouplit : certains seigneurs accordent des chartes de franchise ou vendent leur liberté à des serfs."
+        ],
+        capable: [
+          "Distinguer un serf d'un vilain.",
+          "Classer les obligations des paysans : corvées, taxes en nature, taxes en argent, banalités.",
+          "Expliquer les causes et les conséquences des défrichements.",
+          "Présenter un document : nature, date, auteur, source.",
+          "Raconter la journée d'un seigneur en utilisant le vocabulaire du chapitre."
+        ] }
     ],
     cle: "Dans les campagnes, le seigneur domine les terres et les hommes. Cette domination repose sur des obligations réciproques, dans des campagnes en pleine expansion entre le XIᵉ et le XIVᵉ siècle.",
-    essentiel: [
-      "Au Moyen Âge, les campagnes sont organisées en seigneuries. Le seigneur y exerce son pouvoir : il possède les terres, rend la justice et protège les habitants. Une seigneurie comprend le château, le village, les champs (tenures et réserve), les moulins et l'église.",
-      "Il existe des seigneuries laïques, dirigées par un noble, et des seigneuries ecclésiastiques, dirigées par des membres du clergé, comme celle du couvent des Billettes, près de Paris.",
-      "Les seigneurs sont unis entre eux par la cérémonie de l'hommage : le vassal jure fidélité à un seigneur plus puissant, qui lui donne un fief. Le vassal doit conseil et aide ; le seigneur doit protection et soutien. Ces liens forment la féodalité.",
-      "Les seigneurs sont des chevaliers : ils combattent aux côtés de leur seigneur, s'entraînent dans des tournois, organisent des banquets et pratiquent l'amour courtois. Chrétiens, ils font appel à un prêtre à l'approche de la mort.",
-      "Les paysans, serfs ou vilains (libres), doivent au seigneur des corvées, des taxes en nature (comme le champart, une part de la récolte) et en argent (le cens), et des banalités pour utiliser le moulin et le four. Ils versent aussi la dîme à l'Église. En échange, le seigneur les protège.",
-      "Entre le XIᵉ et le début du XIVᵉ siècle, les campagnes sont en plein essor : la charrue se répand, la population de l'Europe passe d'environ 42 à 73 millions d'habitants entre 1000 et 1300, et les défrichements créent de nouveaux champs et de nouveaux villages, qui rapportent de nouveaux revenus au seigneur. Peu à peu, la domination seigneuriale s'assouplit : certains seigneurs accordent des chartes de franchise ou vendent leur liberté à des serfs."
-    ],
     periodes: [
       { de: 1000, a: 1500, nom: "L'Occident féodal (XIᵉ-XVᵉ siècle)", court: "Occident féodal" },
       { de: 1000, a: 1300, nom: "Grands défrichements et essor des campagnes", court: "Grands défrichements" }
@@ -445,18 +473,6 @@ const COURS = [
       { titre: "Seigneurs et vassaux", texte: "L'organisation féodale repose sur la cérémonie de l'[hommage], qui établit des liens d'homme à homme. Un seigneur [vassal] prête serment à un seigneur plus puissant qui, en échange, lui donne un [fief] (une terre). Le vassal doit [conseil] et [aide] à son seigneur ; le seigneur doit protection et soutien à son vassal. Cet ensemble de liens entre seigneurs constitue la [féodalité]. Les seigneurs sont des [chevaliers] : ils s'affrontent lors de [tournois] et pratiquent l'[amour courtois]." },
       { titre: "Les paysans et l'essor des campagnes", texte: "Le [serf] appartient à son seigneur ; le [vilain] est un paysan libre. Tous doivent au seigneur des journées de travail gratuit, la [corvée], et des taxes en nature ou en argent. Ils paient aussi pour utiliser le moulin et le four du seigneur : ce sont les [banalités]. À partir du XIIᵉ siècle, les outils deviennent plus performants avec la [charrue] : les campagnes s'enrichissent. Pour nourrir davantage d'habitants, les hommes pratiquent le [défrichement] : ils font reculer la [forêt] pour créer de nouveaux champs et de nouveaux villages. Le seigneur, qui perçoit des taxes sur ces nouvelles terres, en tire de nouveaux [revenus]." }
     ],
-    capable: [
-      "Décrire l'organisation d'une seigneurie : ses lieux et leur fonction.",
-      "Distinguer une seigneurie laïque d'une seigneurie ecclésiastique.",
-      "Décrire la cérémonie de l'hommage et les devoirs réciproques du seigneur et du vassal.",
-      "Expliquer ce qu'est la féodalité.",
-      "Décrire la vie des seigneurs : banquets, tournois, guerre, amour courtois, vie chrétienne.",
-      "Distinguer un serf d'un vilain.",
-      "Classer les obligations des paysans : corvées, taxes en nature, taxes en argent, banalités.",
-      "Expliquer les causes et les conséquences des défrichements.",
-      "Présenter un document : nature, date, auteur, source.",
-      "Raconter la journée d'un seigneur en utilisant le vocabulaire du chapitre."
-    ]
   },
 
   /* =====================================================================
@@ -476,19 +492,39 @@ const COURS = [
       "Vivre en ville au Moyen Âge : habiter la ville, une société urbaine hiérarchisée"
     ],
     parties: [
-      { notions: ["Ville", "Grand commerce", "Foire"], reperes: ["XIᵉ-XIVᵉ siècle", "XIIIᵉ siècle", "milieu du XIVᵉ siècle"], lieux: ["Venise", "Gênes", "Florence", "Bruges", "Gand", "Troyes", "Provins", "Italie du Nord", "Flandres"], trous: ["L'essor des villes"] },
-      { notions: ["Prévôt", "Enceinte", "Capitale", "Cathédrale", "Hôtel-Dieu", "Université"], reperes: ["1163", "à partir de 1190", "1257", "vers 1268", "vers 1345", "1356-1383"], personnages: ["Philippe Auguste", "Maurice de Sully", "Étienne Boileau", "Robert de Sorbon", "Charles V"], lieux: ["Paris"], trous: ["Paris, une ville aux pouvoirs multiples"] },
-      { notions: ["Bourgeois", "Corporation", "Apprenti", "Échevin", "Charte de franchise"], trous: ["Vivre en ville"] }
+      { notions: ["Ville", "Grand commerce", "Foire"], reperes: ["XIᵉ-XIVᵉ siècle", "XIIIᵉ siècle", "milieu du XIVᵉ siècle"], lieux: ["Venise", "Gênes", "Florence", "Bruges", "Gand", "Troyes", "Provins", "Italie du Nord", "Flandres"], trous: ["L'essor des villes"],
+        essentiel: [
+          "Entre le XIᵉ et le XIVᵉ siècle, la croissance agricole permet de mieux nourrir la population, qui augmente. Une partie des habitants s'installe en ville. Au milieu du XIVᵉ siècle, environ 20 % des Européens vivent en ville : c'est une minorité, mais les villes jouent un rôle économique, politique et culturel majeur.",
+          "Les villes se développent grâce au grand commerce. L'Italie du Nord (Venise, Gênes, Florence, Milan) et les Flandres (Bruges, Gand, Ypres) sont les régions les plus urbanisées. Entre les deux, les foires de Champagne (Troyes, Provins…) permettent aux marchands du Nord et du Sud de se rencontrer."
+        ],
+        capable: [
+          "Expliquer le lien entre la croissance agricole et le développement des villes.",
+          "Situer sur une carte l'Italie du Nord, les Flandres et les foires de Champagne.",
+          "Réaliser un croquis du grand commerce avec une légende organisée (lieux, routes, produits)."
+        ] },
+      { notions: ["Prévôt", "Enceinte", "Capitale", "Cathédrale", "Hôtel-Dieu", "Université"], reperes: ["1163", "à partir de 1190", "1257", "vers 1268", "vers 1345", "1356-1383"], personnages: ["Philippe Auguste", "Maurice de Sully", "Étienne Boileau", "Robert de Sorbon", "Charles V"], lieux: ["Paris"], trous: ["Paris, une ville aux pouvoirs multiples"],
+        essentiel: [
+          "Paris ne cesse de grandir : Philippe Auguste l'entoure d'une enceinte à partir de 1190, puis une nouvelle enceinte, bien plus vaste, est bâtie entre 1356 et 1383 (enceinte de Charles V). Artisans et marchands y sont organisés en corporations, qui fixent les règles de chaque métier.",
+          "Paris est aussi un centre politique, religieux et culturel. Philippe Auguste en fait la capitale du royaume et y fait construire le Louvre. La cathédrale Notre-Dame (1163-1345) domine la ville ; à l'Hôtel-Dieu, l'Église soigne les malades et les pauvres ; en 1257, Robert de Sorbon fonde la Sorbonne pour les étudiants pauvres en théologie."
+        ],
+        capable: [
+          "Décrire l'agrandissement de Paris grâce à ses enceintes successives.",
+          "Montrer que Paris est un centre économique, politique, religieux et culturel."
+        ] },
+      { notions: ["Bourgeois", "Corporation", "Apprenti", "Échevin", "Charte de franchise"], trous: ["Vivre en ville"],
+        essentiel: [
+          "La ville est un espace de liberté : le bourgeois est libre et ne doit pas les corvées des paysans. Grâce aux chartes de franchise, les habitants s'administrent eux-mêmes, avec un maire (à Paris, le prévôt des marchands) et des échevins. Mais la vie urbaine est difficile : pas d'égouts, risque d'incendie, insécurité la nuit.",
+          "La société urbaine est hiérarchisée : au sommet, le seigneur, les échevins et le clergé ; puis les marchands et les maîtres artisans ; puis le petit peuple et les apprentis, qui forment la majorité ; enfin, les exclus (mendiants, vagabonds, lépreux, minorités)."
+        ],
+        capable: [
+          "Expliquer le rôle d'une corporation à partir d'un règlement de métier.",
+          "Expliquer en quoi la ville offre plus de liberté que la campagne.",
+          "Citer des difficultés de la vie en ville au Moyen Âge.",
+          "Construire le schéma de la société urbaine hiérarchisée.",
+          "Répondre à la question de départ du chapitre."
+        ] }
     ],
     cle: "Au Moyen Âge, les villes grandissent grâce à la croissance des campagnes et au grand commerce. Elles font naître une nouvelle société, plus libre que celle des campagnes féodales, mais hiérarchisée.",
-    essentiel: [
-      "Entre le XIᵉ et le XIVᵉ siècle, la croissance agricole permet de mieux nourrir la population, qui augmente. Une partie des habitants s'installe en ville. Au milieu du XIVᵉ siècle, environ 20 % des Européens vivent en ville : c'est une minorité, mais les villes jouent un rôle économique, politique et culturel majeur.",
-      "Les villes se développent grâce au grand commerce. L'Italie du Nord (Venise, Gênes, Florence, Milan) et les Flandres (Bruges, Gand, Ypres) sont les régions les plus urbanisées. Entre les deux, les foires de Champagne (Troyes, Provins…) permettent aux marchands du Nord et du Sud de se rencontrer.",
-      "Paris ne cesse de grandir : Philippe Auguste l'entoure d'une enceinte à partir de 1190, puis une nouvelle enceinte, bien plus vaste, est bâtie entre 1356 et 1383 (enceinte de Charles V). Artisans et marchands y sont organisés en corporations, qui fixent les règles de chaque métier.",
-      "Paris est aussi un centre politique, religieux et culturel. Philippe Auguste en fait la capitale du royaume et y fait construire le Louvre. La cathédrale Notre-Dame (1163-1345) domine la ville ; à l'Hôtel-Dieu, l'Église soigne les malades et les pauvres ; en 1257, Robert de Sorbon fonde la Sorbonne pour les étudiants pauvres en théologie.",
-      "La ville est un espace de liberté : le bourgeois est libre et ne doit pas les corvées des paysans. Grâce aux chartes de franchise, les habitants s'administrent eux-mêmes, avec un maire (à Paris, le prévôt des marchands) et des échevins. Mais la vie urbaine est difficile : pas d'égouts, risque d'incendie, insécurité la nuit.",
-      "La société urbaine est hiérarchisée : au sommet, le seigneur, les échevins et le clergé ; puis les marchands et les maîtres artisans ; puis le petit peuple et les apprentis, qui forment la majorité ; enfin, les exclus (mendiants, vagabonds, lépreux, minorités)."
-    ],
     periodes: [
       { de: 1000, a: 1350, nom: "Essor des villes et du grand commerce", court: "Essor des villes" },
       { de: 1163, a: 1345, nom: "Construction de Notre-Dame de Paris", court: "Notre-Dame" }
@@ -565,18 +601,6 @@ const COURS = [
       { titre: "Paris, une ville aux pouvoirs multiples", texte: "Paris ne cesse de s'agrandir : le roi [Philippe Auguste] fait construire une première enceinte à partir de 1190 ; une seconde, bien plus vaste, est bâtie entre 1356 et 1383 : l'enceinte de [Charles V]. Les artisans et les marchands sont organisés en [corporations], qui fixent les règles de chaque métier. Philippe Auguste fait de Paris la [capitale] du royaume et y fait construire le [Louvre]. La cathédrale [Notre-Dame] domine la ville ; à l'[Hôtel-Dieu], l'Église soigne les malades et les pauvres. Au XIIIᵉ siècle, Robert de Sorbon fonde la [Sorbonne] pour les étudiants pauvres en théologie." },
       { titre: "Vivre en ville", texte: "La ville est un espace de liberté par rapport aux campagnes féodales : les rois et les seigneurs accordent souvent des [chartes de franchise], qui permettent aux [bourgeois] de s'administrer eux-mêmes, avec à leur tête un maire et des [échevins]. Mais la vie urbaine reste difficile : [hygiène] précaire, risques d'[incendie], insécurité la nuit. La société urbaine est [hiérarchisée] : au sommet, le seigneur, les échevins et le clergé ; puis les marchands et les maîtres artisans, organisés en corporations ; puis le [petit peuple] et les apprentis ; enfin, les [exclus] (mendiants, vagabonds, minorités), en marge de la société urbaine." }
     ],
-    capable: [
-      "Expliquer le lien entre la croissance agricole et le développement des villes.",
-      "Situer sur une carte l'Italie du Nord, les Flandres et les foires de Champagne.",
-      "Réaliser un croquis du grand commerce avec une légende organisée (lieux, routes, produits).",
-      "Décrire l'agrandissement de Paris grâce à ses enceintes successives.",
-      "Expliquer le rôle d'une corporation à partir d'un règlement de métier.",
-      "Montrer que Paris est un centre économique, politique, religieux et culturel.",
-      "Expliquer en quoi la ville offre plus de liberté que la campagne.",
-      "Citer des difficultés de la vie en ville au Moyen Âge.",
-      "Construire le schéma de la société urbaine hiérarchisée.",
-      "Répondre à la question de départ du chapitre."
-    ]
   },
 
   /* =====================================================================
@@ -595,18 +619,34 @@ const COURS = [
       "La construction progressive de l'État monarchique : Philippe le Bel, Charles VII et la guerre de Cent Ans, Louis XI"
     ],
     parties: [
-      { notions: ["Domaine royal", "Suzerain", "Souverain", "Sacre", "Bailli", "Monnaie royale", "Justice royale"], reperes: ["987", "1190", "1214", "1254", "1297"], personnages: ["Hugues Capet", "Philippe Auguste", "Louis IX"], lieux: ["Paris", "Saint-Denis", "Bouvines", "Reims", "Île-de-France"], trous: ["Du roi faible au roi souverain"] },
-      { notions: ["Légiste", "États généraux", "Église gallicane", "Guerre de Cent Ans", "Armée permanente", "Impôt permanent", "État", "État monarchique"], reperes: ["1302", "1303", "1328", "1337-1453", "1429", "1445", "1461-1483"], personnages: ["Philippe le Bel", "Jeanne d'Arc", "Charles VII", "Louis XI"], lieux: ["Anagni", "Orléans", "Rouen", "Calais"], trous: ["Philippe le Bel et Charles VII", "Un État monarchique"] }
+      { notions: ["Domaine royal", "Suzerain", "Souverain", "Sacre", "Bailli", "Monnaie royale", "Justice royale"], reperes: ["987", "1190", "1214", "1254", "1297"], personnages: ["Hugues Capet", "Philippe Auguste", "Louis IX"], lieux: ["Paris", "Saint-Denis", "Bouvines", "Reims", "Île-de-France"], trous: ["Du roi faible au roi souverain"],
+        essentiel: [
+          "En 987, Hugues Capet est élu roi. Il ne possède qu'un petit domaine royal, en Île-de-France et dans l'Orléanais. Ses successeurs restent longtemps des rois faibles : ils ne sont que les suzerains de grands seigneurs, parfois plus puissants qu'eux.",
+          "Philippe Auguste (1180-1223) renforce son pouvoir : il confie la justice à des baillis, fait de Paris la capitale du royaume et remporte la victoire de Bouvines en 1214. Il devient un roi souverain : on passe du « roi des Francs » au « roi de France ».",
+          "Louis IX (1226-1270), ou Saint Louis, impose la monnaie royale dans tout le royaume et contrôle ses officiers (Grande Ordonnance de 1254). Il rend la justice, même envers les seigneurs. Modèle du roi chrétien, il part en croisade en 1248 et il est canonisé en 1297. Mais il impose aussi aux Juifs du royaume un signe distinctif : c'est une discrimination."
+        ],
+        capable: [
+          "Expliquer la différence entre un roi suzerain et un roi souverain.",
+          "Expliquer pourquoi Hugues Capet est un roi faible.",
+          "Montrer comment Philippe Auguste renforce son pouvoir : Bouvines, les baillis, Paris capitale.",
+          "Expliquer comment Louis IX renforce la monnaie et la justice royales, sans oublier la part sombre de son règne."
+        ] },
+      { notions: ["Légiste", "États généraux", "Église gallicane", "Guerre de Cent Ans", "Armée permanente", "Impôt permanent", "État", "État monarchique"], reperes: ["1302", "1303", "1328", "1337-1453", "1429", "1445", "1461-1483"], personnages: ["Philippe le Bel", "Jeanne d'Arc", "Charles VII", "Louis XI"], lieux: ["Anagni", "Orléans", "Rouen", "Calais"], trous: ["Philippe le Bel et Charles VII", "Un État monarchique"],
+        essentiel: [
+          "Philippe le Bel (1285-1314) s'entoure de légistes, des conseillers formés au droit. Pour affirmer qu'il est seul maître dans son royaume, il s'oppose au pape Boniface VIII, que ses hommes arrêtent en 1303. En 1302, il réunit les premiers états généraux pour obtenir le soutien du royaume.",
+          "En 1328, les Capétiens n'ont plus d'héritier direct : Philippe VI de Valois devient roi. La guerre de Cent Ans (1337-1453) oppose les rois de France et d'Angleterre. Après un début de règne fragile, Charles VII redresse le royaume : aidé par Jeanne d'Arc, il est sacré à Reims en 1429 ; il crée une armée permanente (1445) et un impôt permanent, et chasse les Anglais, sauf de Calais.",
+          "Louis XI (1461-1483) soumet les grands seigneurs, par la ruse ou par la force, et agrandit le royaume. À la fin du XVᵉ siècle, la France est devenue un État monarchique solide, même si le roi reste soumis à certaines règles fondamentales."
+        ],
+        capable: [
+          "Placer sur une frise les repères du chapitre (987, 1214, 1297, 1302, 1337-1453, 1461-1483).",
+          "Expliquer comment Philippe le Bel s'affirme face au pape et s'appuie sur ses légistes et sur les états généraux.",
+          "Expliquer pourquoi la guerre de Cent Ans renforce finalement l'État royal sous Charles VII.",
+          "Décrire la manière de gouverner de Louis XI.",
+          "Associer chaque roi étudié à un moyen d'affirmer son pouvoir.",
+          "Définir l'État monarchique."
+        ] }
     ],
     cle: "Entre le Xᵉ et le XVᵉ siècle, le roi de France passe d'un pouvoir faible, limité à un petit domaine, à un pouvoir souverain sur tout le royaume. Cette évolution est lente et connaît des crises, mais à la fin du XVᵉ siècle la France est un État monarchique solide.",
-    essentiel: [
-      "En 987, Hugues Capet est élu roi. Il ne possède qu'un petit domaine royal, en Île-de-France et dans l'Orléanais. Ses successeurs restent longtemps des rois faibles : ils ne sont que les suzerains de grands seigneurs, parfois plus puissants qu'eux.",
-      "Philippe Auguste (1180-1223) renforce son pouvoir : il confie la justice à des baillis, fait de Paris la capitale du royaume et remporte la victoire de Bouvines en 1214. Il devient un roi souverain : on passe du « roi des Francs » au « roi de France ».",
-      "Louis IX (1226-1270), ou Saint Louis, impose la monnaie royale dans tout le royaume et contrôle ses officiers (Grande Ordonnance de 1254). Il rend la justice, même envers les seigneurs. Modèle du roi chrétien, il part en croisade en 1248 et il est canonisé en 1297. Mais il impose aussi aux Juifs du royaume un signe distinctif : c'est une discrimination.",
-      "Philippe le Bel (1285-1314) s'entoure de légistes, des conseillers formés au droit. Pour affirmer qu'il est seul maître dans son royaume, il s'oppose au pape Boniface VIII, que ses hommes arrêtent en 1303. En 1302, il réunit les premiers états généraux pour obtenir le soutien du royaume.",
-      "En 1328, les Capétiens n'ont plus d'héritier direct : Philippe VI de Valois devient roi. La guerre de Cent Ans (1337-1453) oppose les rois de France et d'Angleterre. Après un début de règne fragile, Charles VII redresse le royaume : aidé par Jeanne d'Arc, il est sacré à Reims en 1429 ; il crée une armée permanente (1445) et un impôt permanent, et chasse les Anglais, sauf de Calais.",
-      "Louis XI (1461-1483) soumet les grands seigneurs, par la ruse ou par la force, et agrandit le royaume. À la fin du XVᵉ siècle, la France est devenue un État monarchique solide, même si le roi reste soumis à certaines règles fondamentales."
-    ],
     periodes: [
       { de: 987, a: 1328, nom: "Les Capétiens directs", court: "Capétiens" },
       { de: 1328, a: 1483, nom: "Les Valois, de Philippe VI à Louis XI", court: "Valois" },
@@ -703,18 +743,6 @@ const COURS = [
       { titre: "Philippe le Bel et Charles VII", texte: "Philippe le Bel (1285-1314) s'entoure de [légistes], des conseillers formés au droit. Il s'oppose au pape [Boniface VIII], qu'il fait arrêter en 1303. À partir de 1302, il réunit les [états généraux], une assemblée du clergé, de la noblesse et du peuple. La guerre de [Cent Ans] (1337-1453) oppose les rois de France et d'Angleterre. Après un début de règne fragile, [Charles VII] redresse le royaume, aidé notamment par [Jeanne d'Arc]. En 1445, il crée une [armée permanente], payée régulièrement par le roi. À sa mort, en 1461, il a vaincu les Anglais, sauf à [Calais]." },
       { titre: "Un État monarchique", texte: "Entre le Xᵉ et le XVᵉ siècle, le pouvoir royal s'affirme progressivement : d'un roi limité à un petit domaine autour de Paris, on passe à un roi [souverain] qui contrôle l'ensemble du royaume par ses baillis, sa [justice], sa [monnaie] et ses légistes. La guerre de Cent Ans, malgré la crise qu'elle provoque, renforce finalement l'[État] royal, avec une armée permanente et un [impôt] régulier. [Louis XI] achève ce mouvement en soumettant les grands [féodaux] et en agrandissant le royaume. À la fin du XVᵉ siècle, la France est devenue un [État monarchique] solide." }
     ],
-    capable: [
-      "Placer sur une frise les repères du chapitre (987, 1214, 1297, 1302, 1337-1453, 1461-1483).",
-      "Expliquer la différence entre un roi suzerain et un roi souverain.",
-      "Expliquer pourquoi Hugues Capet est un roi faible.",
-      "Montrer comment Philippe Auguste renforce son pouvoir : Bouvines, les baillis, Paris capitale.",
-      "Expliquer comment Louis IX renforce la monnaie et la justice royales, sans oublier la part sombre de son règne.",
-      "Expliquer comment Philippe le Bel s'affirme face au pape et s'appuie sur ses légistes et sur les états généraux.",
-      "Expliquer pourquoi la guerre de Cent Ans renforce finalement l'État royal sous Charles VII.",
-      "Décrire la manière de gouverner de Louis XI.",
-      "Associer chaque roi étudié à un moyen d'affirmer son pouvoir.",
-      "Définir l'État monarchique."
-    ]
   },
 
   /* =====================================================================
@@ -733,19 +761,35 @@ const COURS = [
       "Une nouvelle rivalité méditerranéenne : l'Empire ottoman de Soliman face à l'empire de Charles Quint"
     ],
     parties: [
-      { notions: ["Route des Indes", "Caravelle", "Portulan", "Autochtone", "Choc microbien", "Conquistador", "Colonie", "Comptoir", "Première mondialisation", "Traite atlantique"], reperes: ["1453", "1492", "1494", "1498"], personnages: ["Mehmed II", "Christophe Colomb", "Vasco de Gama", "Bartolomé de Las Casas", "Francisco Pizarro"], lieux: ["Palos", "Guanahani", "Lisbonne", "Calicut", "Goa", "Séville", "Nouvelle-Espagne"], trous: ["Une nouvelle route vers les Indes", "Empires coloniaux et première mondialisation"] },
-      { notions: ["Empire", "Sultan", "Janissaire", "Cosmopolite", "Siècle d'Or"], reperes: ["1516", "1519", "1520", "1529", "1571"], personnages: ["Soliman le Magnifique", "Charles Quint", "François Iᵉʳ"], lieux: ["Constantinople (Istanbul)", "Vienne", "Lépante"], trous: ["Deux empires rivaux en Méditerranée"] }
+      { notions: ["Route des Indes", "Caravelle", "Portulan", "Autochtone", "Choc microbien", "Conquistador", "Colonie", "Comptoir", "Première mondialisation", "Traite atlantique"], reperes: ["1453", "1492", "1494", "1498"], personnages: ["Mehmed II", "Christophe Colomb", "Vasco de Gama", "Bartolomé de Las Casas", "Francisco Pizarro"], lieux: ["Palos", "Guanahani", "Lisbonne", "Calicut", "Goa", "Séville", "Nouvelle-Espagne"], trous: ["Une nouvelle route vers les Indes", "Empires coloniaux et première mondialisation"],
+        essentiel: [
+          "En 1453, le sultan ottoman Mehmed II prend Constantinople, qui devient Istanbul. Les routes terrestres vers l'Asie passent sous contrôle ottoman : les épices et la soie deviennent plus difficiles et plus chères à obtenir pour les Européens.",
+          "Les Portugais et les Espagnols cherchent alors une route maritime vers les Indes. Christophe Colomb part vers l'Ouest et atteint en 1492 un continent inconnu des Européens : l'Amérique. Vasco de Gama contourne l'Afrique et arrive en Inde en 1498. La caravelle, la boussole, le gouvernail d'étambot et le portulan rendent ces voyages possibles.",
+          "En Amérique, les conquistadors conquièrent d'immenses territoires et fondent des colonies. La population d'Amérique s'effondre, surtout à cause du choc microbien, auquel s'ajoutent la violence de la conquête et le travail forcé.",
+          "En Asie et en Afrique, les Portugais fondent surtout des comptoirs. En 1494, le traité de Tordesillas partage le monde entre l'Espagne et le Portugal. Les marchandises circulent entre tous les continents : c'est la première mondialisation, dont l'Europe est la grande bénéficiaire. Elle repose aussi sur la traite atlantique."
+        ],
+        capable: [
+          "Expliquer pourquoi la prise de Constantinople pousse les Européens à chercher une nouvelle route vers les Indes.",
+          "Comparer les voyages de Vasco de Gama et de Christophe Colomb.",
+          "Citer les progrès techniques qui rendent possible la navigation en haute mer.",
+          "Identifier le point de vue d'un auteur en comparant deux récits de la rencontre avec l'Amérique (Colomb, Las Casas).",
+          "Expliquer les causes de l'effondrement de la population d'Amérique.",
+          "Distinguer comptoir et colonie, et les localiser.",
+          "Décrire la première mondialisation et la place de la traite atlantique."
+        ] },
+      { notions: ["Empire", "Sultan", "Janissaire", "Cosmopolite", "Siècle d'Or"], reperes: ["1516", "1519", "1520", "1529", "1571"], personnages: ["Soliman le Magnifique", "Charles Quint", "François Iᵉʳ"], lieux: ["Constantinople (Istanbul)", "Vienne", "Lépante"], trous: ["Deux empires rivaux en Méditerranée"],
+        essentiel: [
+          "En 1520, Soliman le Magnifique devient sultan et porte l'Empire ottoman à son apogée. Son armée, avec les janissaires, est redoutée en Europe. Sa capitale, Istanbul, est une ville riche et cosmopolite.",
+          "Élu empereur en 1519, Charles Quint règne sur un empire réparti entre l'Europe et l'Amérique, enrichi par l'or et l'argent du Nouveau Monde. Les deux souverains se disputent la Méditerranée : les Ottomans échouent devant Vienne en 1529, et leur flotte est battue à Lépante en 1571.",
+          "Pourtant, le roi de France François Iᵉʳ, catholique, s'allie à Soliman contre Charles Quint : les intérêts politiques l'emportent parfois sur la religion."
+        ],
+        capable: [
+          "Placer les repères du chapitre sur une frise (1453, 1492, 1498, 1519, 1520, 1529, 1571).",
+          "Caractériser l'Empire ottoman de Soliman et l'empire de Charles Quint.",
+          "Expliquer pourquoi les deux empires s'affrontent en Méditerranée, et pourquoi François Iᵉʳ s'allie à Soliman."
+        ] }
     ],
     cle: "Aux XVᵉ et XVIᵉ siècles, les Européens atteignent l'Inde et l'Amérique et profitent d'une première mondialisation. La Méditerranée, elle, devient l'enjeu de la rivalité entre Soliman le Magnifique et Charles Quint.",
-    essentiel: [
-      "En 1453, le sultan ottoman Mehmed II prend Constantinople, qui devient Istanbul. Les routes terrestres vers l'Asie passent sous contrôle ottoman : les épices et la soie deviennent plus difficiles et plus chères à obtenir pour les Européens.",
-      "Les Portugais et les Espagnols cherchent alors une route maritime vers les Indes. Christophe Colomb part vers l'Ouest et atteint en 1492 un continent inconnu des Européens : l'Amérique. Vasco de Gama contourne l'Afrique et arrive en Inde en 1498. La caravelle, la boussole, le gouvernail d'étambot et le portulan rendent ces voyages possibles.",
-      "En Amérique, les conquistadors conquièrent d'immenses territoires et fondent des colonies. La population d'Amérique s'effondre, surtout à cause du choc microbien, auquel s'ajoutent la violence de la conquête et le travail forcé.",
-      "En Asie et en Afrique, les Portugais fondent surtout des comptoirs. En 1494, le traité de Tordesillas partage le monde entre l'Espagne et le Portugal. Les marchandises circulent entre tous les continents : c'est la première mondialisation, dont l'Europe est la grande bénéficiaire. Elle repose aussi sur la traite atlantique.",
-      "En 1520, Soliman le Magnifique devient sultan et porte l'Empire ottoman à son apogée. Son armée, avec les janissaires, est redoutée en Europe. Sa capitale, Istanbul, est une ville riche et cosmopolite.",
-      "Élu empereur en 1519, Charles Quint règne sur un empire réparti entre l'Europe et l'Amérique, enrichi par l'or et l'argent du Nouveau Monde. Les deux souverains se disputent la Méditerranée : les Ottomans échouent devant Vienne en 1529, et leur flotte est battue à Lépante en 1571.",
-      "Pourtant, le roi de France François Iᵉʳ, catholique, s'allie à Soliman contre Charles Quint : les intérêts politiques l'emportent parfois sur la religion."
-    ],
     periodes: [
       { de: 1516, a: 1556, nom: "Règne de Charles Quint", court: "Charles Quint" },
       { de: 1520, a: 1566, nom: "Règne de Soliman le Magnifique", court: "Soliman" }
@@ -842,18 +886,6 @@ const COURS = [
       { titre: "Empires coloniaux et première mondialisation", texte: "En Asie et en Afrique, les Européens fondent surtout des [comptoirs], des établissements commerciaux sur les côtes. En Amérique, ils conquièrent de vastes territoires et fondent des [colonies]. Le traité de [Tordesillas] (1494) partage le monde entre l'Espagne et le Portugal. Des marchandises circulent entre tous les continents : c'est la [première mondialisation], dont l'Europe est la grande bénéficiaire. Pour exploiter mines et plantations, les Européens déportent des millions d'Africains réduits en [esclavage] : c'est le début de la [traite atlantique]." },
       { titre: "Deux empires rivaux en Méditerranée", texte: "En [1520], [Soliman le Magnifique] devient sultan de l'Empire ottoman et le porte à son apogée. Sa capitale, Istanbul, est une ville [cosmopolite]. En [1519], Charles Quint est élu empereur : son empire, réparti sur deux continents, est enrichi par l'or et l'argent d'[Amérique]. Les deux souverains s'affrontent pour le contrôle de la [Méditerranée] : les Ottomans échouent devant [Vienne] en 1529. Pourtant, le roi de France [François Iᵉʳ], catholique, s'allie au sultan contre Charles Quint." }
     ],
-    capable: [
-      "Placer les repères du chapitre sur une frise (1453, 1492, 1498, 1519, 1520, 1529, 1571).",
-      "Expliquer pourquoi la prise de Constantinople pousse les Européens à chercher une nouvelle route vers les Indes.",
-      "Comparer les voyages de Vasco de Gama et de Christophe Colomb.",
-      "Citer les progrès techniques qui rendent possible la navigation en haute mer.",
-      "Identifier le point de vue d'un auteur en comparant deux récits de la rencontre avec l'Amérique (Colomb, Las Casas).",
-      "Expliquer les causes de l'effondrement de la population d'Amérique.",
-      "Distinguer comptoir et colonie, et les localiser.",
-      "Décrire la première mondialisation et la place de la traite atlantique.",
-      "Caractériser l'Empire ottoman de Soliman et l'empire de Charles Quint.",
-      "Expliquer pourquoi les deux empires s'affrontent en Méditerranée, et pourquoi François Iᵉʳ s'allie à Soliman."
-    ]
   },
 
   /* =====================================================================
@@ -872,19 +904,35 @@ const COURS = [
       "Les réformes et les conflits religieux : la Réforme protestante, la Réforme catholique, les guerres de Religion"
     ],
     parties: [
-      { notions: ["Humanisme", "Humaniste", "Imprimerie", "Renaissance", "Mécène", "Perspective", "Géocentrisme", "Héliocentrisme", "Hérésie", "Inquisition"], reperes: ["vers 1450", "1501-1504", "1543", "1633"], personnages: ["Johannes Gutenberg", "Érasme", "Laurent de Médicis", "Michel-Ange", "Nicolas Copernic", "Galilée"], lieux: ["Florence", "Mayence", "Rome"], trous: ["L'humanisme et la Renaissance", "Une science nouvelle"] },
-      { notions: ["Indulgence", "Réforme protestante", "Réforme catholique", "Guerres de Religion", "Tolérance religieuse"], reperes: ["1517", "1534", "1545-1563", "1572", "1598"], personnages: ["Martin Luther", "Jean Calvin", "Henri VIII"], lieux: ["Wittenberg", "Genève", "Trente", "Paris", "Nantes"], trous: ["Réformes et guerres de Religion"] }
+      { notions: ["Humanisme", "Humaniste", "Imprimerie", "Renaissance", "Mécène", "Perspective", "Géocentrisme", "Héliocentrisme", "Hérésie", "Inquisition"], reperes: ["vers 1450", "1501-1504", "1543", "1633"], personnages: ["Johannes Gutenberg", "Érasme", "Laurent de Médicis", "Michel-Ange", "Nicolas Copernic", "Galilée"], lieux: ["Florence", "Mayence", "Rome"], trous: ["L'humanisme et la Renaissance", "Une science nouvelle"],
+        essentiel: [
+          "Aux XVᵉ et XVIᵉ siècles, les humanistes redécouvrent les textes de l'Antiquité grecque et romaine. Ils placent l'être humain, son éducation et sa raison au centre de leur réflexion. La plupart, comme Érasme, restent des chrétiens convaincus.",
+          "Vers 1450, à Mayence, Gutenberg met au point l'imprimerie à caractères mobiles. Les livres sont reproduits plus vite, en grand nombre et à moindre coût : les idées circulent dans toute l'Europe.",
+          "À Florence, de riches mécènes comme Laurent de Médicis financent les artistes. Ceux-ci s'inspirent de l'Antiquité, utilisent la perspective et représentent le corps humain avec réalisme : c'est la Renaissance (Brunelleschi, Botticelli, Michel-Ange).",
+          "Les savants fondent leurs travaux sur l'observation et la démonstration. Copernic (1543) puis Galilée défendent l'héliocentrisme. En 1633, Galilée est jugé par le tribunal de l'Inquisition et doit renier ses idées."
+        ],
+        capable: [
+          "Définir l'humanisme et décrire le travail d'un humaniste.",
+          "Expliquer pourquoi l'imprimerie change la diffusion des idées en Europe.",
+          "Expliquer le rôle d'un mécène, avec l'exemple des Médicis à Florence.",
+          "Montrer qu'une œuvre de la Renaissance s'inspire de l'Antiquité.",
+          "Distinguer géocentrisme et héliocentrisme.",
+          "Expliquer pourquoi Galilée est jugé en 1633, sans réduire l'affaire à « la science contre la religion »."
+        ] },
+      { notions: ["Indulgence", "Réforme protestante", "Réforme catholique", "Guerres de Religion", "Tolérance religieuse"], reperes: ["1517", "1534", "1545-1563", "1572", "1598"], personnages: ["Martin Luther", "Jean Calvin", "Henri VIII"], lieux: ["Wittenberg", "Genève", "Trente", "Paris", "Nantes"], trous: ["Réformes et guerres de Religion"],
+        essentiel: [
+          "En 1517, Martin Luther publie ses 95 thèses contre la vente des indulgences. Grâce à l'imprimerie, ses idées se diffusent très vite : c'est la Réforme protestante. Elle se divise en plusieurs courants : luthéranisme, calvinisme, anglicanisme.",
+          "L'Église catholique répond par le concile de Trente (1545-1563) : elle réaffirme ses croyances, mais se réforme aussi en formant mieux les prêtres et en supprimant certains abus. C'est la Réforme catholique.",
+          "En France, les guerres de Religion opposent catholiques et protestants de 1562 à 1598 ; le massacre de la Saint-Barthélemy (1572) en est l'épisode le plus meurtrier. En 1598, Henri IV signe l'édit de Nantes, qui autorise les protestants à pratiquer leur religion."
+        ],
+        capable: [
+          "Placer les repères du chapitre sur une frise.",
+          "Expliquer les critiques de Luther contre l'Église et citer les trois grands courants protestants.",
+          "Expliquer pourquoi le concile de Trente est à la fois une riposte et une réforme.",
+          "Expliquer pourquoi l'édit de Nantes est un compromis."
+        ] }
     ],
     cle: "À la Renaissance, l'Europe s'ouvre à des idées nouvelles (humanisme, imprimerie, arts, sciences fondées sur l'observation), mais l'unité religieuse de la chrétienté occidentale se brise. C'est à la fois un temps d'ouverture et de fractures durables.",
-    essentiel: [
-      "Aux XVᵉ et XVIᵉ siècles, les humanistes redécouvrent les textes de l'Antiquité grecque et romaine. Ils placent l'être humain, son éducation et sa raison au centre de leur réflexion. La plupart, comme Érasme, restent des chrétiens convaincus.",
-      "Vers 1450, à Mayence, Gutenberg met au point l'imprimerie à caractères mobiles. Les livres sont reproduits plus vite, en grand nombre et à moindre coût : les idées circulent dans toute l'Europe.",
-      "À Florence, de riches mécènes comme Laurent de Médicis financent les artistes. Ceux-ci s'inspirent de l'Antiquité, utilisent la perspective et représentent le corps humain avec réalisme : c'est la Renaissance (Brunelleschi, Botticelli, Michel-Ange).",
-      "Les savants fondent leurs travaux sur l'observation et la démonstration. Copernic (1543) puis Galilée défendent l'héliocentrisme. En 1633, Galilée est jugé par le tribunal de l'Inquisition et doit renier ses idées.",
-      "En 1517, Martin Luther publie ses 95 thèses contre la vente des indulgences. Grâce à l'imprimerie, ses idées se diffusent très vite : c'est la Réforme protestante. Elle se divise en plusieurs courants : luthéranisme, calvinisme, anglicanisme.",
-      "L'Église catholique répond par le concile de Trente (1545-1563) : elle réaffirme ses croyances, mais se réforme aussi en formant mieux les prêtres et en supprimant certains abus. C'est la Réforme catholique.",
-      "En France, les guerres de Religion opposent catholiques et protestants de 1562 à 1598 ; le massacre de la Saint-Barthélemy (1572) en est l'épisode le plus meurtrier. En 1598, Henri IV signe l'édit de Nantes, qui autorise les protestants à pratiquer leur religion."
-    ],
     periodes: [
       { de: 1400, a: 1600, nom: "Renaissance (XVᵉ-XVIᵉ siècle)", court: "Renaissance" },
       { de: 1562, a: 1598, nom: "Guerres de Religion en France", court: "Guerres de Religion" }
@@ -984,18 +1032,6 @@ const COURS = [
       { titre: "Une science nouvelle", texte: "Les savants de la Renaissance fondent leurs travaux sur l'[observation] et l'expérience. En astronomie, Copernic puis Galilée défendent l'[héliocentrisme], selon lequel la Terre tourne autour du Soleil, contre le [géocentrisme] enseigné jusque-là. En [1633], Galilée est jugé par le tribunal de l'[Inquisition] et doit renier ses idées. Vésale, lui, étudie le corps humain par la [dissection]." },
       { titre: "Réformes et guerres de Religion", texte: "En [1517], le moine allemand [Martin Luther] publie ses 95 thèses pour dénoncer la vente des [indulgences] par l'Église. Grâce à l'imprimerie, ses idées se diffusent très vite : c'est le début de la [Réforme protestante]. L'Église catholique réunit le concile de [Trente] (1545-1563). En France, les [guerres de Religion] durent de 1562 à 1598 ; en 1572 a lieu le massacre de la [Saint-Barthélemy]. En [1598], Henri IV signe l'édit de [Nantes]." }
     ],
-    capable: [
-      "Placer les repères du chapitre sur une frise.",
-      "Définir l'humanisme et décrire le travail d'un humaniste.",
-      "Expliquer pourquoi l'imprimerie change la diffusion des idées en Europe.",
-      "Expliquer le rôle d'un mécène, avec l'exemple des Médicis à Florence.",
-      "Montrer qu'une œuvre de la Renaissance s'inspire de l'Antiquité.",
-      "Distinguer géocentrisme et héliocentrisme.",
-      "Expliquer pourquoi Galilée est jugé en 1633, sans réduire l'affaire à « la science contre la religion ».",
-      "Expliquer les critiques de Luther contre l'Église et citer les trois grands courants protestants.",
-      "Expliquer pourquoi le concile de Trente est à la fois une riposte et une réforme.",
-      "Expliquer pourquoi l'édit de Nantes est un compromis."
-    ]
   },
 
   /* =====================================================================
@@ -1015,19 +1051,39 @@ const COURS = [
       "Louis XIV et l'absolutisme royal : gouverner seul, Versailles, les limites du pouvoir absolu"
     ],
     parties: [
-      { notions: ["Ordonnance, édit", "Mécène", "Roi-guerrier"], reperes: ["1515", "1539"], personnages: ["François Iᵉʳ", "Léonard de Vinci"], lieux: ["Marignan", "Pavie", "Chambord", "Villers-Cotterêts"], trous: ["François Iᵉʳ, un prince de la Renaissance"] },
-      { notions: ["Abjurer", "Sacre", "Régicide"], reperes: ["1589", "1593", "1598", "1610"], personnages: ["Henri IV", "Ravaillac"], lieux: ["Chartres", "Nantes"], trous: ["Henri IV, restaurer la paix"] },
-      { notions: ["Monarchie absolue", "Droit divin", "Intendant", "Cour", "Étiquette", "Propagande royale", "Révocation", "Lois fondamentales"], reperes: ["1643", "1661", "1682", "1685", "1715"], personnages: ["Louis XIV", "Mazarin", "Bossuet", "Hyacinthe Rigaud"], lieux: ["Reims", "Paris", "Versailles", "Fontainebleau"], trous: ["Louis XIV, roi absolu"] }
+      { notions: ["Ordonnance, édit", "Mécène", "Roi-guerrier"], reperes: ["1515", "1539"], personnages: ["François Iᵉʳ", "Léonard de Vinci"], lieux: ["Marignan", "Pavie", "Chambord", "Villers-Cotterêts"], trous: ["François Iᵉʳ, un prince de la Renaissance"],
+        essentiel: [
+          "François Iᵉʳ devient roi en 1515. Roi-guerrier, il bat les mercenaires suisses à Marignan, puis affronte Charles Quint : il est fait prisonnier à Pavie en 1525. Grand mécène, il fait construire Chambord et accueille Léonard de Vinci.",
+          "En 1539, l'ordonnance de Villers-Cotterêts impose le français, à la place du latin, dans les actes de justice et d'administration. Le roi unifie ainsi son administration et renforce son autorité sur tout le royaume."
+        ],
+        capable: [
+          "Montrer que François Iᵉʳ est un roi-guerrier et un mécène de la Renaissance.",
+          "Expliquer en quoi l'ordonnance de Villers-Cotterêts renforce le pouvoir du roi.",
+          "Critiquer une image peinte longtemps après les faits (Ingres, 1818)."
+        ] },
+      { notions: ["Abjurer", "Sacre", "Régicide"], reperes: ["1589", "1593", "1598", "1610"], personnages: ["Henri IV", "Ravaillac"], lieux: ["Chartres", "Nantes"], trous: ["Henri IV, restaurer la paix"],
+        essentiel: [
+          "En 1589, Henri IV devient roi, mais ce prince protestant n'est pas reconnu par une grande partie du royaume catholique. Il abjure en 1593, est sacré à Chartres en 1594 et signe l'édit de Nantes en 1598 pour rétablir la paix religieuse. Il est assassiné par Ravaillac en 1610."
+        ],
+        capable: [
+          "Expliquer comment Henri IV rétablit la paix et l'autorité royale, et pourquoi son abjuration est un choix politique."
+        ] },
+      { notions: ["Monarchie absolue", "Droit divin", "Intendant", "Cour", "Étiquette", "Propagande royale", "Révocation", "Lois fondamentales"], reperes: ["1643", "1661", "1682", "1685", "1715"], personnages: ["Louis XIV", "Mazarin", "Bossuet", "Hyacinthe Rigaud"], lieux: ["Reims", "Paris", "Versailles", "Fontainebleau"], trous: ["Louis XIV, roi absolu"],
+        essentiel: [
+          "Louis XIV devient roi en 1643, à 4 ans : sa mère Anne d'Autriche assure la régence, aidée du cardinal Mazarin. À la mort de Mazarin, en 1661, il décide de gouverner seul. Selon le droit divin, défendu par Bossuet, il tient son pouvoir de Dieu et n'est responsable que devant Lui : c'est la monarchie absolue.",
+          "À partir de 1682, Louis XIV s'installe définitivement à Versailles. La haute noblesse vit à la cour, réglée par l'étiquette, et dépend des faveurs du roi. Les portraits officiels, comme celui peint par Rigaud en 1701, sont des images de propagande construites pour convaincre.",
+          "Même absolu, le pouvoir du roi a des limites : les lois fondamentales du royaume, le coût des guerres, les révoltes contre les impôts. En 1685, Louis XIV révoque l'édit de Nantes : le protestantisme est de nouveau interdit et environ 200 000 protestants fuient le royaume."
+        ],
+        capable: [
+          "Placer les repères du chapitre sur une frise, de 1515 à 1715.",
+          "Distinguer régence, sacre et règne personnel dans le règne de Louis XIV.",
+          "Définir le droit divin et la monarchie absolue.",
+          "Expliquer comment Versailles et l'étiquette permettent au roi de contrôler la noblesse.",
+          "Décrypter un portrait royal comme une image de propagande.",
+          "Montrer que le renforcement du pouvoir royal n'est ni régulier ni total (crises, limites, révocation de 1685)."
+        ] }
     ],
     cle: "Du XVIᵉ au XVIIᵉ siècle, le pouvoir royal se renforce par étapes, de François Iᵉʳ à Henri IV puis à Louis XIV, avec qui la monarchie absolue est achevée. Mais ce renforcement est lent, interrompu par des crises, et jamais total.",
-    essentiel: [
-      "François Iᵉʳ devient roi en 1515. Roi-guerrier, il bat les mercenaires suisses à Marignan, puis affronte Charles Quint : il est fait prisonnier à Pavie en 1525. Grand mécène, il fait construire Chambord et accueille Léonard de Vinci.",
-      "En 1539, l'ordonnance de Villers-Cotterêts impose le français, à la place du latin, dans les actes de justice et d'administration. Le roi unifie ainsi son administration et renforce son autorité sur tout le royaume.",
-      "En 1589, Henri IV devient roi, mais ce prince protestant n'est pas reconnu par une grande partie du royaume catholique. Il abjure en 1593, est sacré à Chartres en 1594 et signe l'édit de Nantes en 1598 pour rétablir la paix religieuse. Il est assassiné par Ravaillac en 1610.",
-      "Louis XIV devient roi en 1643, à 4 ans : sa mère Anne d'Autriche assure la régence, aidée du cardinal Mazarin. À la mort de Mazarin, en 1661, il décide de gouverner seul. Selon le droit divin, défendu par Bossuet, il tient son pouvoir de Dieu et n'est responsable que devant Lui : c'est la monarchie absolue.",
-      "À partir de 1682, Louis XIV s'installe définitivement à Versailles. La haute noblesse vit à la cour, réglée par l'étiquette, et dépend des faveurs du roi. Les portraits officiels, comme celui peint par Rigaud en 1701, sont des images de propagande construites pour convaincre.",
-      "Même absolu, le pouvoir du roi a des limites : les lois fondamentales du royaume, le coût des guerres, les révoltes contre les impôts. En 1685, Louis XIV révoque l'édit de Nantes : le protestantisme est de nouveau interdit et environ 200 000 protestants fuient le royaume."
-    ],
     periodes: [
       { de: 1515, a: 1547, nom: "Règne de François Iᵉʳ", court: "François Iᵉʳ" },
       { de: 1562, a: 1598, nom: "Guerres de Religion", court: "Guerres de Religion" },
@@ -1126,18 +1182,6 @@ const COURS = [
       { titre: "Henri IV, restaurer la paix", texte: "En [1589], Henri IV devient roi mais, étant [protestant], il n'est pas reconnu par une grande partie du royaume catholique. Il [abjure] sa religion en 1593, est sacré à [Chartres] en 1594, puis signe l'édit de [Nantes] en 1598 pour rétablir la paix religieuse. Mais cette paix reste fragile : Henri IV est assassiné en 1610 par [Ravaillac]." },
       { titre: "Louis XIV, roi absolu", texte: "Louis XIV devient roi en [1643], à l'âge de 4 ans ; sa mère, aidée du cardinal [Mazarin], gouverne à sa place. En [1661], il décide de gouverner seul. Selon la théorie du [droit divin], il tient son pouvoir directement de Dieu. À partir de [1682], il installe le gouvernement au château de [Versailles], où la vie de la noblesse est réglée par une [étiquette] très stricte. En [1685], il révoque l'édit de Nantes." }
     ],
-    capable: [
-      "Placer les repères du chapitre sur une frise, de 1515 à 1715.",
-      "Montrer que François Iᵉʳ est un roi-guerrier et un mécène de la Renaissance.",
-      "Expliquer en quoi l'ordonnance de Villers-Cotterêts renforce le pouvoir du roi.",
-      "Critiquer une image peinte longtemps après les faits (Ingres, 1818).",
-      "Expliquer comment Henri IV rétablit la paix et l'autorité royale, et pourquoi son abjuration est un choix politique.",
-      "Distinguer régence, sacre et règne personnel dans le règne de Louis XIV.",
-      "Définir le droit divin et la monarchie absolue.",
-      "Expliquer comment Versailles et l'étiquette permettent au roi de contrôler la noblesse.",
-      "Décrypter un portrait royal comme une image de propagande.",
-      "Montrer que le renforcement du pouvoir royal n'est ni régulier ni total (crises, limites, révocation de 1685)."
-    ]
   },
 
   /* =====================================================================
@@ -1158,20 +1202,44 @@ const COURS = [
       "Une croissance démographique inégale selon les États : pays favorisés, émergents, précaires"
     ],
     parties: [
-      { notions: ["Croissance démographique", "Taux de natalité", "Taux de mortalité", "Accroissement naturel", "Taux de fécondité", "Projection démographique"], reperes: ["1950", "2022", "2050 (projection)"] },
-      { notions: ["Développement", "Inégalités", "Espérance de vie", "Mortalité infantile", "Alphabétisation", "Exode rural", "Bidonville", "Vieillissement", "Pyramide des âges"], reperes: ["2023", "2011"], lieux: ["Inde", "New Delhi", "Kerala", "Bihar", "Rajasthan"], trous: ["L'Inde, un géant démographique", "Un géant face à de nombreux défis"], graphiques: ["inde-natalite", "inde-alphabetisation", "pyramide-inde"] },
-      { notions: ["Chômage", "Planning familial"], reperes: ["2004", "1960"], lieux: ["Nigeria", "Sun City"], trous: ["Le Nigeria et le monde"], graphiques: ["nigeria-population", "pyramide-nigeria"] },
-      { notions: ["Pays favorisés", "Pays émergents", "Pays précaires"], lieux: ["Chine", "Afrique", "Asie du Sud", "Europe et Japon"], graphiques: ["pyramide-japon"], croquis: ["monde-2050"], intrus: true }
+      { num: "Introduction", notions: ["Croissance démographique", "Taux de natalité", "Taux de mortalité", "Accroissement naturel", "Taux de fécondité", "Projection démographique"], reperes: ["1950", "2022", "2050 (projection)"],
+        essentiel: [
+          "La population mondiale est passée de 2,5 milliards d'habitants en 1950 à 8 milliards en 2022. Selon l'ONU, elle pourrait approcher 10 milliards en 2050.",
+          "La population augmente quand il y a plus de naissances que de décès : c'est l'accroissement naturel. En Inde, depuis 1950, la mortalité a baissé plus vite que la natalité : la population a presque quadruplé."
+        ],
+        capable: [
+          "Décrire l'évolution de la population mondiale depuis 1950 et connaître les chiffres clés (8 milliards d'humains en 2022).",
+          "Expliquer la croissance démographique par l'accroissement naturel : plus de naissances que de décès.",
+          "Lire un graphique et faire un calcul simple.",
+          "Présenter un document : sa nature, son auteur, sa date, sa source."
+        ] },
+      { num: "I", notions: ["Développement", "Inégalités", "Espérance de vie", "Mortalité infantile", "Alphabétisation", "Exode rural", "Bidonville", "Vieillissement", "Pyramide des âges"], reperes: ["2023", "2011"], lieux: ["Inde", "New Delhi", "Kerala", "Bihar", "Rajasthan"], trous: ["L'Inde, un géant démographique", "Un géant face à de nombreux défis"], graphiques: ["inde-natalite", "inde-alphabetisation", "pyramide-inde"],
+        essentiel: [
+          "Depuis 2023, l'Inde est le pays le plus peuplé du monde, avec plus de 1,4 milliard d'habitants. Sa population est très jeune : 40 % des Indiens ont moins de 25 ans. Les Indiens vivent mieux qu'en 1950 (l'espérance de vie est passée de 41 à 72 ans), mais les inégalités restent fortes entre les États.",
+          "L'Inde fait face à de nombreux défis. Avec l'exode rural, les villes comme New Delhi grandissent très vite et beaucoup de migrants vivent dans des bidonvilles. Les femmes ont moins d'enfants (2 par femme aujourd'hui, contre 5,7 en 1950) : la population commence à vieillir."
+        ],
+        capable: [
+          "Montrer que les conditions de vie s'améliorent en Inde, mais inégalement.",
+          "Citer les défis de l'Inde : inégalités, exode rural, bidonvilles, vieillissement."
+        ] },
+      { num: "II", notions: ["Chômage", "Planning familial"], reperes: ["2004", "1960"], lieux: ["Nigeria", "Sun City"], trous: ["Le Nigeria et le monde"], graphiques: ["nigeria-population", "pyramide-nigeria"],
+        essentiel: [
+          "Le Nigeria est le pays le plus peuplé d'Afrique : 45 millions d'habitants en 1960, 219 millions en 2022. Cette croissance très rapide freine son développement : il manque des emplois et une partie de la population souffre de la faim. Pour faire baisser la fécondité, l'ONU conseille le planning familial et l'éducation des filles."
+        ],
+        capable: [
+          "Expliquer pourquoi une croissance très rapide freine le développement du Nigeria (emploi, alimentation).",
+          "Citer des solutions pour faire baisser la fécondité (planning familial, éducation des filles) et leurs limites."
+        ] },
+      { num: "III", notions: ["Pays favorisés", "Pays émergents", "Pays précaires"], lieux: ["Chine", "Afrique", "Asie du Sud", "Europe et Japon"], graphiques: ["pyramide-japon"], croquis: ["monde-2050"], intrus: true,
+        essentiel: [
+          "La population n'augmente pas partout au même rythme. D'ici 2050, elle augmentera surtout en Afrique et en Asie du Sud, dans des pays précaires et émergents où la population est jeune. Dans les pays favorisés (Europe, Japon), elle stagne ou diminue, et elle vieillit."
+        ],
+        capable: [
+          "Lire une légende et comparer deux cartes pour dire où la population augmente ou diminue.",
+          "Répondre à la problématique dans un bilan rédigé avec des mots-clés."
+        ] }
     ],
     cle: "La population mondiale augmente parce qu'il y a plus de naissances que de décès. Cette croissance pose de grands défis au développement : il faut nourrir, loger, scolariser et employer une population nombreuse et jeune ; là où elle ralentit, la population vieillit.",
-    essentiel: [
-      "La population mondiale est passée de 2,5 milliards d'habitants en 1950 à 8 milliards en 2022. Selon l'ONU, elle pourrait approcher 10 milliards en 2050.",
-      "La population augmente quand il y a plus de naissances que de décès : c'est l'accroissement naturel. En Inde, depuis 1950, la mortalité a baissé plus vite que la natalité : la population a presque quadruplé.",
-      "Depuis 2023, l'Inde est le pays le plus peuplé du monde, avec plus de 1,4 milliard d'habitants. Sa population est très jeune : 40 % des Indiens ont moins de 25 ans. Les Indiens vivent mieux qu'en 1950 (l'espérance de vie est passée de 41 à 72 ans), mais les inégalités restent fortes entre les États.",
-      "L'Inde fait face à de nombreux défis. Avec l'exode rural, les villes comme New Delhi grandissent très vite et beaucoup de migrants vivent dans des bidonvilles. Les femmes ont moins d'enfants (2 par femme aujourd'hui, contre 5,7 en 1950) : la population commence à vieillir.",
-      "Le Nigeria est le pays le plus peuplé d'Afrique : 45 millions d'habitants en 1960, 219 millions en 2022. Cette croissance très rapide freine son développement : il manque des emplois et une partie de la population souffre de la faim. Pour faire baisser la fécondité, l'ONU conseille le planning familial et l'éducation des filles.",
-      "La population n'augmente pas partout au même rythme. D'ici 2050, elle augmentera surtout en Afrique et en Asie du Sud, dans des pays précaires et émergents où la population est jeune. Dans les pays favorisés (Europe, Japon), elle stagne ou diminue, et elle vieillit."
-    ],
     periodes: [],
     reperes: [
       { a: 1950, date: "1950", txt: "2,5 milliards d'humains sur Terre ; l'Inde compte 357 millions d'habitants." },
@@ -1324,18 +1392,6 @@ const COURS = [
       {"p": 2, "consigne": "Le parcours de Sadam Hussein, dans l'ordre", "items": ["Pas de travail régulier dans son village", "Il part pour New Delhi : l'exode rural", "Il s'installe dans un bidonville, sans eau ni électricité", "Il gagne 5 $ par jour, en travaillant parfois 24 heures d'affilée"]},
       {"p": 3, "consigne": "La population du Nigeria, de la plus petite à la plus grande", "items": ["1960 : 45 millions", "2022 : 219 millions", "2050 : 375 millions (projection)"]}
     ],
-    capable: [
-      "Décrire l'évolution de la population mondiale depuis 1950 et connaître les chiffres clés (8 milliards d'humains en 2022).",
-      "Expliquer la croissance démographique par l'accroissement naturel : plus de naissances que de décès.",
-      "Lire un graphique et faire un calcul simple.",
-      "Présenter un document : sa nature, son auteur, sa date, sa source.",
-      "Montrer que les conditions de vie s'améliorent en Inde, mais inégalement.",
-      "Citer les défis de l'Inde : inégalités, exode rural, bidonvilles, vieillissement.",
-      "Expliquer pourquoi une croissance très rapide freine le développement du Nigeria (emploi, alimentation).",
-      "Citer des solutions pour faire baisser la fécondité (planning familial, éducation des filles) et leurs limites.",
-      "Lire une légende et comparer deux cartes pour dire où la population augmente ou diminue.",
-      "Répondre à la problématique dans un bilan rédigé avec des mots-clés."
-    ]
   },
 
   /* =====================================================================
@@ -1356,21 +1412,45 @@ const COURS = [
       "Des inégalités à l'intérieur d'une ville : Le Caire"
     ],
     parties: [
-      { notions: ["Inégalités", "PIB", "PIB par habitant", "Nords", "Suds", "Espérance de vie", "IDH"], trous: ["Les Nords et les Suds"], croquis: ["nords-suds"], intrus: true },
-      { notions: ["Seuil de pauvreté", "Pays émergent", "Pays pétrolier", "PMA", "ODD"], reperes: ["2015", "2020", "2030"], lieux: ["Paris (18ᵉ arrondissement)", "Mumbai", "Madagascar", "Afrique subsaharienne"], trous: ["Des Nords et des Suds très divers"] },
-      { lieux: ["Méditerranée", "Nord de l'Italie", "Sud de l'Italie"], trous: ["Des inégalités à toutes les échelles"], croquis: ["mediterranee-italie"] },
-      { notions: ["Centre", "Périphérie", "Métropole"], lieux: ["Le Caire", "Corniche du Nil", "Cité des Morts"], documents: ["corniche-nil"] }
+      { notions: ["Inégalités", "PIB", "PIB par habitant", "Nords", "Suds", "Espérance de vie", "IDH"], trous: ["Les Nords et les Suds"], croquis: ["nords-suds"], intrus: true,
+        essentiel: [
+          "La richesse et la pauvreté existent partout, dans les pays riches comme dans les pays pauvres. Les inégalités sont des différences entre les territoires et entre les individus, ressenties comme injustes.",
+          "À l'échelle du monde, la richesse est très mal répartie : 20 % des habitants de la planète possèdent 94,5 % de la richesse (Oxfam, 2014). Les Nords, riches et développés (Amérique du Nord, Europe, Japon, Australie), s'opposent aux Suds, plus pauvres, où vit la majorité de la population mondiale.",
+          "La pauvreté a des conséquences sur la vie des habitants : dans les pays pauvres, surtout en Afrique, l'espérance de vie est plus courte. À Madagascar, le PIB par habitant n'est que de 530 $ par an, soit moins de 1,50 $ par jour."
+        ],
+        capable: [
+          "Repérer des signes de richesse et de pauvreté sur une photographie.",
+          "Définir les inégalités et dire qu'elles existent dans tous les pays.",
+          "Lire une carte par anamorphose et dire où se trouve la richesse dans le monde.",
+          "Localiser les Nords et les Suds, et les comparer (PIB par habitant, espérance de vie)."
+        ] },
+      { notions: ["Seuil de pauvreté", "Pays émergent", "Pays pétrolier", "PMA", "ODD"], reperes: ["2015", "2020", "2030"], lieux: ["Paris (18ᵉ arrondissement)", "Mumbai", "Madagascar", "Afrique subsaharienne"], trous: ["Des Nords et des Suds très divers"],
+        essentiel: [
+          "Les Nords et les Suds ne sont pas homogènes. Dans les Suds, il y a des pays émergents (Chine, Inde, Brésil), des pays pétroliers (Arabie saoudite, Qatar) et des pays les moins avancés (PMA), surtout en Afrique. C'est pourquoi on parle DES Nords et DES Suds.",
+          "En 2015, l'ONU a fixé 17 objectifs de développement durable (ODD) à atteindre en 2030 ; le premier est d'éliminer la pauvreté. L'extrême pauvreté a diminué de moitié en trente ans, mais le monde est en retard : 575 millions de personnes vivront encore dans l'extrême pauvreté en 2030, surtout en Afrique subsaharienne."
+        ],
+        capable: [
+          "Expliquer pourquoi on parle DES Nords et DES Suds (pays émergents, pays pétroliers, PMA).",
+          "Expliquer comment l'ONU lutte contre la pauvreté avec les ODD."
+        ] },
+      { lieux: ["Méditerranée", "Nord de l'Italie", "Sud de l'Italie"], trous: ["Des inégalités à toutes les échelles"], croquis: ["mediterranee-italie"],
+        essentiel: [
+          "Autour de la Méditerranée, les pays de la rive nord (Espagne, France, Italie) ont un IDH plus élevé que ceux de la rive sud (Égypte, Libye). En Italie, le nord, industrialisé et tourné vers la Dorsale européenne, est plus riche que le sud (Calabre, Campanie, Sicile), qui est en situation de périphérie."
+        ],
+        capable: [
+          "Comparer les deux rives de la Méditerranée avec l'IDH.",
+          "Expliquer pourquoi le nord de l'Italie est plus riche que le sud (centre et périphérie)."
+        ] },
+      { notions: ["Centre", "Périphérie", "Métropole"], lieux: ["Le Caire", "Corniche du Nil", "Cité des Morts"], documents: ["corniche-nil"],
+        essentiel: [
+          "Même à l'intérieur d'une ville, les contrastes sont forts. Au Caire, capitale de l'Égypte, les tours du quartier d'affaires et les hôtels de luxe bordent le Nil, alors qu'au sud-est, des familles pauvres venues avec l'exode rural vivent dans la Cité des Morts, un ancien cimetière."
+        ],
+        capable: [
+          "Décrire les contrastes d'une métropole : Le Caire.",
+          "Changer d'échelle (monde, région, pays, ville) et rédiger un bilan avec des mots-clés."
+        ] }
     ],
     cle: "La richesse et la pauvreté sont inégalement réparties à toutes les échelles : entre les Nords et les Suds, entre les deux rives de la Méditerranée, entre le nord et le sud de l'Italie, et même à l'intérieur d'une ville comme Le Caire.",
-    essentiel: [
-      "La richesse et la pauvreté existent partout, dans les pays riches comme dans les pays pauvres. Les inégalités sont des différences entre les territoires et entre les individus, ressenties comme injustes.",
-      "À l'échelle du monde, la richesse est très mal répartie : 20 % des habitants de la planète possèdent 94,5 % de la richesse (Oxfam, 2014). Les Nords, riches et développés (Amérique du Nord, Europe, Japon, Australie), s'opposent aux Suds, plus pauvres, où vit la majorité de la population mondiale.",
-      "La pauvreté a des conséquences sur la vie des habitants : dans les pays pauvres, surtout en Afrique, l'espérance de vie est plus courte. À Madagascar, le PIB par habitant n'est que de 530 $ par an, soit moins de 1,50 $ par jour.",
-      "Les Nords et les Suds ne sont pas homogènes. Dans les Suds, il y a des pays émergents (Chine, Inde, Brésil), des pays pétroliers (Arabie saoudite, Qatar) et des pays les moins avancés (PMA), surtout en Afrique. C'est pourquoi on parle DES Nords et DES Suds.",
-      "En 2015, l'ONU a fixé 17 objectifs de développement durable (ODD) à atteindre en 2030 ; le premier est d'éliminer la pauvreté. L'extrême pauvreté a diminué de moitié en trente ans, mais le monde est en retard : 575 millions de personnes vivront encore dans l'extrême pauvreté en 2030, surtout en Afrique subsaharienne.",
-      "Autour de la Méditerranée, les pays de la rive nord (Espagne, France, Italie) ont un IDH plus élevé que ceux de la rive sud (Égypte, Libye). En Italie, le nord, industrialisé et tourné vers la Dorsale européenne, est plus riche que le sud (Calabre, Campanie, Sicile), qui est en situation de périphérie.",
-      "Même à l'intérieur d'une ville, les contrastes sont forts. Au Caire, capitale de l'Égypte, les tours du quartier d'affaires et les hôtels de luxe bordent le Nil, alors qu'au sud-est, des familles pauvres venues avec l'exode rural vivent dans la Cité des Morts, un ancien cimetière."
-    ],
     periodes: [],
     reperes: [
       { a: 2015, date: "2015", txt: "L'ONU adopte les 17 objectifs de développement durable (ODD) ; le n° 1 : éliminer la pauvreté." },
@@ -1474,18 +1554,6 @@ const COURS = [
       { titre: "Des Nords et des Suds très divers", texte: "On parle DES Suds car ces pays sont très différents : la Chine ou le Brésil sont des [pays émergents], l'Arabie saoudite et le Qatar sont des [pays pétroliers], alors que le Niger ou Madagascar font partie des [PMA], les pays les plus pauvres du monde. Pour réduire la [pauvreté], l'ONU a fixé en 2015 les 17 [ODD], à atteindre en [2030]." },
       { titre: "Des inégalités à toutes les échelles", texte: "Autour de la [Méditerranée], les pays de la rive nord ont un [IDH] plus élevé que ceux de la rive sud. En Italie, le nord, industrialisé et tourné vers la [Dorsale européenne], est plus riche que le sud, qui est une [périphérie]. Même dans une [métropole] comme Le Caire, les contrastes sont forts : les tours du [quartier d'affaires] bordent le Nil, alors que des familles venues avec l'[exode rural] vivent dans la Cité des Morts. Les inégalités existent donc à toutes les [échelles]." }
     ],
-    capable: [
-      "Repérer des signes de richesse et de pauvreté sur une photographie.",
-      "Définir les inégalités et dire qu'elles existent dans tous les pays.",
-      "Lire une carte par anamorphose et dire où se trouve la richesse dans le monde.",
-      "Localiser les Nords et les Suds, et les comparer (PIB par habitant, espérance de vie).",
-      "Expliquer pourquoi on parle DES Nords et DES Suds (pays émergents, pays pétroliers, PMA).",
-      "Expliquer comment l'ONU lutte contre la pauvreté avec les ODD.",
-      "Comparer les deux rives de la Méditerranée avec l'IDH.",
-      "Expliquer pourquoi le nord de l'Italie est plus riche que le sud (centre et périphérie).",
-      "Décrire les contrastes d'une métropole : Le Caire.",
-      "Changer d'échelle (monde, région, pays, ville) et rédiger un bilan avec des mots-clés."
-    ]
   },
 
   /* =====================================================================
