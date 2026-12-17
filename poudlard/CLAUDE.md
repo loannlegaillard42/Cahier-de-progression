@@ -21,7 +21,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
 - **GitHub Pages** : `…github.io/Cahier-de-progression/poudlard/app/` ne marche que si Pages sert cette branche (réglage à faire par l'utilisateur : Settings › Pages) ou si la branche est fusionnée dans `main`. Aujourd'hui Pages sert `main`, donc l'adresse renvoie 404.
 
 ## Architecture (`source/`)
-- JavaScript sans framework, **three.js r128** (objet global `THREE`), avec OrbitControls, Sky, Water et GLTFLoader (`vendor/`).
+- JavaScript sans framework, **three.js r128** (objet global `THREE`), avec OrbitControls, Sky, Water et GLTFLoader, plus **canvas-confetti 1.9.4** (licence ISC) pour les confettis de `etincelles()` dans `ui.js` (`vendor/`).
 - `build.py` assemble, dans cet ordre : `QUETES` (`quetes.json`), `IMAGES` (`images/*.webp` en data URI), `MODELES` (`modeles/*.glb` en base64), `data.js`, `scene/*.js` (concaténés par ordre de nom dans une seule IIFE `Scene3D`), `editeur.js`, `musique.js`, `ui.js`. Puis `body.html` et `style.css`.
 - `scene/` :
   - `00-monde.js` : état partagé `S`, variables globales ;
@@ -36,6 +36,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `65-noel.js` : décor de Noël ;
   - `68-plateau.js` : essai de style plateau, **désactivé** ;
   - `70-chemin.js` : chemin, marqueurs, héros ;
+  - `72-ambiance.js` : brume sur le lac, feuilles d'automne qui tombent (pas à Noël), poussière dorée autour des étapes (coupé en qualité basse et en style plateau) ;
   - `75-etat.js` : affichage de l'état de la partie ;
   - `80-gare.js` : la gare et le train ;
   - `82-lac.js` : le lac ;
@@ -50,7 +51,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `hippo: "procedural"` pour l'ancien hippogriffe en formes simples, `hippo: "nouveau"` pour l'hippogriffe de l'essai plateau.
 
 ### Buck (modèle GLB)
-- Fichier : `source/modeles/buck_hippogriffe.glb`. Export trimesh : 129 pièces nommées, 16 couleurs, environ 86 000 triangles, sans normales ni animations.
+- Fichier : `source/modeles/buck_hippogriffe.glb`. Export trimesh : 129 pièces nommées, 16 couleurs, sans normales ni animations. Allégé avec meshoptimizer (`gltfpack -si 0.3 -kn -km -noq`) : environ 26 000 triangles au lieu de 86 000 (14/12/2026).
 - `buckGLB(hippogriffe())` affiche d'abord l'ancien modèle (affichage provisoire, et secours si le chargement échoue), puis le remplace.
   - `S.buckEtat` vaut `formes`, `chargement`, `glb` ou `echec`.
 - Le modèle est ramené à 2,6 de haut et regarde vers +X.
@@ -71,6 +72,7 @@ node t-buck.js hors-ligne.html hors-ligne
 node t-buck.js app/index.html pwa
 node t-musique.js [hors-ligne.html]             # musique d'ambiance (12 vérifications)
 node t-buck-echec.js                            # modèle abîmé → l'ancien hippogriffe reste
+node t-confettis.js                             # confettis (canvas-confetti) : fin de chapitre et fin de partie
 node t-scene.js moyenne hippogriffe 1,5,8,14    # captures d'une scène cinématique
 python3 -I examen_glb.py modele.glb             # contenu d'un fichier .glb
 ```
@@ -80,4 +82,4 @@ Le seul message attendu dans la console est `Failed to load resource` : ce sont 
 ## Décisions en attente (à reprendre avec l'utilisateur)
 - **Style « plateau »** (inspiré de *For the King*) : prototype dans `68-plateau.js`, désactivé. Pour aller plus loin dans le réalisme, il faut de vrais modèles GLB ou des images SpriteCook.
 - **GitHub Pages** : faire servir cette branche ou fusionner dans `main` (voir plus haut).
-- **Buck** : 86 000 triangles. Si les postes du collège ralentissent, alléger le modèle.
+- **Buck** : allégé à 26 000 triangles (fait). Si les postes ralentissent encore, regarder le reste de la scène (environ 280 000 triangles).

@@ -20,6 +20,7 @@ async function ouvrir({ qualite = "moyenne", noel = "oui", w = 1280, h = 800, pa
   const ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +(process.env.DSF || 1) });
   await ctx.route(/three\.min\.js/, (r) => r.fulfill({ path: VENDOR + "/three.min.js", contentType: "text/javascript" }));
   await ctx.route(/examples\/js\/.*\/(\w+)\.js/, (r) => { const n = r.request().url().match(/(\w+)\.js$/)[1]; r.fulfill({ path: VENDOR + "/" + n + ".js", contentType: "text/javascript" }); });
+  await ctx.route(/confetti\.browser\.js/, (r) => r.fulfill({ path: VENDOR + "/confetti.browser.js", contentType: "text/javascript" }));
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   const p = await ctx.newPage(); const erreurs = [];
   p.on("pageerror", (e) => erreurs.push("pageerror: " + e.message)); p.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
