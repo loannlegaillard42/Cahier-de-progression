@@ -14,10 +14,10 @@ function serveur() {
     }).listen(0, () => ok(s));
   });
 }
-async function ouvrir({ qualite = "moyenne", noel = "oui", w = 1280, h = 800, page = "index.html", prefs = {} } = {}) {
+async function ouvrir({ qualite = "moyenne", noel = "oui", w = 1280, h = 800, page = "index.html", prefs = {}, avant = null, contexte = {} } = {}) {
   const s = await serveur(); const port = s.address().port;
   const nav = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] });
-  const ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +(process.env.DSF || 1) });
+  const ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +(process.env.DSF || 1), ...contexte });
   await ctx.route(/three\.min\.js/, (r) => r.fulfill({ path: VENDOR + "/three.min.js", contentType: "text/javascript" }));
   await ctx.route(/examples\/js\/.*\/(\w+)\.js/, (r) => { const n = r.request().url().match(/(\w+)\.js$/)[1]; r.fulfill({ path: VENDOR + "/" + n + ".js", contentType: "text/javascript" }); });
   await ctx.route(/confetti\.browser\.js/, (r) => r.fulfill({ path: VENDOR + "/confetti.browser.js", contentType: "text/javascript" }));
@@ -25,6 +25,7 @@ async function ouvrir({ qualite = "moyenne", noel = "oui", w = 1280, h = 800, pa
   const p = await ctx.newPage(); const erreurs = [];
   p.on("pageerror", (e) => erreurs.push("pageerror: " + e.message)); p.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text()); });
   await p.addInitScript(([pr]) => { if (!localStorage.getItem("reliques-fondateurs-v1-prefs")) localStorage.setItem("reliques-fondateurs-v1-prefs", JSON.stringify(pr)); }, [{ force3d: true, muet: true, fixe: true, qualite, ...(noel ? { noel } : {}), ...prefs }]);
+  if (avant) await p.addInitScript(avant);
   await p.goto(`http://localhost:${port}/${page}`); try { await p.waitForFunction(() => typeof Scene3D !== "undefined" && Scene3D.ok, null, { timeout: 120000 }); } catch (e) { console.log(erreurs.join("\n")); throw e; }
   return { p, nav, s, erreurs, fermer: async () => { await nav.close(); s.close(); } };
 }

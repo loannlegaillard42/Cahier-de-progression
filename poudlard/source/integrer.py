@@ -62,7 +62,19 @@ for n in range(1, 17):
         if not e.get(champ):
             alertes.append(f"étape {n} : {champ} vide")
 
-json.dump({str(k): etapes[k] for k in sorted(etapes)}, open(os.path.join(D, "quetes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+# Sécurité : jamais d'écriture si des étapes manquent (sauf --forcer), et copie datée de l'ancien quetes.json avant d'écrire.
+cible = os.path.join(D, "quetes.json")
+manquantes = [n for n in range(1, 17) if n not in etapes]
+if manquantes and "--forcer" not in sys.argv:
+    print(f"ARRÊT : étapes manquantes {manquantes} ; quetes.json n'a pas été modifié (ajouter --forcer pour écrire quand même).")
+    for a in alertes: print("  -", a)
+    sys.exit(1)
+if os.path.exists(cible):
+    import shutil, datetime
+    copies = os.path.join(D, "copies-quetes"); os.makedirs(copies, exist_ok=True)
+    copie = os.path.join(copies, "quetes-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".json")
+    shutil.copy2(cible, copie); print("Copie de l'ancien quetes.json :", copie)
+json.dump({str(k): etapes[k] for k in sorted(etapes)}, open(cible, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(etapes)} étapes · patches appliqués {len(appliques)} · refusés {len(refuses)}")
 for p, why in refuses:
     print("  refusé :", p["num"], p["champ"], why)

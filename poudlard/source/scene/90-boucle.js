@@ -9,6 +9,11 @@
   }
 
   /* ---------- Boucle ---------- */
+  /* Réglage « réduire les animations » du système : pas d'orbite automatique de la caméra, déplacements de caméra
+     sans travelling, pas de rebonds ni de pulsations (marqueurs, hibou, Vif d'or). Les cinématiques gardent leur bouton « Passer ». */
+  const calmeMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  S.calme = !!(calmeMQ && calmeMQ.matches);
+  if (calmeMQ) { const suivre = (e) => { S.calme = e.matches; }; if (calmeMQ.addEventListener) calmeMQ.addEventListener("change", suivre); else if (calmeMQ.addListener) calmeMQ.addListener(suivre); }
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function boucle() {
     requestAnimationFrame(boucle);
@@ -26,18 +31,18 @@
       const k = Math.min(1, (maint - tween.debut) / tween.ms), e = ease(k);
       camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0c, tween.t1, e);
       if (k >= 1) tween = null;
-    } else if (S.enOrbite) {
+    } else if (S.enOrbite && !S.calme) {
       S.angle += dt * 0.035;
       camera.position.lerp(new THREE.Vector3(4 + Math.cos(S.angle) * 112, 60, -2 + Math.sin(S.angle) * 112), 0.03); controls.target.lerp(new THREE.Vector3(4, 2, -2), 0.03);
     }
-    const scn = cine ? cine.id : null;
-    equipe.children.forEach((c) => { if (c.userData.phase != null) c.position.y = Math.abs(Math.sin(t * 3 + c.userData.phase)) * (anim ? 0.25 : 0.06); });
-    hibou.position.set(Math.cos(t * 0.9) * 1.6, 2.4 + Math.sin(t * 2) * 0.2, Math.sin(t * 0.9) * 1.6); hibou.rotation.y = -t * 0.9;
-    hibou.children.forEach((c) => { if (c.userData.s) c.rotation.z = c.userData.s * Math.sin(t * 14) * 0.6; });
-    marqueurs.forEach((m) => { const d = m.groupe.userData; if (!d.orbe) return; d.orbe.rotation.y = t * 0.8 + m.n; d.orbe.position.y = d.hOrbe + Math.sin(t * 1.6 + m.n) * 0.12 + (d.etat === "actuel" ? 0.15 : 0); if (d.lueur) d.lueur.position.y = d.orbe.position.y; if (d.etat === "actuel") d.anneau.scale.setScalar(1 + 0.12 * Math.sin(t * 3)); });
-    ORDRE_RELIQUES.forEach((r) => { const o = reliques3D[r]; if (o && o.visible) { o.rotation.y = t * 0.9; } });
-    if (faisceau.visible) faisceau.material.opacity = 0.16 + 0.08 * Math.sin(t * 2.4);
-    if (vif && scn !== "vif") { vif.position.set(42 + Math.sin(t * 0.7) * 8, 4 + Math.sin(t * 1.9) * 1.5, -14 + Math.sin(t * 1.3) * 4); vif.children.forEach((c) => { if (c.userData.s) c.rotation.y = c.userData.s * Math.sin(t * 40) * 0.9; }); }
+    const scn = cine ? cine.id : null, tc = S.calme ? 0 : t;   // tc : temps des petites animations décoratives, figé si « réduire les animations »
+    equipe.children.forEach((c) => { if (c.userData.phase != null) c.position.y = Math.abs(Math.sin(t * 3 + c.userData.phase)) * (S.calme ? 0 : anim ? 0.25 : 0.06); });
+    hibou.position.set(Math.cos(tc * 0.9) * 1.6, 2.4 + Math.sin(tc * 2) * 0.2, Math.sin(tc * 0.9) * 1.6); hibou.rotation.y = -tc * 0.9;
+    hibou.children.forEach((c) => { if (c.userData.s) c.rotation.z = c.userData.s * Math.sin(tc * 14) * 0.6; });
+    marqueurs.forEach((m) => { const d = m.groupe.userData; if (!d.orbe) return; d.orbe.rotation.y = tc * 0.8 + m.n; d.orbe.position.y = d.hOrbe + Math.sin(tc * 1.6 + m.n) * 0.12 + (d.etat === "actuel" ? 0.15 : 0); if (d.lueur) d.lueur.position.y = d.orbe.position.y; if (d.etat === "actuel") d.anneau.scale.setScalar(1 + 0.12 * Math.sin(tc * 3)); });
+    ORDRE_RELIQUES.forEach((r) => { const o = reliques3D[r]; if (o && o.visible) { o.rotation.y = tc * 0.9; } });
+    if (faisceau.visible) faisceau.material.opacity = 0.16 + 0.08 * Math.sin(tc * 2.4);
+    if (vif && scn !== "vif") { vif.position.set(42 + Math.sin(tc * 0.7) * 8, 4 + Math.sin(tc * 1.9) * 1.5, -14 + Math.sin(tc * 1.3) * 4); vif.children.forEach((c) => { if (c.userData.s) c.rotation.y = c.userData.s * Math.sin(tc * 40) * 0.9; }); }
     if (saule) { const f = S.fureur || 0; saule.children.forEach((c, i) => { if (c.userData.base != null) c.rotation.x = c.userData.base + Math.sin(t * 1.1 + i) * 0.18 + f * Math.sin(t * 9 + i * 1.9) * 0.75; }); saule.rotation.y = f * Math.sin(t * 5) * 0.25; }
     if (tentacule) { const cyc = (t % 26) / 26; tentacule.position.y = cyc < 0.25 ? -4 + Math.sin(cyc / 0.25 * Math.PI) * 3.8 : -4; tentacule.rotation.y = t * 0.3; }
     if (lucioles) { const a = lucioles.geometry.attributes.position, b = lucioles.geometry.userData.base; for (let i = 0; i < a.count; i++) { a.array[i * 3 + 1] = b[i * 3 + 1] + Math.sin(t * 1.3 + i) * 0.4; a.array[i * 3] = b[i * 3] + Math.sin(t * 0.7 + i * 2) * 0.5; } a.needsUpdate = true; lucioles.material.opacity = 0.55 + 0.35 * Math.sin(t * 2); }
@@ -50,7 +55,7 @@
     if (NOEL) majNoel(t, dt, scn);
     majAmbiance(t, dt);
     nuages.forEach((n, i) => { const a = 0.0004 * n.userData.v; const x = n.position.x, z = n.position.z + 5; n.position.x = x * Math.cos(a) - z * Math.sin(a); n.position.z = x * Math.sin(a) + z * Math.cos(a) - 5; });
-    for (let i = particules.length - 1; i >= 0; i--) { const pa = particules[i]; const age = (maint - pa.t0) / 1000; const a = pa.pts.geometry.attributes.position; pa.v.forEach((v, j) => { a.array[j * 3] += v.x * 0.016; a.array[j * 3 + 1] += (v.y - age * pa.gravite) * 0.016; a.array[j * 3 + 2] += v.z * 0.016; }); a.needsUpdate = true; pa.pts.material.opacity = Math.max(0, 1 - age / pa.vie); if (age > pa.vie) { scene.remove(pa.pts); pa.pts.geometry.dispose(); particules.splice(i, 1); } }
+    for (let i = particules.length - 1; i >= 0; i--) { const pa = particules[i]; const age = (maint - pa.t0) / 1000; const a = pa.pts.geometry.attributes.position; pa.v.forEach((v, j) => { a.array[j * 3] += v.x * 0.016; a.array[j * 3 + 1] += (v.y - age * pa.gravite) * 0.016; a.array[j * 3 + 2] += v.z * 0.016; }); a.needsUpdate = true; pa.pts.material.opacity = Math.max(0, 1 - age / pa.vie); if (age > pa.vie) { scene.remove(pa.pts); pa.pts.geometry.dispose(); pa.pts.material.dispose(); particules.splice(i, 1); } }
     if (!cine) controls.update();
     const sous = camera.position.y < EAU && dansLac(camera.position.x, camera.position.z);
     if (sous !== !!S.sous) { S.sous = sous; ambiance(sous ? "eau" : S.nuit ? "nuit" : "jour"); }
@@ -68,7 +73,7 @@
   function ecran(n) { const l = LIEUX[n]; const p = pointLieu(l); p.y += 3; p.project(camera); const r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height, devant: p.z < 1 }; }
 
   function orbite(oui) { S.enOrbite = oui; if (oui && camera) { tween = null; S.angle = Math.atan2(camera.position.z + 2, camera.position.x - 4); } }
-  return Object.assign(S, { __cam: () => ({ camera, controls }), __vue: (p, c) => { tween = null; anim = null; S.enOrbite = false; camera.position.set(p[0], p[1], p[2]); controls.target.set(c[0], c[1], c[2]); controls.update(); }, __info: () => ({ tri: renderer.info.render.triangles, appels: renderer.info.render.calls, q: Q, carte: S.carte }), __scene: () => cine && { id: cine.id, t: (performance.now() - cine.t0) / 1000 }, __aller: (t, gel) => { if (cine) { cine.t0 = performance.now() - t * 1000; S.gel = gel ? t : null; } },
+  return Object.assign(S, { __cam: () => ({ camera, controls }), __equipe: () => equipe, __vue: (p, c) => { tween = null; anim = null; S.enOrbite = false; camera.position.set(p[0], p[1], p[2]); controls.target.set(c[0], c[1], c[2]); controls.update(); }, __info: () => ({ tri: renderer.info.render.triangles, appels: renderer.info.render.calls, q: Q, carte: S.carte }), __scene: () => cine && { id: cine.id, t: (performance.now() - cine.t0) / 1000 }, __aller: (t, gel) => { if (cine) { cine.t0 = performance.now() - t * 1000; S.gel = gel ? t : null; } },
     init, majEtat, avancer, viserLieu, survolGeneral, suivreEquipe, cinematique, eclat: (n) => { const p = pointLieu(LIEUX[n]); eclat(p.add(new THREE.Vector3(0, 3, 0)), 0xFFE3A0, 140); }, ecran, en: () => anim != null,
     jouerScene, passerScene: () => terminerScene(true), orbite });
 })();

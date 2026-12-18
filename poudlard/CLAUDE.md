@@ -44,6 +44,7 @@ python3 build.py ../index.html <chemin>/fragments-du-temps.html
   - `90-boucle.js` : boucle d'animation et points d'accroche des tests (`__vue`, `__aller`, `__scene`, `__info`).
 - `editeur.js` : mode éditeur des énigmes (Réglages › Modifier les énigmes). Les énigmes d'origine (`QUETES`) ne changent jamais ; `quete(n)` renvoie le remplacement du professeur s'il existe (`Enigmes.de`). Remplacements : un seul document pour toutes les classes (`jeu/enigmes` en ligne, sinon `localStorage` `reliques-v2-enigmes`), export/import en fichier `.json`. Entrée protégée par un code à 4 chiffres (empreinte stockée dans le document).
 - `musique.js` : musique d'ambiance originale en WebAudio, sans fichier audio ni bibliothèque. 13 morceaux (grille d'accords + cellules rythmiques, mélodie tirée une fois pour toutes à partir du titre ; la Valse est écrite à la main). Playlist mélangée en boucle, orchestration différente à chaque tour (environ 28 min par tour). Bouton note dans le HUD (`fenetreMusique` dans `ui.js`), préférences `musique` et `volMusique` ; démarre au premier clic si elle était activée. `Musique.rendre(i, tour)` fait un rendu hors temps réel pour les aperçus.
+- Robustesse (phase 1, déc. 2026) : sans three.js (CDN bloqué), `Scene3D` est un objet inerte (`ok: false`, `sansBiblio: true`) et le jeu passe en carte 2D ; `completer()` répare les parties incomplètes (points, maîtrise) ; au retour du réseau (`online`, retour au premier plan) `Store.reprise()` renvoie les écritures en échec et rebranche la sauvegarde en ligne ; `S.calme` (prefers-reduced-motion) fige l'orbite, les travellings et les petites animations décoratives ; `integrer.py` refuse d'écrire s'il manque des étapes et copie l'ancien `quetes.json` dans `source/copies-quetes/`.
 - Couleurs : `lineariser(scene)` convertit les couleurs sRGB en linéaire, sauf les matériaux marqués `userData.lin = true`. Tout matériau créé après coup (chargement asynchrone) doit être déjà linéaire et marqué.
 - Préférences, stockées dans `localStorage` sous `reliques-fondateurs-v1-prefs` :
   - `qualite`, `noel`, `muet`, `prep` ;
@@ -64,6 +65,12 @@ Chromium sans écran (Playwright déjà installé dans l'environnement cloud). L
 
 ```bash
 cd poudlard/tests
+bash tout.sh                                    # TOUT : syntaxe + tous les tests, verdict final (« rapide » : sans les tests longs)
+node syntaxe.js                                 # syntaxe JavaScript des 3 versions générées et des tests
+node t-sans-3d.js                               # CDN bloqué / pas de WebGL → carte 2D, sans plantage
+node t-calme.js                                 # réglage système « réduire les animations » respecté par la 3D
+node t-sauvegarde.js [hors-ligne.html|app/index.html]  # sauvegarde, restauration, fichier, code, coupure réseau simulée
+node t-heros.js [page] [suffixe]                # gros plans des 4 héros (captures)
 node t-flux-noel.js                             # parcours de Noël (7 vérifications)
 node t-portraits.js                             # portraits et blasons
 node t-editeur.js [hors-ligne.html|app/index.html]  # éditeur des énigmes (15 vérifications)

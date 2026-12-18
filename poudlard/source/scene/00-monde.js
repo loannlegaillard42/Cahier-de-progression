@@ -1,5 +1,12 @@
 /* ================= Carte 3D du domaine (three.js r128) ================= */
 const Scene3D = (() => {
+  // Bibliothèques 3D absentes (CDN bloqué par le réseau, page ouverte sans Internet) : la 3D se désactive
+  // proprement et le jeu continue avec la carte 2D, comme sur un ordinateur sans carte graphique.
+  if (!window.THREE || !THREE.OrbitControls) {
+    const rien = () => {};
+    return { ok: false, sansBiblio: true, noel: false, pause: false, init: () => false, majEtat: rien, avancer: (a, b, fin) => fin && fin(), viserLieu: rien, survolGeneral: rien, suivreEquipe: rien,
+      cinematique: (n, fin) => fin && fin(), eclat: rien, ecran: () => ({ x: 0, y: 0, devant: false }), en: () => false, jouerScene: (id, o = {}) => o.fin && o.fin(), passerScene: rien, orbite: rien };
+  }
   const S = { ok: false };
   let renderer, scene, camera, controls, horloge;
   let chemin, cheminLong, echantillons = [], fractions = [];

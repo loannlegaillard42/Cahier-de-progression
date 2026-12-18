@@ -28,7 +28,15 @@ function etatNeuf() {
   return { v: 1, rev: 0, etape: 0, maitrise: { leo: 0, iris: 0, capucine: 0, silas: 0 }, points: { gry: 0, ser: 0, pou: 0, sep: 0 },
     sac: { chocogrenouille: 1 }, compagnons: [], reliques: [], resultats: {}, defis: {}, usages: {}, destins: [], journal: [], pile: [], introVue: false, scenes: {} };
 }
-function completer(e) { const n = etatNeuf(); for (const k of Object.keys(n)) if (e[k] == null) e[k] = n[k]; return e; }
+function completer(e) {
+  const n = etatNeuf(); for (const k of Object.keys(n)) if (e[k] == null) e[k] = n[k];
+  // partie incomplète (ancienne sauvegarde, code de secours, document en ligne partiel) : jamais de points « NaN »
+  for (const k of ["points", "maitrise"]) { if (typeof e[k] !== "object" || Array.isArray(e[k])) e[k] = {}; for (const c of Object.keys(n[k])) { const x = Number(e[k][c]); e[k][c] = Number.isFinite(x) ? x : 0; } }
+  for (const k of ["sac", "resultats", "defis", "usages", "scenes"]) if (typeof e[k] !== "object" || Array.isArray(e[k])) e[k] = n[k];
+  for (const k of ["compagnons", "reliques", "destins", "journal", "pile"]) if (!Array.isArray(e[k])) e[k] = n[k];
+  { const x = Number(e.etape); e.etape = Number.isFinite(x) ? Math.max(0, Math.min(16, Math.round(x))) : 0; }
+  return e;
+}
 const ls = {
   lire(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -75,17 +83,19 @@ function creerLien(chemin, cle, lire, adopter, conflit) {
     const d = lire(); if (!d) return;
     const copie = JSON.parse(JSON.stringify(d));
     L.ecrit = true; clearTimeout(L.minuteur);
-    try { await L.ref.set(copie); L.essais = 0; L.accorder(copie.rev || 0); Store.enLigne(true); }
+    try { await L.ref.set(copie); L.essais = 0; L.echec = false; L.accorder(copie.rev || 0); Store.enLigne(true); }
     catch (e) {
       const c = (e && e.code) || "unavailable";
       if (c === "revoked" || c === "not_granted" || c === "capability_disabled" || c === "capability_removed") Store.perdu(e);
-      else if (c === "unavailable" || c === "resource_exhausted") { Store.enLigne(false); if (L.essais < 6) L.minuteur = setTimeout(() => L.ecrire(), [2, 5, 15, 30, 60, 120][L.essais++] * 1000 + Math.random() * 1500); }
-      else if (c === "quota_exceeded") { Store.enLigne(false); }
+      else if (c === "unavailable" || c === "resource_exhausted") { L.echec = true; Store.enLigne(false); if (L.essais < 6) L.minuteur = setTimeout(() => L.ecrire(), [2, 5, 15, 30, 60, 120][L.essais++] * 1000 + Math.random() * 1500); }
+      else if (c === "quota_exceeded") { L.echec = true; Store.enLigne(false); }
       else { Store.lecture = true; majSync(); }   // écriture refusée : cette personne n'a pas le droit de modifier
     }
     L.ecrit = false;
     if (L.attente) { L.attente = false; L.ecrire(); }
   };
+  /* retour du réseau : renvoie tout de suite une écriture restée en échec (sans attendre la prochaine action) */
+  L.relancer = () => { if (!L.echec || !L.ref) return; L.essais = 0; clearTimeout(L.minuteur); L.ecrire(); };
   L.couper = () => { if (L.unsub) L.unsub(); L.unsub = null; L.ref = null; clearTimeout(L.minuteur); };
   return L;
 }
@@ -145,7 +155,15 @@ const Store = {
     } catch (e) { majSync(); }
   },
   adopterRegistre(d) { if (!Array.isArray(d.liste) || !d.liste.length) return; registre = d; ls.ecrire(CLE2 + "-classes", registre); this.relier(); rendreAccueil(); if (courante) $("#hud-classe").textContent = nomClasse(courante); },
-  perdu() { this.mode = "local"; Object.values(this.liens).forEach((l) => l.couper()); this.liens = {}; Enigmes.couper(); this.db = null; majSync(); },
+  perdu(e) {
+    // coupure réseau (et non droit retiré) : on se rebranchera au retour du réseau
+    const c = (e && e.code) || ""; this.rebrancher = !!window.claude && !["revoked", "not_granted", "capability_disabled", "capability_removed"].includes(c);
+    this.mode = "local"; Object.values(this.liens).forEach((l) => l.couper()); this.liens = {}; Enigmes.couper(); this.db = null; majSync(); },
+  reprise() {
+    if (this.mode === "local" && this.rebrancher && !this.db) { this.rebrancher = false; this.brancher(); return; }
+    Object.values(this.liens).forEach((l) => l.relancer());
+    if (Enigmes.lien) Enigmes.lien.relancer();
+  },
   enLigne(ok) { if (this.panne === !ok) return; this.panne = !ok; majSync(); },
   sauver(id = courante) {
     if (!id) return; if (id === courante) parties[id] = etat;
@@ -179,6 +197,8 @@ const Store = {
     return this.mode === "db" ? { c: "alerte", t: "Sauvegarde sur cet appareil seulement (lecture seule en ligne)" } : { c: "local", t: "Sauvegarde sur cet appareil seulement" };
   },
 };
+window.addEventListener("online", () => Store.reprise());
+document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.onLine !== false) Store.reprise(); });
 function majSync() {
   const s = $("#hud-sync"); if (!s) return; const e = Store.etat();
   s.className = "sync " + e.c; s.lastChild.textContent = e.t;
@@ -1018,6 +1038,7 @@ function demarrer() {
   etat = parties[registre.liste[0].id];
   const ok = Scene3D.init($("#scene"), { clic: clicLieu, survol: survolLieu });
   if (!ok) $("#scene").hidden = true;
+  if (!ok && Scene3D.sansBiblio) setTimeout(() => toast("La carte 3D n'a pas pu être chargée (réseau). Le jeu continue avec la carte 2D ; la version hors ligne contient la 3D."), 1200);
   if (ok && Scene3D.noel) $("#accueil .surtitre").textContent = "Domaine de Poudlard · Édition de Noël";
   rendreTout(); rendreAccueil(); majSync();
   if (ok) Scene3D.orbite(true);

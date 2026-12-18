@@ -122,15 +122,20 @@
     for (const s of [-1, 1]) { L.add(new THREE.CylinderGeometry(0.05, 0.075, 0.46, 8), pull, s * 0.24, 0.7, 0.03, 0, 0.12, s * 0.42); L.add(new THREE.SphereGeometry(0.05, 8, 6), peau, s * 0.33, 0.5, 0.06); }
     const ge = new THREE.TorusGeometry(0.165, 0.058, 8, 18); ge.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 3; }); L.add(ge, raye, 0, 0.955, 0, 0, Math.PI / 2); L.add(new THREE.BoxGeometry(0.1, 0.32, 0.035), raye, 0.1, 0.8, 0.17, 0, 0.12);
     L.add(new THREE.SphereGeometry(0.185, 18, 14), peau, 0, 1.12, 0); L.add(new THREE.SphereGeometry(0.03, 8, 6), peau, 0, 1.1, 0.185);
-    for (const s of [-1, 1]) { L.add(new THREE.SphereGeometry(0.026, 8, 6), "noir", s * 0.068, 1.145, 0.165); if (A.lunettes) L.add(new THREE.TorusGeometry(0.045, 0.008, 5, 14), "or", s * 0.068, 1.145, 0.178); }
+    for (const s of [-1, 1]) { L.add(new THREE.SphereGeometry(0.026, 8, 6), "noir", s * 0.068, 1.145, 0.165); if (A.lunettes) L.add(new THREE.TorusGeometry(0.045, 0.008, 5, 14), cle("lu", 0x2E2420), s * 0.068, 1.145, 0.178); }
     L.add(new THREE.SphereGeometry(0.196, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), chev, 0, 1.135, -0.012, 0, -0.32);
     if (A.coupe === "long") { const c = new THREE.SphereGeometry(0.2, 14, 10); c.scale(1, 1.45, 0.62); L.add(c, chev, 0, 0.98, -0.1); }
     if (A.coupe === "tresses") for (const s of [-1, 1]) { for (let k = 0; k < 4; k++) L.add(new THREE.SphereGeometry(0.05 - k * 0.006, 8, 6), chev, s * 0.17, 1.02 - k * 0.075, 0.03); }
+    if (A.coupe === "peigne") {   // peignés sur le côté (portrait de Silas) : mèche balayée sur le front, tempes et nuque courtes
+      const m = new THREE.SphereGeometry(0.12, 14, 8); m.scale(1.45, 0.42, 0.75); L.add(m, chev, 0.035, 1.225, 0.115, 0.15, 0.35, -0.28);
+      for (const s of [-1, 1]) { const t = new THREE.SphereGeometry(0.06, 10, 8); t.scale(0.55, 1.1, 0.9); L.add(t, chev, s * 0.165, 1.13, 0.01); }
+      const n = new THREE.SphereGeometry(0.17, 14, 10); n.scale(1.05, 0.75, 0.7); L.add(n, chev, 0, 1.08, -0.08);
+    }
     if (A.coupe === "bataille") for (let k = 0; k < 7; k++) { const a = k * 0.9; L.add(new THREE.ConeGeometry(0.045, 0.13, 5), chev, Math.cos(a) * 0.14, 1.21, Math.sin(a) * 0.14 - 0.02, 0, Math.sin(a) * 0.9, -Math.cos(a) * 0.9); }
     const ch = new THREE.ConeGeometry(0.19, 0.6, 14, 6), pc = ch.attributes.position; for (let k = 0; k < pc.count; k++) { const f = (pc.getY(k) + 0.3) / 0.6; pc.setX(k, pc.getX(k) + f * f * 0.13); pc.setZ(k, pc.getZ(k) - f * f * 0.05); } ch.computeVertexNormals();
     if (NOEL) bonnetNoel(L, 0.2, 0.56, 0, 1.235, -0.01, -0.1, 0.05);
     else { L.add(ch, tissu, 0, 1.55, 0, 0, 0, 0.06); L.add(new THREE.CylinderGeometry(0.33, 0.34, 0.03, 20), tissu, 0, 1.265, 0, 0, 0, 0.06); L.add(new THREE.TorusGeometry(0.19, 0.022, 6, 18), "or", 0, 1.3, 0, 0, Math.PI / 2, 0); }
-    if (A.fleur) { L.add(new THREE.SphereGeometry(0.04, 8, 6), "or", 0.2, 1.32, 0.12); for (let k = 0; k < 5; k++) L.add(new THREE.SphereGeometry(0.035, 6, 5), cle("fl", 0xF4A6C0), 0.2 + Math.cos(k * 1.257) * 0.05, 1.32 + Math.sin(k * 1.257) * 0.05, 0.13); }
+    if (A.fleur) { L.add(new THREE.SphereGeometry(0.04, 8, 6), "or", 0.2, 1.32, 0.12); for (let k = 0; k < 5; k++) L.add(new THREE.SphereGeometry(0.035, 6, 5), cle("fl", 0xF8F6EE), 0.2 + Math.cos(k * 1.257) * 0.05, 1.32 + Math.sin(k * 1.257) * 0.05, 0.13); }
     L.add(new THREE.CylinderGeometry(0.012, 0.02, 0.5, 6), "boisSombre", 0.36, 0.68, 0.2, 0, 0.9, -0.35);
     L.poser(g, { recoit: false });
     if (variante < 0) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat("lampe")); b.position.set(0.415, 0.83, 0.39); g.add(b); if (Q !== "basse") { const h = halo(0xFFF0B0, 0.55, 0.6); h.position.copy(b.position); g.add(h); } }

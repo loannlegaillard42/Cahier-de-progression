@@ -38,7 +38,7 @@
   }
   function survolGeneral() { allerA(new THREE.Vector3(2, 3, -4), new THREE.Vector3(62, 72, 88), 1600); }
   function allerA(cible, decalage, ms) {
-    tween = { p0: camera.position.clone(), t0c: controls.target.clone(), p1: cible.clone().add(decalage), t1: cible.clone(), debut: performance.now(), ms };
+    tween = { p0: camera.position.clone(), t0c: controls.target.clone(), p1: cible.clone().add(decalage), t1: cible.clone(), debut: performance.now(), ms: S.calme ? 1 : ms };   // « réduire les animations » : on coupe au lieu de survoler
   }
   function cinematique(n, fin) {
     const p = pointLieu(LIEUX[n]); viserLieu(n, 0.8);
