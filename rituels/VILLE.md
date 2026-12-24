@@ -103,7 +103,7 @@ Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche
 - **Hérodote**, sur la place, présente la ville à la première visite, puis dit où aller.
 - **Un hôte devant chaque bâtiment** (Justinien et Charlemagne, Jeanne d'Arc, Louis XIV, Olympe de Gouges…). La première fois, il se présente ; ensuite, une anecdote du cours à chaque visite. On peut toujours entrer sans lui parler.
 - **À l'intérieur, c'est lui qui interroge.** Il est debout d'un côté de la question, l'élève de l'autre. Il s'écarte pour « Qui suis-je ? », car il donnerait la réponse.
-- **Des passants** font réviser ce qu'on a déjà vu : d'abord une question ratée, sinon une question d'une étape réussie. Bonne réponse : 5 XP. Mauvaise : l'explication, et la question va à la fontaine des erreurs. Aucun cœur perdu. Chacun attend dix minutes avant d'en poser une autre.
+- **Des passants** font réviser ce qu'on a déjà vu : d'abord une question ratée, sinon une question d'une étape réussie, **toujours de la classe de l'élève**. Bonne réponse : 5 XP. Mauvaise : l'explication, et la question va à la fontaine des erreurs. Aucun cœur perdu. Chacun attend dix minutes avant d'en poser une autre.
 - **Le jour et la nuit** suivent l'heure réelle, le soleil de France et la saison (neige, pétales, lucioles, feuilles). La nuit, les bâtiments réveillés éclairent la rue.
 - **Les bruits** (pas, porte, voix, réveil, oiseaux) suivent le réglage du son de Réviser. Ils se taisent quand toute la classe joue ensemble.
 - **Rien de nouveau n'est enregistré** : l'éveil se déduit des étapes faites. Seule nouveauté : la mémoire que l'accueil a été vu.
@@ -202,3 +202,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 24 décembre 2026 | La porte lance directement les questions du chapitre, dans le décor du bâtiment ; le panneau ouvre le cours ; commandes simplifiées |
 | 24 décembre 2026 | La ville ensemble : le serveur (sans compte, rien n'est gardé), les autres élèves dans la ville, les bâtiments rallumés par la classe |
 | 24 décembre 2026 | L'immersion : la ville endormie qui se réveille, les personnages du cours, les passants, le jour et la nuit, les saisons, les bruits (§3 bis) |
+| 24 décembre 2026 | Correction signalée par Loann : les passants, la fontaine et la préparation du contrôle ne reprennent plus les questions ratées dans une autre classe |
