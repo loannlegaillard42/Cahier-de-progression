@@ -2,7 +2,7 @@
 
 Ce fichier n'est pas servi aux élèves. C'est la fiche du projet : à lire avant de reprendre le chantier, et à tenir à jour à chaque étape. La note technique, pour un développeur, est dans `VILLE-TECHNIQUE.md`.
 
-**État au 24 décembre 2026** : la ville est en ligne, en essai (demande n° 51). La ville ensemble est écrite et essayée ; il reste à mettre son serveur sur Railway (`serveur/LISEZMOI.md`) et à noter son adresse dans `rituels/serveur-ville.js`.
+**État au 24 décembre 2026** : la ville est en ligne, en essai (demandes n° 51 et 61). L'immersion (§3 bis) est écrite et essayée. Pour la ville ensemble, il reste à mettre son serveur sur Railway (`serveur/LISEZMOI.md`) et à noter son adresse dans `rituels/serveur-ville.js`.
 
 ---
 
@@ -40,9 +40,12 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | Les outils du cours s'ouvrent sur place, derrière le panneau | Le rituel et les cartes écrivent dans la même progression (`reviser-v1`) |
 | Le moteur est dans `ville.js`, commun à Réviser et à la maquette | `reviser.html` est déjà très long |
 | Les bâtiments sont dessinés au double de leur taille | Sinon un arbre dépasse un monument |
-| Le personnage garde l'avatar de l'élève ; seule la « Cotte de chevalier » a un sprite | Une planche de sprites par tenue coûte environ 12 crédits |
+| Le personnage a la tenue, le chapeau, la coiffure et le compagnon de l'avatar, dessinés en pixels par le code (`ville-perso.js`) ; seule la « Cotte de chevalier » avec son casque garde le sprite SpriteCook | Une planche de sprites par tenue coûterait environ 12 crédits |
 | **10 décembre : pas de nouveau chantier coûteux sans l'avis des élèves** | Le bénéfice de la ville n'est pas encore mesuré. Les 5es avaient demandé des quêtes et des séries, pas une ville |
 | **24 décembre : un vrai serveur, sur Railway, et aucun compte à créer** | Demande de Loann et de son frère. Un code, un pseudo, et l'élève est dans la ville. Le serveur vérifie tout et ne garde rien ; la progression reste sur l'appareil de l'élève |
+| **24 décembre : une véritable immersion, sans dépenser de crédit** | Demande de Loann. La ville est endormie ; les étapes réussies la réveillent ; les personnages du cours l'habitent et posent les questions |
+| Les personnages ne disent que ce qui est dans `cours.js` | Un élève retient ce qu'un personnage lui dit : cela doit être juste, et au programme |
+| **On ne met en scène ni Mahomet, ni ses compagnons** ; le chapitre sur l'islam est tenu par un savant de Bagdad | Respect des élèves et des familles. Tout personnage inventé porte la mention « Personnage imaginaire » |
 
 ---
 
@@ -54,10 +57,12 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 |---|---|
 | `rituels/ville.js` | Le moteur : la carte, le dessin, la marche, les collisions, les panneaux, la liste des lieux, les intérieurs |
 | `rituels/reviser.html` | La ville dans Réviser. Fonctions `vueVille`, `quartiersVille`, `placeVille`, `persoVille`, `interieurChapitre`, `entreeVille`, `lienCarte` |
+| `rituels/ville-habitants.js` | **Ce que disent les personnages.** À relire et à corriger comme une fiche de cours : un hôte par chapitre, les passants, l'accueil d'Hérodote |
+| `rituels/ville-perso.js` | Le dessin des personnages et de leurs compagnons, en pixels |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
 | `rituels/ville/spritecook-assets.json` | Les identifiants SpriteCook des images d'origine |
-| `rituels/sw.js` | `ville.js` est gardé hors connexion |
+| `rituels/sw.js` | Les fichiers de la ville sont gardés hors connexion |
 
 **Ce que fait la ville**
 - Un quartier par thème du plan de l'année (`CLASSES`), avec un grand panneau à l'entrée de la rue. Le nom du quartier s'annonce quand on y entre.
@@ -81,7 +86,29 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `personnage.png` | Le chevalier : de face, de profil et de dos, avec deux pas. Réduit de moitié sur place |
 | `interieur.png` | La salle d'étude médiévale, fond des intérieurs |
 
-Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche.
+Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche.
+
+---
+
+## 3 bis. L'immersion
+
+| Ce que voit l'élève | Ce que cela veut dire |
+|---|---|
+| Un bâtiment gris, dans la brume, avec des « z » | Le chapitre n'est pas commencé |
+| Ses couleurs reviennent, sous ses yeux, quand il ressort | Il vient de réussir une étape |
+| Le bâtiment a toutes ses couleurs, et son hôte remercie | Le chapitre est fini |
+| « ! » au-dessus d'un personnage | C'est le chapitre du moment |
+| « ? » au-dessus d'un passant | Il a une question à poser |
+
+- **Hérodote**, sur la place, présente la ville à la première visite, puis dit où aller.
+- **Un hôte devant chaque bâtiment** (Justinien et Charlemagne, Jeanne d'Arc, Louis XIV, Olympe de Gouges…). La première fois, il se présente ; ensuite, une anecdote du cours à chaque visite. On peut toujours entrer sans lui parler.
+- **À l'intérieur, c'est lui qui interroge.** Il est debout d'un côté de la question, l'élève de l'autre. Il s'écarte pour « Qui suis-je ? », car il donnerait la réponse.
+- **Des passants** font réviser ce qu'on a déjà vu : d'abord une question ratée, sinon une question d'une étape réussie. Bonne réponse : 5 XP. Mauvaise : l'explication, et la question va à la fontaine des erreurs. Aucun cœur perdu. Chacun attend dix minutes avant d'en poser une autre.
+- **Le jour et la nuit** suivent l'heure réelle, le soleil de France et la saison (neige, pétales, lucioles, feuilles). La nuit, les bâtiments réveillés éclairent la rue.
+- **Les bruits** (pas, porte, voix, réveil, oiseaux) suivent le réglage du son de Réviser. Ils se taisent quand toute la classe joue ensemble.
+- **Rien de nouveau n'est enregistré** : l'éveil se déduit des étapes faites. Seule nouveauté : la mémoire que l'accueil a été vu.
+
+Pour voir la ville la nuit ou en hiver : ajouter `&heure=22&mois=12` après `?demo` dans l'adresse.
 
 ---
 
@@ -89,7 +116,7 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 
 - Dans Réviser : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.
 - Pour un élève, pendant l'essai : `rituels/reviser.html?ville#/ville/5e`.
-- Pour voir le chevalier : choisir la « Cotte de chevalier » dans le vestiaire.
+- Pour voir le chevalier : choisir la « Cotte de chevalier » et le casque dans le vestiaire.
 
 ---
 
@@ -125,8 +152,8 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 1 | Mettre le serveur sur Railway, noter son adresse, puis essayer la ville ensemble avec une classe de 5e, sur le réseau de l'établissement | Offre gratuite de Railway, ou 5 $ par mois | À faire (avec le frère de Loann) |
 | 2 | Faire compter L'Arène dans la série et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
-| C | Rendre la progression visible : bâtiments qui brillent une fois finis, quartiers qui s'ouvrent, trophées dans la maison | 0 | Si l'essai est concluant |
-| B | Monuments de 2de et de 1re, identité de chaque quartier (port, marché), animations discrètes (eau, drapeaux, passants) | 12 à 60 crédits | Si l'essai est concluant |
+| C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), quartiers qui s'ouvrent, trophées dans la maison | 0 | En partie fait |
+| B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, identité de chaque quartier (port, marché) | 12 à 60 crédits pour les images | Si l'essai est concluant |
 | 4 | La ville de la classe, qui dure (§5, étape 2) | 0 | Si la ville en direct plaît |
 | D | Une planche de sprites par tenue de Réviser, puis la maison (façade, toit, meubles, pièces) | 150 crédits et plus | Plus tard |
 | 5 | Les comptes (§5, étape 3) | — | Seulement avec l'accord de l'établissement |
@@ -135,6 +162,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 1. La carte ou la ville : laquelle préfères-tu pour réviser ?
 2. Est-ce que la ville te donne envie de revenir ?
 3. Qu'est-ce qui t'a gêné (trajet trop long, panneaux, commandes) ?
+4. As-tu parlé aux personnages ? Cite une chose que l'un d'eux t'a apprise.
 
 ---
 
@@ -155,7 +183,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 - Le moteur ne connaît ni les cours ni la sauvegarde. L'hôte lui donne les quartiers et les lieux, déjà décrits (textes, états), et reçoit `surEntrer(lieu)`. L'en-tête de `ville.js` décrit cette interface.
 - `window.__ville` donne des points d'appui pour les essais automatiques : `points`, `poser`, `aller`, `enChemin`, `proche`, `plan`.
 - Le sol suit l'ordre « dual grid » de SpriteCook : chaque tuile dessinée regarde les quatre cases qui l'entourent, décalée d'une demi-tuile (tableau `PIECE`).
-- Chaque changement de `ville.js` ou de `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
+- Chaque changement de `ville.js`, `ville-perso.js`, `ville-habitants.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
 - Pour générer de nouvelles images, l'environnement doit autoriser `api.spritecook.ai`. Partir des planches existantes comme références de style : leurs identifiants sont dans `ville/spritecook-assets.json`.
 - Le personnage a été réduit de moitié avec la « couleur majoritaire » de chaque bloc de 2 × 2 pixels, ce qui garde le contour. La réduction au plus proche abîme le dessin.
 
@@ -173,3 +201,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 24 décembre 2026 | Nouvelle piste avec le frère de Loann : jouer ensemble dans la ville (§5). Note technique `VILLE-TECHNIQUE.md` |
 | 24 décembre 2026 | La porte lance directement les questions du chapitre, dans le décor du bâtiment ; le panneau ouvre le cours ; commandes simplifiées |
 | 24 décembre 2026 | La ville ensemble : le serveur (sans compte, rien n'est gardé), les autres élèves dans la ville, les bâtiments rallumés par la classe |
+| 24 décembre 2026 | L'immersion : la ville endormie qui se réveille, les personnages du cours, les passants, le jour et la nuit, les saisons, les bruits (§3 bis) |
