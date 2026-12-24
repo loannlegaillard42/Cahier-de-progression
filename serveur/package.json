@@ -1,0 +1,13 @@
+{
+  "name": "ville-serveur",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Le serveur de la ville de l'année : les élèves d'une classe s'y voient, sans compte et sans rien garder.",
+  "main": "serveur.js",
+  "scripts": {
+    "start": "node serveur.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "8.23.4" }
+}

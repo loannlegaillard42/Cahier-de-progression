@@ -15,6 +15,8 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 |---|---|
 | `rituels/reviser.html` | Réviser, l'application des élèves (environ 12 400 lignes) : boîte à outils, mode aventure, carte de l'année, ville, défi de classe, direct |
 | `rituels/ville.js` | Le moteur de la ville (voir §4) |
+| `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
+| `serveur/` | Ce serveur (Node, pour Railway) |
 | `rituels/ville.html` | La maquette de la ville, sans sauvegarde |
 | `rituels/arene.html` | L'Arène : un tournoi de révision en classe, sur la même base en direct |
 | `rituels/cours.js` | `CLASSES` (le plan de l'année de chaque classe) et `COURS` (une fiche par chapitre) |
@@ -55,6 +57,8 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 |---|---|
 | `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
 | `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs`, `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici` |
+| `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
+| `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
 | `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, et `b` : le chapitre dont on a franchi la porte |
 
@@ -123,20 +127,18 @@ C'est la base qu'utilisent le Défi de classe (mode « En direct ») et L'Arène
 
 Trois étapes, de la moins risquée à la plus engageante. Le détail des choix est dans `VILLE.md`.
 
-**Étape 1 · La ville en direct**, pendant un cours, sans compte.
-- Le professeur ouvre une séance depuis la ville : code, QR code, et vue projetée de la ville avec tous les personnages.
-- Chaque élève rejoint avec son pseudo et son personnage, et voit les autres se déplacer.
-- On réutilise `canalDirect`. Chaque joueur écrit seulement sa propre position (`/joueurs/<id>` : `{ x, y, dir, pas }`), quelques fois par seconde au plus, et seulement quand il bouge. Les autres interpolent entre deux positions.
-- Le moteur a besoin d'une couche « autres joueurs » : des personnages dessinés comme le sien, triés avec les objets, avec le pseudo au-dessus.
-- Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel. L'état partagé est dans la partie, par exemple `/ville/<chapitre> = { reussis, total }`.
-- Aucune messagerie libre. Seulement des réactions prévues à l'avance (« Bravo ! », « On y va ? »).
-- Tout est effacé à la fin de la séance.
+**Étape 1 · La ville en direct, sans compte : faite.**
+- **Le serveur** : `serveur/serveur.js` (Node, une seule dépendance, `ws`). Séances en mémoire, aucune base, aucun pseudo dans les journaux. Messages et réglages décrits dans `serveur/LISEZMOI.md`. Essais : `cd serveur && npm install && npm test`.
+- **Son adresse** : `rituels/serveur-ville.js` (`SERVEUR_VILLE`). Vide, rien ne s'affiche de plus dans la ville.
+- **Le client** : dans `reviser.html`, bloc « La ville ensemble ». `ens` garde la connexion d'un écran à l'autre ; `recevoirVille` traite les messages ; `connecterVille` gère l'entrée et les reconnexions ; `panneauEnsemble` est la fenêtre du professeur. L'élève arrive par `#/ensemble/<code>`.
+- **Le moteur** : `autre`, `oter`, `reagir`, `allumer`, `classe` (voir l'en-tête de `ville.js`). Il ne connaît pas le réseau.
+- **Pour essayer sur son ordinateur** : lancer le serveur (`CLE_PROF=une-cle-assez-longue ORIGINES=http://localhost:8000 npm start`) et le site (`python3 -m http.server 8000`), puis dans la console du navigateur : `localStorage.setItem("reviser-serveur-essai", "localhost:8080")`.
+- **Une limite à connaître** : les étoiles envoyées viennent du navigateur de l'élève. C'est sans enjeu pour rallumer un bâtiment ; ce ne le serait pas pour noter.
 
 **Étape 2 · La ville de la classe**, qui dure, toujours sans nom réel.
 - La ville d'une classe garde son état d'une séance à l'autre : monuments restaurés, quêtes collectives.
-- Il faut alors protéger la base : **Firebase Authentication en mode anonyme**, et des règles par classe. Un élève n'écrit que sous son propre identifiant, et seulement des valeurs validées par les règles (`.validate`).
+- Le même serveur, avec une petite base de données sur Railway. Le serveur reste seul à y écrire.
 - On ne stocke que des pseudos et des compteurs, jamais un nom, une adresse électronique ou une note.
-- Vérifier d'abord les limites de l'offre gratuite de Firebase (connexions simultanées, volume stocké, volume téléchargé) au regard du nombre de classes.
 
 **Étape 3 · Les comptes.** Chaque élève retrouve son personnage et sa maison sur tous ses appareils, et peut visiter ses camarades.
 - Ce sont des données personnelles d'élèves mineurs, conservées sur un serveur. **Rien avant l'accord du chef d'établissement et l'avis du délégué à la protection des données de l'académie.**

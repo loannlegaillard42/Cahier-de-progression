@@ -2,7 +2,7 @@
 
 Ce fichier n'est pas servi aux élèves. C'est la fiche du projet : à lire avant de reprendre le chantier, et à tenir à jour à chaque étape. La note technique, pour un développeur, est dans `VILLE-TECHNIQUE.md`.
 
-**État au 24 décembre 2026** : l'étape A est faite. Elle attend d'être fusionnée (demande n° 51). La prochaine piste est de jouer ensemble dans la ville (§5), avec l'aide du frère de Loann, développeur.
+**État au 24 décembre 2026** : la ville est en ligne, en essai (demande n° 51). La ville ensemble est écrite et essayée ; il reste à mettre son serveur sur Railway (`serveur/LISEZMOI.md`) et à noter son adresse dans `rituels/serveur-ville.js`.
 
 ---
 
@@ -42,7 +42,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | Les bâtiments sont dessinés au double de leur taille | Sinon un arbre dépasse un monument |
 | Le personnage garde l'avatar de l'élève ; seule la « Cotte de chevalier » a un sprite | Une planche de sprites par tenue coûte environ 12 crédits |
 | **10 décembre : pas de nouveau chantier coûteux sans l'avis des élèves** | Le bénéfice de la ville n'est pas encore mesuré. Les 5es avaient demandé des quêtes et des séries, pas une ville |
-| **24 décembre : jouer ensemble, d'abord sans comptes** | La ville en direct réutilise la base de L'Arène, sans aucune donnée personnelle. Les comptes attendent l'accord de l'établissement |
+| **24 décembre : un vrai serveur, sur Railway, et aucun compte à créer** | Demande de Loann et de son frère. Un code, un pseudo, et l'élève est dans la ville. Le serveur vérifie tout et ne garde rien ; la progression reste sur l'appareil de l'élève |
 
 ---
 
@@ -87,7 +87,7 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 
 ## 4. Pour essayer
 
-- Dans Réviser, une fois la demande n° 51 fusionnée : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.
+- Dans Réviser : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.
 - Pour un élève, pendant l'essai : `rituels/reviser.html?ville#/ville/5e`.
 - Pour voir le chevalier : choisir la « Cotte de chevalier » dans le vestiaire.
 
@@ -97,12 +97,17 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 
 L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la ville. On construit un véritable univers, toujours autour des cours d'histoire-géographie.
 
-**Point de départ.** Réviser a déjà une base « en direct » (Firebase, hébergée en Belgique) pour le Défi de classe et L'Arène. Les élèves la rejoignent par QR code, avec un pseudo et leur personnage, sans compte, et la partie est effacée à la fin.
+**Ce qui est fait (étape 1).** Un petit serveur (`serveur/`, prévu pour Railway, à Amsterdam) relie les élèves d'une classe.
+- Le professeur touche « Jouer ensemble » dans la ville : un code et un QR code s'affichent. Il peut fermer les entrées, retirer un élève, terminer la séance.
+- L'élève scanne, choisit un pseudo, et voit les autres marcher, avec leur personnage. Au-dessus d'une porte : combien d'élèves révisent dedans.
+- Quatre réactions prévues d'avance, aucun message libre.
+- Les étoiles gagnées par tous s'additionnent et rallument les bâtiments : deux étoiles par élève présent, entre 4 et 40.
+- Si le réseau coupe, l'élève retrouve sa place. À la fin, tout s'efface du serveur ; chacun garde sa progression sur son appareil.
 
 | Étape | Ce qu'on voit | Comptes ? | Base |
 |---|---|---|---|
-| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | Celle de L'Arène |
-| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | Firebase, avec connexion anonyme et des règles par classe |
+| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : le serveur Railway, en mémoire |
+| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | Le même serveur, avec une petite base de données |
 | 3. Les comptes | Chaque élève retrouve son personnage et sa maison sur tous ses appareils et visite ses camarades | Oui | Seulement avec l'accord de l'établissement |
 
 **Trois points à régler avant d'aller loin :**
@@ -116,8 +121,8 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 
 | Ordre | Étape | Coût | État |
 |---|---|---|---|
-| 0 | Fusionner la demande n° 51 | 0 | À faire (Loann) |
-| 1 | La ville en direct (§5, étape 1), puis l'essayer en classe avec une classe de 5e | 0 | À faire (avec le frère de Loann) |
+| 0 | Fusionner la demande n° 51 | 0 | Fait |
+| 1 | Mettre le serveur sur Railway, noter son adresse, puis essayer la ville ensemble avec une classe de 5e, sur le réseau de l'établissement | Offre gratuite de Railway, ou 5 $ par mois | À faire (avec le frère de Loann) |
 | 2 | Faire compter L'Arène dans la série et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui brillent une fois finis, quartiers qui s'ouvrent, trophées dans la maison | 0 | Si l'essai est concluant |
@@ -167,3 +172,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 24 décembre 2026 | Le projet est mis par écrit ; la demande n° 51 est remise à jour avec la branche principale |
 | 24 décembre 2026 | Nouvelle piste avec le frère de Loann : jouer ensemble dans la ville (§5). Note technique `VILLE-TECHNIQUE.md` |
 | 24 décembre 2026 | La porte lance directement les questions du chapitre, dans le décor du bâtiment ; le panneau ouvre le cours ; commandes simplifiées |
+| 24 décembre 2026 | La ville ensemble : le serveur (sans compte, rien n'est gardé), les autres élèves dans la ville, les bâtiments rallumés par la classe |
