@@ -44,7 +44,8 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `#/c/<chapitre>[/<outil>]` | Un chapitre et ses outils (`OUTILS` : essentiel, cartes, quiz, frise, rituel…) |
 | `#/aventure/<chapitre>[/jeu/<i>]` | La route d'un chapitre ; `jeu/<i>` lance l'étape `i` |
 | `#/monde/<classe>` | La carte de l'année |
-| `#/ville/<classe>` | La ville (essai : professeur, `?demo` ou `?ville`) |
+| `#/aventure/<chapitre>/porte` | Ce qu'il y a derrière la porte maintenant : redirige vers la bonne étape (`vuePorte`) |
+| `#/ville/<classe>[/<chapitre>[/<outil>]]` | La ville (essai : professeur, `?demo` ou `?ville`) ; avec un chapitre, elle s'ouvre sur son cours |
 | `#/defi/<classe>`, `#/direct/<code>/<hôte>` | Défi de classe ; un élève qui rejoint une partie en direct |
 | `#/sauvegarde/<code>` | Retrouver sa progression avec un code |
 
@@ -55,7 +56,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
 | `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs`, `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici` |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
-| `reviser-ville-v1` (dans `sessionStorage`) | La classe et la place du personnage dans la ville, pour revenir devant la bonne porte |
+| `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, et `b` : le chapitre dont on a franchi la porte |
 
 Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges et la série. Il sert à changer d'appareil sans compte.
 
@@ -76,12 +77,13 @@ VilleMoteur.creer({
   place: { maison, gauche, droite, defi },
   perso: { peau, cheveux, c, c2, sprite },
   depart: { x, y } | { lieu: id },
+  objectif: { lieu: id, texte },
   surEntrer(lieu), surPosition({ x, y })
 })
-→ { interieur({ titre, sur, contenu, surFermer }), pos(), detruire(), … }
+→ { franchir(suite), interieur({ titre, sur, contenu, surFermer }), pos(), detruire(), … }
 ```
 
-Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette description à partir de `modeleMonde`. `vueVille` crée la ville. `interieurChapitre` remplit l'intérieur d'un bâtiment. `lienCarte` décide si les retours mènent à la ville ou à la carte.
+Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette description à partir de `modeleMonde`. `vueVille` crée la ville. Franchir une porte note le chapitre (`b`) et ouvre `…/porte` ; `vueNiveau` joue alors le niveau habituel, habillé en salle (`dansBatiment(ch)`, classe `.bat`), et ses sorties ramènent à la ville. Le moteur de questions n'est pas dupliqué. `interieurChapitre` affiche le cours, derrière le panneau (`lieu.cours`). `lienCarte` décide si les retours mènent à la ville ou à la carte.
 
 **La carte** se construit à chaque ouverture, sans rien enregistrer :
 - tuiles de 16 px ; une rue par quartier, tous les 10 rangs (`RUE0 = 9`, `PAS_RUE = 10`) ;

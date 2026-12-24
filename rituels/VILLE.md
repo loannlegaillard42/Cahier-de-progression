@@ -14,7 +14,8 @@ Transformer Réviser en petit RPG en pixel art, vu du dessus : un croisement ent
 |---|---|
 | Un quartier | Un thème du programme |
 | Un bâtiment | Un chapitre |
-| L'intérieur d'un bâtiment | Les fiches, les notions, les rituels et la progression du chapitre |
+| Franchir la porte d'un bâtiment | Répondre aux questions du chapitre (celles du mode aventure de Réviser) |
+| Le panneau devant le bâtiment | Le cours : l'essentiel, les cartes mémoire, les rituels, la progression |
 | Ta maison | L'espace personnel de l'élève : avatar, boutique, trophées, décoration |
 
 La ville est la porte d'entrée des révisions. Elle ne remplace pas le système de questions de Réviser.
@@ -35,7 +36,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | La ville est un écran de Réviser (`#/ville/<classe>`), pas une application à part | Une seule sauvegarde, une seule progression, rien à recopier |
 | Elle reste en essai : professeur, `?demo` ou `?ville` dans l'adresse | Comme l'a été la carte de l'année : on juge avant d'ouvrir à tous |
 | Elle se construit sur le modèle de la carte (`modeleMonde`) | Même plan de l'année, mêmes états de chapitres, mêmes étoiles |
-| L'intérieur d'un bâtiment propose les outils de Réviser sur place | Le rituel et les cartes écrivent dans la même progression (`reviser-v1`) |
+| **La porte lance aussitôt les questions ; le panneau ouvre le cours** | Demande de Loann : entrer dans un bâtiment, c'est répondre aux questions du Duolingo. Aucun menu entre les deux |
+| Les outils du cours s'ouvrent sur place, derrière le panneau | Le rituel et les cartes écrivent dans la même progression (`reviser-v1`) |
 | Le moteur est dans `ville.js`, commun à Réviser et à la maquette | `reviser.html` est déjà très long |
 | Les bâtiments sont dessinés au double de leur taille | Sinon un arbre dépasse un monument |
 | Le personnage garde l'avatar de l'élève ; seule la « Cotte de chevalier » a un sprite | Une planche de sprites par tenue coûte environ 12 crédits |
@@ -60,11 +62,14 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 **Ce que fait la ville**
 - Un quartier par thème du plan de l'année (`CLASSES`), avec un grand panneau à l'entrée de la rue. Le nom du quartier s'annonce quand on y entre.
 - Un bâtiment par chapitre, avec son panneau (numéro, titre, étoiles). Un bâtiment est soit ouvert, soit fermé et estompé tant que le professeur ne l'a pas ouvert, soit « Bientôt » si le chapitre n'a pas encore de fiche. Une flèche marque le chapitre du moment.
-- Entrer dans un bâtiment montre où l'on en est, avec « Continuer » (l'étape du moment), la route du chapitre, et ses outils sur place : L'essentiel, cartes mémoire, questions des rituels, quiz, frise, etc.
+- **La porte = les questions.** On entre, et la première question de l'étape du moment s'affiche dans la salle du bâtiment, avec les cœurs, les étoiles et les ducats du jeu. Seules exceptions : le coffre, et un temps d'arrêt avant le bilan. Un chapitre fini fait revoir l'étape la moins bien sue.
+- À la fin, « À retenir » rappelle ce qu'on a raté, puis on enchaîne sur l'étape suivante ou on sort devant la porte.
+- **Le panneau = le cours** : où l'on en est, L'essentiel, cartes mémoire, questions des rituels, quiz, frise, etc.
+- Le bouton jaune en haut à gauche mène droit au chapitre du moment et y entre : un seul geste pour réviser.
 - Au retour d'un niveau, on retrouve la ville devant la porte. Après un passage par la carte de l'année, les retours mènent à la carte.
 - La place réunit la maison (personnage, boutique, badges, musée), le puits des repères, la fontaine des erreurs et le grand défi. Une halte de révision est un puits dans la rue.
 - Le bandeau du haut reprend les cœurs, la série, les ducats, les étoiles, les quêtes et l'avatar du jeu.
-- Commandes : flèches ou ZQSD, clic sur un lieu, Entrée ; manette et bouton A sur tablette et téléphone ; une liste des lieux pour arriver directement devant une porte.
+- Commandes : flèches ou ZQSD (Maj pour courir). On entre en avançant vers une porte, en cliquant un bâtiment, ou avec Entrée. Sur tablette et téléphone : manette au pouce gauche, bouton A, ou un simple toucher sur un bâtiment. Une liste des lieux amène directement devant une porte.
 
 **Les images SpriteCook** (projet SpriteCook « Cahier de progression — La ville »)
 
@@ -161,3 +166,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 10 décembre 2026 | Décision : pas de gros chantier avant l'avis des élèves |
 | 24 décembre 2026 | Le projet est mis par écrit ; la demande n° 51 est remise à jour avec la branche principale |
 | 24 décembre 2026 | Nouvelle piste avec le frère de Loann : jouer ensemble dans la ville (§5). Note technique `VILLE-TECHNIQUE.md` |
+| 24 décembre 2026 | La porte lance directement les questions du chapitre, dans le décor du bâtiment ; le panneau ouvre le cours ; commandes simplifiées |

@@ -1452,6 +1452,22 @@
   .vl-outil strong { display: block; font-size: 15px; }
   .vl-outil span { display: block; font-size: 12.5px; color: #B9B6D9; font-weight: 600; margin-top: 2px; }
   .vl-outil:hover, .vl-outil:focus-visible { border-color: #FFD34D; }
+  /* un niveau joué dans un bâtiment : la salle en décor, les questions sur un panneau bien lisible */
+  .av.bat { background: #1A1410 url(ville/interieur.png) center / cover no-repeat; image-rendering: pixelated; animation: bat-ouvre .35s ease-out; }
+  .av.bat::before { content: ""; position: absolute; inset: 0; background: rgba(14, 12, 30, .5); pointer-events: none; }
+  .av.bat > * { position: relative; image-rendering: auto; }
+  @keyframes bat-ouvre { from { opacity: 0; } }
+  .jeu-lieu { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin: 0 auto 8px; padding: 0 16px; max-width: 600px; text-align: center; font-size: 13.5px; line-height: 1.3; text-shadow: 0 1px 3px #000; }
+  .jeu-lieu strong { color: #FFD34D; }
+  .av.bat .jeu-question, .av.bat .jeu-fin { background: rgba(28, 31, 74, .95); border: 3px solid #F4F2FF; border-radius: 20px; box-shadow: 0 7px 0 rgba(0, 0, 0, .35); }
+  .av.bat .jeu-question { width: calc(100% - 20px); padding: 14px 18px 20px; margin-bottom: 14px; }
+  .av.bat .jeu-fin { width: calc(100% - 20px); max-width: 560px; min-height: 0; margin: 4px auto 14px; padding: 18px; }
+  .jeu-retenir { width: 100%; max-width: 460px; margin: 14px auto 0; padding: 12px 16px; border-radius: 14px; background: #F4ECD8; color: #2A2018; text-align: left; font-size: 15px; line-height: 1.4; }
+  .avec-retenir .jeu-fin-perso { width: 74px; height: auto; margin-top: 0; margin-bottom: 0; }
+  .avec-retenir h2 { margin-top: 2px; }
+  .jeu-retenir ul { margin: 6px 0 0; padding-left: 18px; }
+  .jeu-retenir li + li { margin-top: 5px; }
+  @media (prefers-reduced-motion: reduce) { .av.bat { animation: none; } }
   /* un outil du chapitre, ouvert dans le bâtiment : une page de la boîte à outils, posée sur la table */
   .vl-page { background: var(--bg); color: var(--ink); border: 4px solid #fff; border-radius: 18px; box-shadow: 0 8px 0 rgba(0,0,0,.4);
     max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow: auto; overscroll-behavior: contain; }
@@ -2301,7 +2317,7 @@
     if (p[0] === "defi") return { vue: "defi", niveau: p[1], sous: p[2] };
     if (p[0] === "carte") return { vue: "carte", niveau: p[1] };
     if (p[0] === "monde") return { vue: "monde", niveau: p[1] };
-    if (p[0] === "ville") return { vue: "ville", niveau: p[1] };
+    if (p[0] === "ville") return { vue: "ville", niveau: p[1], ch: p[2], outil: p[3] };
     if (p[0] === "verifier") return { vue: "verifier", code: p[1] };
     if (p[0] === "express") return { vue: "express", niveau: p[1] };
     if (p[0] === "methode") return { vue: "methode", niveau: p[1], sous: p[2], x: p[3] };
@@ -2348,7 +2364,7 @@
       return;
     }
     if (r.vue === "ville") {
-      if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && villeActive()) vueVille(r.niveau); else vueAccueil();
+      if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && villeActive()) vueVille(r.niveau, r.ch, r.outil); else vueAccueil();
       return;
     }
     if (r.vue === "methode") { if (rangNiveau(r.niveau) >= 0) vueMethode(r.niveau, r.sous, r.x); else vueAccueil(); return; }
@@ -7235,6 +7251,7 @@
       var source = base && base.type === "niveau" ? base : route.noeuds.filter(function (y) { return y.type === "niveau" && noeudOuvert(route, y); })[0];
       if (source) { vueNiveau(ch, route, { type: "recharge", cle: "recharge", nom: "Regagner un cœur", poolDe: source.poolDe, m: source.m, unite: source.unite, retour: x !== undefined && x !== "" ? lienAventure(ch, "jeu/" + x) : null }); return; }
     }
+    if (sous === "porte") { vuePorte(ch, route); return; }
     if (sous === "jeu") {
       var n = route.noeuds[Number(x)];
       if (n && n.type === "pont" && noeudOuvert(route, n)) { vuePont(ch, route, n); return; }
@@ -7530,7 +7547,9 @@
     var diff = difficulte(ch);
     var defi = n.type === "defi", ileErreurs = n.type === "erreurs", seance = n.type === "controle";
     // une séance de contrôle arrive avec ses questions toutes prêtes ; retour : où revenir à la fin
-    var retour = n.retour || (route && route.haltes ? lienCarte(ch.n) : lienAventure(ch));
+    // dans un bâtiment de la ville : les mêmes questions, dans son décor ; en partant, on ressort devant sa porte
+    var bat = dansBatiment(ch), ratees = [];
+    var retour = n.retour || (bat ? lienVille(ch.n) : route && route.haltes ? lienCarte(ch.n) : lienAventure(ch));
     // sur la carte de l'année, le personnage se tient devant le dernier chapitre joué
     if (!ch.special && n.type !== "controle" && n.type !== "erreurs") { av.ici = av.ici || {}; av.ici[ch.n] = ch.id; }
     var qs = n.questions ? n.questions : ileErreurs ? melanger(erreursDues()).slice(0, 8).map(restaurerErreur).filter(Boolean)
@@ -7548,7 +7567,7 @@
     // plus de cœur : on ne commence pas le niveau
     if (reserve && vies <= 0) { vueSansCoeur(ch, n, retour); return; }
     annonces = [];
-    var ecran = ecranAventure("av-nuit jeu");
+    var ecran = ecranAventure("av-nuit jeu" + (bat ? " bat" : ""));
     var barre = barreProgres(0);
     var quitter = el("a", { class: "av-btn-rond", href: retour, "aria-label": "Quitter le niveau" });
     quitter.innerHTML = icone("fermer");
@@ -7558,7 +7577,7 @@
     var haut = el("div", { class: "jeu-haut" }, [quitter, barre, serieQ, avecVies ? coeursH : compteurXp]);
     var corps = el("div", { class: "jeu-corps" });
     var pied = el("div", { class: "jeu-pied" });
-    ajouter(ecran, [haut, corps, pied]);
+    ajouter(ecran, [haut, bat ? enseigneBatiment(ch, n.type === "recharge" ? "Regagner un cœur" : n.court || n.nom) : null, corps, pied]);
     var continuer = null;
     surToucheVue = function (e) { if (e.key === "Enter" && continuer && document.activeElement && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); continuer(); } };
     function majHaut() {
@@ -7630,6 +7649,7 @@
           if (reserve) { perdreCoeur(); vies = av.coeurs.n; } else vies--;
           coeursH.classList.remove("perd"); void coeursH.offsetWidth; coeursH.classList.add("perd");
         }
+        if (!q.revue && (extra.expl || q.expl) && ratees.indexOf(extra.expl || q.expl) < 0) ratees.push(extra.expl || q.expl);
         if (q.erreur && !q.revue) noterErreur(q.erreur, false);
         else if (!q.revue && !q.erreur) ajouterErreur(q);
         // on revoit l'erreur à la fin du niveau (une fois), sauf pour les paires, déjà corrigées sur place
@@ -7661,7 +7681,7 @@
         feuille.appendChild(el("p", { class: "jeu-vies-reste" }, [cv, reserve ? (vies > 0 ? " Il te reste " + pluriel(vies, "cœur") + "." : " Plus de cœurs !")
           : (vies > 0 ? " Il te reste " + pluriel(vies, "vie") + "." : " Plus de vies !")]));
       }
-      if (!juste && !defi && !q.revue && q.type !== "paires" && vies > 0) feuille.appendChild(el("p", { class: "jeu-aide", text: ileErreurs ? "Elle reviendra à la fin, puis demain sur l'île des erreurs." : "Cette question reviendra à la fin du niveau, puis sur l'île des erreurs." }));
+      if (!juste && !defi && !q.revue && q.type !== "paires" && vies > 0) feuille.appendChild(el("p", { class: "jeu-aide", text: ileErreurs ? "Elle reviendra à la fin, puis demain sur l'île des erreurs." : "Cette question reviendra à la fin du niveau, puis " + (bat ? "à la fontaine" : "sur l'île") + " des erreurs." }));
       var fini = avecVies ? vies <= 0 : false;
       var btn = el("button", { class: "jeu-continuer", type: "button", text: "Continuer" });
       continuer = function () {
@@ -7769,8 +7789,12 @@
       var bloc = el("div", { class: "jeu-fin" }, [
         gagne ? et : null, perso, av.titre ? el("div", { class: "av-surnom", text: surnomActuel() }) : null, el("h2", { text: titre }),
         message ? el("p", { text: message }) : null,
-        el("div", { class: "jeu-stats" }, stats), gains
+        el("div", { class: "jeu-stats" }, stats),
+        // en sortant d'un bâtiment, on emporte ce qu'on ne savait pas encore
+        bat && ratees.length ? el("div", { class: "jeu-retenir" }, [el("strong", { text: "À retenir" }), el("ul", null, ratees.slice(0, 4).map(function (t) { return el("li", { text: t }); }))]) : null,
+        gains
       ]);
+      if (bat && ratees.length) bloc.classList.add("avec-retenir");
       corps.appendChild(bloc);
       // réussi : on continue le chemin ; sinon, on rejoue d'abord
       // avec la carte de l'année, on enchaîne sur l'étape suivante du chapitre, et l'on revient à la carte quand il est fini
@@ -7778,17 +7802,19 @@
       if (carteActive() && reussi && !ileErreurs && !seance && route && !route.haltes && typeof n.i === "number") {
         var apres = route.noeuds[n.i + 1];
         if (defi) suite = { href: lienCarte(ch.n), texte: texteRetourCarte(ch.n) };
-        else if (apres && noeudOuvert(route, apres)) suite = apres.type === "coffre" ? { href: lienAventure(ch), texte: "Ouvrir le coffre" }
+        else if (apres && noeudOuvert(route, apres)) suite = bat && !noeudFait(apres) && (apres.type === "coffre" || apres.type === "defi")
+          ? { href: lienPorte(ch), texte: apres.type === "coffre" ? "Ouvrir le coffre" : "Étape suivante : " + (apres.court || apres.nom) }
+          : apres.type === "coffre" ? { href: bat ? lienPorte(ch) : lienAventure(ch), texte: bat ? "Étape suivante" : "Ouvrir le coffre" }
           : { href: lienAventure(ch, "jeu/" + apres.i), texte: "Étape suivante : " + (apres.court || apres.nom) };
       }
       var chemin = el("a", { class: reussi ? "jeu-continuer" : "jeu-secondaire", href: suite ? suite.href : retour,
-        text: suite ? suite.texte : route && route.haltes ? (reussi ? "Retour à la carte" : "Revenir à la carte") : reussi ? "Continuer" : "Revenir au chemin" });
+        text: suite ? suite.texte : bat ? "Sortir du bâtiment" : route && route.haltes ? texteRetourCarte(ch.n) : reussi ? "Continuer" : "Revenir au chemin" });
       var sansCoeur = reserve && !coeursIllimites() && coeurs() <= 0;
       var encore = ileErreurs || recharge ? null : sansCoeur ? el("a", { class: "jeu-continuer", href: lienAventure(ch, "recharge/" + (typeof n.i === "number" ? n.i : "")), text: "Regagner un cœur" })
         : el("button", { class: reussi ? "jeu-secondaire" : "jeu-continuer", type: "button", text: defi ? "Retenter le défi" : seance ? "Refaire une séance" : "Rejouer ce niveau", onclick: function () { rendre(); } });
       var boutons = reussi ? [chemin, encore] : [encore, chemin];
-      if (suite && !defi) boutons.push(el("a", { class: "jeu-lien", href: retour, text: "Revenir au chemin du chapitre" }));
-      if (relire && !ch.special) boutons.splice(1, 0, el("a", { class: "jeu-secondaire", href: lienChapitre(ch, "essentiel"), text: "Relire l'essentiel du chapitre" }));
+      if (suite && !defi) boutons.push(el("a", { class: "jeu-lien", href: retour, text: bat ? "Sortir du bâtiment" : "Revenir au chemin du chapitre" }));
+      if ((relire || (bat && !reussi)) && !ch.special) boutons.splice(1, 0, el("a", { class: "jeu-secondaire", href: lienEssentiel(ch), text: "Relire l'essentiel du chapitre" }));
       pied.appendChild(el("div", { class: "jeu-fin-btns" }, boutons));
       if (reussi && !ileErreurs) confettis(ecran);
       annoncer(titre + (message ? " " + message : ""));
@@ -7865,7 +7891,7 @@
   }
   function vuePont(ch, route, n) {
     var illimites = coeursIllimites(), diff = difficulte(ch);
-    var retour = lienAventure(ch);
+    var bat = dansBatiment(ch), retour = bat ? lienVille(ch.n) : lienAventure(ch);
     if (!illimites && coeurs() <= 0) { vueSansCoeur(ch, n, retour); return; }
     var tirer = questionsPassage(ch, n.poolDe ? n.poolDe() : []);
     var lent = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -8090,8 +8116,8 @@
         el("div", { class: "jeu-stats" }, [avecSymbole("ducat", "+" + gain, "jeu-stat"), avecSymbole("eclair", "+40", "jeu-stat")])]));
       var suite = apres && noeudOuvert(route, apres) && apres.type !== "coffre"
         ? el("a", { class: "jeu-continuer", href: lienAventure(ch, "jeu/" + apres.i), text: "Étape suivante : " + (apres.court || apres.nom) })
-        : el("a", { class: "jeu-continuer", href: retour, text: "Revenir au chemin" });
-      pied.appendChild(el("div", { class: "jeu-fin-btns" }, [suite, el("a", { class: "jeu-lien", href: retour, text: "Revenir au chemin du chapitre" })]));
+        : el("a", { class: "jeu-continuer", href: retour, text: bat ? "Sortir du bâtiment" : "Revenir au chemin" });
+      pied.appendChild(el("div", { class: "jeu-fin-btns" }, [suite, el("a", { class: "jeu-lien", href: retour, text: bat ? "Sortir du bâtiment" : "Revenir au chemin du chapitre" })]));
       confettis(ecran);
       suite.focus({ preventScroll: true });
     }
@@ -8108,8 +8134,9 @@
 
   // ----- Plus de cœur : attendre, relire, ou regagner un cœur -----
   function vueSansCoeur(ch, n, retour) {
-    var ecran = ecranAventure("av-nuit jeu");
-    var quitter = el("a", { class: "av-btn-rond", href: retour, "aria-label": "Revenir au chemin" });
+    var bat = dansBatiment(ch);
+    var ecran = ecranAventure("av-nuit jeu" + (bat ? " bat" : ""));
+    var quitter = el("a", { class: "av-btn-rond", href: retour, "aria-label": bat ? "Sortir du bâtiment" : "Revenir au chemin" });
     quitter.innerHTML = icone("fermer");
     ecran.appendChild(el("div", { class: "jeu-haut" }, [quitter]));
     var compte = el("strong", { class: "dx-gain" });
@@ -8125,8 +8152,8 @@
     var pied = el("div", { class: "jeu-pied" });
     pied.appendChild(el("div", { class: "jeu-fin-btns" }, [
       el("a", { class: "jeu-continuer", href: lienAventure(ch, "recharge/" + (typeof n.i === "number" ? n.i : "")), text: "Regagner un cœur" }),
-      ch.special ? null : el("a", { class: "jeu-secondaire", href: lienChapitre(ch, "essentiel"), text: "Relire l'essentiel du chapitre" }),
-      el("a", { class: "jeu-lien", href: retour, text: "Revenir au chemin" })
+      ch.special ? null : el("a", { class: "jeu-secondaire", href: lienEssentiel(ch), text: "Relire l'essentiel du chapitre" }),
+      el("a", { class: "jeu-lien", href: retour, text: bat ? "Sortir du bâtiment" : "Revenir au chemin" })
     ]));
     ecran.appendChild(pied);
   }
@@ -9555,20 +9582,56 @@
   // Même modèle que la carte (modeleMonde) : un quartier par thème du plan de l'année, un bâtiment par chapitre
   // (ouvert, fermé ou encore sans fiche), une halte de révision = un puits ; sur la place : la maison (le personnage,
   // la boutique, les badges, le musée), le puits des repères, la fontaine des erreurs, le grand défi.
-  // Entrer dans un bâtiment ouvre le chapitre : continuer sa route, ou ses outils (rituel, cartes, l'essentiel…) sur place.
+  // Franchir la porte d'un bâtiment lance aussitôt les questions du chapitre : l'étape du moment, ou une étape à revoir s'il est
+  // fini (vuePorte). Son panneau ouvre le cours et ses outils (l'essentiel, cartes, rituel…).
   // Aucune progression à part : tout se lit et s'écrit dans la sauvegarde du jeu, comme sur la carte.
   // Le moteur (dessin, marche, panneaux) est dans ville.js. D'abord en essai : professeur, ?demo, ou ?ville dans l'adresse.
   var APERCU_VILLE = /[?&]ville(=|&|$)/.test(location.search);
-  var CLE_VILLE = "reviser-ville-v1"; // (onglet) la classe et la place du personnage, pour revenir devant la bonne porte
+  var CLE_VILLE = "reviser-ville-v1"; // (onglet) la classe, la place du personnage, et b : le chapitre dont on a franchi la porte
   function villeActive() { return typeof VilleMoteur !== "undefined" && (APERCU_VILLE || estProf() || DEMO); }
   function lienVille(n) { return "#/ville/" + encodeURIComponent(n); }
   function lireVille() { try { return JSON.parse(sessionStorage.getItem(CLE_VILLE) || "null"); } catch (e) { return null; } }
-  function noterVille(n, pos) { try { sessionStorage.setItem(CLE_VILLE, JSON.stringify({ n: n, x: pos.x, y: pos.y })); } catch (e) {} }
+  function noterVille(n, pos, b) { try { sessionStorage.setItem(CLE_VILLE, JSON.stringify({ n: n, x: pos.x, y: pos.y, b: b || null })); } catch (e) {} }
   function oublierVille() { try { sessionStorage.removeItem(CLE_VILLE); } catch (e) {} }
   // on revient là d'où l'on est parti : la ville si l'on y était, sinon la carte de l'année
   function venuDeLaVille(n) { var v = lireVille(); return villeActive() && !!v && v.n === n; }
   function lienCarte(n) { return venuDeLaVille(n) ? lienVille(n) : lienMonde(n); }
   function texteRetourCarte(n) { return venuDeLaVille(n) ? "Retour à la ville" : "Retour à la carte"; }
+  // dans un bâtiment : on a franchi la porte de ce chapitre, et l'on n'en est pas ressorti
+  function dansBatiment(ch) { var v = lireVille(); return !!ch && venuDeLaVille(ch.n) && v.b === ch.id; }
+  function lienPorte(ch) { return lienAventure(ch, "porte"); }
+  function lienCoursVille(ch, outil) { return lienVille(ch.n) + "/" + encodeURIComponent(ch.id) + (outil ? "/" + outil : ""); }
+  function lienEssentiel(ch) { return dansBatiment(ch) ? lienCoursVille(ch, "essentiel") : lienChapitre(ch, "essentiel"); }
+  function enseigneBatiment(ch, etape) { return el("p", { class: "jeu-lieu" }, [el("strong", { text: monumentDe(ch).nom || ch.titre }), el("span", { text: etape || "" })]); }
+
+  // la porte : ce qu'il y a derrière, maintenant. Toujours des questions, sauf le coffre, et un temps d'arrêt avant le bilan
+  function vuePorte(ch, route) {
+    var i = etapeDuMoment(route), x = route.noeuds[i];
+    if (!x) {
+      // tout est fait : on revoit l'étape la moins bien sue, ou la plus ancienne
+      x = route.noeuds.filter(function (y) { return y.type === "niveau" && av.niveaux[y.cle]; })
+        .sort(function (a, b) { var p = av.niveaux[a.cle], q = av.niveaux[b.cle]; return p.e - q.e || p.t - q.t; })[0];
+      location.replace(x ? lienAventure(ch, "jeu/" + x.i) : dansBatiment(ch) ? lienCoursVille(ch) : lienAventure(ch));
+      return;
+    }
+    if (x.type !== "coffre" && x.type !== "defi") { location.replace(lienAventure(ch, "jeu/" + i)); return; }
+    var bat = dansBatiment(ch), sortie = bat ? lienVille(ch.n) : lienAventure(ch), d = difficulte(ch);
+    var ecran = ecranAventure("av-nuit jeu bat");
+    var quitter = el("a", { class: "av-btn-rond", href: sortie, "aria-label": "Sortir du bâtiment" });
+    quitter.innerHTML = icone("fermer");
+    var corps = el("div", { class: "jeu-corps" });
+    ajouter(ecran, [el("div", { class: "jeu-haut" }, [quitter]), enseigneBatiment(ch, x.nom), corps]);
+    if (x.type === "coffre") { modalCoffre(ch, x); return; }
+    var fig = el("div", { class: "jeu-fin-perso" });
+    fig.innerHTML = dessinPerso(av.perso);
+    corps.appendChild(el("div", { class: "jeu-fin" }, [fig, el("h2", { text: x.nom }),
+      el("p", { text: d.defi + " questions sur tout ce que tu as vu ici, avec " + pluriel(viesDefi(ch), "vie") + (d.chrono ? ", et " + d.chrono + " secondes par question" : "") + ". Prêt ?" })]));
+    var go = el("a", { class: "jeu-continuer", href: lienAventure(ch, "jeu/" + i), text: "Relever le défi" });
+    ecran.appendChild(el("div", { class: "jeu-pied" }, [el("div", { class: "jeu-fin-btns" }, [go,
+      el("a", { class: "jeu-secondaire", href: lienEssentiel(ch), text: "Relire l'essentiel d'abord" }),
+      el("a", { class: "jeu-lien", href: sortie, text: bat ? "Sortir du bâtiment" : "Revenir au chemin" })])]));
+    go.focus({ preventScroll: true });
+  }
 
   // le personnage de la ville : l'avatar de l'élève (peau, cheveux, couleurs de sa tenue) ; la cotte de chevalier a son sprite
   function persoVille(p) {
@@ -9600,7 +9663,8 @@
           id: ch ? ch.id : m.n + "|" + l.num, ref: l, monument: mo && VilleMoteur.BATIMENTS.indexOf(mo.type) >= 0 ? mo.type : "generique",
           etat: etat, ici: l === ici, entrable: etat === "ouvert",
           plaque: { sur: l.num, titre: l.titre, bas: bas, cls: etat !== "ouvert" ? etat : e.fini ? "fini" : l === ici ? "ici" : "" },
-          bulle: etat === "ouvert" ? (mo && mo.nom ? mo.nom : l.titre) + " · " + l.num
+          cours: etat === "ouvert" ? { id: ch.id + "|cours", ref: l, cours: true, entrable: true, bulle: "Lire le cours · " + l.num } : null,
+          bulle: etat === "ouvert" ? "Entrer : " + (mo && mo.nom ? mo.nom : l.titre) + " · " + (e.actuel < 0 ? "à revoir" : "étape " + (e.actuel + 1) + " sur " + e.total)
             : etat === "ferme" ? l.num + " : pas encore ouvert, ton professeur l'ouvrira" : l.num + " : bientôt"
         });
       } else if (l.type === "halte") {
@@ -9635,13 +9699,16 @@
     return place;
   }
 
-  function vueVille(n) {
+  // chId, outil : la ville s'ouvre sur le cours de ce chapitre (« Relire l'essentiel » depuis un niveau)
+  function vueVille(n, chId, outil) {
     document.title = "La ville de l'année — " + nomNiveau(n);
     journee();
     if (!av.perso) { vueCreation(parcoursAnnee(n)); return; }
     migrerParcours(n);
     var m = modeleMonde(n), ici = chapitreDuMoment(m), v = lireVille();
-    var ecran = ecranAventure("av-ville");
+    var ecran = ecranAventure("av-ville"), parti = false;
+    var lieuCours = chId ? m.ouverts.filter(function (l) { return l.ch.id === chId; })[0] : null;
+    var suite = ici && !ici.etat.fini ? suiteChapitre(ici.ch, ici.etat) : null;
     var etoiles = 0;
     m.ouverts.forEach(function (l) { etoiles += l.etat.etoiles; });
     var lien = el("a", { class: "av-btn-rond", href: "#/niveau/" + n, "aria-label": "Retour à l'accueil" });
@@ -9656,22 +9723,29 @@
     ecran.appendChild(haut);
     var ville = VilleMoteur.creer({
       racine: scene, base: "ville/", quartiers: quartiersVille(m, ici), place: placeVille(m), perso: persoVille(av.perso), hautPx: 62,
-      depart: v && v.n === n ? { x: v.x, y: v.y } : null,
-      surPosition: function (pos) { noterVille(n, pos); },
+      depart: v && v.n === n ? { x: v.x, y: v.y } : lieuCours ? { lieu: chId } : null,
+      objectif: suite ? { lieu: ici.ch.id, texte: ici.num + " · " + (suite.noeud.court || suite.noeud.nom) } : null,
+      surPosition: function (pos) { if (!parti) noterVille(n, pos); },
       surEntrer: function (lieu) {
-        noterVille(n, ville.pos());
-        if (lieu.ref) interieurChapitre(ville, lieu.ref, n);
-        else if (lieu.href) location.hash = lieu.href;
+        if (lieu.cours === true) { interieurChapitre(ville, lieu.ref, partir); return; }
+        son("clic");
+        ville.franchir(function () { partir(lieu.ref ? lieu.ref.ch.id : null); location.hash = lieu.ref ? lienPorte(lieu.ref.ch) : lieu.href; });
       }
     });
+    // on quitte la ville : b, le chapitre dont on franchit la porte
+    function partir(b) { parti = true; noterVille(n, ville.pos(), b); }
     noterVille(n, ville.pos());
+    if (lieuCours) interieurChapitre(ville, lieuCours, partir, outil);
   }
 
-  // l'intérieur d'un chapitre : où j'en suis, continuer la route, et les outils du chapitre sur place
-  function interieurChapitre(ville, l, n) {
+  // le cours d'un chapitre, derrière son panneau : où j'en suis, les questions, et ses outils sur place
+  function interieurChapitre(ville, l, partirVille, premierOutil) {
     var ch = l.ch, e = etatChapitre(ch), mo = monumentDe(ch);
-    var ctl = ville.interieur({ titre: mo.nom || ch.titre, sur: DISC[ch.d] + " · " + ch.num, surFermer: function () { surToucheVue = null; } });
-    function partir() { noterVille(n, ville.pos()); }
+    var ctl = ville.interieur({ titre: mo.nom || ch.titre, sur: DISC[ch.d] + " · " + ch.num, surFermer: function () {
+      surToucheVue = null;
+      if (location.hash !== lienVille(ch.n)) try { history.replaceState(null, "", lienVille(ch.n)); } catch (x) {}
+    } });
+    function partir() { partirVille(ch.id); }
     function accueil() {
       surToucheVue = null;
       var s = suiteChapitre(ch, e), m = maitriseChapitre(ch);
@@ -9682,13 +9756,13 @@
         el("p", { text: (e.fini ? "Chapitre terminé · " : s ? "Étape " + s.rang + " sur " + e.total + " · " : "") + etoilesTexte(e) + " · " + pluriel(m.maitrisees, "carte maîtrisée", "cartes maîtrisées") + " sur " + m.total })
       ]);
       var rangee = el("div", { class: "rangee" });
-      if (s) rangee.appendChild(el("a", { class: "vl-bouton", href: s.href, onclick: partir, text: "▶ " + (e.faits ? "Continuer" : "Commencer") + " : " + (s.noeud.court || s.noeud.nom) }));
+      rangee.appendChild(el("a", { class: "vl-bouton", href: lienPorte(ch), onclick: partir, text: s ? "▶ Les questions : " + (s.noeud.court || s.noeud.nom) : "▶ Revoir avec des questions" }));
       rangee.appendChild(el("a", { class: "vl-bouton gris", href: lienAventure(ch), onclick: partir, text: "La route du chapitre" }));
       c.appendChild(rangee);
       // les outils du chapitre, comme dans la boîte à outils, mais sans quitter le bâtiment
       var outils = OUTILS.filter(function (o) { return o.dispo(ch); });
       if (outils.length) {
-        c.appendChild(el("p", { class: "vl-sous-titre", text: "Dans ce bâtiment" }));
+        c.appendChild(el("p", { class: "vl-sous-titre", text: "Relire le cours" }));
         var g = el("div", { class: "vl-outils" });
         outils.forEach(function (o) {
           var b = el("button", { class: "vl-outil", type: "button", onclick: function () { ouvrirOutil(o); } });
@@ -9714,7 +9788,8 @@
       else if (o.id === "cartes") vueCartes(corps, cartesChapitre(ch), { progresChapitre: ch });
       else o.vue(ch, corps);
     }
-    accueil();
+    var direct = premierOutil ? OUTILS.filter(function (o) { return o.id === premierOutil && o.dispo(ch); })[0] : null;
+    if (direct) ouvrirOutil(direct); else accueil();
   }
 
   // sur l'accueil d'une classe : l'entrée de la ville, à côté de la carte (pendant l'essai)
@@ -9722,7 +9797,7 @@
     var a = el("a", { class: "entree-carte entree-ville", href: lienVille(n) });
     a.appendChild(el("span", { class: "ec-txt" }, [
       el("strong", { text: "La ville de l'année" }),
-      el("span", { text: "La même année, en ville : un quartier par thème, un bâtiment par chapitre. Entre dans un bâtiment pour réviser." }),
+      el("span", { text: "La même année, en ville : un quartier par thème, un bâtiment par chapitre. Pousse une porte : les questions commencent." }),
       el("span", { class: "ec-bas" }, [el("small", { text: estProf() ? "Essai : visible seulement par vous" : "Essai" }), el("b", { text: "Entrer" })])
     ]));
     return a;

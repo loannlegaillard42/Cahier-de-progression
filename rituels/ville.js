@@ -7,10 +7,12 @@
        quartiers: [{ nom, sur, d: "histoire" | "geo",                    // un quartier par thème du programme
                      panneau: { bulle },                                  // le panneau à l'entrée de la rue
                      lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable,
-                               plaque: { sur, titre, bas, cls } }],       // un bâtiment par chapitre
+                               plaque: { sur, titre, bas, cls },
+                               cours: { id, bulle, entrable } }],         // un bâtiment par chapitre ; cours : ce qu'ouvre son panneau
                      haltes: [{ apres, id, bulle, entrable, plaque }] }],  // un puits de révision après le lieu n° apres
        place: { maison, gauche, droite, defi },                           // la place : la maison, le puits, la fontaine, le défi
        perso: { peau, cheveux, c, c2, sprite }, depart: { x, y } | { lieu: id },
+       objectif: { lieu: id, texte },                                     // un bouton qui mène droit au lieu, et l'ouvre
        surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte
      })
    Images (ville/*.png) dessinées avec SpriteCook : voir ville/spritecook-assets.json. */
@@ -31,6 +33,7 @@ var DEC = {
 var PCASE = { l: 18, h: 30 };                 // personnage.png : 3 rangées (face, profil droit, dos) × 3 images
 var PIECE = [-1, 15, 8, 9, 0, 11, 14, 7, 13, 4, 1, 10, 3, 2, 5, 6];   // sol.png : l'ordre « dual grid » de SpriteCook
 var TUILE = 16, GRAND = 2, CASE = 7, ECART = 3, RUE0 = 9, PAS_RUE = 10;
+var MARCHE = 5.2, COURSE = 8.5;               // tuiles par seconde : à pied ; en courant (Maj, ou en route vers un lieu choisi)
 
 var CSS = [
   "@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');",
@@ -39,6 +42,15 @@ var CSS = [
   ".vl-toile{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}",
   ".vl-etiquettes{position:absolute;inset:0;pointer-events:none;overflow:hidden}",
   ".vl-etiquettes>div{position:absolute;left:0;top:0;will-change:transform}",
+  ".vl-planche.cliquable,.vl-plaque.cliquable{pointer-events:auto;cursor:pointer}",
+  // l'objectif : un geste, et le personnage y va
+  ".vl-objectif{position:absolute;left:12px;top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);border:0;border-radius:12px;padding:8px 13px;background:#FFD34D;color:#1C1F4A;font-weight:800;font-size:14px;",
+  "text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 #B88A00;z-index:2}",
+  ".vl-racine button.vl-objectif{color:#1C1F4A}",
+  ".vl-racine.a-objectif .vl-ou,.vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 54px)}",
+  // le passage d'une porte
+  ".vl-fondu{position:absolute;inset:0;background:#0B0A14;z-index:30;animation:vl-ferme .26s ease-in both}",
+  "@keyframes vl-ferme{from{opacity:0}}",
   // les panneaux : planche de bois, lettres en pixels, deux poteaux
   ".vl-panneau{display:flex;flex-direction:column;align-items:center}",
   ".vl-planche{max-width:var(--vl-l);padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
@@ -68,7 +80,7 @@ var CSS = [
   "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
   ".vl-ou small{color:#B9B6D9;font-weight:700;margin-right:6px}",
   ".vl-lieux{position:absolute;right:12px;top:calc(var(--vl-haut) + 10px);border:0;background:rgba(20,23,63,.9);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
-  ".vl-invite{position:absolute;left:50%;bottom:calc(126px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 24px);background:#FFD34D;color:#1C1F4A;font-weight:800;padding:9px 18px;",
+  ".vl-invite{position:absolute;left:50%;bottom:calc(126px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:#FFD34D;color:#1C1F4A;font-weight:800;padding:9px 18px;",
   "border-radius:999px;box-shadow:0 4px 0 #B88A00;font-size:16px;text-align:center;animation:vl-monte .18s ease-out;cursor:pointer;z-index:2}",
   ".vl-invite.gris{background:#E4DFD3;box-shadow:0 4px 0 #9C968B;cursor:default}",
   "@keyframes vl-monte{from{transform:translate(-50%,8px);opacity:0}}",
@@ -96,6 +108,7 @@ var CSS = [
   ".vl-dedans{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:64px 12px calc(16px + env(safe-area-inset-bottom));",
   "background:#1A1410 center/cover no-repeat;image-rendering:pixelated;animation:vl-entre .45s ease-out}",
   ".vl-dedans::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(12,10,24,.1) 35%,rgba(12,10,24,.62));pointer-events:none}",
+  ".vl-dedans>*{image-rendering:auto}",
   ".vl-dedans.sortie{animation:vl-sort .25s ease-in forwards}",
   "@keyframes vl-entre{from{opacity:0;transform:scale(1.08)}}",
   "@keyframes vl-sort{to{opacity:0}}",
@@ -114,7 +127,7 @@ var CSS = [
   ".vl-bouton.ko{background:#C2414C;box-shadow:0 4px 0 #8A2731}",
   ".vl-bouton:active{transform:translateY(2px);box-shadow:none}",
   "@media (max-width:480px){.vl-invite{font-size:14px;padding:7px 14px;bottom:calc(132px + env(safe-area-inset-bottom))}.vl-annonce b{font-size:16px}.vl-ou{display:none}}",
-  "@media (prefers-reduced-motion:reduce){.vl-annonce,.vl-dedans,.vl-invite{animation:none}}"
+  "@media (prefers-reduced-motion:reduce){.vl-annonce,.vl-dedans,.vl-invite,.vl-fondu{animation:none}}"
 ].join("\n");
 function styles() {
   if (document.getElementById("vl-styles")) return;
@@ -186,6 +199,7 @@ function creer(o) {
   // les étiquettes : posées sur la carte, en HTML pour rester nettes
   var ETIQ = [];
   function etiquette(noeud, wx, wy) { ETIQ.push({ el: noeud, x: wx, y: wy, panneau: !!noeud && noeud.classList.contains("vl-panneau") }); return noeud; }
+  function cliquable(noeud, p) { noeud.classList.add("cliquable"); noeud.addEventListener("click", function () { allerOuvrir(p); }); return noeud; }
   function panneauHTML(pl, cls) {
     if (!pl) return null;
     return el("div", { class: "vl-panneau " + (cls || "") + " " + (pl.cls || "") }, [
@@ -223,14 +237,14 @@ function creer(o) {
   rueHorizontale(RUE0);
   var hx = Math.floor(LARG / 2) - 1;
   var MAISON = poserBatiment(hx, RUE0, place.maison || { bulle: "Ta maison", entrable: false }, "maison", GRAND);
-  if (MAISON.lieu.plaque) etiquette(el("div", { class: "vl-plaque", text: MAISON.lieu.plaque.titre }), MAISON.cx, MAISON.haut - 2);
+  if (MAISON.lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque", text: MAISON.lieu.plaque.titre }), MAISON), MAISON.cx, MAISON.haut - 2);
   for (var y4 = RUE0 - 3; y4 < RUE0; y4++) for (var x4 = hx - 10; x4 < hx + 11; x4++) if (tuile(x4, y4) === "h") mettre(x4, y4, "d");
   poser("banc", hx + 4, RUE0 - 2, 2, 1); poser("banc", hx - 5, RUE0 - 2, 2, 1);
   function objetPlace(lieu, sorte, x, y, l, h) {
     poser(sorte, x, y, l, h);
     var tu = []; for (var i = 0; i < l; i++) tu.push([x + i, y + h - 1]);
-    pointInteret(lieu, sorte, tu, { x: x + (l > 1 ? 1 : 0), y: y + h }, { x0: x, y0: y - 1, x1: x + l - 1, y1: y + h - 1 });
-    if (lieu.plaque) etiquette(el("div", { class: "vl-plaque " + (lieu.plaque.cls || ""), text: lieu.plaque.titre }), (x + l / 2) * TUILE, (y + h) * TUILE - DEC[sorte][3] - 2);
+    var po = pointInteret(lieu, sorte, tu, { x: x + (l > 1 ? 1 : 0), y: y + h }, { x0: x, y0: y - 1, x1: x + l - 1, y1: y + h - 1 });
+    if (lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (lieu.plaque.cls || ""), text: lieu.plaque.titre }), po), (x + l / 2) * TUILE, (y + h) * TUILE - DEC[sorte][3] - 2);
   }
   if (place.droite) objetPlace(place.droite, "fontaine", hx + 8, RUE0 - 3, 2, 2); else poser("fontaine", hx + 8, RUE0 - 3, 2, 2);
   if (place.gauche) objetPlace(place.gauche, "puits", hx - 9, RUE0 - 2, 2, 1); else poser("puits", hx - 9, RUE0 - 2, 2, 1);
@@ -238,8 +252,10 @@ function creer(o) {
   if (place.defi) {
     var dx = LARG - 6;
     mettre(dx, RUE0 - 1, "T");
-    pointInteret(place.defi, "defi", [[dx, RUE0 - 1]], { x: dx, y: RUE0 }, { x0: dx, y0: RUE0 - 2, x1: dx, y1: RUE0 - 1 });
-    etiquette(panneauHTML(place.defi.plaque, "defi"), (dx + .5) * TUILE, RUE0 * TUILE - 2);
+    var pd = pointInteret(place.defi, "defi", [[dx, RUE0 - 1]], { x: dx, y: RUE0 }, { x0: dx, y0: RUE0 - 2, x1: dx, y1: RUE0 - 1 });
+    var pdh = panneauHTML(place.defi.plaque, "defi");
+    if (pdh) cliquable(pdh.firstChild, pd);
+    etiquette(pdh, (dx + .5) * TUILE, RUE0 * TUILE - 2);
   }
 
   // ----- un quartier par thème : sa rue, son panneau, ses bâtiments, ses puits de révision -----
@@ -260,11 +276,14 @@ function creer(o) {
       var px = bx + i * (CASE + ECART) + 3;
       var b = poserBatiment(px, ry, lieu, lieu.monument || "generique", GRAND);
       b.quartier = q;
-      // le panneau du chapitre : sur la chaussée, trois tuiles à droite de la porte (loin du panneau du quartier) ;
-      // le lire, c'est comme frapper à la porte
+      // le panneau du chapitre : sur la chaussée, trois tuiles à droite de la porte (loin du panneau du quartier).
+      // La porte mène aux questions ; le panneau, au cours. Sans cours, le lire revient à frapper à la porte
       mettre(px + 3, ry, "T");
-      poiA[ry][px + 3] = POI.indexOf(b);
-      etiquette(panneauHTML(lieu.plaque, "chapitre"), (px + 3.5) * TUILE, (ry + 1) * TUILE - 2);
+      var pan = panneauHTML(lieu.plaque, "chapitre"), cible = b;
+      if (lieu.cours) cible = pointInteret(lieu.cours, "cours", [[px + 3, ry]], { x: px + 3, y: ry + 1 }, null);
+      else poiA[ry][px + 3] = POI.indexOf(b);
+      if (pan) cliquable(pan.firstChild, cible);
+      etiquette(pan, (px + 3.5) * TUILE, (ry + 1) * TUILE - 2);
     });
     // entre deux bâtiments : un arbre devant (ou le puits d'une halte de révision), un autre au fond
     for (var i = 0; i < n - 1; i++) {
@@ -363,7 +382,7 @@ function creer(o) {
   }
 
   // ---------- le joueur, la caméra ----------
-  var RAYON = .32, VITESSE = 4.6;
+  var RAYON = .32;
   var moi = { x: MAISON.devant.x + .5, y: MAISON.devant.y + 1.5, dir: 0, pas: 0, marche: 0 };
   if (o.depart && typeof o.depart.x === "number" && typeof o.depart.y === "number" && o.depart.x > 1 && o.depart.y > 1 && o.depart.x < LARG - 1 && o.depart.y < HAUT - 1) { moi.x = o.depart.x; moi.y = o.depart.y; }
   else if (o.depart && o.depart.lieu) {
@@ -373,6 +392,7 @@ function creer(o) {
   if (solide(Math.floor(moi.x), Math.floor(moi.y))) { moi.x = MAISON.devant.x + .5; moi.y = MAISON.devant.y + 1.5; }
   var cam = { x: moi.x, y: moi.y }, zoom = 3, dpr = 1;
   var touches = {}, joy = { x: 0, y: 0 }, chemin = null, proche = null, pause = false, vivant = true, zoneIci = -1;
+  var arrivee = null, poussee = 0, passage = false;   // le lieu à ouvrir en arrivant ; le temps passé à pousser une porte ; une porte se franchit
 
   function bloque(x, y) {
     for (var cy = Math.floor(y - RAYON); cy <= Math.floor(y + RAYON); cy++)
@@ -401,15 +421,21 @@ function creer(o) {
     }
     return null;
   }
-  // un clic : sur un lieu, on va devant ; ailleurs, on y va si c'est libre
+  // un clic : sur un lieu, on y va et on l'ouvre ; ailleurs, on y marche si c'est libre
   function allerVers(cx, cy) {
-    var but = [cx, cy];
     var p = POI.filter(function (p) { var z = p.zone; return z && cx >= z.x0 && cx <= z.x1 && cy >= z.y0 && cy <= z.y1; })[0];
-    if (p) but = [p.devant.x, p.devant.y];
-    else if (solide(cx, cy)) return;
-    var c = chercherChemin(but[0], but[1]);
+    if (p) { allerOuvrir(p); return; }
+    arrivee = null;
+    if (solide(cx, cy)) return;
+    var c = chercherChemin(cx, cy);
     if (c) chemin = c;
-    else if (Math.floor(moi.x) === but[0] && Math.floor(moi.y) === but[1]) chemin = null;
+  }
+  function allerOuvrir(p) {
+    if (enModal()) return;
+    arrivee = null;
+    if (Math.floor(moi.x) === p.devant.x && Math.floor(moi.y) === p.devant.y) { chemin = null; moi.dir = 3; proche = p; majInvite(); ouvrir(); return; }
+    var c = chercherChemin(p.devant.x, p.devant.y);
+    if (c) { chemin = c; arrivee = p; }
   }
   function deposer(p) { moi.x = p.devant.x + .5; moi.y = p.devant.y + .5; cam.x = moi.x; cam.y = moi.y; moi.dir = 3; chemin = null; }
 
@@ -436,32 +462,47 @@ function creer(o) {
     dessiner(t);
     if (o.surPosition && t - dernierePos > 600) { dernierePos = t; o.surPosition({ x: +moi.x.toFixed(2), y: +moi.y.toFixed(2) }); }
   }
-  function enModal() { return pause || !!document.querySelector(".av-modal") || !!racine.querySelector(".vl-liste"); }
+  // ce qu'on a devant soi : au-dessus de sa tuile, sinon la façade qu'on longe, sinon un panneau à côté
+  function poiEn(x, y) { return y >= 0 && y < HAUT && x >= 0 && x < LARG && poiA[y][x] >= 0 ? POI[poiA[y][x]] : null; }
+  function facadeEn(cx, cy, marge) { return BATIMENTS.filter(function (b) { return cy === b.devant.y && (marge === undefined ? cx >= b.zone.x0 && cx <= b.zone.x1 : Math.abs(cx - b.devant.x) <= marge); })[0] || null; }
+  function devantMoi() {
+    var cx = Math.floor(moi.x), cy = Math.floor(moi.y);
+    return poiEn(cx, cy - 1) || facadeEn(cx, cy) || poiEn(cx - 1, cy) || poiEn(cx + 1, cy);
+  }
+  function porteDevant() { var b = facadeEn(Math.floor(moi.x), Math.floor(moi.y), 1); return b && b.lieu.entrable ? b : null; }
+  function enModal() { return pause || passage || !!document.querySelector(".av-modal") || !!racine.querySelector(".vl-liste"); }
   function avancer(dt) {
     var dx = 0, dy = 0;
     if (enModal()) { chemin = null; }
     else if (chemin && chemin.length) {
       var but = chemin[0], ex = but[0] - moi.x, ey = but[1] - moi.y, d = Math.hypot(ex, ey);
-      if (d < .12) { chemin.shift(); if (!chemin.length) chemin = null; }
+      if (d < .16) {
+        chemin.shift();
+        if (!chemin.length) {
+          chemin = null;
+          if (arrivee) { var pa = arrivee; arrivee = null; moi.dir = 3; proche = pa; majInvite(); if (pa.lieu.entrable) { ouvrir(); return; } }
+        }
+      }
       else { dx = ex / d; dy = ey / d; }
     } else {
       if (touches.gauche) dx -= 1; if (touches.droite) dx += 1;
       if (touches.haut) dy -= 1; if (touches.bas) dy += 1;
       if (joy.x || joy.y) { dx = joy.x; dy = joy.y; }
       var n = Math.hypot(dx, dy); if (n > 1) { dx /= n; dy /= n; }
-      if (dx || dy) chemin = null;
+      if (dx || dy) { chemin = null; arrivee = null; }
     }
     if (dx || dy) {
-      glisser(dx * VITESSE * dt, 0); glisser(0, dy * VITESSE * dt);
+      var vit = arrivee || touches.course ? COURSE : MARCHE, y0m = moi.y;
+      glisser(dx * vit * dt, 0); glisser(0, dy * vit * dt);
       moi.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 1) : (dy > 0 ? 0 : 3);
-      moi.marche += dt * 7;
-    } else moi.marche = 0;
+      moi.marche += dt * (vit > MARCHE ? 10 : 7);
+      // comme dans les vieux RPG : on pousse vers la porte, et l'on entre (à une tuile près)
+      if (!chemin && dy < -.5 && moi.y === y0m && porteDevant()) poussee += dt; else poussee = 0;
+      if (poussee > .12) { poussee = 0; proche = porteDevant(); majInvite(); ouvrir(); return; }
+    } else { moi.marche = 0; poussee = 0; }
     moi.pas = moi.marche ? Math.floor(moi.marche) % 4 : 0;
     cam.x += (moi.x - cam.x) * Math.min(1, dt * 7); cam.y += (moi.y - cam.y) * Math.min(1, dt * 7);
-    // ce qu'il y a devant : au-dessus, à gauche, à droite
-    var cx = Math.floor(moi.x), cy = Math.floor(moi.y), k = -1;
-    [[cx, cy - 1], [cx - 1, cy], [cx + 1, cy]].some(function (t) { if (t[1] >= 0 && t[1] < HAUT && t[0] >= 0 && t[0] < LARG && poiA[t[1]][t[0]] >= 0) { k = poiA[t[1]][t[0]]; return true; } return false; });
-    var p = k >= 0 ? POI[k] : null;
+    var p = devantMoi();
     if (p !== proche) { proche = p; majInvite(); }
     // le quartier où l'on se trouve
     var z = -1;
@@ -509,9 +550,9 @@ function creer(o) {
   var invite = null;
   function majInvite() {
     if (invite) { invite.remove(); invite = null; }
-    if (pause || !proche) return;
+    if (pause || passage || !proche) return;
     var l = proche.lieu;
-    invite = el("div", { class: "vl-invite" + (l.entrable ? "" : " gris"), onclick: ouvrir, text: (l.entrable ? "▸ " : "") + l.bulle + (l.entrable ? "  —  Entrée" : "") });
+    invite = el("div", { class: "vl-invite" + (l.entrable ? "" : " gris"), onclick: ouvrir, text: (l.entrable ? "▸ " : "") + l.bulle });
     racine.appendChild(invite);
   }
   var ou = el("div", { class: "vl-ou" });
@@ -530,10 +571,24 @@ function creer(o) {
   }
   function ouvrir() {
     if (enModal() || !proche || !proche.lieu.entrable) return;
-    chemin = null;
+    chemin = null; arrivee = null; touches = {};
     if (o.surEntrer) o.surEntrer(proche.lieu, api);
   }
+  // franchir une porte : l'écran se ferme, puis l'hôte affiche ce qu'il y a derrière
+  function franchir(suite) {
+    if (passage) return;
+    passage = true; majInvite();
+    racine.appendChild(el("div", { class: "vl-fondu" }));
+    setTimeout(suite, 270);
+  }
   racine.appendChild(el("button", { class: "vl-lieux", type: "button", text: "☰ Les lieux", onclick: ouvrirListe }));
+  if (o.objectif) {
+    var pObj = POI.filter(function (p) { return p.sorte === "batiment" && p.lieu.id === o.objectif.lieu; })[0];
+    if (pObj) {
+      racine.classList.add("a-objectif");
+      racine.appendChild(el("button", { class: "vl-objectif", type: "button", text: "▶ " + o.objectif.texte, "aria-label": "Y aller : " + o.objectif.texte, onclick: function (e) { e.currentTarget.blur(); allerOuvrir(pObj); } }));
+    }
+  }
   function ouvrirListe() {
     if (racine.querySelector(".vl-liste")) return;
     var dedans = el("div", { class: "dedans" }, [el("h2", { text: "Les lieux de la ville" }),
@@ -564,7 +619,7 @@ function creer(o) {
     racine.appendChild(fond);
   }
   function isPlace(p) { return p.devant.y <= RUE0; }
-  racine.appendChild(el("p", { class: "vl-aide", text: o.aide || "Flèches ou ZQSD pour marcher · clique un lieu pour t'y rendre · Entrée pour ouvrir" }));
+  racine.appendChild(el("p", { class: "vl-aide", text: o.aide || "Flèches ou ZQSD pour marcher, Maj pour courir · avance vers une porte, ou clique un bâtiment, pour entrer" }));
 
   // ---------- l'intérieur d'un bâtiment : le décor, et ce que l'hôte y met ----------
   var interieurOuvert = null;
@@ -605,17 +660,24 @@ function creer(o) {
     var liste = racine.querySelector(".vl-liste");
     if (liste) { if (e.key === "Escape") liste.remove(); return; }
     if (document.querySelector(".av-modal")) return;
-    if (e.key === "Enter" || e.key === " ") { if (proche) { e.preventDefault(); ouvrir(); } return; }
+    touches.course = e.shiftKey ? 1 : 0;
+    if (e.key === "Enter" || e.key === " ") {
+      if (cible && cible !== document.body && /^(BUTTON|A)$/.test(cible.tagName)) return;      // un bouton a le focus : c'est lui qu'on active
+      if (proche && !e.repeat) { e.preventDefault(); ouvrir(); }
+      return;
+    }
     var k = CLES[e.key] || CLES[(e.key || "").toLowerCase()];
-    if (k) { touches[k] = 1; chemin = null; e.preventDefault(); }
+    if (k) { if (!e.repeat || touches[k] || Date.now() - neLe > 500) touches[k] = 1; chemin = null; arrivee = null; e.preventDefault(); }
   }
-  function surRelache(e) { var k = CLES[e.key] || CLES[(e.key || "").toLowerCase()]; if (k) touches[k] = 0; }
+  var neLe = Date.now();                              // une flèche encore tenue au retour d'un niveau ne fait pas rentrer aussitôt
+  function surRelache(e) { if (e.key === "Shift") touches.course = 0; var k = CLES[e.key] || CLES[(e.key || "").toLowerCase()]; if (k) touches[k] = 0; }
   function surFlou() { touches = {}; }
   window.addEventListener("keydown", surTouche);
   window.addEventListener("keyup", surRelache);
   window.addEventListener("blur", surFlou);
   window.addEventListener("resize", redimensionner);
-  toile.addEventListener("click", function (e) {
+  toile.addEventListener("click", clicVille);
+  function clicVille(e) {
     if (enModal()) return;
     var b = toile.getBoundingClientRect(), vw = toile.width / zoom, vh = toile.height / zoom;
     var ox = Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2)), oy = Math.max(0, Math.min(monde.height - vh, cam.y * TUILE - vh / 2));
@@ -623,13 +685,13 @@ function creer(o) {
     if (monde.height < vh) oy = (monde.height - vh) / 2;
     var mx = ((e.clientX - b.left) * dpr) / zoom + Math.round(ox), my = ((e.clientY - b.top) * dpr) / zoom + Math.round(oy);
     allerVers(Math.floor(mx / TUILE), Math.floor(my / TUILE));
-  });
+  }
   var zoneJoy = el("div", { class: "vl-joy" }, [el("i")]), boutonA = el("button", { class: "vl-a", type: "button", text: "A", "aria-label": "Ouvrir" });
   racine.appendChild(zoneJoy); racine.appendChild(boutonA);
   boutonA.addEventListener("click", ouvrir);
-  var rond = zoneJoy.firstChild, doigt = null, jx0 = 0, jy0 = 0;
+  var rond = zoneJoy.firstChild, doigt = null, jx0 = 0, jy0 = 0, jt0 = 0, jGlisse = false;
   zoneJoy.addEventListener("pointerdown", function (e) {
-    doigt = e.pointerId; jx0 = e.clientX; jy0 = e.clientY; chemin = null;
+    doigt = e.pointerId; jx0 = e.clientX; jy0 = e.clientY; jt0 = Date.now(); jGlisse = false; chemin = null; arrivee = null;
     var r = zoneJoy.getBoundingClientRect(); rond.style.left = (jx0 - r.left) + "px"; rond.style.top = (jy0 - r.top) + "px";
     zoneJoy.classList.add("actif");
     try { zoneJoy.setPointerCapture(e.pointerId); } catch (x) {}
@@ -638,11 +700,20 @@ function creer(o) {
     if (e.pointerId !== doigt) return;
     var dx = e.clientX - jx0, dy = e.clientY - jy0, n = Math.hypot(dx, dy), R0 = 48, f = n > R0 ? R0 / n : 1;
     rond.style.setProperty("--dx", (dx * f) + "px"); rond.style.setProperty("--dy", (dy * f) + "px");
+    if (n > 8) jGlisse = true;
     joy.x = n > 8 ? dx * f / R0 : 0; joy.y = n > 8 ? dy * f / R0 : 0;
   });
   ["pointerup", "pointercancel"].forEach(function (t) {
-    zoneJoy.addEventListener(t, function (e) { if (e.pointerId !== doigt) return; doigt = null; joy.x = joy.y = 0; zoneJoy.classList.remove("actif"); rond.style.setProperty("--dx", "0px"); rond.style.setProperty("--dy", "0px"); });
+    zoneJoy.addEventListener(t, function (e) { if (e.pointerId !== doigt) return; doigt = null; joy.x = joy.y = 0; zoneJoy.classList.remove("actif"); rond.style.setProperty("--dx", "0px"); rond.style.setProperty("--dy", "0px");
+      if (t === "pointerup" && !jGlisse && Date.now() - jt0 < 350) toucher(e); });
   });
+  // sous la manette, il y a la ville : un panneau, sinon la carte
+  function toucher(e) {
+    zoneJoy.style.pointerEvents = "none";
+    var sous = document.elementFromPoint(e.clientX, e.clientY);
+    zoneJoy.style.pointerEvents = "";
+    if (sous && sous !== toile && racine.contains(sous)) sous.click(); else clicVille(e);
+  }
 
   function detruire() {
     if (!vivant) return;
@@ -656,7 +727,7 @@ function creer(o) {
   }
 
   var api = {
-    interieur: interieur, detruire: detruire, ouvrirListe: ouvrirListe,
+    interieur: interieur, detruire: detruire, ouvrirListe: ouvrirListe, franchir: franchir,
     pos: function () { return { x: +moi.x.toFixed(2), y: +moi.y.toFixed(2), dir: moi.dir }; },
     // pour les essais automatiques
     poser: function (x, y) { moi.x = x; moi.y = y; cam.x = x; cam.y = y; chemin = null; },
