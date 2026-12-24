@@ -15,6 +15,8 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 |---|---|
 | `rituels/reviser.html` | Réviser, l'application des élèves (environ 12 400 lignes) : boîte à outils, mode aventure, carte de l'année, ville, défi de classe, direct |
 | `rituels/ville.js` | Le moteur de la ville (voir §4) |
+| `rituels/ville-perso.js` | Le dessin des personnages et des compagnons, en pixels (`VillePerso`), à charger avant `ville.js` |
+| `rituels/ville-habitants.js` | Les textes des hôtes, des passants et d'Hérodote (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
 | `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
 | `serveur/` | Ce serveur (Node, pour Railway) |
 | `rituels/ville.html` | La maquette de la ville, sans sauvegarde |
@@ -56,11 +58,11 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | Clé | Contenu |
 |---|---|
 | `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
-| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs`, `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici` |
+| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs`, `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici`, `villeVue` (l'accueil d'Hérodote a été vu) |
 | `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
-| `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, et `b` : le chapitre dont on a franchi la porte |
+| `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, `b` : le chapitre dont on a franchi la porte, `ev` : son éveil à ce moment-là |
 
 Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges et la série. Il sert à changer d'appareil sans compte.
 
@@ -76,15 +78,16 @@ Fonctions du jeu que la ville réutilise : `modeleMonde(n)` (les lieux de l'ann�
 VilleMoteur.creer({
   racine, base: "ville/", hautPx,
   quartiers: [{ nom, sur, d, panneau: { bulle },
-                lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable, plaque: { sur, titre, bas, cls }, ref }],
+                lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable, plaque: { sur, titre, bas, cls }, ref, eveil: 0 à 1, gens: [{ nom, perso, marque }] }],
                 haltes: [{ apres, id, bulle, entrable, plaque, href }] }],
-  place: { maison, gauche, droite, defi },
-  perso: { peau, cheveux, c, c2, sprite },
+  place: { maison, gauche, droite, defi, gens },
+  perso: { peau, cheveux, coiffure, barbe, tenue, chapeau, c, c2, compagnon, sprite },
+  passants: [{ nom, perso, marque }], bruit(sorte), heure, mois, ouverture, retour,
   depart: { x, y } | { lieu: id },
   objectif: { lieu: id, texte },
   surEntrer(lieu), surPosition({ x, y })
 })
-→ { franchir(suite), interieur({ titre, sur, contenu, surFermer }), pos(), detruire(), … }
+→ { franchir(suite), interieur({ titre, sur, contenu, surFermer }), dialogue({ nom, qui, portrait, pages, choix }), reveiller(lieu, de, vers), dire(qui, texte), marquer(qui, "!"), pos(), detruire(), … }
 ```
 
 Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette description à partir de `modeleMonde`. `vueVille` crée la ville. Franchir une porte note le chapitre (`b`) et ouvre `…/porte` ; `vueNiveau` joue alors le niveau habituel, habillé en salle (`dansBatiment(ch)`, classe `.bat`), et ses sorties ramènent à la ville. Le moteur de questions n'est pas dupliqué. `interieurChapitre` affiche le cours, derrière le panneau (`lieu.cours`). `lienCarte` décide si les retours mènent à la ville ou à la carte.
@@ -102,9 +105,16 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 - les panneaux sont en HTML, au-dessus du canevas, et suivent la caméra ;
 - le sol suit l'ordre « dual grid » de SpriteCook (tableau `PIECE`) : chaque tuile dessinée regarde ses quatre cases voisines, avec un décalage d'une demi-tuile.
 
+**L'immersion** (le pourquoi est dans `VILLE.md`, §3 bis) :
+- **L'éveil** : `eveilDe(e)` le calcule à partir de `etatChapitre(ch)`. Le moteur retire les couleurs du bâtiment avec des modes de fusion (`terne`, treize niveaux gardés en mémoire), pas avec `ctx.filter`, que Safari ne connaît pas partout. Au retour d'un niveau, `vueVille` compare l'éveil à celui noté en entrant et appelle `reveiller`.
+- **Parler à quelqu'un** appelle `surEntrer({ parler: lui })` ; `parlerHote`, `parlerAccueil` et `parlerPassant` répondent avec `ville.dialogue(…)`. La question d'un passant vient des mêmes réserves que les niveaux (`questionPassant`, `versPlateformes`).
+- **La lumière** (`eclairer`) : un voile de nuit dans un petit canevas à part, percé par chaque lumière. L'heure vient de l'appareil, ou de `?heure=` et `?mois=` dans l'adresse.
+- **Dans un bâtiment** : `sceneBatiment` place l'hôte et l'élève autour de la question (grand écran), ou leurs têtes au-dessus (téléphone).
+- **Mouvement réduit** (`prefers-reduced-motion`) : ni particules, ni cercle, ni texte qui s'écrit.
+
 **Les commandes** : clavier, clic (recherche de chemin case par case), manette tactile, bouton A, liste des lieux.
 
-**Pour les essais automatiques**, `window.__ville` expose `points`, `poser(x, y)`, `aller(x, y)`, `enChemin()`, `proche()`, `dedans()`, `plan()` (toute la ville en image).
+**Pour les essais automatiques**, `window.__ville` expose `points`, `poser(x, y)`, `aller(x, y)`, `enChemin()`, `proche()`, `dedans()`, `gens()`, `parler(nom)`, `eveil(id)`, `lumiere()`, `plan()` (toute la ville en image).
 
 **Pour essayer** : `python3 -m http.server` à la racine du dépôt, puis ouvrir `/rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). Une partie `?demo` a toutes les étapes ouvertes et des cœurs illimités, mais il faut d'abord créer un personnage. Chromium et Playwright suffisent pour tout vérifier : entrée dans un bâtiment, rituel enregistré dans `reviser-v1`, retour devant la porte, tous les lieux atteignables.
 
