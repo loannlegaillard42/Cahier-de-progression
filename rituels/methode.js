@@ -17,7 +17,9 @@
               legende: { sujet, parties: [{ titre, items }] } }]
    taches   tâche finale de croquis : { id, chapitre, croquis (id du croquis de cours.js, avec ses parties), titre, sous, texte, elements,
               ordreParties, realiser: { ordre, explOrdre, qcm }, nomenclature, verifier }
-   Un atelier n'apparaît que pour la classe de son chapitre, et seulement si ce chapitre est ouvert aux élèves. */
+   Un atelier n'apparaît que pour la classe de son chapitre, et seulement si ce chapitre est ouvert aux élèves.
+   partie (facultatif) : la partie du plan du chapitre où l'atelier se place (1 = la première) ; tant que le chapitre
+   n'est ouvert que jusqu'à une partie précédente (activation.json, « parties »), l'atelier reste caché. */
 const METHODE = (function () {
   var FIGURES = [
     { txt: "Une grande ville", type: "ponctuel", fig: "cercle", expl: "Un cercle, dont la taille augmente avec l'importance de la ville." },
@@ -538,7 +540,7 @@ const METHODE = (function () {
 
     compos: [
       {
-        id: "ouverture-atlantique", chapitre: "2de-h2-c3",
+        id: "ouverture-atlantique", chapitre: "2de-h2-c3", partie: 3,
         sujet: "L'ouverture atlantique et ses conséquences (fin XVᵉ-XVIᵉ siècle)",
         analyse: [
           { q: "Que désigne « l'ouverture atlantique » ?", r: "L'essor des voyages et des échanges des Européens à travers l'océan Atlantique", faux: ["La création d'un nouvel océan", "La fermeture de la Méditerranée aux Européens", "L'arrivée des Amérindiens en Europe"], expl: "À partir de la fin du XVᵉ siècle, les Européens traversent l'Atlantique et longent l'Afrique : l'océan devient un espace d'échanges." },
@@ -711,7 +713,7 @@ const METHODE = (function () {
         ]
       },
       {
-        id: "deuxieme-republique", chapitre: "1re-h2-c3",
+        id: "deuxieme-republique", chapitre: "1re-h2-c3", partie: 7,
         sujet: "La Deuxième République (1848-1852) : la difficile entrée dans l'âge démocratique",
         analyse: [
           { q: "Que désigne « l'âge démocratique » ?", r: "L'époque où le pouvoir repose sur le vote de tous les citoyens", faux: ["L'époque des rois absolus", "Le règne de Napoléon Iᵉʳ", "La période de la Terreur"], expl: "En 1848, le suffrage devient universel… mais seulement masculin." },
@@ -800,7 +802,7 @@ const METHODE = (function () {
 
     docs: [
       {
-        id: "las-casas", chapitre: "2de-h2-c3",
+        id: "las-casas", chapitre: "2de-h2-c3", partie: 2,
         consigne: "En analysant le document, montrez comment Las Casas défend les Amérindiens, et quelles sont les limites de sa position.",
         doc: {
           titre: "La réponse de Las Casas à Sepúlveda (1551)",
@@ -899,7 +901,7 @@ const METHODE = (function () {
         }
       },
       {
-        id: "lamartine", chapitre: "1re-h2-c3",
+        id: "lamartine", chapitre: "1re-h2-c3", partie: 2,
         consigne: "En analysant le document, montrez quelle République Lamartine défend face aux manifestants.",
         doc: {
           titre: "Lamartine refuse le drapeau rouge (25 février 1848)",
@@ -932,7 +934,7 @@ const METHODE = (function () {
         }
       },
       {
-        id: "appel-2-decembre", chapitre: "1re-h2-c3",
+        id: "appel-2-decembre", chapitre: "1re-h2-c3", partie: 7,
         consigne: "En analysant le document, montrez comment Louis-Napoléon Bonaparte justifie son coup d'État.",
         doc: {
           titre: "L'appel au peuple du 2 décembre 1851",

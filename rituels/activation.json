@@ -6,16 +6,20 @@
     "2de-h0-intro",
     "2de-h1-c1",
     "2de-h1-c2",
+    "2de-h2-c3",
     "2de-g1-c12",
     "2de-g1-c3",
     "1re-h1-c1",
     "1re-h1-c2",
-    "1re-g1-c12"
+    "1re-h2-c3"
   ],
   "aventure": [
     "5e",
     "2nde",
     "1ere"
   ],
-  "modifie": "2026-11-24T10:20:15.735Z"
+  "parties": {
+    "1re-h2-c3": 6
+  },
+  "modifie": "2026-12-12T10:53:33.093Z"
 }
