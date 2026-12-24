@@ -1,8 +1,8 @@
 # Projet · La ville de l'année
 
-Ce fichier n'est pas servi aux élèves. C'est la fiche du projet : à lire avant de reprendre le chantier, et à tenir à jour à chaque étape.
+Ce fichier n'est pas servi aux élèves. C'est la fiche du projet : à lire avant de reprendre le chantier, et à tenir à jour à chaque étape. La note technique, pour un développeur, est dans `VILLE-TECHNIQUE.md`.
 
-**État au 24 décembre 2026** : l'étape A est faite. Elle attend d'être fusionnée (demande n° 51) et essayée par une classe.
+**État au 24 décembre 2026** : l'étape A est faite. Elle attend d'être fusionnée (demande n° 51). La prochaine piste est de jouer ensemble dans la ville (§5), avec l'aide du frère de Loann, développeur.
 
 ---
 
@@ -40,6 +40,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | Les bâtiments sont dessinés au double de leur taille | Sinon un arbre dépasse un monument |
 | Le personnage garde l'avatar de l'élève ; seule la « Cotte de chevalier » a un sprite | Une planche de sprites par tenue coûte environ 12 crédits |
 | **10 décembre : pas de nouveau chantier coûteux sans l'avis des élèves** | Le bénéfice de la ville n'est pas encore mesuré. Les 5es avaient demandé des quêtes et des séries, pas une ville |
+| **24 décembre : jouer ensemble, d'abord sans comptes** | La ville en direct réutilise la base de L'Arène, sans aucune donnée personnelle. Les comptes attendent l'accord de l'établissement |
 
 ---
 
@@ -87,17 +88,38 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 
 ---
 
-## 5. La suite
+## 5. Jouer ensemble
+
+L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la ville. On construit un véritable univers, toujours autour des cours d'histoire-géographie.
+
+**Point de départ.** Réviser a déjà une base « en direct » (Firebase, hébergée en Belgique) pour le Défi de classe et L'Arène. Les élèves la rejoignent par QR code, avec un pseudo et leur personnage, sans compte, et la partie est effacée à la fin.
+
+| Étape | Ce qu'on voit | Comptes ? | Base |
+|---|---|---|---|
+| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | Celle de L'Arène |
+| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | Firebase, avec connexion anonyme et des règles par classe |
+| 3. Les comptes | Chaque élève retrouve son personnage et sa maison sur tous ses appareils et visite ses camarades | Oui | Seulement avec l'accord de l'établissement |
+
+**Trois points à régler avant d'aller loin :**
+- **Les données d'élèves mineurs.** Des comptes, c'est stocker des données personnelles sur un serveur : il faut l'accord du chef d'établissement et l'avis du délégué à la protection des données de l'académie.
+- **Le cadre.** Pas de messagerie libre ; seulement des réactions prévues à l'avance (« Bravo ! », « On y va ? »), des pseudos, une classe à la fois, et le professeur qui lance et arrête la séance.
+- **Les rôles.** Le frère de Loann prend la technique (connexion, base, synchronisation), Loann le contenu et la pédagogie. Réviser continue à marcher sans connexion pour l'élève qui révise seul.
+
+---
+
+## 6. La suite
 
 | Ordre | Étape | Coût | État |
 |---|---|---|---|
 | 0 | Fusionner la demande n° 51 | 0 | À faire (Loann) |
-| 1 | Faire essayer la ville à une classe de 5e, 2 à 3 semaines, avec le lien `?ville` | 0 | À faire |
+| 1 | La ville en direct (§5, étape 1), puis l'essayer en classe avec une classe de 5e | 0 | À faire (avec le frère de Loann) |
 | 2 | Faire compter L'Arène dans la série et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui brillent une fois finis, quartiers qui s'ouvrent, trophées dans la maison | 0 | Si l'essai est concluant |
 | B | Monuments de 2de et de 1re, identité de chaque quartier (port, marché), animations discrètes (eau, drapeaux, passants) | 12 à 60 crédits | Si l'essai est concluant |
+| 4 | La ville de la classe, qui dure (§5, étape 2) | 0 | Si la ville en direct plaît |
 | D | Une planche de sprites par tenue de Réviser, puis la maison (façade, toit, meubles, pièces) | 150 crédits et plus | Plus tard |
+| 5 | Les comptes (§5, étape 3) | — | Seulement avec l'accord de l'établissement |
 
 **Questions à poser aux élèves pendant l'essai**
 1. La carte ou la ville : laquelle préfères-tu pour réviser ?
@@ -106,17 +128,20 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 
 ---
 
-## 6. Garde-fous
+## 7. Garde-fous
 
 - La ville doit rester facultative. La carte de l'année et le bouton « Continuer » donnent toujours un accès direct aux révisions.
 - Pas de dépense de crédits ni de gros chantier (tenues, maison) avant l'avis des élèves.
 - Ne jamais rendre la ville nécessaire pour accéder à un chapitre.
 - Garder la liste des lieux, pour arriver directement devant une porte sans marcher.
+- Pas de données personnelles d'élèves sans l'accord de l'établissement, et pas de messagerie libre entre élèves.
+- Réviser doit continuer à marcher sans connexion.
 
 ---
 
-## 7. À savoir pour reprendre le code
+## 8. À savoir pour reprendre le code
 
+- Le détail est dans `VILLE-TECHNIQUE.md` ; l'essentiel ci-dessous.
 - Le moteur ne connaît ni les cours ni la sauvegarde. L'hôte lui donne les quartiers et les lieux, déjà décrits (textes, états), et reçoit `surEntrer(lieu)`. L'en-tête de `ville.js` décrit cette interface.
 - `window.__ville` donne des points d'appui pour les essais automatiques : `points`, `poser`, `aller`, `enChemin`, `proche`, `plan`.
 - Le sol suit l'ordre « dual grid » de SpriteCook : chaque tuile dessinée regarde les quatre cases qui l'entourent, décalée d'une demi-tuile (tableau `PIECE`).
@@ -126,7 +151,7 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 
 ---
 
-## 8. Historique
+## 9. Historique
 
 | Date | Étape |
 |---|---|
@@ -135,3 +160,4 @@ Crédits SpriteCook restants au 2 décembre : 10. Il en faut 12 pour une planche
 | 2 décembre 2026 | Étape A : la ville entre dans Réviser, quartiers du plan de l'année, panneaux, outils dans les bâtiments (demande n° 51) |
 | 10 décembre 2026 | Décision : pas de gros chantier avant l'avis des élèves |
 | 24 décembre 2026 | Le projet est mis par écrit ; la demande n° 51 est remise à jour avec la branche principale |
+| 24 décembre 2026 | Nouvelle piste avec le frère de Loann : jouer ensemble dans la ville (§5). Note technique `VILLE-TECHNIQUE.md` |

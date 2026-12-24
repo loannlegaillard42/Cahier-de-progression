@@ -1,0 +1,153 @@
+# La ville de l'année · note technique
+
+Pour un développeur qui reprend la ville, notamment pour la rendre jouable à plusieurs. Ce fichier n'est pas servi aux élèves. Le projet lui-même (idée, décisions, étapes) est décrit dans `VILLE.md`.
+
+---
+
+## 1. Le cadre
+
+- **Hébergement** : GitHub Pages, sur le dépôt `loannlegaillard42/Cahier-de-progression`. L'application des élèves est dans `rituels/`.
+- **Aucune étape de compilation**, aucun serveur à nous, aucune dépendance installée. JavaScript « à l'ancienne » (`var`, `function`, pas de modules), dans des fichiers HTML autonomes. Bibliothèques recopiées dans `vendor/` : QR codes, React (pour l'application du professeur, `index.html` à la racine) et three.js (pour `rituels/passage-3d.html`).
+- **Hors connexion** : `rituels/sw.js`. Les pages et les `.js`/`.json` passent d'abord par le réseau, les images d'abord par le cache. **Il faut augmenter `CACHE` (`reviser-vNN`) à chaque changement** de `reviser.html` ou de `ville.js`.
+- **Tout est en français** : code, commentaires, messages de commit, demandes de fusion. Une demande de fusion par chantier. Loann fusionne lui-même.
+
+| Fichier | Rôle |
+|---|---|
+| `rituels/reviser.html` | Réviser, l'application des élèves (environ 12 400 lignes) : boîte à outils, mode aventure, carte de l'année, ville, défi de classe, direct |
+| `rituels/ville.js` | Le moteur de la ville (voir §4) |
+| `rituels/ville.html` | La maquette de la ville, sans sauvegarde |
+| `rituels/arene.html` | L'Arène : un tournoi de révision en classe, sur la même base en direct |
+| `rituels/cours.js` | `CLASSES` (le plan de l'année de chaque classe) et `COURS` (une fiche par chapitre) |
+| `rituels/questions.js` | `BANQUE` : les questions des rituels de début d'heure |
+| `rituels/reperes.js`, `methode.js`, `cartes.js` | Repères fondamentaux, fiches et ateliers de méthode, fonds de carte |
+| `rituels/activation.json` | Ce que le professeur a ouvert aux élèves (voir §2) |
+| `rituels/ville/` | Les images de la ville (SpriteCook) et `spritecook-assets.json` |
+
+---
+
+## 2. Les données des cours
+
+- **`CLASSES`** : pour chaque classe (`5e`, `2nde`, `1ere`), `annee` = la liste des thèmes `{ d, theme, chapitres: [{ num, titre, fiche }] }`. Un chapitre sans `fiche` n'a pas encore de contenu : la ville l'affiche « Bientôt ».
+- **`COURS`** : une fiche par chapitre, repérée par `id` (`5e-h1-c2`). Champs utiles à la ville : `n` (classe), `d` (`histoire`/`geo`), `num`, `titre`, `theme`, `rituel` (le thème de ses questions dans `BANQUE`), `monument: { type, nom }`, `notions`, `reperes`, `personnages`, `parties`.
+- **`BANQUE`** : `{ n, d, t, k, q, r }`. On rattache une question à un chapitre par `q.n === ch.n && q.t === ch.rituel`.
+- **`activation.json`** : `visibles` (les fiches ouvertes aux élèves), `aventure` (les classes où le mode aventure est ouvert), `parties`. Le professeur le publie depuis l'Espace professeur de Réviser, par l'API GitHub, avec un jeton personnel gardé sur son seul appareil (`reviser-prof-v1`).
+
+---
+
+## 3. Réviser : adresses et sauvegarde
+
+**Les adresses** (`routeActuelle()` puis `rendre()`, à chaque `hashchange`) :
+
+| Adresse | Écran |
+|---|---|
+| `#/niveau/<classe>` | Accueil d'une classe |
+| `#/c/<chapitre>[/<outil>]` | Un chapitre et ses outils (`OUTILS` : essentiel, cartes, quiz, frise, rituel…) |
+| `#/aventure/<chapitre>[/jeu/<i>]` | La route d'un chapitre ; `jeu/<i>` lance l'étape `i` |
+| `#/monde/<classe>` | La carte de l'année |
+| `#/ville/<classe>` | La ville (essai : professeur, `?demo` ou `?ville`) |
+| `#/defi/<classe>`, `#/direct/<code>/<hôte>` | Défi de classe ; un élève qui rejoint une partie en direct |
+| `#/sauvegarde/<code>` | Retrouver sa progression avec un code |
+
+**La sauvegarde est sur l'appareil, sans compte ni serveur** (`localStorage`) :
+
+| Clé | Contenu |
+|---|---|
+| `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
+| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs`, `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici` |
+| `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
+| `reviser-ville-v1` (dans `sessionStorage`) | La classe et la place du personnage dans la ville, pour revenir devant la bonne porte |
+
+Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges et la série. Il sert à changer d'appareil sans compte.
+
+Fonctions du jeu que la ville réutilise : `modeleMonde(n)` (les lieux de l'année dans l'ordre du plan), `etatChapitre(ch)`, `chapitreDuMoment(m)`, `suiteChapitre(ch, e)`, `routeAventure(ch)`, `noeudFait`, `noeudOuvert`, `maitriseChapitre(ch)`, `vueCartes`, `OUTILS`.
+
+---
+
+## 4. La ville
+
+**Partage des rôles.** `ville.js` ne connaît ni les cours ni la sauvegarde. L'hôte (Réviser) lui donne une ville déjà décrite et reçoit les entrées :
+
+```
+VilleMoteur.creer({
+  racine, base: "ville/", hautPx,
+  quartiers: [{ nom, sur, d, panneau: { bulle },
+                lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable, plaque: { sur, titre, bas, cls }, ref }],
+                haltes: [{ apres, id, bulle, entrable, plaque, href }] }],
+  place: { maison, gauche, droite, defi },
+  perso: { peau, cheveux, c, c2, sprite },
+  depart: { x, y } | { lieu: id },
+  surEntrer(lieu), surPosition({ x, y })
+})
+→ { interieur({ titre, sur, contenu, surFermer }), pos(), detruire(), … }
+```
+
+Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette description à partir de `modeleMonde`. `vueVille` crée la ville. `interieurChapitre` remplit l'intérieur d'un bâtiment. `lienCarte` décide si les retours mènent à la ville ou à la carte.
+
+**La carte** se construit à chaque ouverture, sans rien enregistrer :
+- tuiles de 16 px ; une rue par quartier, tous les 10 rangs (`RUE0 = 9`, `PAS_RUE = 10`) ;
+- une case de bâtiment fait 7 tuiles de large (`CASE`), et il y a 3 tuiles entre deux cases (`ECART`) ;
+- les bâtiments sont dessinés au double (`GRAND = 2`) ; un bâtiment ne bloque que les tuiles que son dessin couvre ;
+- grille `carte[y][x]` : `h` herbe, `d` pavé, `b` bâtiment, `T` obstacle, `m` lisière. Une grille `paves` à part garde le sol pavé sous les objets ;
+- points d'intérêt (`POI`) : ce qu'on ouvre ou lit, avec la tuile où l'on se tient devant.
+
+**Le dessin** se fait dans un canevas, avec un agrandissement entier selon l'écran :
+- le sol est dessiné une fois dans un canevas hors écran ;
+- les objets qui se dressent sont triés par leur base, pour que le personnage passe derrière un arbre quand il est au-dessus de son pied ;
+- les panneaux sont en HTML, au-dessus du canevas, et suivent la caméra ;
+- le sol suit l'ordre « dual grid » de SpriteCook (tableau `PIECE`) : chaque tuile dessinée regarde ses quatre cases voisines, avec un décalage d'une demi-tuile.
+
+**Les commandes** : clavier, clic (recherche de chemin case par case), manette tactile, bouton A, liste des lieux.
+
+**Pour les essais automatiques**, `window.__ville` expose `points`, `poser(x, y)`, `aller(x, y)`, `enChemin()`, `proche()`, `dedans()`, `plan()` (toute la ville en image).
+
+**Pour essayer** : `python3 -m http.server` à la racine du dépôt, puis ouvrir `/rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). Une partie `?demo` a toutes les étapes ouvertes et des cœurs illimités, mais il faut d'abord créer un personnage. Chromium et Playwright suffisent pour tout vérifier : entrée dans un bâtiment, rituel enregistré dans `reviser-v1`, retour devant la porte, tous les lieux atteignables.
+
+---
+
+## 5. Le jeu en direct qui existe déjà
+
+C'est la base qu'utilisent le Défi de classe (mode « En direct ») et L'Arène. Le professeur l'a créée une fois et l'a branchée dans l'Espace professeur de Réviser.
+
+- **Firebase Realtime Database**, sur le compte Google du professeur, hébergée en Belgique (`europe-west1`).
+- **Ni bibliothèque Firebase, ni clé.** On écrit avec l'API REST (`PUT`, `PATCH`, `DELETE` sur `https://<hôte>/parties/<CODE>/….json`), et on écoute avec `EventSource` sur `…/parties/<CODE>.json` (évènements `put` et `patch`). Voir `canalDirect(hote, code)` dans `reviser.html`.
+- **Une partie** a un code de 6 caractères (`codePartie()`), qu'on rejoint par QR code. Elle contient `/joueurs/<id>` (pseudo et personnage), `/q` (la question), `/rep/<id>` (les réponses) et `/res` (les résultats). Elle est effacée quand le professeur la ferme.
+- **Un mode `local`** (`localStorage` et `BroadcastChannel`) permet d'essayer à plusieurs onglets d'un même navigateur, sans base.
+- **Ce qui vient des téléphones est nettoyé** : `pseudoSur` (16 caractères, sans balises), `persoSur` (seulement des valeurs connues, puisque le personnage passe dans du SVG).
+- **Les règles actuelles sont ouvertes** : quiconque connaît l'adresse de la base peut lire et écrire n'importe quelle partie (`parties/$code` avec `.read` et `.write` à `true`, code de 6 caractères). C'est acceptable pour un quiz éphémère, sans donnée personnelle. **Ce n'est pas acceptable pour une ville qui dure.**
+
+---
+
+## 6. Jouer ensemble : comment s'y prendre
+
+Trois étapes, de la moins risquée à la plus engageante. Le détail des choix est dans `VILLE.md`.
+
+**Étape 1 · La ville en direct**, pendant un cours, sans compte.
+- Le professeur ouvre une séance depuis la ville : code, QR code, et vue projetée de la ville avec tous les personnages.
+- Chaque élève rejoint avec son pseudo et son personnage, et voit les autres se déplacer.
+- On réutilise `canalDirect`. Chaque joueur écrit seulement sa propre position (`/joueurs/<id>` : `{ x, y, dir, pas }`), quelques fois par seconde au plus, et seulement quand il bouge. Les autres interpolent entre deux positions.
+- Le moteur a besoin d'une couche « autres joueurs » : des personnages dessinés comme le sien, triés avec les objets, avec le pseudo au-dessus.
+- Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel. L'état partagé est dans la partie, par exemple `/ville/<chapitre> = { reussis, total }`.
+- Aucune messagerie libre. Seulement des réactions prévues à l'avance (« Bravo ! », « On y va ? »).
+- Tout est effacé à la fin de la séance.
+
+**Étape 2 · La ville de la classe**, qui dure, toujours sans nom réel.
+- La ville d'une classe garde son état d'une séance à l'autre : monuments restaurés, quêtes collectives.
+- Il faut alors protéger la base : **Firebase Authentication en mode anonyme**, et des règles par classe. Un élève n'écrit que sous son propre identifiant, et seulement des valeurs validées par les règles (`.validate`).
+- On ne stocke que des pseudos et des compteurs, jamais un nom, une adresse électronique ou une note.
+- Vérifier d'abord les limites de l'offre gratuite de Firebase (connexions simultanées, volume stocké, volume téléchargé) au regard du nombre de classes.
+
+**Étape 3 · Les comptes.** Chaque élève retrouve son personnage et sa maison sur tous ses appareils, et peut visiter ses camarades.
+- Ce sont des données personnelles d'élèves mineurs, conservées sur un serveur. **Rien avant l'accord du chef d'établissement et l'avis du délégué à la protection des données de l'académie.**
+- Pistes à étudier avec eux : des identifiants distribués par le professeur (sans adresse électronique), ou l'ENT de l'établissement.
+- La progression synchronisée doit reprendre la sauvegarde existante (`reviser-v1`, `reviser-aventure-v1`) au lieu d'en créer une autre, et Réviser doit continuer à marcher sans connexion.
+
+---
+
+## 7. Ce qui ne se négocie pas
+
+- **Une seule progression** : la sauvegarde de Réviser. Pas de second système de points ou d'étoiles.
+- **Rien d'achetable qui aide à réussir.** Les ducats n'achètent que de l'apparence.
+- **La ville reste facultative.** La carte de l'année et « Continuer » mènent toujours directement aux révisions.
+- **Réviser marche sans connexion** pour l'élève qui révise seul.
+- **Pas de données personnelles d'élèves** sans l'accord de l'établissement. Pas de messagerie libre entre élèves.
+- **Les images sont originales.** On s'inspire de l'ambiance des RPG classiques sans reprendre leurs personnages, leurs images ni leurs musiques.
