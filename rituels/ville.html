@@ -7,617 +7,141 @@
 <meta name="theme-color" content="#1C1F4A">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap');
-  /* Maquette : la ville de l'année en vue de dessus, dessinée en pixels.
-     On y teste une seule chose : est-ce qu'une ville qu'on parcourt vaut mieux qu'une carte qu'on clique ?
-     Rien n'est branché sur les révisions ; les portes ouvrent une fiche de démonstration.
-     La ville est engendrée à partir de cours.js : une rue par thème du programme, un bâtiment par chapitre. */
-  :root { --nuit: #1C1F4A; --nuit2: #141734; --carte: #2A2E68; --bord: #3E4384; --doux: #B9B6D9; --or: #FFD34D; --violet: #6C4CF1; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; overflow: hidden; }
-  body { font-family: Inter, system-ui, sans-serif; background: #10122B; color: #fff; -webkit-tap-highlight-color: transparent; }
-  button { font: inherit; color: inherit; cursor: pointer; }
-  #ville { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; touch-action: none; }
-
-  .haut { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px calc(10px) ; pointer-events: none; }
+  /* Maquette : la ville de l'année, sans sauvegarde. La vraie ville est dans Réviser (reviser.html#/ville/<classe>) ;
+     ici, les étoiles sont pour la démonstration et le rituel d'un bâtiment ne garde rien.
+     Le moteur (carte, dessin, marche, panneaux, intérieurs) est dans ville.js, commun aux deux. */
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #10122B; color: #fff; font-family: Inter, system-ui, sans-serif; }
+  #ville { position: fixed; inset: 0; }
+  .haut { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 12px; pointer-events: none; }
+  .haut > * { pointer-events: auto; }
   .ecusson { background: rgba(20, 23, 63, .88); border-radius: 14px; padding: 7px 14px; font-weight: 800; font-size: 15px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
-  .ecusson small { display: block; font-size: 11px; font-weight: 700; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+  .ecusson small { display: block; font-size: 11px; font-weight: 700; color: #B9B6D9; text-transform: uppercase; letter-spacing: .06em; }
   .compteurs { margin-left: auto; display: flex; gap: 8px; }
   .compteurs span { background: rgba(20, 23, 63, .88); border-radius: 12px; padding: 7px 12px; font-weight: 800; font-size: 15px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
-  .haut button { pointer-events: auto; border: 0; background: rgba(20, 23, 63, .88); border-radius: 12px; padding: 7px 12px; font-weight: 800; font-size: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
-
-  /* le bandeau devant une porte, et la fiche du lieu */
-  .invite { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); background: var(--or); color: #1C1F4A; font-weight: 800; padding: 9px 18px; border-radius: 999px; box-shadow: 0 4px 0 #B88A00; font-size: 16px; text-align: center; animation: monte .18s ease-out; }
-  @keyframes monte { from { transform: translate(-50%, 8px); opacity: 0; } }
-  .boite { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(620px, calc(100vw - 24px)); background: var(--nuit); border: 4px solid #fff; border-radius: 18px; padding: 14px 18px; box-shadow: 0 8px 0 rgba(0,0,0,.4); z-index: 5; }
-  .boite small { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--or); }
-  .boite h2 { margin: 4px 0 2px; font-size: 21px; line-height: 1.2; }
-  .boite p { margin: 4px 0 0; color: var(--doux); font-weight: 600; font-size: 15px; }
-  .boite .rangee { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-  .boite button { border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 800; background: var(--violet); box-shadow: 0 4px 0 #4A2FC4; }
-  .boite button.gris { background: var(--carte); box-shadow: 0 4px 0 var(--nuit2); }
-  .boite button:active { transform: translateY(2px); box-shadow: none; }
-  .etoiles { color: var(--or); letter-spacing: 2px; font-size: 18px; }
-
-  /* la liste des lieux : la porte d'entrée courte, qui doit toujours rester */
-  .liste { position: fixed; inset: 0; background: rgba(10, 12, 32, .9); z-index: 10; overflow: auto; padding: 18px; }
-  .liste .dedans { max-width: 560px; margin: 0 auto; }
-  .liste h2 { font-size: 22px; margin: 0 0 4px; }
-  .liste p.sous { color: var(--doux); font-weight: 600; margin: 0 0 14px; }
-  .liste h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); margin: 16px 0 6px; }
-  .liste button.lieu { display: block; width: 100%; text-align: left; border: 2px solid var(--bord); background: var(--carte); border-radius: 14px; padding: 10px 14px; margin: 0 0 8px; font-weight: 700; }
-  .liste button.lieu b { display: block; font-size: 12px; color: var(--doux); font-weight: 700; }
-  .liste .fermer { display: block; width: 100%; border: 0; border-radius: 14px; padding: 12px; font-weight: 800; background: var(--violet); box-shadow: 0 4px 0 #4A2FC4; margin-top: 10px; }
-
-  /* la manette tactile */
-  .joy { position: fixed; left: 0; bottom: 0; width: 46%; height: 42%; touch-action: none; }
-  .joy i { position: absolute; opacity: 0; transition: opacity .12s; width: 104px; height: 104px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3); background: rgba(20,23,63,.4); transform: translate(-50%, -50%); pointer-events: none; }
-  .joy.actif i { opacity: 1; }
-  .joy i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.75); transform: translate(var(--dx, 0px), var(--dy, 0px)); }
-  .bouton-a { position: fixed; right: 20px; bottom: calc(26px + env(safe-area-inset-bottom)); width: 92px; height: 92px; border: 0; border-radius: 50%; background: #E2434F; box-shadow: 0 6px 0 #A8242F; font-weight: 800; font-size: 17px; }
-  .bouton-a:active { transform: translateY(3px); box-shadow: 0 3px 0 #A8242F; }
-  @media (hover: hover) and (pointer: fine) { .joy, .bouton-a { display: none; } }
-  .aide { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); color: var(--doux); font-weight: 700; font-size: 13px; background: rgba(20,23,63,.8); padding: 6px 14px; border-radius: 999px; }
-  @media (hover: none) { .aide { display: none; } }
-  @media (max-width: 480px) { .ecusson small { display: none; } .haut { padding: 8px; gap: 6px; } .compteurs span, .haut button { padding: 7px 9px; font-size: 14px; } }
+  /* le rituel de démonstration, dans l'intérieur d'un bâtiment */
+  .points { display: flex; gap: 6px; margin-bottom: 8px; }
+  .points i { width: 14px; height: 14px; border-radius: 50%; background: #3E4384; }
+  .points i.ici { background: #FFD34D; } .points i.ok { background: #4CC38A; } .points i.ko { background: #E2434F; }
+  .vl-carte .q { color: #fff; font-size: 21px; font-weight: 800; line-height: 1.3; margin: 6px 0 2px; }
+  .vl-carte .q.mot { font-size: 26px; }
+  .vl-carte .rep { margin-top: 10px; background: #F4ECD8; color: #2A2018; border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 17px; line-height: 1.4; }
+  .vl-carte .etoiles { color: #FFD34D; font-size: 26px; letter-spacing: 3px; }
+  .touches { font-size: 13px; }
+  @media (hover: none) { .touches { display: none; } }
+  @media (max-width: 480px) { .ecusson small { display: none; } .compteurs span { padding: 7px 9px; font-size: 14px; } }
 </style>
 </head>
 <body>
-<canvas id="ville"></canvas>
-<div id="app"></div>
+<div id="ville"></div>
 <script src="cours.js"></script>
+<script src="questions.js"></script>
+<script src="ville.js"></script>
 <script>
 (function () {
 "use strict";
-// =====================================================================
-//  Les données : les chapitres de la classe, tels qu'ils sont dans cours.js
-// =====================================================================
 var params = new URLSearchParams(location.search);
 var CLASSE = params.get("classe") || "5e";
-var CHAPS = (typeof COURS !== "undefined" ? COURS : []).filter(function (c) { return c.n === CLASSE; });
-if (!CHAPS.length) CHAPS = (typeof COURS !== "undefined" ? COURS : []).slice(0, 8);
-// les thèmes du programme, dans l'ordre du cours : une rue par thème
-var THEMES = [];
-CHAPS.forEach(function (c) {
-  var t = c.theme || "Les chapitres de l'année";
-  var d = THEMES.filter(function (x) { return x.nom === t; })[0];
-  if (!d) { d = { nom: t, disc: c.d, chaps: [] }; THEMES.push(d); }
-  d.chaps.push(c);
-});
-
-// =====================================================================
-//  La carte, engendrée : une rue par thème, un bâtiment par chapitre
-// =====================================================================
-var TUILE = 16;                              // pixels par tuile
-var LARG = 42;                               // largeur de la ville, en tuiles
-var RUE0 = 8, PAS_RUE = 8;                   // la première rue, puis une tous les 8 rangs
-var HAUT = RUE0 + PAS_RUE * THEMES.length + 4;
-var carte = [], meta = [];                   // le sol, et ce qu'il y a dessus
-for (var y = 0; y < HAUT; y++) { carte.push(new Array(LARG).fill("h")); meta.push(new Array(LARG).fill(null)); }
-function mettre(x, y, t, m) { if (y >= 0 && y < HAUT && x >= 0 && x < LARG) { carte[y][x] = t; if (m !== undefined) meta[y][x] = m; } }
-function tuile(x, y) { return (y >= 0 && y < HAUT && x >= 0 && x < LARG) ? carte[y][x] : "m"; }
-var SOLIDES = "mbpTfAL";                     // mur, bâtiment, porte, arbre, fontaine, panneau, lampadaire
-function solide(x, y) { return SOLIDES.indexOf(tuile(x, y)) >= 0; }
-
-// le mur d'enceinte
-for (var x = 0; x < LARG; x++) { mettre(x, 0, "m"); mettre(x, HAUT - 1, "m"); }
-for (var y = 0; y < HAUT; y++) { mettre(0, y, "m"); mettre(LARG - 1, y, "m"); }
-// les deux boulevards qui montent du nord au sud, et relient toutes les rues
-for (var y = 2; y < HAUT - 2; y++) { mettre(2, y, "d"); mettre(3, y, "d"); mettre(LARG - 4, y, "d"); mettre(LARG - 3, y, "d"); }
-
-var LIEUX = [];                              // tout ce qui a une porte : la maison, puis les chapitres
-// la place du village : la maison de l'élève, la fontaine
-function poserBatiment(bx, by, type, nom, sous, lieu) {
-  for (var j = 0; j < 4; j++) for (var i = 0; i < 5; i++) mettre(bx + i, by + j, "b");
-  mettre(bx + 2, by + 3, "p", LIEUX.length);
-  LIEUX.push({ type: type, nom: nom, sous: sous, x: bx, y: by, porte: { x: bx + 2, y: by + 3 }, devant: { x: bx + 2, y: by + 4 }, lieu: lieu });
-}
-function rueHorizontale(ry) { for (var x = 2; x < LARG - 2; x++) { mettre(x, ry, "d"); mettre(x, ry + 1, "d"); } }
-
-// rang 0 : la place, la maison au centre
-rueHorizontale(RUE0);
-poserBatiment(Math.floor((LARG - 5) / 2), RUE0 - 4, "maison", "Ta maison", "Tes ducats, tes badges, ta série de jours", { maison: true });
-mettre(26, RUE0 - 3, "f"); mettre(27, RUE0 - 3, "f"); mettre(26, RUE0 - 2, "f"); mettre(27, RUE0 - 2, "f");
-[12, 13, 30, 31].forEach(function (x) { mettre(x, RUE0 - 2, "T"); });
-
-// une rue par thème, les bâtiments centrés
-THEMES.forEach(function (th, k) {
-  var ry = RUE0 + PAS_RUE * (k + 1), by = ry - 4, n = th.chaps.length;
-  rueHorizontale(ry);
-  var large = n * 5 + (n - 1) * 2, bx = Math.max(5, Math.round((LARG - large) / 2));
-  th.chaps.forEach(function (c, i) {
-    var mo = c.monument || {};
-    poserBatiment(bx + i * 7, by, mo.type || "generique", mo.nom || c.titre, (c.num || "") + " · " + c.titre, { ch: c });
-  });
-  mettre(bx - 2, ry, "A", { rue: th.nom, disc: th.disc });          // le panneau de la rue
-  mettre(bx - 2, by + 2, "L"); mettre(bx + large + 1, by + 2, "L"); // deux lampadaires
-  // un peu de verdure entre les bâtiments
-  for (var i = 0; i < n - 1; i++) { mettre(bx + i * 7 + 5, by + 2, "T"); mettre(bx + i * 7 + 6, by + 3, "T"); }
-});
-
-// =====================================================================
-//  Le dessin, pixel par pixel
-// =====================================================================
-var vue = document.getElementById("ville"), ctx = vue.getContext("2d");
-var monde = document.createElement("canvas"), mc = monde.getContext("2d");
-monde.width = LARG * TUILE; monde.height = HAUT * TUILE;
-var P = {
-  herbe: "#57A94F", herbe2: "#4A9549", herbe3: "#6FC065", fleur: ["#F2D06B", "#E88AA8", "#F6F2E6"],
-  dalle: "#CFC6AE", dalle2: "#C2B99F", joint: "#A79C81",
-  mur: "#8E8A80", mur2: "#A49F94", murOmbre: "#5E5A53",
-  pierre: "#D8CDB4", pierre2: "#BFB296", pierreOmbre: "#9A8E74",
-  toit: "#B5503C", toit2: "#8C3A2C", ardoise: "#5A6B86", ardoise2: "#41506A",
-  or: "#E8B84B", or2: "#C9971F", bois: "#7A5534", bois2: "#53381F",
-  vitre: "#3E6DB5", nuit: "#2A2E45", blanc: "#F2EFE4", vert: "#2F7D4F", eau: "#3E7BB5"
-};
-function R(x, y, w, h, c) { mc.fillStyle = c; mc.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-function alea(x, y, n) { var h = (x * 73856093) ^ (y * 19349663); h = (h ^ (h >> 13)) >>> 0; return h % n; }
-// une coupole, en escalier de pixels
-function dome(cx, bas, rx, ry, c, c2) {
-  for (var i = 0; i < ry; i++) {
-    var t = i / ry, w = Math.round(rx * Math.sqrt(Math.max(0, 1 - t * t)));
-    R(cx - w, bas - i - 1, w * 2, 1, i > ry * .55 ? (c2 || c) : c);
-  }
-}
-// un toit en pente
-function toit(x, y, w, h, c, c2) {
-  var faite = 8;                                       // le faîte, plat, en haut
-  for (var i = 0; i < h; i++) {
-    var r = Math.round((h - 1 - i) * (w - faite) / 2 / (h - 1));
-    R(x + r, y + i, w - r * 2, 1, c);
-  }
-  R(x + Math.round((w - faite) / 2), y, faite, 2, c2 || c);   // l'arête
-  R(x, y + h - 2, w, 2, c2 || c);                             // l'avant-toit
-}
-// un cercle plein, en escalier de pixels (les rosaces)
-function cercle(cx, cy, r, c) {
-  for (var i = -r; i <= r; i++) { var w = Math.round(Math.sqrt(Math.max(0, r * r - i * i))); R(cx - w, cy + i, w * 2, 1, c); }
-}
-// un portail en plein cintre, creusé dans la façade
-function porche(x, bas, w, h, c, cPorte) {
-  R(x, bas - h, w, h, c); cercle(x + w / 2, bas - h, w / 2, c);
-  R(x + 2, bas - h + 3, w - 4, h - 3, cPorte); cercle(x + w / 2, bas - h + 3, w / 2 - 2, cPorte);
-}
-function fenetres(x, y, n, ec, w, h, c) { for (var i = 0; i < n; i++) R(x + i * ec, y, w, h, c); }
-
-// ----- le sol -----
-function dessinerSol() {
-  for (var y = 0; y < HAUT; y++) for (var x = 0; x < LARG; x++) {
-    var t = carte[y][x], px = x * TUILE, py = y * TUILE, a = alea(x, y, 16);
-    if (t === "d") {                                   // les pavés
-      R(px, py, TUILE, TUILE, a % 2 ? P.dalle : P.dalle2);
-      R(px, py + 7, TUILE, 1, P.joint); R(px + (a % 2 ? 5 : 11), py, 1, 7, P.joint); R(px + (a % 2 ? 11 : 5), py + 8, 1, 8, P.joint);
-    } else if (t === "m") {                            // le mur d'enceinte
-      R(px, py, TUILE, TUILE, P.mur); R(px, py, TUILE, 4, P.mur2); R(px, py + TUILE - 3, TUILE, 3, P.murOmbre);
-      R(px + (a % 2 ? 2 : 9), py + 5, 5, 4, P.murOmbre);
-    } else {                                           // l'herbe
-      R(px, py, TUILE, TUILE, P.herbe);
-      for (var k = 0; k < 4; k++) {
-        var ax = alea(x * 7 + k, y * 11 + k, TUILE - 2), ay = alea(x * 13 + k, y * 5 + k * 3, TUILE - 2);
-        R(px + ax, py + ay, 2, 1, (ax + ay) % 3 ? P.herbe2 : P.herbe3);
-        R(px + ax, py + ay + 1, 1, 1, P.herbe2);
-      }
-      if (a === 3) R(px + 6, py + 7, 2, 2, P.fleur[alea(x, y, 3)]);
-    }
-  }
-  // les décors posés sur l'herbe ou les pavés
-  for (var y2 = 0; y2 < HAUT; y2++) for (var x2 = 0; x2 < LARG; x2++) {
-    var t2 = carte[y2][x2], px2 = x2 * TUILE, py2 = y2 * TUILE;
-    if (t2 === "T") {                                  // un arbre
-      R(px2 + 6, py2 + 9, 4, 7, P.bois2);
-      R(px2 + 2, py2 + 1, 12, 9, P.vert); R(px2 + 1, py2 + 3, 14, 5, P.vert);
-      R(px2 + 3, py2 + 1, 8, 3, "#3E9A63"); R(px2 + 4, py2 + 10, 8, 2, "#2A6B45");
-    } else if (t2 === "L") {                           // un lampadaire
-      R(px2 + 7, py2 + 4, 2, 12, P.murOmbre); R(px2 + 5, py2 + 1, 6, 4, P.or); R(px2 + 6, py2, 4, 1, P.or2);
-    } else if (t2 === "f" && tuile(x2 - 1, y2) !== "f" && tuile(x2, y2 - 1) !== "f") {
-      // la fontaine : un bassin rond, son eau et son jet, sur deux tuiles de côté
-      var fx = px2, fy = py2;
-      R(fx + 6, fy + 2, 20, 28, P.pierre2); R(fx + 2, fy + 6, 28, 20, P.pierre2);
-      R(fx + 4, fy + 4, 24, 24, P.pierre2); R(fx + 4, fy + 24, 24, 6, P.pierreOmbre);
-      R(fx + 8, fy + 6, 16, 18, P.eau); R(fx + 6, fy + 9, 20, 12, P.eau);
-      R(fx + 10, fy + 9, 5, 2, "#8FC4EA"); R(fx + 19, fy + 15, 4, 2, "#8FC4EA");
-      R(fx + 14, fy + 4, 4, 12, P.pierre); R(fx + 13, fy + 2, 6, 3, P.pierre);
-      R(fx + 15, fy - 2, 2, 4, "#8FC4EA");
-    } else if (t2 === "A") {                           // le panneau de la rue
-      R(px2 + 7, py2 + 6, 2, 10, P.bois2); R(px2 + 1, py2 + 2, 14, 6, P.bois); R(px2 + 2, py2 + 3, 12, 2, "#9A6E44");
-    }
-  }
-  // les bâtiments par-dessus
-  LIEUX.forEach(function (l) { (MONUMENTS[l.type] || MONUMENTS.generique)(l.x * TUILE, (l.y - 2) * TUILE, l); });
-}
-
-// ----- les monuments : 80 px de large, le sol à 96 px -----
-var MONUMENTS = {
-  maison: function (x, y) {
-    R(x + 10, y + 44, 60, 52, P.pierre); R(x + 10, y + 86, 60, 10, P.pierreOmbre);
-    toit(x + 4, y + 20, 72, 26, P.toit, P.toit2);
-    R(x + 34, y + 68, 12, 28, P.bois2); R(x + 43, y + 82, 2, 2, P.or);
-    fenetres(x + 18, y + 56, 1, 0, 12, 12, P.vitre); fenetres(x + 50, y + 56, 1, 0, 12, 12, P.vitre);
-    R(x + 54, y + 10, 10, 14, P.pierre2); R(x + 53, y + 7, 12, 4, P.pierreOmbre);
-    R(x + 16, y + 40, 48, 4, P.bois);
-  },
-  basilique: function (x, y) {                                   // Sainte-Sophie
-    R(x + 6, y + 56, 68, 40, P.pierre); R(x + 6, y + 88, 68, 8, P.pierreOmbre);
-    dome(x + 26, y + 60, 14, 12, P.ardoise, P.ardoise2); dome(x + 54, y + 60, 14, 12, P.ardoise, P.ardoise2);
-    dome(x + 40, y + 50, 22, 22, P.ardoise, P.ardoise2);
-    R(x + 39, y + 24, 2, 6, P.or);
-    R(x + 8, y + 40, 6, 56, P.pierre2); R(x + 66, y + 40, 6, 56, P.pierre2);
-    R(x + 8, y + 36, 6, 5, P.pierreOmbre); R(x + 66, y + 36, 6, 5, P.pierreOmbre);
-    fenetres(x + 22, y + 66, 3, 14, 8, 12, P.vitre);
-    R(x + 34, y + 76, 12, 20, P.bois2);
-  },
-  mosquee: function (x, y) {                                     // la Grande Mosquée
-    R(x + 10, y + 58, 60, 38, P.pierre); R(x + 10, y + 88, 60, 8, P.pierreOmbre);
-    dome(x + 40, y + 60, 20, 20, P.vert, "#255F3E");
-    R(x + 39, y + 36, 2, 5, P.or);
-    R(x + 62, y + 24, 10, 72, P.pierre2); R(x + 61, y + 20, 12, 5, P.pierreOmbre); dome(x + 67, y + 20, 6, 7, P.vert);
-    R(x + 65, y + 34, 4, 5, P.nuit);
-    for (var i = 0; i < 3; i++) { var ax = x + 16 + i * 14; R(ax, y + 70, 10, 26, P.pierre2); dome(ax + 5, y + 70, 5, 8, P.pierre); R(ax + 2, y + 78, 6, 18, P.vitre); }
-    R(x + 34, y + 78, 12, 18, P.bois2);
-  },
-  chateau: function (x, y) {                                     // le château du seigneur
-    R(x + 14, y + 52, 52, 44, P.mur2); R(x + 14, y + 88, 52, 8, P.murOmbre);
-    for (var i = 0; i < 7; i++) R(x + 15 + i * 7, y + 48, 4, 5, P.mur2);
-    R(x + 4, y + 36, 16, 60, P.mur); R(x + 60, y + 36, 16, 60, P.mur);
-    for (var k = 0; k < 2; k++) { var tx = x + (k ? 60 : 4); R(tx, y + 32, 16, 5, P.mur2); R(tx + 1, y + 26, 3, 7, P.mur2); R(tx + 11, y + 26, 3, 7, P.mur2); R(tx + 6, y + 26, 3, 7, P.mur2); R(tx + 5, y + 44, 6, 8, P.nuit); }
-    R(x + 30, y + 70, 20, 26, P.bois2); dome(x + 40, y + 74, 10, 10, P.bois2);
-    R(x + 32, y + 74, 16, 4, P.mur); R(x + 62, y + 14, 2, 13, P.bois); R(x + 64, y + 14, 10, 7, P.toit);
-  },
-  beffroi: function (x, y) {                                     // le beffroi et les maisons des marchands
-    R(x + 2, y + 60, 24, 36, "#C9A882"); toit(x + 0, y + 44, 28, 17, P.toit, P.toit2);
-    R(x + 54, y + 60, 24, 36, "#C9A882"); toit(x + 52, y + 44, 28, 17, P.toit, P.toit2);
-    fenetres(x + 6, y + 68, 2, 12, 7, 9, P.vitre); fenetres(x + 58, y + 68, 2, 12, 7, 9, P.vitre);
-    R(x + 28, y + 28, 24, 68, P.pierre); R(x + 28, y + 88, 24, 8, P.pierreOmbre);
-    R(x + 26, y + 24, 28, 5, P.pierre2); toit(x + 28, y + 8, 24, 17, P.ardoise, P.ardoise2);
-    R(x + 39, y + 2, 2, 7, P.or); R(x + 36, y + 34, 8, 8, P.or); R(x + 38, y + 36, 1, 4, P.nuit); R(x + 39, y + 38, 3, 1, P.nuit);
-    R(x + 34, y + 76, 12, 20, P.bois2);
-  },
-  cathedrale: function (x, y) {                                  // la cathédrale de Reims
-    R(x + 10, y + 50, 60, 46, P.pierre); R(x + 10, y + 88, 60, 8, P.pierreOmbre);
-    R(x + 6, y + 20, 18, 76, P.pierre2); R(x + 56, y + 20, 18, 76, P.pierre2);
-    toit(x + 6, y + 6, 18, 15, P.ardoise, P.ardoise2); toit(x + 56, y + 6, 18, 15, P.ardoise, P.ardoise2);
-    fenetres(x + 11, y + 30, 1, 0, 8, 14, P.nuit); fenetres(x + 61, y + 30, 1, 0, 8, 14, P.nuit);
-    cercle(x + 40, y + 60, 11, P.pierre2); cercle(x + 40, y + 60, 8, P.vitre);     // la rosace
-    R(x + 39, y + 52, 2, 16, P.pierre2); R(x + 32, y + 59, 16, 2, P.pierre2);
-    cercle(x + 40, y + 60, 2, P.pierre2);
-    for (var i = 0; i < 3; i++) porche(x + 24 + i * 16, y + 96, 11, 24, P.pierreOmbre, P.bois2);  // les trois portails
-  },
-  caravelle: function (x, y) {                                   // une caravelle, sur le port
-    R(x, y + 64, 80, 32, P.dalle2); R(x + 6, y + 72, 68, 24, P.eau);
-    R(x + 6, y + 70, 68, 3, P.joint);
-    for (var i = 0; i < 4; i++) R(x + 12 + i * 16, y + 78 + (i % 2) * 7, 10, 2, "#8FC4EA");
-    R(x + 16, y + 68, 48, 4, "#9A6E44");
-    R(x + 16, y + 74, 48, 12, P.bois); R(x + 20, y + 84, 40, 5, P.bois2);
-    R(x + 18, y + 70, 44, 5, "#9A6E44");
-    R(x + 38, y + 34, 3, 40, P.bois2); R(x + 24, y + 38, 32, 20, P.blanc); R(x + 28, y + 42, 24, 3, "#D6452F"); R(x + 36, y + 38, 8, 20, "#D6452F");
-    R(x + 58, y + 46, 3, 28, P.bois2); R(x + 46, y + 50, 14, 14, P.blanc);
-    R(x + 37, y + 26, 2, 9, P.bois2); R(x + 39, y + 26, 9, 6, "#D6452F");
-    R(x + 8, y + 56, 5, 18, P.pierre2); R(x + 6, y + 52, 9, 5, P.pierre); R(x + 8, y + 44, 5, 9, P.pierre2); R(x + 9, y + 46, 3, 4, P.or);
-  },
-  coupole: function (x, y) {                                     // le dôme de Florence
-    R(x + 14, y + 56, 52, 40, P.pierre); R(x + 14, y + 88, 52, 8, P.pierreOmbre);
-    R(x + 24, y + 44, 32, 14, P.blanc);
-    dome(x + 40, y + 46, 20, 26, P.toit, P.toit2);
-    for (var i = 0; i < 5; i++) R(x + 26 + i * 7, y + 24 + Math.abs(i - 2) * 3, 1, 20 - Math.abs(i - 2) * 3, P.blanc);
-    R(x + 35, y + 14, 10, 10, P.blanc); dome(x + 40, y + 14, 6, 6, P.toit); R(x + 39, y + 6, 2, 3, P.or);
-    R(x + 18, y + 66, 12, 30, P.blanc); R(x + 50, y + 66, 12, 30, P.blanc);
-    fenetres(x + 20, y + 70, 1, 0, 8, 10, P.vitre); fenetres(x + 52, y + 70, 1, 0, 8, 10, P.vitre);
-    R(x + 34, y + 76, 12, 20, P.bois2);
-  },
-  palais: function (x, y) {                                      // Chambord
-    R(x + 6, y + 56, 68, 40, P.pierre); R(x + 6, y + 88, 68, 8, P.pierreOmbre);
-    R(x + 2, y + 44, 14, 52, P.pierre2); R(x + 64, y + 44, 14, 52, P.pierre2);
-    dome(x + 9, y + 44, 8, 14, P.ardoise, P.ardoise2); dome(x + 71, y + 44, 8, 14, P.ardoise, P.ardoise2);
-    R(x + 26, y + 40, 28, 18, P.pierre); toit(x + 22, y + 22, 36, 19, P.ardoise, P.ardoise2);
-    dome(x + 40, y + 22, 7, 10, P.ardoise2); R(x + 39, y + 8, 2, 5, P.or);
-    for (var i = 0; i < 4; i++) R(x + 24 + i * 11, y + 26, 4, 10, P.pierre2);
-    fenetres(x + 14, y + 62, 4, 14, 9, 12, P.vitre); fenetres(x + 14, y + 78, 4, 14, 9, 10, P.vitre);
-    R(x + 34, y + 76, 12, 20, P.bois2);
-  },
-  villedense: function (x, y) {                                  // une grande ville : New Delhi
-    R(x + 2, y + 40, 18, 56, "#8FA3B8"); R(x + 24, y + 18, 20, 78, "#A8B9C9"); R(x + 48, y + 34, 16, 62, "#8FA3B8"); R(x + 66, y + 52, 12, 44, "#A8B9C9");
-    [[2, 40, 18, 56], [24, 18, 20, 78], [48, 34, 16, 62], [66, 52, 12, 44]].forEach(function (b) {
-      for (var j = 0; j < Math.floor(b[3] / 10); j++) for (var i = 0; i < Math.floor(b[2] / 7); i++)
-        R(x + b[0] + 3 + i * 7, y + b[1] + 6 + j * 10, 4, 5, (i + j) % 3 ? P.vitre : P.or);
-    });
-    R(x + 24, y + 12, 20, 6, "#6F8296"); R(x + 33, y + 2, 2, 11, "#6F8296");
-    R(x + 30, y + 80, 10, 16, P.nuit);
-  },
-  contrastes: function (x, y) {                                  // richesse et pauvreté côte à côte
-    R(x + 2, y + 26, 20, 70, "#A8B9C9");
-    for (var j = 0; j < 6; j++) for (var i = 0; i < 2; i++) R(x + 5 + i * 8, y + 32 + j * 10, 5, 6, P.vitre);
-    R(x + 24, y + 44, 10, 52, "#8FA3B8");
-    R(x + 38, y + 92, 42, 4, "#9C7B54");
-    for (var k = 0; k < 4; k++) {
-      var tx = x + 38 + k * 11, th = 14 + (k % 2) * 4;
-      R(tx, y + 92 - th, 10, th, k % 2 ? "#B08A5E" : "#9C7B54");
-      R(tx - 1, y + 90 - th, 12, 3, "#6F6A62"); R(tx + 3, y + 96 - th / 1.6, 4, 5, P.nuit);
-    }
-    R(x + 34, y + 84, 4, 12, P.vert);
-    R(x + 24, y + 80, 10, 16, P.nuit);
-  },
-  generique: function (x, y) {
-    R(x + 8, y + 52, 64, 44, P.pierre); R(x + 8, y + 88, 64, 8, P.pierreOmbre);
-    toit(x + 2, y + 30, 76, 24, P.toit, P.toit2);
-    fenetres(x + 16, y + 62, 4, 13, 9, 11, P.vitre);
-    R(x + 34, y + 76, 12, 20, P.bois2);
-  }
-};
-
-// =====================================================================
-//  Le personnage : quatre directions, deux pas
-// =====================================================================
-var sauv = null;
-try { sauv = JSON.parse(localStorage.getItem("reviser-aventure-v1") || "null"); } catch (e) {}
-var PERSO = (sauv && sauv.perso) || {};
-var PEAU = /^#[0-9A-Fa-f]{6}$/.test(PERSO.peau || "") ? PERSO.peau : "#EDB98A";
-var CHEV = /^#[0-9A-Fa-f]{6}$/.test(PERSO.cheveux || "") ? PERSO.cheveux : "#4A3526";
-var TENUE = "#4C7FD6", TENUE2 = "#365FA8";
-function personnage(c, px, py, dir, pas) {
-  function r(x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(px + x), Math.round(py + y), w, h); }
-  var j = pas === 1 ? 1 : pas === 3 ? -1 : 0;
-  r(-5, 20, 10, 3, "rgba(20,30,20,.3)");                       // l'ombre
-  r(-4, 14, 3, 6 + j, TENUE2); r(1, 14, 3, 6 - j, TENUE2);     // les jambes
-  r(-4, 19 + j, 3, 2, "#3B2A1C"); r(1, 19 - j, 3, 2, "#3B2A1C");
-  r(-5, 7, 10, 8, TENUE); r(-5, 13, 10, 2, TENUE2);            // le corps
-  r(-6, 8, 2, 5, PEAU); r(4, 8, 2, 5, PEAU);                   // les bras
-  r(-5, -2, 10, 9, PEAU);                                      // la tête
-  if (dir === 3) { r(-5, -3, 10, 7, CHEV); }                   // de dos
-  else {
-    r(-5, -3, 10, 4, CHEV);
-    if (dir === 0) { r(-3, 2, 2, 2, "#2A2320"); r(1, 2, 2, 2, "#2A2320"); r(-1, 5, 2, 1, "#C98B7A"); }
-    else if (dir === 1) { r(-5, -3, 3, 7, CHEV); r(-3, 2, 2, 2, "#2A2320"); }
-    else { r(2, -3, 3, 7, CHEV); r(1, 2, 2, 2, "#2A2320"); }
-  }
-}
-
-// =====================================================================
-//  Le joueur, la caméra, les commandes
-// =====================================================================
-var maison = LIEUX[0];
-var moi = { x: maison.devant.x + .5, y: maison.devant.y + 1.5, dir: 0, pas: 0, marche: 0 };
-var RAYON = .32, VITESSE = 4.6;
-var cam = { x: moi.x, y: moi.y }, zoom = 3;
-var touches = {}, joy = { x: 0, y: 0 }, chemin = null, lieuProche = null, boiteOuverte = false;
-
-function bloque(x, y) {
-  for (var cy = Math.floor(y - RAYON); cy <= Math.floor(y + RAYON); cy++)
-    for (var cx = Math.floor(x - RAYON); cx <= Math.floor(x + RAYON); cx++) if (solide(cx, cy)) return true;
-  return false;
-}
-function glisser(dx, dy) {
-  if (dx) { var nx = moi.x + dx; if (!bloque(nx, moi.y)) moi.x = nx; }
-  if (dy) { var ny = moi.y + dy; if (!bloque(moi.x, ny)) moi.y = ny; }
-}
-// le chemin le plus court, de tuile en tuile : on clique, le personnage y va tout seul
-function chercherChemin(dx, dy) {
-  var depart = Math.floor(moi.x) + "," + Math.floor(moi.y), vus = {}, file = [[Math.floor(moi.x), Math.floor(moi.y)]];
-  vus[depart] = null;
-  while (file.length) {
-    var n = file.shift(), cle = n[0] + "," + n[1];
-    if (n[0] === dx && n[1] === dy) {
-      var out = [];
-      for (var c = cle; c; c = vus[c]) { var p = c.split(","); out.unshift([+p[0] + .5, +p[1] + .5]); }
-      out.shift();
-      return out.length ? out : null;
-    }
-    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
-      var x = n[0] + d[0], y = n[1] + d[1], k = x + "," + y;
-      if (vus[k] === undefined && !solide(x, y) && x > 0 && y > 0 && x < LARG && y < HAUT) { vus[k] = cle; file.push([x, y]); }
-    });
-  }
-  return null;
-}
-function allerVers(cx, cy) {
-  var but = [cx, cy];
-  if (solide(cx, cy)) {                                   // on a cliqué un bâtiment : on vise le pas de sa porte
-    var l = LIEUX.filter(function (l) { return cx >= l.x && cx < l.x + 5 && cy >= l.y - 2 && cy < l.y + 4; })[0];
-    if (!l) return;
-    but = [l.devant.x, l.devant.y];
-  }
-  var c = chercherChemin(but[0], but[1]);
-  if (c) chemin = c;
-}
-
-// ----- la boucle -----
-function redimensionner() {
-  var d = Math.min(2, window.devicePixelRatio || 1);
-  vue.width = Math.round(innerWidth * d); vue.height = Math.round(innerHeight * d);
-  var cible = innerWidth < 620 ? 13 : 20;                 // tuiles visibles en largeur
-  zoom = Math.max(1, Math.min(8, Math.floor(Math.min(vue.width / (cible * TUILE), vue.height / (9 * TUILE)))));
-}
-window.addEventListener("resize", redimensionner);
-
-var dernier = 0;
-function boucle(t) {
-  requestAnimationFrame(boucle);
-  var dt = Math.min(.05, (t - dernier) / 1000); dernier = t;
-  avancer(dt);
-  dessiner();
-}
-function avancer(dt) {
-  var dx = 0, dy = 0;
-  if (boiteOuverte) { chemin = null; }
-  else if (chemin && chemin.length) {                      // le personnage suit le chemin tout seul
-    var but = chemin[0], ex = but[0] - moi.x, ey = but[1] - moi.y, d = Math.hypot(ex, ey);
-    if (d < .12) { chemin.shift(); if (!chemin.length) chemin = null; }
-    else { dx = ex / d; dy = ey / d; }
-  } else {
-    if (touches.gauche) dx -= 1; if (touches.droite) dx += 1;
-    if (touches.haut) dy -= 1; if (touches.bas) dy += 1;
-    if (joy.x || joy.y) { dx = joy.x; dy = joy.y; }
-    var n = Math.hypot(dx, dy); if (n > 1) { dx /= n; dy /= n; }
-    if (dx || dy) chemin = null;
-  }
-  if (dx || dy) {
-    glisser(dx * VITESSE * dt, 0); glisser(0, dy * VITESSE * dt);
-    moi.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 1) : (dy > 0 ? 0 : 3);
-    moi.marche += dt * 7;
-  } else moi.marche = 0;
-  moi.pas = moi.marche ? Math.floor(moi.marche) % 4 : 0;
-  cam.x += (moi.x - cam.x) * Math.min(1, dt * 7); cam.y += (moi.y - cam.y) * Math.min(1, dt * 7);
-  // suis-je devant une porte ?
-  var cx = Math.floor(moi.x), cy = Math.floor(moi.y), m = tuile(cx, cy - 1) === "p" ? meta[cy - 1][cx] : null;
-  var l = m === null ? null : LIEUX[m];
-  if (l !== lieuProche) { lieuProche = l; majInvite(); }
-  var pan = tuile(cx, cy - 1) === "A" ? meta[cy - 1][cx] : (tuile(cx - 1, cy) === "A" ? meta[cy][cx - 1] : null);
-  if (pan !== panProche) { panProche = pan; majInvite(); }
-}
-var panProche = null;
-
-function dessiner() {
-  var vw = vue.width / zoom, vh = vue.height / zoom;
-  var ox = Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2));
-  var oy = Math.max(0, Math.min(monde.height - vh, cam.y * TUILE - vh / 2));
-  if (monde.width < vw) ox = (monde.width - vw) / 2;
-  if (monde.height < vh) oy = (monde.height - vh) / 2;
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = "#10122B"; ctx.fillRect(0, 0, vue.width, vue.height);
-  ctx.save(); ctx.scale(zoom, zoom); ctx.translate(-Math.round(ox), -Math.round(oy));
-  ctx.drawImage(monde, 0, 0);
-  personnage(ctx, moi.x * TUILE, moi.y * TUILE - 6, moi.dir, moi.pas);
-  ctx.restore();
-}
-
-// =====================================================================
-//  L'interface : le bandeau, la fiche du lieu, la liste
-// =====================================================================
-var app = document.getElementById("app");
+var TOUS = typeof COURS !== "undefined" ? COURS : [], PLANS = typeof CLASSES !== "undefined" ? CLASSES : [];
+var BQ = typeof BANQUE !== "undefined" ? BANQUE : [];
+function fiche(id) { return TOUS.filter(function (c) { return c.id === id; })[0] || null; }
 function el(t, a, enfants) {
   var n = document.createElement(t);
-  Object.keys(a || {}).forEach(function (k) { if (k === "text") n.textContent = a[k]; else if (k === "html") n.innerHTML = a[k]; else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), a[k]); else n.setAttribute(k, a[k]); });
+  Object.keys(a || {}).forEach(function (k) { if (a[k] === null || a[k] === undefined) return; if (k === "text") n.textContent = a[k]; else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), a[k]); else n.setAttribute(k, a[k]); });
   (enfants || []).forEach(function (e) { if (e) n.appendChild(e); });
   return n;
 }
-var hautUI = el("div", { class: "haut" }, [
-  el("div", { class: "ecusson", html: "<small>La ville de l'année</small>" + nomClasse() }),
-  el("button", { type: "button", text: "☰ Les lieux", onclick: ouvrirListe }),
-  el("div", { class: "compteurs", html: "<span>🔥 3</span><span>🪙 120</span><span>⭐ 14</span>" })
-]);
-document.body.appendChild(hautUI);
-document.body.appendChild(el("p", { class: "aide", text: "Flèches ou ZQSD pour marcher · clique un bâtiment pour t'y rendre · Entrée pour ouvrir" }));
-function nomClasse() { return CLASSE === "5e" ? "Cinquième" : CLASSE; }
 
-var invite = null;
-function majInvite() {
-  if (invite) { invite.remove(); invite = null; }
-  if (boiteOuverte) return;
-  if (lieuProche) invite = el("div", { class: "invite", text: "▸ " + lieuProche.nom + "  —  Entrée" });
-  else if (panProche) invite = el("div", { class: "invite", text: "📜 " + panProche.rue });
-  if (invite) document.body.appendChild(invite);
-}
-var boite = null;
-function ouvrir() {
-  if (boiteOuverte) return;
-  if (!lieuProche && !panProche) return;
-  boiteOuverte = true; majInvite();
-  var contenu;
-  if (panProche) {
-    contenu = [el("small", { text: "Panneau de rue" }), el("h2", { text: panProche.rue }),
-      el("p", { text: "Chaque bâtiment de cette rue est un chapitre de ce thème." })];
-  } else if (lieuProche.lieu.maison) {
-    contenu = [el("small", { text: "Chez toi" }), el("h2", { text: "Ta maison" }),
-      el("p", { text: "Ici : ton personnage, la boutique, tes badges, ton musée, et ta série de jours de suite." }),
-      el("p", { class: "etoiles", text: "🔥 3 jours de suite · 🪙 120 ducats" })];
-  } else {
-    var c = lieuProche.lieu.ch;
-    contenu = [el("small", { text: (c.d === "geo" ? "Géographie · " : "Histoire · ") + (c.num || "") }),
-      el("h2", { text: c.titre }),
-      el("p", { text: lieuProche.nom }),
-      el("p", { class: "etoiles", text: "★★★☆☆☆☆☆☆" }),
-      el("p", { text: "Maquette : dans l'application, cette porte ouvrirait la route du chapitre (ses étapes, son défi final)." })];
-  }
-  boite = el("div", { class: "boite" }, contenu.concat([
-    el("div", { class: "rangee" }, [el("button", { type: "button", text: "Fermer", onclick: fermerBoite })])
-  ]));
-  document.body.appendChild(boite);
-}
-function fermerBoite() { if (boite) { boite.remove(); boite = null; } boiteOuverte = false; majInvite(); }
-
-function ouvrirListe() {
-  if (document.querySelector(".liste")) return;
-  var dedans = el("div", { class: "dedans" }, [
-    el("h2", { text: "Les lieux de la ville" }),
-    el("p", { class: "sous", text: "La même ville, en liste : deux gestes pour arriver à un chapitre, sans traverser la place." })
-  ]);
-  dedans.appendChild(el("h3", { text: "Chez toi" }));
-  dedans.appendChild(el("button", { class: "lieu", type: "button", text: "Ta maison", onclick: function () { filer(LIEUX[0]); } }));
-  THEMES.forEach(function (th) {
-    dedans.appendChild(el("h3", { text: th.nom }));
-    th.chaps.forEach(function (c) {
-      var l = LIEUX.filter(function (x) { return x.lieu.ch === c; })[0];
-      dedans.appendChild(el("button", { class: "lieu", type: "button", onclick: function () { filer(l); } }, [
-        el("b", { text: (c.num || "") + " · " + (l ? l.nom : "") }), el("span", { text: c.titre })
-      ]));
-    });
+// ----- les quartiers : le plan de l'année (CLASSES), un bâtiment par chapitre -----
+var plan = PLANS.filter(function (c) { return c.id === CLASSE; })[0] || PLANS[0];
+var etoiles = {};                        // démonstration : rien n'est gardé
+var quartiers = (plan ? plan.annee : []).map(function (t, k) {
+  var m = /^(Thème \d+|Introduction)\s*·?\s*(.*)$/.exec(t.theme || ""), nom = m && m[2] ? m[2] : t.theme;
+  var q = { nom: nom, d: t.d, sur: "Quartier " + (k + 1) + " · " + (t.d === "geo" ? "Géographie" : "Histoire") + (m && m[2] ? " · " + m[1] : ""), lieux: [], haltes: [] };
+  q.panneau = { bulle: q.sur + " : " + nom };
+  q.lieux = (t.chapitres || []).map(function (c) {
+    var ch = c.fiche ? fiche(c.fiche) : null, mo = ch && ch.monument ? ch.monument : null;
+    var l = { id: ch ? ch.id : CLASSE + "|" + c.num, ch: ch, monument: mo && VilleMoteur.BATIMENTS.indexOf(mo.type) >= 0 ? mo.type : "generique",
+      etat: ch ? "ouvert" : "chantier", entrable: !!ch, nomMonument: mo ? mo.nom : c.titre };
+    l.plaque = { sur: c.num, titre: ch ? ch.titre : c.titre, bas: ch ? "☆☆☆☆☆" : "🚧 Bientôt", cls: ch ? "" : "chantier" };
+    l.bulle = ch ? (mo ? mo.nom : ch.titre) + " · " + c.num : c.num + " : bientôt ouvert";
+    return l;
   });
-  var ec = el("div", { class: "liste" }, [dedans]);
-  dedans.appendChild(el("button", { class: "fermer", type: "button", text: "Retour à la ville", onclick: function () { ec.remove(); } }));
-  document.body.appendChild(ec);
+  return q;
+});
+var premier = null;
+quartiers.forEach(function (q) { q.lieux.forEach(function (l) { if (!premier && l.ch) { premier = l; l.ici = true; } }); });
+
+// ----- le bandeau -----
+document.body.appendChild(el("div", { class: "haut" }, [
+  el("div", { class: "ecusson" }, [el("small", { text: "La ville de l'année · maquette" }), el("span", { text: plan ? plan.nom : CLASSE })]),
+  el("div", { class: "compteurs" }, [el("span", { text: "🔥 3" }), el("span", { text: "🪙 120" }), el("span", { text: "⭐ 14" })])
+]));
+
+var ville = VilleMoteur.creer({
+  racine: document.getElementById("ville"), base: "ville/", quartiers: quartiers, hautPx: 58,
+  place: {
+    maison: { id: "maison", bulle: "Ta maison", entrable: true, plaque: { titre: "Ta maison" } },
+    gauche: { id: "reperes", bulle: "Le puits des repères : périodes, siècles, dates", entrable: false, plaque: { titre: "Le puits des repères" } },
+    droite: { id: "erreurs", bulle: "La fontaine des erreurs : rien à revoir aujourd'hui", entrable: false, plaque: { titre: "La fontaine des erreurs" } },
+    defi: { id: "defi", bulle: "Le grand défi de l'année : il s'ouvre quand tous les chapitres sont finis", entrable: false, plaque: { sur: "Au bout de l'année", titre: "Le grand défi", bas: "🔒" } }
+  },
+  perso: { sprite: "chevalier" },
+  surEntrer: entrer
+});
+
+// ----- entrer : la maison, ou un chapitre et son rituel de démonstration -----
+var TYPES = { notion: "Notion à définir", repere: "Repère à situer", vf: "Vrai ou faux", flash: "Question flash" };
+function melanger(t) { t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+function entrer(lieu) {
+  if (lieu.id === "maison") {
+    var ctl0 = ville.interieur({ titre: "Ta maison", sur: "Chez toi", contenu: el("div", { class: "vl-carte" }, [
+      el("small", { class: "sur", text: "Chez toi" }), el("h2", { text: "Ta maison" }),
+      el("p", { text: "Dans Réviser, la maison ouvre ton personnage, la boutique, tes badges et ton musée." }),
+      el("div", { class: "rangee" }, [el("button", { class: "vl-bouton", type: "button", text: "Retour à la ville", onclick: function () { ctl0.fermer(); } })])]) });
+    return;
+  }
+  var ch = lieu.ch;
+  var qs = melanger(BQ.filter(function (q) { return q.n === ch.n && q.t === ch.rituel && q.k !== "quisuisje"; })).map(function (q) { return { cat: TYPES[q.k] || "Question", q: q.q, r: q.r }; })
+    .concat(melanger(ch.notions || []).map(function (n) { return { cat: "Notion du chapitre", consigne: "Que signifie ce mot ?", q: n.mot, r: n.def, mot: true }; })).slice(0, 5);
+  var d = { i: 0, vu: false, rep: [] };
+  var ctl = ville.interieur({ titre: lieu.nomMonument, sur: (ch.d === "geo" ? "Géographie · " : "Histoire · ") + ch.num, surFermer: function () { document.removeEventListener("keydown", touche); } });
+  function montrer() {
+    var c = el("div", { class: "vl-carte" }), q;
+    if (!qs.length) c.appendChild(el("h2", { text: "Pas encore de questions ici" }));
+    else if (d.i >= qs.length) {
+      var su = d.rep.filter(Boolean).length, n = Math.round(5 * su / qs.length);
+      if (n > (etoiles[lieu.id] || 0)) etoiles[lieu.id] = n;
+      [el("small", { class: "sur", text: "Rituel terminé" }), el("h2", { text: su + " sur " + qs.length }),
+        el("p", { class: "etoiles", text: "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) }),
+        el("p", { text: "Maquette : dans Réviser, ces réponses font avancer tes cartes mémoire." }),
+        el("div", { class: "rangee" }, [el("button", { class: "vl-bouton", type: "button", text: "Retour à la ville", onclick: function () { ctl.fermer(); } })])].forEach(function (x) { c.appendChild(x); });
+    } else {
+      q = qs[d.i];
+      c.appendChild(el("div", { class: "points" }, qs.map(function (x, k) { return el("i", { class: k < d.i ? (d.rep[k] ? "ok" : "ko") : k === d.i ? "ici" : "" }); })));
+      c.appendChild(el("small", { class: "sur", text: "Question " + (d.i + 1) + " sur " + qs.length + " · " + q.cat }));
+      if (q.consigne) c.appendChild(el("p", { text: q.consigne }));
+      c.appendChild(el("p", { class: "q" + (q.mot ? " mot" : ""), text: q.q }));
+      if (!d.vu) c.appendChild(el("div", { class: "rangee" }, [el("button", { class: "vl-bouton", type: "button", text: "Voir la réponse", onclick: reveler })]));
+      else {
+        c.appendChild(el("div", { class: "rep", text: q.r }));
+        c.appendChild(el("div", { class: "rangee" }, [
+          el("button", { class: "vl-bouton ko", type: "button", text: "✗ Pas encore", onclick: function () { noter(false); } }),
+          el("button", { class: "vl-bouton ok", type: "button", text: "✓ Je savais", onclick: function () { noter(true); } })]));
+        c.appendChild(el("p", { class: "touches", text: "1 ou ← : pas encore · 2 ou → : je savais" }));
+      }
+    }
+    ctl.remplacer(c);
+  }
+  function reveler() { if (!d.vu && d.i < qs.length) { d.vu = true; montrer(); } }
+  function noter(s) { if (!d.vu) return; d.rep.push(!!s); d.i++; d.vu = false; montrer(); }
+  function touche(e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (d.i >= qs.length) ctl.fermer(); else reveler(); }
+    else if (d.vu && (e.key === "1" || e.key === "ArrowLeft")) noter(false);
+    else if (d.vu && (e.key === "2" || e.key === "ArrowRight")) noter(true);
+  }
+  document.addEventListener("keydown", touche);
+  montrer();
 }
-function filer(l) {                                   // depuis la liste : on arrive directement devant la porte
-  if (!l) return;
-  var ec = document.querySelector(".liste"); if (ec) ec.remove();
-  moi.x = l.devant.x + .5; moi.y = l.devant.y + .5; cam.x = moi.x; cam.y = moi.y; moi.dir = 3; chemin = null;
-}
-
-// ----- clavier -----
-var CLES = { ArrowLeft: "gauche", ArrowRight: "droite", ArrowUp: "haut", ArrowDown: "bas", q: "gauche", a: "gauche", d: "droite", z: "haut", w: "haut", s: "bas" };
-addEventListener("keydown", function (e) {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (boiteOuverte) fermerBoite(); else ouvrir(); return; }
-  if (e.key === "Escape") { fermerBoite(); var l = document.querySelector(".liste"); if (l) l.remove(); return; }
-  var k = CLES[e.key] || CLES[(e.key || "").toLowerCase()];
-  if (k) { touches[k] = 1; chemin = null; e.preventDefault(); }
-});
-addEventListener("keyup", function (e) { var k = CLES[e.key] || CLES[(e.key || "").toLowerCase()]; if (k) touches[k] = 0; });
-
-// ----- la souris et le doigt : on clique, on y va -----
-vue.addEventListener("click", function (e) {
-  if (boiteOuverte) return;
-  var d = Math.min(2, window.devicePixelRatio || 1);
-  var vw = vue.width / zoom, vh = vue.height / zoom;
-  var ox = Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2));
-  var oy = Math.max(0, Math.min(monde.height - vh, cam.y * TUILE - vh / 2));
-  if (monde.width < vw) ox = (monde.width - vw) / 2;
-  if (monde.height < vh) oy = (monde.height - vh) / 2;
-  var mx = (e.clientX * d) / zoom + ox, my = (e.clientY * d) / zoom + oy;
-  allerVers(Math.floor(mx / TUILE), Math.floor(my / TUILE));
-});
-
-// ----- la manette tactile -----
-var zoneJoy = el("div", { class: "joy" }, [el("i")]), bouton = el("button", { class: "bouton-a", type: "button", text: "A" });
-document.body.appendChild(zoneJoy); document.body.appendChild(bouton);
-bouton.addEventListener("click", function () { if (boiteOuverte) fermerBoite(); else ouvrir(); });
-var rond = zoneJoy.firstChild, doigt = null, x0 = 0, y0 = 0;
-zoneJoy.addEventListener("pointerdown", function (e) {
-  doigt = e.pointerId; x0 = e.clientX; y0 = e.clientY; chemin = null;
-  var r = zoneJoy.getBoundingClientRect(); rond.style.left = (x0 - r.left) + "px"; rond.style.top = (y0 - r.top) + "px";
-  zoneJoy.classList.add("actif");
-  try { zoneJoy.setPointerCapture(e.pointerId); } catch (x) {}
-});
-zoneJoy.addEventListener("pointermove", function (e) {
-  if (e.pointerId !== doigt) return;
-  var dx = e.clientX - x0, dy = e.clientY - y0, n = Math.hypot(dx, dy), R0 = 48, f = n > R0 ? R0 / n : 1;
-  rond.style.setProperty("--dx", (dx * f) + "px"); rond.style.setProperty("--dy", (dy * f) + "px");
-  joy.x = n > 8 ? dx * f / R0 : 0; joy.y = n > 8 ? dy * f / R0 : 0;
-});
-["pointerup", "pointercancel"].forEach(function (t) {
-  zoneJoy.addEventListener(t, function (e) { if (e.pointerId !== doigt) return; doigt = null; joy.x = joy.y = 0; zoneJoy.classList.remove("actif"); rond.style.setProperty("--dx", "0px"); rond.style.setProperty("--dy", "0px"); });
-});
-
-// ----- en route -----
-dessinerSol();
-redimensionner();
-requestAnimationFrame(boucle);
-
-// pour les essais automatiques
-window.__ville = {
-  moi: moi, lieux: LIEUX, themes: THEMES, carte: carte,
-  pos: function () { return { x: +moi.x.toFixed(2), y: +moi.y.toFixed(2), dir: moi.dir }; },
-  poser: function (x, y) { moi.x = x; moi.y = y; cam.x = x; cam.y = y; chemin = null; },
-  aller: allerVers, enChemin: function () { return !!(chemin && chemin.length); },
-  proche: function () { return lieuProche ? lieuProche.nom : (panProche ? panProche.rue : null); },
-  ouvrir: ouvrir, solide: solide, taille: { l: LARG, h: HAUT }
-};
 })();
 </script>
 </body>

@@ -2,6 +2,8 @@
 
 Ce fichier n'est pas servi aux élèves : c'est le carnet des idées à ne pas perdre entre deux chantiers.
 
+La ville de l'année (le RPG en pixel art) a sa propre fiche de projet : `VILLE.md`.
+
 ---
 
 ## Décembre 2026 · retour des 5èmes sur L'Arène
