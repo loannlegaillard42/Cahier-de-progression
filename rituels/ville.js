@@ -13,8 +13,11 @@
        place: { maison, gauche, droite, defi },                           // la place : la maison, le puits, la fontaine, le défi
        perso: { peau, cheveux, c, c2, sprite }, depart: { x, y } | { lieu: id },
        objectif: { lieu: id, texte },                                     // un bouton qui mène droit au lieu, et l'ouvre
-       surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte
+       surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte,
+       ensemble: { surBouge(x, y, dir), surReaction(k), reactions: [{ icone, texte }] }   // la ville partagée (voir plus bas)
      })
+   À plusieurs, l'hôte annonce ce que font les autres : autre(id, { pseudo, perso, x, y, d, b, prof }), oter(id), reagir(id, k),
+   allumer(lieu, oui) et classe(lieu, texte). Le moteur ne connaît pas le réseau.
    Images (ville/*.png) dessinées avec SpriteCook : voir ville/spritecook-assets.json. */
 (function () {
 "use strict";
@@ -95,6 +98,18 @@ var CSS = [
   ".vl-liste button.lieu em{display:block;font-style:normal;color:#FFD34D;font-size:13px;margin-top:2px}",
   ".vl-liste button.lieu.eteint{opacity:.6}",
   ".vl-liste .fermer{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4;margin-top:10px}",
+  // à plusieurs : les pseudos, les réactions, les élèves dans un bâtiment
+  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:600 11px/1.35 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap}",
+  ".vl-nom.prof{background:#FFD34D;color:#1C1F4A}",
+  ".vl-reaction{padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 13px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
+  ".vl-dedans-nb{padding:2px 9px;border-radius:999px;background:#2E9E6A;color:#fff;font:800 12px/1.4 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
+  ".vl-planche u{display:block;text-decoration:none;font-weight:700;margin-top:1px;color:#22738F}",
+  ".vl-panneau.loin .vl-planche u{display:none}",
+  ".vl-panneau.allume .vl-planche{background:#FFE9A8;border-color:#D89A17}",
+  ".vl-reagir{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px}",
+  ".vl-reagir>button{border:0;border-radius:14px;padding:9px 13px;background:rgba(20,23,63,.92);font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.35)}",
+  ".vl-reagir.ferme .choix{display:none}",
+  "@media not all and (hover:hover) and (pointer:fine){.vl-reagir{right:20px;bottom:calc(136px + env(safe-area-inset-bottom))}.vl-racine.a-plusieurs .vl-invite{max-width:calc(100% - 130px);left:12px;transform:none;animation:none}}",
   // la manette tactile
   ".vl-joy{position:absolute;left:0;bottom:0;width:46%;height:42%;touch-action:none}",
   ".vl-joy i{position:absolute;opacity:0;transition:opacity .12s;width:104px;height:104px;border-radius:50%;border:3px solid rgba(255,255,255,.3);background:rgba(20,23,63,.4);transform:translate(-50%,-50%);pointer-events:none}",
@@ -283,6 +298,7 @@ function creer(o) {
       if (lieu.cours) cible = pointInteret(lieu.cours, "cours", [[px + 3, ry]], { x: px + 3, y: ry + 1 }, null);
       else poiA[ry][px + 3] = POI.indexOf(b);
       if (pan) cliquable(pan.firstChild, cible);
+      b.pan = pan;
       etiquette(pan, (px + 3.5) * TUILE, (ry + 1) * TUILE - 2);
     });
     // entre deux bâtiments : un arbre devant (ou le puits d'une halte de révision), un autre au fond
@@ -340,46 +356,51 @@ function creer(o) {
     ctx.fillRect(x - 2, y - 5, 5, 6);
   }
 
-  // ---------- le personnage ----------
-  var P = o.perso || {};
-  var PEAU = /^#[0-9A-Fa-f]{6}$/.test(P.peau || "") ? P.peau : "#EDB98A";
-  var CHEV = /^#[0-9A-Fa-f]{6}$/.test(P.cheveux || "") ? P.cheveux : "#4A3526";
-  var TENUE = /^#[0-9A-Fa-f]{6}$/.test(P.c || "") ? P.c : "#3E7CB1", TENUE2 = /^#[0-9A-Fa-f]{6}$/.test(P.c2 || "") ? P.c2 : "#24527A";
-  var pc = document.createElement("canvas"), pcx = pc.getContext("2d"), po = document.createElement("canvas"), pox = po.getContext("2d");
-  pc.width = po.width = 20; pc.height = po.height = 30;
-  function personnage(c, px, pied, dir, pas) {
+  // ---------- les personnages : moi, et les autres ----------
+  // chaque apparence (couleurs, sens, pas) n'est dessinée qu'une fois
+  var DESSINS = {};
+  function couleur(v, defaut) { return /^#[0-9A-Fa-f]{6}$/.test(v || "") ? v : defaut; }
+  function apparence(P) {
+    P = P || {};
+    return { peau: couleur(P.peau, "#EDB98A"), chev: couleur(P.cheveux, "#4A3526"), c: couleur(P.c, "#3E7CB1"), c2: couleur(P.c2, "#24527A"), sprite: P.sprite === "chevalier" ? "chevalier" : null };
+  }
+  function dessinCode(A, dir, pas) {
+    var cle = [A.peau, A.chev, A.c, A.c2, dir, pas].join();
+    if (DESSINS[cle]) return DESSINS[cle];
+    var pc = document.createElement("canvas"), pcx = pc.getContext("2d"), po = document.createElement("canvas"), pox = po.getContext("2d");
+    pc.width = po.width = 20; pc.height = po.height = 30;
+    function r(x, y, w, h, col) { pcx.fillStyle = col; pcx.fillRect(10 + x, 5 + y, w, h); }
+    var j = pas === 1 ? 1 : pas === 3 ? -1 : 0;
+    r(-4, 14, 3, 6 + j, A.c2); r(1, 14, 3, 6 - j, A.c2);
+    r(-4, 19 + j, 3, 2, "#3B2A1C"); r(1, 19 - j, 3, 2, "#3B2A1C");
+    r(-5, 7, 10, 8, A.c); r(-5, 13, 10, 2, A.c2);
+    r(-6, 8, 2, 5, dir === 3 ? A.c : A.peau); r(4, 8, 2, 5, dir === 3 ? A.c : A.peau);
+    r(-5, -2, 10, 9, A.peau);
+    if (dir === 3) r(-5, -3, 10, 7, A.chev);
+    else {
+      r(-5, -3, 10, 4, A.chev);
+      if (dir === 0) { r(-3, 2, 2, 2, "#2A2320"); r(1, 2, 2, 2, "#2A2320"); r(-1, 5, 2, 1, "#C98B7A"); }
+      else if (dir === 1) { r(-5, -3, 3, 7, A.chev); r(-3, 2, 2, 2, "#2A2320"); }
+      else { r(2, -3, 3, 7, A.chev); r(1, 2, 2, 2, "#2A2320"); }
+    }
+    // le contour : la silhouette décalée d'un pixel dans les quatre directions, passée en sombre
+    pox.drawImage(pc, 1, 0); pox.drawImage(pc, -1, 0); pox.drawImage(pc, 0, 1); pox.drawImage(pc, 0, -1);
+    pox.globalCompositeOperation = "source-in"; pox.fillStyle = "#241C2C"; pox.fillRect(0, 0, 20, 30);
+    pox.globalCompositeOperation = "source-over"; pox.drawImage(pc, 0, 0);
+    return DESSINS[cle] = po;
+  }
+  function personnage(c, A, px, pied, dir, pas) {
     px = Math.round(px); pied = Math.round(pied);
     c.fillStyle = "rgba(20,30,20,.3)";
     c.fillRect(px - 4, pied - 1, 8, 1); c.fillRect(px - 5, pied, 10, 1); c.fillRect(px - 4, pied + 1, 8, 1);
-    if (P.sprite === "chevalier" && IMG.personnage.ok) {
+    if (A.sprite === "chevalier" && IMG.personnage.ok) {
       var rang = dir === 0 ? 0 : dir === 3 ? 2 : 1, col = pas === 1 ? 1 : pas === 3 ? 2 : 0;
       var x = px - PCASE.l / 2, y = pied + 1 - PCASE.h, sx = col * PCASE.l, sy = rang * PCASE.h;
       if (dir === 1) { c.save(); c.scale(-1, 1); c.drawImage(IMG.personnage, sx, sy, PCASE.l, PCASE.h, -x - PCASE.l, y, PCASE.l, PCASE.h); c.restore(); }
       else c.drawImage(IMG.personnage, sx, sy, PCASE.l, PCASE.h, x, y, PCASE.l, PCASE.h);
-      return;
-    }
-    // le personnage dessiné dans le code, aux couleurs de l'avatar : peau, cheveux, tenue
-    function r(x, y, w, h, col) { pcx.fillStyle = col; pcx.fillRect(10 + x, 5 + y, w, h); }
-    var j = pas === 1 ? 1 : pas === 3 ? -1 : 0;
-    pcx.clearRect(0, 0, 20, 30);
-    r(-4, 14, 3, 6 + j, TENUE2); r(1, 14, 3, 6 - j, TENUE2);
-    r(-4, 19 + j, 3, 2, "#3B2A1C"); r(1, 19 - j, 3, 2, "#3B2A1C");
-    r(-5, 7, 10, 8, TENUE); r(-5, 13, 10, 2, TENUE2);
-    r(-6, 8, 2, 5, dir === 3 ? TENUE : PEAU); r(4, 8, 2, 5, dir === 3 ? TENUE : PEAU);
-    r(-5, -2, 10, 9, PEAU);
-    if (dir === 3) r(-5, -3, 10, 7, CHEV);
-    else {
-      r(-5, -3, 10, 4, CHEV);
-      if (dir === 0) { r(-3, 2, 2, 2, "#2A2320"); r(1, 2, 2, 2, "#2A2320"); r(-1, 5, 2, 1, "#C98B7A"); }
-      else if (dir === 1) { r(-5, -3, 3, 7, CHEV); r(-3, 2, 2, 2, "#2A2320"); }
-      else { r(2, -3, 3, 7, CHEV); r(1, 2, 2, 2, "#2A2320"); }
-    }
-    pox.clearRect(0, 0, 20, 30);
-    pox.drawImage(pc, 1, 0); pox.drawImage(pc, -1, 0); pox.drawImage(pc, 0, 1); pox.drawImage(pc, 0, -1);
-    pox.globalCompositeOperation = "source-in"; pox.fillStyle = "#241C2C"; pox.fillRect(0, 0, 20, 30);
-    pox.globalCompositeOperation = "source-over";
-    c.drawImage(po, px - 10, pied - 26); c.drawImage(pc, px - 10, pied - 26);
+    } else c.drawImage(dessinCode(A, dir, pas), px - 10, pied - 26);
   }
+  var MOI = apparence(o.perso);
 
   // ---------- le joueur, la caméra ----------
   var RAYON = .32;
@@ -439,6 +460,90 @@ function creer(o) {
   }
   function deposer(p) { moi.x = p.devant.x + .5; moi.y = p.devant.y + .5; cam.x = moi.x; cam.y = moi.y; moi.dir = 3; chemin = null; }
 
+  // ---------- la ville partagée : les autres personnages ----------
+  var ENS = o.ensemble || null, AUTRES = {}, envoi = 0, dernierEnvoi = "";
+  if (ENS) racine.classList.add("a-plusieurs");
+  function horsCarte(v, max) { return typeof v !== "number" || !isFinite(v) || v < 0 || v > max; }
+  function autre(id, f) {
+    var a = AUTRES[id];
+    if (!a) {
+      a = AUTRES[id] = { x: null, y: null, tx: null, ty: null, d: 0, b: null, marche: 0, A: apparence(f.perso), nom: el("div", { class: "vl-nom" }), bulle: null, finBulle: 0 };
+      calque.appendChild(a.nom);
+    }
+    if (f.pseudo !== undefined) { a.nom.textContent = f.pseudo; a.nom.className = "vl-nom" + (f.prof ? " prof" : ""); }
+    if (f.perso) a.A = apparence(f.perso);
+    if (f.x !== undefined && !horsCarte(f.x, LARG) && !horsCarte(f.y, HAUT)) {
+      a.tx = f.x; a.ty = f.y;
+      if (a.x === null || Math.hypot(a.x - f.x, a.y - f.y) > 7) { a.x = f.x; a.y = f.y; }      // trop loin : il a pris un raccourci
+    }
+    if (f.d !== undefined) a.d = f.d;
+    if (f.b !== undefined) { a.b = f.b; compterDedans(); }
+  }
+  function oter(id) { var a = AUTRES[id]; if (!a) return; a.nom.remove(); if (a.bulle) a.bulle.remove(); delete AUTRES[id]; compterDedans(); }
+  // au-dessus d'une porte : combien d'élèves révisent dedans
+  function compterDedans() {
+    var n = {};
+    Object.keys(AUTRES).forEach(function (id) { var b = AUTRES[id].b; if (b) n[b] = (n[b] || 0) + 1; });
+    BATIMENTS.forEach(function (b) {
+      var k = n[b.lieu.id] || 0;
+      if (k && !b.nb) { b.nb = el("div", { class: "vl-dedans-nb" }); calque.appendChild(b.nb); ETIQ.push({ el: b.nb, x: b.cx, y: b.devant.y * TUILE - 34 }); camPrec = null; }
+      if (b.nb) { b.nb.textContent = "📖 " + k + (k > 1 ? " élèves révisent" : " élève révise"); b.nb.style.visibility = k ? "" : "hidden"; }
+    });
+  }
+  function bulleReaction(a, k) {
+    var r = ENS && ENS.reactions[k];
+    if (!r) return;
+    if (!a.bulle) { a.bulle = el("div", { class: "vl-reaction" }); calque.appendChild(a.bulle); }
+    a.bulle.textContent = r.icone + " " + r.texte; a.finBulle = performance.now() + 3200;
+  }
+  var maBulle = { bulle: null, finBulle: 0 };
+  function batimentDe(id) { return BATIMENTS.filter(function (b) { return b.lieu.id === id; })[0] || null; }
+  function allumer(id, oui) { var b = batimentDe(id); if (!b) return; b.allume = !!oui; if (b.pan) b.pan.classList.toggle("allume", !!oui); }
+  function classe(id, t) {
+    var b = batimentDe(id), pl = b && b.pan && b.pan.firstChild;
+    if (!pl) return;
+    var u = pl.querySelector("u"); if (!u) { u = el("u"); pl.appendChild(u); }
+    u.textContent = t;
+  }
+  function animerAutres(dt) {
+    Object.keys(AUTRES).forEach(function (id) {
+      var a = AUTRES[id];
+      if (a.x === null) return;
+      var ex = a.tx - a.x, ey = a.ty - a.y, d = Math.hypot(ex, ey), v = Math.min(d, Math.max(MARCHE, d * 5) * dt);
+      if (d > .03) { a.x += ex / d * v; a.y += ey / d * v; a.marche += dt * 8; } else { a.x = a.tx; a.y = a.ty; a.marche = 0; }
+    });
+  }
+  // une bulle ou un pseudo suit son personnage
+  function placer(noeud, x, y, ox, oy, e, visible) {
+    noeud.style.display = visible ? "" : "none";
+    if (visible) noeud.style.transform = "translate(" + Math.round((x * TUILE - ox) * e) + "px," + Math.round((y - oy) * e) + "px) translate(-50%,-100%)";
+  }
+  function etiqueterAutres(ox, oy, e, L, H, t) {
+    function bulle(a, x, y, voir) { if (!a.bulle) return; if (t > a.finBulle) { a.bulle.remove(); a.bulle = null; return; } placer(a.bulle, x, y, ox, oy, e, voir); }
+    Object.keys(AUTRES).forEach(function (id) {
+      var a = AUTRES[id], voir = a.x !== null && !a.b, haut = a.y * TUILE - 23;
+      if (voir) { var sx = (a.x * TUILE - ox) * e, sy = (haut - oy) * e; voir = sx > -80 && sx < L + 80 && sy > -20 && sy < H + 60; }
+      placer(a.nom, a.x, haut, ox, oy, e, voir); bulle(a, a.x, haut - 16 / e, voir);
+    });
+    bulle(maBulle, moi.x, moi.y * TUILE - 24, true);
+  }
+  // un bâtiment rallumé par la classe : un halo chaud, et des étincelles
+  function halo(b, t) {
+    var h = b.devant.y * TUILE - b.haut, cy = b.haut + h * .55, r = Math.max(h, 90) * (.86 + Math.sin(t / 600) * .03);
+    var g = ctx.createRadialGradient(b.cx, cy, 8, b.cx, cy, r);
+    g.addColorStop(0, "rgba(255,226,120,.85)"); g.addColorStop(.55, "rgba(255,205,80,.42)"); g.addColorStop(1, "rgba(255,200,70,0)");
+    ctx.fillStyle = g; ctx.fillRect(b.cx - r, cy - r, r * 2, r * 2);
+  }
+  function etincelles(b, t) {
+    var h = b.devant.y * TUILE - b.haut;
+    for (var i = 0; i < 9; i++) {
+      var p = ((t / 2600) + i / 9) % 1, x = Math.round(b.cx + Math.sin(i * 2.4 + p * 2) * (22 + i * 4)), y = Math.round(b.devant.y * TUILE - 8 - p * (h + 10));
+      ctx.fillStyle = i % 2 ? "#FFF3B8" : "#FFD34D"; ctx.globalAlpha = Math.sin(p * Math.PI);
+      ctx.fillRect(x, y - 1, 1, 3); ctx.fillRect(x - 1, y, 3, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function redimensionner() {
     var b = racine.getBoundingClientRect(), w = Math.max(1, b.width), h = Math.max(1, b.height);
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -459,6 +564,11 @@ function creer(o) {
     requestAnimationFrame(boucle);
     var dt = Math.min(.05, (t - dernier) / 1000); dernier = t;
     avancer(dt);
+    if (ENS) {
+      animerAutres(dt);
+      var cleP = moi.x.toFixed(2) + "," + moi.y.toFixed(2) + "," + moi.dir;
+      if (t - envoi > 190 && cleP !== dernierEnvoi) { envoi = t; dernierEnvoi = cleP; ENS.surBouge(+moi.x.toFixed(2), +moi.y.toFixed(2), moi.dir); }
+    }
     dessiner(t);
     if (o.surPosition && t - dernierePos > 600) { dernierePos = t; o.surPosition({ x: +moi.x.toFixed(2), y: +moi.y.toFixed(2) }); }
   }
@@ -521,13 +631,21 @@ function creer(o) {
     ctx.fillStyle = "#10122B"; ctx.fillRect(0, 0, toile.width, toile.height);
     ctx.setTransform(zoom, 0, 0, zoom, -ox * zoom, -oy * zoom);
     ctx.drawImage(monde, 0, 0);
-    var pied = moi.y * TUILE + 5, k = 0;
-    for (; k < OBJETS.length && OBJETS[k].base <= pied; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
-    personnage(ctx, moi.x * TUILE, moi.y * TUILE + 6, moi.dir, moi.pas);
+    BATIMENTS.forEach(function (b) { if (b.allume) halo(b, t); });
+    // tout le monde, du plus au fond au plus devant
+    var gens = [{ y: moi.y, x: moi.x, A: MOI, d: moi.dir, pas: moi.pas }], k = 0;
+    Object.keys(AUTRES).forEach(function (id) { var a = AUTRES[id]; if (a.x !== null && !a.b) gens.push({ y: a.y, x: a.x, A: a.A, d: a.d, pas: a.marche ? Math.floor(a.marche) % 4 : 0 }); });
+    gens.sort(function (a, b) { return a.y - b.y; });
+    gens.forEach(function (g) {
+      for (; k < OBJETS.length && OBJETS[k].base <= g.y * TUILE + 5; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
+      personnage(ctx, g.A, g.x * TUILE, g.y * TUILE + 6, g.d, g.pas);
+    });
     for (; k < OBJETS.length; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
+    BATIMENTS.forEach(function (b) { if (b.allume) etincelles(b, t); });
     BATIMENTS.forEach(function (b) { if (b.lieu.ici) fleche(b.cx, b.haut, t); });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     // les étiquettes suivent la caméra
+    if (ENS) etiqueterAutres(ox, oy, zoom / dpr, toile.width / dpr, toile.height / dpr, t);
     var cle = ox + "," + oy + "," + zoom + "," + Math.round(moi.x * 2) + "," + Math.round(moi.y * 2);
     if (cle !== camPrec) {
       camPrec = cle;
@@ -617,6 +735,13 @@ function creer(o) {
     });
     dedans.appendChild(el("button", { class: "fermer", type: "button", text: "Retour à la ville", onclick: function () { fond.remove(); } }));
     racine.appendChild(fond);
+  }
+  function reagirMoi(k) { if (!ENS || !ENS.reactions[k]) return; bulleReaction(maBulle, k); ENS.surReaction(k); }
+  if (ENS) {
+    var zoneR = el("div", { class: "vl-reagir ferme" });
+    ENS.reactions.forEach(function (r, k) { zoneR.appendChild(el("button", { class: "choix", type: "button", text: r.icone + " " + r.texte, onclick: function (e) { e.currentTarget.blur(); zoneR.classList.add("ferme"); reagirMoi(k); } })); });
+    zoneR.appendChild(el("button", { type: "button", text: "💬 Réagir", "aria-label": "Réagir", onclick: function (e) { e.currentTarget.blur(); zoneR.classList.toggle("ferme"); } }));
+    racine.appendChild(zoneR);
   }
   function isPlace(p) { return p.devant.y <= RUE0; }
   racine.appendChild(el("p", { class: "vl-aide", text: o.aide || "Flèches ou ZQSD pour marcher, Maj pour courir · avance vers une porte, ou clique un bâtiment, pour entrer" }));
@@ -728,6 +853,9 @@ function creer(o) {
 
   var api = {
     interieur: interieur, detruire: detruire, ouvrirListe: ouvrirListe, franchir: franchir,
+    autre: autre, oter: oter, allumer: allumer, classe: classe,
+    reagir: function (id, k) { if (AUTRES[id]) bulleReaction(AUTRES[id], k); },
+    autres: function () { return Object.keys(AUTRES).map(function (id) { var a = AUTRES[id]; return { id: id, pseudo: a.nom.textContent, x: a.x, y: a.y, b: a.b }; }); },
     pos: function () { return { x: +moi.x.toFixed(2), y: +moi.y.toFixed(2), dir: moi.dir }; },
     // pour les essais automatiques
     poser: function (x, y) { moi.x = x; moi.y = y; cam.x = x; cam.y = y; chemin = null; },

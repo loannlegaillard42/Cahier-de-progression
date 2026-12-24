@@ -1452,6 +1452,20 @@
   .vl-outil strong { display: block; font-size: 15px; }
   .vl-outil span { display: block; font-size: 12.5px; color: #B9B6D9; font-weight: 600; margin-top: 2px; }
   .vl-outil:hover, .vl-outil:focus-visible { border-color: #FFD34D; }
+  /* la ville ensemble */
+  .vl-ensemble { position: absolute; right: 12px; top: 118px; z-index: 2; border: 0; border-radius: 12px; padding: 7px 12px; background: #2E9E6A; color: #fff; font: 800 14px Inter, system-ui, sans-serif; box-shadow: 0 3px 0 #1D6B47; cursor: pointer; }
+  .vl-ensemble.coupe { background: #7A5A1E; box-shadow: 0 3px 0 #4F3A12; }
+  .av-modal-boite.ens-boite { width: min(720px, 100%); }
+  .ens-boite .dx-accueil { flex-wrap: wrap; gap: 18px 28px; }
+  .ens-boite .dx-qr { width: min(270px, 60vw); }
+  .ens-boite .dx-joueur { animation: none; }
+  .ens-boite .jeu-saisie { width: min(380px, 100%); margin: 6px auto; display: block; }
+  .ens-boite .jeu-fin-btns { max-width: 380px; margin: 14px auto 0; }
+  .ens-boite .dx-joueur, .ens-boite .dx-perso { flex: none; }
+  .ens-adresse { font-weight: 700; overflow-wrap: anywhere; }
+  .ens-code { text-transform: uppercase; letter-spacing: .12em; text-align: center; margin-bottom: 10px; }
+  .ens-code::placeholder { text-transform: none; letter-spacing: 0; }
+  .ens-alerte { background: #F9E0B0; color: #4A3208 !important; border-radius: 12px; padding: 9px 13px; font-weight: 700; font-size: 14.5px; }
   /* un niveau joué dans un bâtiment : la salle en décor, les questions sur un panneau bien lisible */
   .av.bat { background: #1A1410 url(ville/interieur.png) center / cover no-repeat; image-rendering: pixelated; animation: bat-ouvre .35s ease-out; }
   .av.bat::before { content: ""; position: absolute; inset: 0; background: rgba(14, 12, 30, .5); pointer-events: none; }
@@ -1825,6 +1839,7 @@
 <script src="methode.js"></script>
 <script src="cartes.js"></script>
 <script src="ville.js"></script>
+<script src="serveur-ville.js"></script>
 <script src="../vendor/qrcode-generator-1.4.4.js"></script>
 <script>
 (function () {
@@ -2317,6 +2332,7 @@
     if (p[0] === "defi") return { vue: "defi", niveau: p[1], sous: p[2] };
     if (p[0] === "carte") return { vue: "carte", niveau: p[1] };
     if (p[0] === "monde") return { vue: "monde", niveau: p[1] };
+    if (p[0] === "ensemble") return { vue: "ensemble", code: p[1] };
     if (p[0] === "ville") return { vue: "ville", niveau: p[1], ch: p[2], outil: p[3] };
     if (p[0] === "verifier") return { vue: "verifier", code: p[1] };
     if (p[0] === "express") return { vue: "express", niveau: p[1] };
@@ -2339,6 +2355,7 @@
 
   function rendre() {
     surToucheVue = null;
+    if (ens) ens.vue = ens.bouton = null;       // la ville à plusieurs : l'écran change, la connexion reste
     arreterLecture();
     app.innerHTML = "";
     var r = routeActuelle();
@@ -2363,6 +2380,7 @@
       if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && carteActive()) vueMonde(r.niveau); else vueAccueil();
       return;
     }
+    if (r.vue === "ensemble") { vueEnsemble(r.code); return; }
     if (r.vue === "ville") {
       if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && villeActive()) vueVille(r.niveau, r.ch, r.outil); else vueAccueil();
       return;
@@ -7745,6 +7763,7 @@
       if (erreurs === 0) compter("sansFaute");
       verifierRecompenses();
       sauverAventure();
+      if (bat && reussi) reussiEnsemble(ch, etoiles);
       son("fin");
       var titre = etoiles === 3 ? (defi ? "Défi relevé haut la main !" : "Parfait !") : etoiles === 2 ? "Bien joué !" : defi ? "Défi relevé !" : seance ? "Séance faite !" : "Encore un effort !";
       var message = seance ? (n.derniere ? "Dernière séance faite : le jour du contrôle, relis simplement l'essentiel de chaque chapitre." : "Rendez-vous demain pour la séance suivante.")
@@ -9588,7 +9607,7 @@
   // Le moteur (dessin, marche, panneaux) est dans ville.js. D'abord en essai : professeur, ?demo, ou ?ville dans l'adresse.
   var APERCU_VILLE = /[?&]ville(=|&|$)/.test(location.search);
   var CLE_VILLE = "reviser-ville-v1"; // (onglet) la classe, la place du personnage, et b : le chapitre dont on a franchi la porte
-  function villeActive() { return typeof VilleMoteur !== "undefined" && (APERCU_VILLE || estProf() || DEMO); }
+  function villeActive() { return typeof VilleMoteur !== "undefined" && (APERCU_VILLE || estProf() || DEMO || !!lireEns()); }
   function lienVille(n) { return "#/ville/" + encodeURIComponent(n); }
   function lireVille() { try { return JSON.parse(sessionStorage.getItem(CLE_VILLE) || "null"); } catch (e) { return null; } }
   function noterVille(n, pos, b) { try { sessionStorage.setItem(CLE_VILLE, JSON.stringify({ n: n, x: pos.x, y: pos.y, b: b || null })); } catch (e) {} }
@@ -9725,6 +9744,7 @@
       racine: scene, base: "ville/", quartiers: quartiersVille(m, ici), place: placeVille(m), perso: persoVille(av.perso), hautPx: 62,
       depart: v && v.n === n ? { x: v.x, y: v.y } : lieuCours ? { lieu: chId } : null,
       objectif: suite ? { lieu: ici.ch.id, texte: ici.num + " · " + (suite.noeud.court || suite.noeud.nom) } : null,
+      ensemble: optionsEnsemble(n),
       surPosition: function (pos) { if (!parti) noterVille(n, pos); },
       surEntrer: function (lieu) {
         if (lieu.cours === true) { interieurChapitre(ville, lieu.ref, partir); return; }
@@ -9733,8 +9753,9 @@
       }
     });
     // on quitte la ville : b, le chapitre dont on franchit la porte
-    function partir(b) { parti = true; noterVille(n, ville.pos(), b); }
+    function partir(b) { parti = true; noterVille(n, ville.pos(), b); if (ens) { ens.vue = ens.bouton = null; ens.b = b || null; dire({ t: "dedans", b: ens.b }); } }
     noterVille(n, ville.pos());
+    entrerVilleEnsemble(ville, scene, n);
     if (lieuCours) interieurChapitre(ville, lieuCours, partir, outil);
   }
 
@@ -9802,6 +9823,251 @@
     ]));
     return a;
   }
+
+  // ---------- La ville ensemble : les élèves d'une classe se voient dans la ville, sans compte ----------
+  // Le professeur ouvre une séance (sa clé reste sur son appareil) ; les élèves la rejoignent avec un code ou un QR code, un pseudo
+  // et leur personnage. Le serveur (dossier serveur/) ne garde rien : la progression de chacun reste dans sa sauvegarde, sur son
+  // appareil. Partent au serveur : le pseudo, l'apparence, la place dans la ville, le bâtiment où l'on révise, les étoiles gagnées
+  // pendant la séance. Aucun message libre : quatre réactions prévues d'avance.
+  // La classe rallume les bâtiments : les étoiles gagnées par tous s'additionnent.
+  var CLE_ENS = "reviser-ensemble-v1";    // (onglet) la séance en cours, pour la retrouver après un rechargement
+  var CLE_SERVEUR = "reviser-serveur-v1"; // la clé du professeur et le dernier pseudo, sur cet appareil seulement
+  var REACTIONS_VILLE = [{ icone: "👋", texte: "Salut !" }, { icone: "👏", texte: "Bravo !" }, { icone: "🧭", texte: "On y va ?" }, { icone: "💡", texte: "J'ai trouvé !" }];
+  var REFUS_VILLE = {
+    introuvable: "Cette ville n'est pas ouverte : vérifie le code au tableau.", pseudo: "Choisis un pseudo.", verrou: "Les entrées sont fermées : demande à ton professeur.",
+    complet: "La ville est pleine.", cle: "Ce n'est pas la bonne clé.", "sans-cle": "Le serveur n'a pas de clé : ajoutez CLE_PROF dans ses variables, sur Railway.", message: "Le serveur n'a pas compris : rechargez la page."
+  };
+  var ens = null;
+  function adresseServeur() {
+    var a = typeof SERVEUR_VILLE === "string" ? SERVEUR_VILLE : "";
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {          // pour essayer sur son ordinateur
+      try { a = localStorage.getItem("reviser-serveur-essai") || a; } catch (e) {}
+      if (/^(localhost|127\.0\.0\.1):\d+$/.test(a)) return "ws://" + a;
+    }
+    a = a.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/\/.*$/, "");
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(a) ? "wss://" + a : null;
+  }
+  function lireEns() { try { var x = JSON.parse(sessionStorage.getItem(CLE_ENS) || "null"); return x && x.code && x.jeton && adresseServeur() ? x : null; } catch (e) { return null; } }
+  function garderEns() { try { if (ens && ens.jeton) sessionStorage.setItem(CLE_ENS, JSON.stringify({ code: ens.code, jeton: ens.jeton, n: ens.n, prof: ens.prof })); else sessionStorage.removeItem(CLE_ENS); } catch (e) {} }
+  function reglagesServeur() { var r = lire(CLE_SERVEUR, {}); return r && typeof r === "object" ? r : {}; }
+  function dire(m) { if (ens && ens.ws && ens.ws.readyState === 1 && ens.dedans) ens.ws.send(JSON.stringify(m)); }
+  function monPerso() { return av.perso ? persoSur(av.perso) : {}; }
+  function lienEnsemble(code) { return location.href.split("#")[0].split("?")[0] + "#/ensemble/" + code; }
+
+  // premier : le message d'entrée ; ok, ko(texte) : la réponse. Une fois entré, une coupure se répare toute seule
+  function connecterVille(premier, ok, ko) {
+    if (ens) quitterEnsemble(true);
+    var e = ens = { premier: premier, ok: ok, ko: ko, joueurs: {}, chapitres: {}, objectif: 0, essais: 0, dedans: false, b: null, pos: null };
+    ouvrirSocket(e);
+  }
+  function ouvrirSocket(e) {
+    var ws;
+    try { ws = new WebSocket(adresseServeur()); } catch (x) { finEnsemble(e, "Le serveur de la ville ne répond pas."); return; }
+    e.ws = ws; e.dedans = false;
+    var lent = setTimeout(function () { if (ws.readyState === 0) ws.close(); }, 12000);   // un serveur endormi met quelques secondes à se réveiller
+    ws.onopen = function () { clearTimeout(lent); ws.send(JSON.stringify(e.jeton ? { t: "entrer", code: e.code, jeton: e.jeton, perso: monPerso() } : e.premier)); };
+    ws.onmessage = function (m) { if (ens !== e || e.ws !== ws) return; var d; try { d = JSON.parse(m.data); } catch (x) { return; } recevoirVille(e, d); };
+    ws.onclose = function () {
+      clearTimeout(lent);
+      if (ens !== e || e.ws !== ws) return;
+      e.dedans = false;
+      if (!e.jeton && e.essais >= 1) { finEnsemble(e, "Le serveur de la ville ne répond pas : vérifie le réseau, puis réessaie."); return; }
+      e.essais++; majEnsemble();
+      setTimeout(function () { if (ens === e && e.ws === ws) ouvrirSocket(e); }, Math.min(15000, 700 * Math.pow(2, Math.min(5, e.essais - 1))) * (.7 + Math.random() * .6));
+    };
+  }
+  function finEnsemble(e, message) {
+    if (ens !== e) return;
+    var ko = e.ko, n = e.n, etait = !!e.jeton;
+    ens = null; garderEns();
+    try { e.ws.close(); } catch (x) {}
+    if (e.panneau) e.panneau.fermer();
+    if (ko && !etait) { ko(message); return; }
+    if (message) notifier(message, "parchemin");
+    if (routeActuelle().vue === "ville") { if (villeActive()) rendre(); else location.hash = "#/niveau/" + (n || ""); }
+  }
+  function quitterEnsemble(sansRendre) {
+    var e = ens;
+    if (!e) return;
+    dire({ t: "partir" });
+    ens = null; garderEns();
+    try { e.ws.close(); } catch (x) {}
+    if (e.panneau) e.panneau.fermer();
+    if (!sansRendre && routeActuelle().vue === "ville") { if (villeActive()) rendre(); else location.hash = "#/niveau/" + (e.n || ""); }
+  }
+  function ficheSure(j) { return { pseudo: pseudoSur(j.pseudo) || "Anonyme", perso: persoVille(persoSur(j.perso)), avatar: j.perso, prof: j.prof === true, x: j.x === null ? undefined : j.x, y: j.y === null ? undefined : j.y, d: j.d, b: typeof j.b === "string" ? j.b : null }; }
+  function recevoirVille(e, d) {
+    var v = e.vue, j = e.joueurs[d.id];
+    if (d.t === "entre") {
+      var retour = !!e.jeton;
+      e.code = d.code; e.jeton = d.jeton; e.id = d.id; e.n = d.n; e.prof = d.prof === true; e.pseudo = d.pseudo; e.verrou = d.verrou === true; e.essais = 0; e.dedans = true;
+      e.joueurs = {}; (d.joueurs || []).forEach(function (x) { e.joueurs[x.id] = ficheSure(x); });
+      e.chapitres = (d.ville && d.ville.chapitres) || {}; e.objectif = (d.ville && d.ville.objectif) || 0;
+      garderEns();
+      if (e.b) dire({ t: "dedans", b: e.b });
+      if (e.pos) dire(e.pos);
+      if (v) { v.autres().forEach(function (a) { v.oter(a.id); }); peuplerVille(e); }
+      if (!retour && e.ok) e.ok();
+    } else if (d.t === "refus") {
+      if (d.code === "introuvable" && e.jeton) { finEnsemble(e, "La ville de la classe est fermée. Ta progression est bien gardée."); return; }
+      if (!e.jeton) finEnsemble(e, REFUS_VILLE[d.code] || "Le serveur a refusé.");
+      return;
+    } else if (d.t === "fermee") { finEnsemble(e, "Le professeur a fermé la ville de la classe. Ta progression est bien gardée."); return; }
+    else if (d.t === "ecarte") { finEnsemble(e, "Tu as été retiré de la ville. Reviens avec un pseudo correct."); return; }
+    else if (d.t === "ailleurs") { finEnsemble(e, "Tu as ouvert la ville dans un autre onglet."); return; }
+    else if (d.t === "arrive" && d.joueur) {
+      e.joueurs[d.joueur.id] = ficheSure(d.joueur); if (d.objectif) e.objectif = d.objectif;
+      if (v) { v.autre(d.joueur.id, e.joueurs[d.joueur.id]); peuplerClasse(e); }
+    } else if (d.t === "part") { delete e.joueurs[d.id]; if (v) v.oter(d.id); }
+    else if (d.t === "pos") (d.l || []).forEach(function (p) { var x = e.joueurs[p[0]]; if (!x) return; x.x = p[1]; x.y = p[2]; x.d = p[3]; if (v) v.autre(p[0], { x: p[1], y: p[2], d: p[3] }); });
+    else if (d.t === "dedans" && j) { j.b = typeof d.b === "string" ? d.b : null; if (v) v.autre(d.id, { b: j.b }); }
+    else if (d.t === "perso" && j) { j.avatar = d.perso; j.perso = persoVille(persoSur(d.perso)); if (v) v.autre(d.id, { perso: j.perso }); }
+    else if (d.t === "reaction") { if (v) v.reagir(d.id, d.k); return; }
+    else if (d.t === "verrou") e.verrou = d.v === true;
+    else if (d.t === "chapitre") {
+      e.chapitres[d.c] = { e: d.e, allume: d.allume === true }; e.objectif = d.objectif;
+      if (v) peuplerClasse(e);
+      var ch = d.premier && chapitre(d.c);
+      if (ch) notifier("La classe a rallumé un bâtiment : " + (monumentDe(ch).nom || ch.titre), "etoile");
+    }
+    if (d.t !== "pos") majEnsemble();
+  }
+  // la ville vient de s'afficher (ou le réseau de revenir) : on y remet tout le monde
+  function peuplerVille(e) { Object.keys(e.joueurs).forEach(function (id) { e.vue.autre(id, e.joueurs[id]); }); peuplerClasse(e); }
+  function peuplerClasse(e) {
+    e.vue.lieux.forEach(function (l) {
+      if (l.etat !== "ouvert") return;
+      var c = e.chapitres[l.id] || { e: 0, allume: false };
+      e.vue.allumer(l.id, c.allume);
+      e.vue.classe(l.id, c.allume ? "✨ Rallumé !" : "La classe : " + c.e + " / " + e.objectif + " ★");
+    });
+  }
+  function reussiEnsemble(ch, etoiles) { if (ens && ens.n === ch.n) dire({ t: "reussi", c: ch.id, e: etoiles }); }
+  // ce que la ville a besoin de savoir pour se jouer à plusieurs
+  function optionsEnsemble(n) {
+    if (!ens || ens.n !== n) return null;
+    var e = ens;
+    return { reactions: REACTIONS_VILLE,
+      surBouge: function (x, y, d) { e.pos = { t: "pos", x: x, y: y, d: d }; dire(e.pos); },
+      surReaction: function (k) { dire({ t: "reaction", k: k }); } };
+  }
+  function entrerVilleEnsemble(ville, scene, n) {
+    var bouton = null;
+    if (ens && ens.n === n) {
+      ens.vue = ville; ens.b = null;
+      dire({ t: "perso", perso: monPerso() }); dire({ t: "dedans", b: null });
+      peuplerVille(ens);
+      bouton = el("button", { class: "vl-ensemble", type: "button", onclick: function () { this.blur(); panneauEnsemble(); } });
+      ens.bouton = bouton; scene.appendChild(bouton); majEnsemble();
+    } else if (!ens && adresseServeur() && (estProf() || reglagesServeur().cle)) {
+      scene.appendChild(el("button", { class: "vl-ensemble", type: "button", text: "👥 Jouer ensemble", onclick: function () { this.blur(); ouvrirEnsemble(n); } }));
+    }
+  }
+  function majEnsemble() {
+    if (!ens) return;
+    var nb = Object.keys(ens.joueurs).length + 1;
+    if (ens.bouton) { ens.bouton.textContent = ens.dedans ? "👥 " + nb + " ensemble" : "🟠 Reconnexion…"; ens.bouton.classList.toggle("coupe", !ens.dedans); }
+    if (ens.panneau) ens.panneau.dessiner();
+  }
+
+  // une fenêtre simple par-dessus la ville ; remplir(boite) la dessine
+  function fenetreVille(titre, remplir, surFermer) {
+    var precedent = document.activeElement, boite = el("div", { class: "av-modal-boite ens-boite" });
+    var fond = el("div", { class: "av-modal", role: "dialog", "aria-modal": "true", "aria-label": titre }, [boite]);
+    function dessiner() { var h = boite.scrollTop; boite.innerHTML = ""; remplir(boite, fermer); boite.scrollTop = h; }
+    function fermer() { document.removeEventListener("keydown", touche, true); fond.remove(); if (surFermer) surFermer(); if (precedent && precedent.isConnected) precedent.focus(); }
+    function touche(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fermer(); } }
+    document.addEventListener("keydown", touche, true);
+    fond.addEventListener("click", function (e) { if (e.target === fond) fermer(); });
+    document.body.appendChild(fond); dessiner();
+    return { fermer: fermer, dessiner: dessiner };
+  }
+  // le professeur ouvre la ville à sa classe
+  function ouvrirEnsemble(n) {
+    var r = reglagesServeur(), erreur = "", attente = false;
+    var f = fenetreVille("Jouer ensemble", function (b, fermer) {
+      var cle = el("input", { class: "jeu-saisie", type: "password", autocomplete: "off", "aria-label": "Clé du professeur", placeholder: "Votre clé", value: r.cle || "" });
+      var nom = el("input", { class: "jeu-saisie", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Votre nom dans la ville", placeholder: "Votre nom dans la ville", value: r.nom || "Le professeur" });
+      var go = el("button", { class: "jeu-valider", type: "button", text: attente ? "Ouverture…" : "Ouvrir la ville", disabled: attente });
+      go.addEventListener("click", function () {
+        r.cle = cle.value.trim(); r.nom = pseudoSur(nom.value) || "Le professeur"; erreur = ""; attente = true; f.dessiner();
+        connecterVille({ t: "ouvrir", cle: r.cle, n: n, pseudo: r.nom, perso: monPerso() }, function () {
+          ecrire(CLE_SERVEUR, r); fermer(); rendre(); panneauEnsemble();
+        }, function (m) { attente = false; erreur = m; f.dessiner(); });
+      });
+      cle.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+      ajouter(b, [el("h2", { text: "Ouvrir la ville à la classe" }), el("p", { text: "Les élèves rejoignent avec un QR code et un pseudo, sans compte. Ils se voient dans la ville ; leurs étoiles rallument les bâtiments." }),
+        Array.isArray(classesAventure) && classesAventure.indexOf(n) < 0 ? el("p", { class: "ens-alerte", text: "Le mode aventure n'est pas encore ouvert à cette classe : ouvrez-le dans l'Espace professeur, sinon les élèves ne pourront pas entrer." }) : null,
+        cle, nom, erreur ? el("p", { class: "ens-alerte", role: "alert", text: erreur }) : null,
+        el("div", { class: "jeu-fin-btns" }, [go, el("button", { class: "jeu-secondaire", type: "button", text: "Annuler", onclick: fermer })])]);
+    });
+  }
+  // qui est là ; pour le professeur : le code, les entrées, retirer quelqu'un, fermer
+  function panneauEnsemble() {
+    var e = ens;
+    if (!e || e.panneau) return;
+    e.panneau = fenetreVille("La ville de la classe", function (b, fermer) {
+      var ids = Object.keys(e.joueurs), eleves = ids.filter(function (id) { return !e.joueurs[id].prof; });
+      b.appendChild(el("h2", { text: "La ville de la classe" }));
+      if (e.prof) {
+        var qr = el("div", { class: "dx-qr" }), adresse = lienEnsemble(e.code);
+        try { var q = qrcode(0, "M"); q.addData(adresse); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (x) { qr.textContent = adresse; }
+        b.appendChild(el("div", { class: "dx-accueil" }, [qr, el("div", { class: "dx-consignes" }, [el("p", { text: "Scannez, ou ouvrez Réviser à l'adresse " }), el("p", { class: "ens-adresse", text: adresse.replace(/^https?:\/\//, "").replace(/\/[A-Z0-9]{6}$/, "") }),
+          el("p", { class: "dx-code" }, ["Code : ", el("strong", { text: e.code })])])]));
+      }
+      b.appendChild(el("p", { class: "dx-nb", text: eleves.length ? pluriel(eleves.length + (e.prof ? 0 : 1), "élève") + (e.verrou && e.prof ? " · entrées fermées" : "") : e.prof ? "En attente des élèves…" : "Tu es le premier !" }));
+      var salle = el("div", { class: "dx-salle" });
+      ids.forEach(function (id) {
+        var j = e.joueurs[id], retirable = e.prof && !j.prof;
+        var x = el(retirable ? "button" : "span", { class: "dx-joueur", type: retirable ? "button" : null, title: retirable ? "Retirer " + j.pseudo : null }, [figurePerso(j.avatar), el("span", { text: j.pseudo + (j.b ? " 📖" : "") })]);
+        if (retirable) x.addEventListener("click", function () { confirmer("Retirer " + j.pseudo + " ?", "L'élève quitte la ville. Il pourra revenir avec un autre pseudo, sauf si vous fermez les entrées.", "Retirer", function () { dire({ t: "ecarter", id: id }); }); });
+        salle.appendChild(x);
+      });
+      b.appendChild(salle);
+      if (e.prof && eleves.length) b.appendChild(el("p", { class: "jeu-aide", text: "Touchez un pseudo pour retirer un élève." }));
+      var bs = [el("button", { class: "jeu-valider", type: "button", text: "Retour à la ville", onclick: fermer })];
+      if (e.prof) bs.push(el("button", { class: "jeu-secondaire", type: "button", text: e.verrou ? "Rouvrir les entrées" : "Fermer les entrées", onclick: function () { dire({ t: "verrou", v: !e.verrou }); } }),
+        el("button", { class: "jeu-secondaire", type: "button", text: "Terminer pour tout le monde", onclick: function () { confirmer("Terminer la séance ?", "La ville partagée se ferme. Chaque élève garde sa progression sur son appareil.", "Terminer", function () { dire({ t: "fermer" }); }); } }));
+      else bs.push(el("button", { class: "jeu-secondaire", type: "button", text: "Quitter la ville de la classe", onclick: function () { quitterEnsemble(); } }));
+      b.appendChild(el("div", { class: "jeu-fin-btns" }, bs));
+    }, function () { e.panneau = null; });
+  }
+  // l'élève : #/ensemble/<code>
+  function vueEnsemble(code) {
+    document.title = "La ville de la classe — Réviser";
+    code = String(code || "").toUpperCase();
+    var ecran = ecranAventure("av-nuit dx-tel"), corps = el("div", { class: "av-page dx-corps" });
+    ajouter(ecran, [el("div", { class: "av-haut" }, [el("a", { class: "av-btn-rond", href: "#/", "aria-label": "Quitter", icone: "fermer" }), el("strong", { class: "av-haut-titre", text: "La ville de la classe" }), el("span", { class: "dx-code-tel", text: code })]), corps]);
+    if (!adresseServeur()) { corps.appendChild(el("p", { class: "av-note", text: "La ville partagée n'est pas encore en service." })); return; }
+    if (ens && ens.dedans && (!code || ens.code === code)) { location.replace(lienVille(ens.n)); return; }
+    var valable = /^[A-Z0-9]{6}$/.test(code), r = reglagesServeur();
+    var champCode = valable ? null : el("input", { class: "jeu-saisie ens-code", type: "text", maxlength: "6", autocomplete: "off", autocapitalize: "characters", "aria-label": "Le code affiché au tableau", placeholder: "Le code du tableau" });
+    var champ = el("input", { class: "jeu-saisie", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Ton pseudo", placeholder: "Ton pseudo", value: r.pseudo || "" });
+    var erreur = el("p", { class: "ens-alerte", role: "alert" }), go = el("button", { class: "jeu-valider", type: "button", text: "Entrer dans la ville" });
+    erreur.hidden = true;
+    function maj() { go.disabled = !pseudoSur(champ.value) || !(valable || /^[A-Za-z0-9]{6}$/.test(champCode.value.trim())); }
+    [champ, champCode].forEach(function (c) { if (c) { c.addEventListener("input", maj); c.addEventListener("keydown", function (x) { if (x.key === "Enter" && !go.disabled) go.click(); }); } });
+    go.addEventListener("click", function () {
+      var p = pseudoSur(champ.value);
+      go.disabled = true; go.textContent = "Entrée…"; erreur.hidden = true;
+      connecterVille({ t: "entrer", code: valable ? code : champCode.value.trim().toUpperCase(), pseudo: p, perso: monPerso() }, function () {
+        var x = reglagesServeur(); x.pseudo = p; ecrire(CLE_SERVEUR, x);
+        if (!aventureDispo(ens.n)) { quitterEnsemble(true); erreur.textContent = "Le mode aventure n'est pas encore ouvert pour ta classe : demande à ton professeur."; erreur.hidden = false; go.textContent = "Entrer dans la ville"; maj(); return; }
+        location.hash = lienVille(ens.n);
+      }, function (m) { erreur.textContent = m; erreur.hidden = false; go.textContent = "Entrer dans la ville"; maj(); });
+    });
+    ajouter(corps, [el("div", { class: "dx-attente" }, [figurePerso(av.perso || {}, "grand"), el("h2", { text: "Rejoins ta classe" }),
+      el("p", { text: "Tu verras les autres élèves dans la ville. Pas de compte : un pseudo suffit, et ta progression reste sur ton appareil." })]),
+      champCode, champ, el("p", { class: "jeu-aide", text: "Un pseudo correct : tout le monde le voit. Pas ton nom de famille." }), erreur, go]);
+    maj(); (champCode || champ).focus();
+  }
+  // après un rechargement de la page, on retrouve la séance de cet onglet
+  (function () {
+    var x = lireEns();
+    if (!x) return;
+    ens = { code: x.code, jeton: x.jeton, n: x.n, prof: x.prof, joueurs: {}, chapitres: {}, objectif: 0, essais: 0, dedans: false, b: null, pos: null };
+    ouvrirSocket(ens);
+  })();
 
   // les autres façons de réviser, en tuiles (mêmes cartes que les outils d'un chapitre)
   function tuilesAccueil(n, tuiles) {
