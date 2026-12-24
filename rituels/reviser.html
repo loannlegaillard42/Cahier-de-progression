@@ -7159,7 +7159,8 @@
   var DELAIS_ERREURS = [1, 3, 7];
   function debutJour(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function signature(q) { return q.type + "|" + (q.bonneTexte || q.bonne || "") + "|" + (q.bulle || q.enonce || q.texte || q.expl || ""); }
-  function ajouterErreur(q) {
+  // n : la classe où la question a été ratée ; elle ne revient que dans cette classe
+  function ajouterErreur(q, n) {
     if (q.type === "paires") return;
     var e = {};
     Object.keys(q).forEach(function (k) { if (["fond", "d", "image", "g", "cq", "revue", "erreur"].indexOf(k) < 0) e[k] = q[k]; });
@@ -7167,7 +7168,7 @@
     var sig = signature(q);
     av.erreurs = av.erreurs.filter(function (x) { return x.sig !== sig; });
     // en mode professeur ou démonstration, l'île se remplit tout de suite, pour qu'on puisse l'essayer
-    av.erreurs.push({ sig: sig, q: e, b: 0, t: toutOuvert() ? Date.now() : debutJour(Date.now()) + DELAIS_ERREURS[0] * JOUR });
+    av.erreurs.push({ sig: sig, n: n, q: e, b: 0, t: toutOuvert() ? Date.now() : debutJour(Date.now()) + DELAIS_ERREURS[0] * JOUR });
     if (av.erreurs.length > 60) av.erreurs = av.erreurs.slice(-60);
   }
   function restaurerErreur(e) {
@@ -7187,7 +7188,25 @@
     q.erreur = e.sig;
     return q;
   }
-  function erreursDues() { var t = Date.now(); return av.erreurs.filter(function (e) { return e.t <= t; }); }
+  function erreursDues(n) { var t = Date.now(); return av.erreurs.filter(function (e) { return e.t <= t && classeErreur(e) === n; }); }
+  // les erreurs gardées avant que la classe soit notée : on la retrouve d'après le chapitre du document, sinon d'après le texte
+  // de la question dans les fiches de chaque classe ; dans le doute, « ? » : elle ne sera posée à personne
+  var textesClasses = null;
+  function classeErreur(e) {
+    if (e.n) return e.n;
+    var tous = typeof COURS !== "undefined" ? COURS : CHAPITRES, q = e.q || {}, r = q.ref || q.gref || q.cref, c = r && tous.filter(function (x) { return x.id === r.c; })[0];
+    if (c) return e.n = c.n;
+    function net(x) { return String(x).toLowerCase().replace(/[\s\u00a0\u202f]+/g, " "); }
+    if (!textesClasses) {
+      textesClasses = {};
+      tous.concat(BANQUE_Q).forEach(function (x) { if (x.n) textesClasses[x.n] = (textesClasses[x.n] || "") + " " + net(JSON.stringify(x).replace(/\\"/g, '"')); });
+    }
+    var morceaux = [], notes = {};
+    (function lire(x) { if (typeof x === "string") String(x).split(/ : |……| → |\n/).forEach(function (m) { m = net(m).trim().replace(/[.,;]$/, ""); if (m.length > 3) morceaux.push(m); }); else if (x && typeof x === "object") Object.keys(x).forEach(function (k) { if (k !== "consigne" && k !== "type") lire(x[k]); }); })(q);
+    Object.keys(textesClasses).forEach(function (k) { notes[k] = morceaux.reduce(function (t, m) { return t + (textesClasses[k].indexOf(m) >= 0 ? m.length : 0); }, 0); });
+    var ordre = Object.keys(notes).sort(function (a, b) { return notes[b] - notes[a]; });
+    return e.n = ordre.length && notes[ordre[0]] > (notes[ordre[1]] || 0) ? ordre[0] : "?";
+  }
   function noterErreur(sig, juste) {
     var e = av.erreurs.filter(function (x) { return x.sig === sig; })[0];
     if (!e) return;
@@ -7301,7 +7320,7 @@
     if (sous === "perso") { vueVestiaire(ch); return; }
     if (!av.perso) { vueCreation(ch); return; }
     var route = routeAventure(ch);
-    if (sous === "erreurs" && erreursDues().length) { vueNiveau(ch, route, { type: "erreurs", cle: "erreurs", nom: "L'île des erreurs" }); return; }
+    if (sous === "erreurs" && erreursDues(ch.n).length) { vueNiveau(ch, route, { type: "erreurs", cle: "erreurs", nom: "L'île des erreurs" }); return; }
     if (sous === "recharge") {
       var base = route.noeuds[Number(x)];
       var source = base && base.type === "niveau" ? base : route.noeuds.filter(function (y) { return y.type === "niveau" && noeudOuvert(route, y); })[0];
@@ -7396,7 +7415,7 @@
     var chemin = el("div", { class: "av-chemin" + (carte ? " nomme" : "") });
     var bulleOuverte = null;
     // l'île des erreurs, en tête du chemin, quand des questions ratées sont à revoir aujourd'hui
-    var dues = erreursDues().length;
+    var dues = erreursDues(ch.n).length;
     if (dues) {
       var ileE = el("div", { class: "av-ile erreurs" });
       ileE.style.setProperty("--dx", "0px");
@@ -7608,7 +7627,7 @@
     var retour = n.retour || (bat ? lienVille(ch.n) : route && route.haltes ? lienCarte(ch.n) : lienAventure(ch));
     // sur la carte de l'année, le personnage se tient devant le dernier chapitre joué
     if (!ch.special && n.type !== "controle" && n.type !== "erreurs") { av.ici = av.ici || {}; av.ici[ch.n] = ch.id; }
-    var qs = n.questions ? n.questions : ileErreurs ? melanger(erreursDues()).slice(0, 8).map(restaurerErreur).filter(Boolean)
+    var qs = n.questions ? n.questions : ileErreurs ? melanger(erreursDues(ch.n)).slice(0, 8).map(restaurerErreur).filter(Boolean)
       : composer(poolNoeud(ch, route, n), n.type === "recharge" ? 5 : defi ? diff.defi : n.type === "revision" ? diff.nb + 2 : diff.nb, diff);
     // le guide : Ératosthène pour une unité de géographie, Hérodote sinon
     var guide = { d: (n.unite && n.unite.bloc.data.d) || ch.d }, hotes = bat ? hotesDe(ch) : [];
@@ -7713,7 +7732,7 @@
         }
         if (!q.revue && (extra.expl || q.expl) && ratees.indexOf(extra.expl || q.expl) < 0) ratees.push(extra.expl || q.expl);
         if (q.erreur && !q.revue) noterErreur(q.erreur, false);
-        else if (!q.revue && !q.erreur) ajouterErreur(q);
+        else if (!q.revue && !q.erreur) ajouterErreur(q, ch.n);
         // on revoit l'erreur à la fin du niveau (une fois), sauf pour les paires, déjà corrigées sur place
         if (!defi && !q.revue && q.type !== "paires") {
           var copie = {};
@@ -8109,7 +8128,7 @@
         placerPerso(x0, y0 + dy, 1 - t);
       });
       if (!illimites) { perdreCoeur(); }
-      ajouterErreur(P.q);
+      ajouterErreur(P.q, ch.n);
       sauverAventure();
       majHaut();
       var plus = !illimites && coeurs() <= 0;
@@ -9460,7 +9479,7 @@
       ajouter(phare, [figP, el("span", {}, [el("strong", { text: "Le phare des repères" }), el("small", { text: faitsR ? faitsR + " étape" + (faitsR > 1 ? "s" : "") + " sur " + routeR.noeuds.length : "Périodes, siècles, dates, cartes" })])]);
       extras.appendChild(phare);
     }
-    var dues = erreursDues().length;
+    var dues = erreursDues(pseudo.n).length;
     var ileE = el(dues ? "a" : "div", { class: "md-extra" + (dues ? " du" : " vide"), href: dues ? lienAventure(pseudo, "erreurs") : null });
     var figE = el("span", { class: "md-extra-fig", "aria-hidden": "true" });
     figE.innerHTML = svgIle(2, ["palmier", "palmier"]);
@@ -9766,7 +9785,7 @@
   }
   // un passant fait réviser ce qu'on a déjà vu : d'abord une question ratée qui est due, sinon une question d'une étape réussie
   function questionPassant(m) {
-    var pool = melanger(erreursDues()).map(restaurerErreur).filter(Boolean);
+    var pool = melanger(erreursDues(m.n)).map(restaurerErreur).filter(Boolean);
     melanger(m.ouverts.filter(function (l) { return l.etat.faits; })).slice(0, 2).forEach(function (l) {
       melanger(l.etat.route.noeuds.filter(function (x) { return x.type === "niveau" && noeudFait(x); })).slice(0, 3).forEach(function (x) { pool = pool.concat(melanger(poolNoeud(l.ch, l.etat.route, x)).slice(0, 12)); });
     });
@@ -9783,7 +9802,7 @@
   function passantsVille(n, m) {
     var l = typeof VILLE_PASSANTS !== "undefined" && VILLE_PASSANTS[n];
     if (!l || ens) return [];                                    // à plusieurs, les rues sont déjà pleines
-    var pret = m.ouverts.some(function (x) { return x.etat.faits; }) || erreursDues().length;
+    var pret = m.ouverts.some(function (x) { return x.etat.faits; }) || erreursDues(n).length;
     return melanger(l.slice()).slice(0, 3).map(function (p) { return { nom: p.nom, passant: p, perso: persoVille(p.perso), marque: pret && !(Date.now() - passantsVus[p.nom] < 6e5) ? "?" : null }; });
   }
   function parlerPassant(ville, g, m) {
@@ -9794,7 +9813,7 @@
       var juste = o === P.bonne, q = P.q;
       g.marque = null; passantsVus[p.nom] = Date.now(); ville.marquer(g, null);
       if (juste) { av.xp += 5; compter("bonnes"); if (q.erreur) { noterErreur(q.erreur, true); compter("revues"); } }
-      else if (q.erreur) noterErreur(q.erreur, false); else ajouterErreur(q);
+      else if (q.erreur) noterErreur(q.erreur, false); else ajouterErreur(q, m.n);
       sauverAventure(); son(juste ? "ok" : "ko");
       ville.dialogue({ nom: p.nom, portrait: portraitVille(p.perso), ton: juste ? "bien" : "mal", pages: [(juste ? "Mais oui, c'est ça ! " : "Pas tout à fait. " + (String(P.expl || "").indexOf(P.bonne) === 0 ? "" : "La réponse : " + P.bonne + ". ")) + (P.expl || "")] });
     }
@@ -9869,7 +9888,7 @@
       place.gauche = { id: "reperes", entrable: true, href: lienAventure(chR), plaque: { titre: "Le puits des repères" },
         bulle: "Le puits des repères · " + (faitsR ? faitsR + " étape" + (faitsR > 1 ? "s" : "") + " sur " + routeR.noeuds.length : "périodes, siècles, dates") };
     }
-    var dues = erreursDues().length;
+    var dues = erreursDues(m.n).length;
     place.droite = { id: "erreurs", entrable: dues > 0, href: lienAventure(m.pseudo, "erreurs"),
       plaque: { titre: "La fontaine des erreurs" + (dues ? " · " + dues : ""), cls: dues ? "du" : "" },
       bulle: dues ? "La fontaine des erreurs : " + pluriel(dues, "question") + " à revoir aujourd'hui" : "La fontaine des erreurs : rien à revoir aujourd'hui" };
@@ -11613,7 +11632,7 @@
     var diff = DIFFICULTES[n] || DIFFICULTES["2nde"];
     var chaps = plan.chapitres.map(chapitre).filter(Boolean);
     if (!chaps.length) return [];
-    var revoir = melanger(erreursDues()).slice(0, 2).map(restaurerErreur).filter(Boolean);
+    var revoir = melanger(erreursDues(n)).slice(0, 2).map(restaurerErreur).filter(Boolean);
     var qs;
     if (k === total - 1) qs = composer(chaps.reduce(function (t, c) { return t.concat(poolChapitre(c)); }, []), diff.nb + 2 - revoir.length, diff);
     else {

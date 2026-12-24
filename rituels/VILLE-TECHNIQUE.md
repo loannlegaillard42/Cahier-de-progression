@@ -58,7 +58,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | Clé | Contenu |
 |---|---|
 | `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
-| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs`, `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici`, `villeVue` (l'accueil d'Hérodote a été vu) |
+| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs` (chacune avec sa classe `n` : elle ne revient que dans cette classe, voir `erreursDues(n)`), `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici`, `villeVue` (l'accueil d'Hérodote a été vu) |
 | `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
