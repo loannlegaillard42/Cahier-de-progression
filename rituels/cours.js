@@ -40,6 +40,19 @@
                  { id, type: "courbes" | "barres" | "barres-h" | "pyramide", titre, source, unite, …, questions?: [{ q, r, faux, expl }] }
      croquis     { id, titre, fond, txt, elements: [{ nom, zone | ellipse | ligne | points | fleches | fleuves, couleur, motif?, forme? }] }
                  — l'élève complète la légende ; les aplats et les hachures sont découpés sur les terres
+     frises      { id, titre, periodes: [{ de, a, nom }], reperes: [{ a, date, txt }] } — une frise à observer (voir questionsDoc)
+     questionsDoc  questions posées sur un document, dans le chapitre ou dans un point de passage. Le document reste affiché pendant
+                 toute la question et sa correction, et se regarde de près avec la loupe :
+                 { doc: l'id d'un document, d'un graphique, d'un croquis ou d'une frise du chapitre (un document de point de passage
+                   sans id s'appelle <ppo>-<rang>, ex. "bernard-1"), p: la partie du plan (1, 2…), q: la question, expl: ce qu'il
+                   fallait voir et comprendre, consigne?: remplace « Observe le document », et une réponse au choix :
+                   r + faux: [trois au plus]         choisir la bonne réponse
+                   vrai: true | false                vrai ou faux
+                   r + ecrire: true                  écrire un mot ou un nombre
+                   detail: "nom du détail"           toucher le bon numéro sur l'image (un des « details » du document)
+                   ordre: ["1er", "2e", "3e"…]       remettre dans l'ordre
+                   categories: [noms] + items: [["étiquette", rang de sa catégorie, à partir de 0]]   classer }
+                 — une bonne question ne peut pas être réussie sans regarder le document
      intrus      { items (quatre), intrus, expl } — « Trouve l'intrus »
      trous       textes à compléter : { titre, texte } — les mots entre [crochets] sont à retrouver
      capable     « Je suis capable de… »
