@@ -82,7 +82,7 @@ document.body.appendChild(el("div", { class: "haut" }, [
 ]));
 
 var ville = VilleMoteur.creer({
-  racine: document.getElementById("ville"), base: "ville/", quartiers: quartiers, hautPx: 58,
+  racine: document.getElementById("ville"), base: "ville/", quartiers: quartiers, bandeau: document.querySelector(".haut"), hautPx: 58,
   place: {
     maison: { id: "maison", bulle: "Ta maison", entrable: true, plaque: { titre: "Ta maison" } },
     gauche: { id: "reperes", bulle: "Le puits des repères : périodes, siècles, dates", entrable: false, plaque: { titre: "Le puits des repères" } },

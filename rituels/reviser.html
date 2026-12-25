@@ -625,7 +625,7 @@
   }
   .av-haut {
     position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; background: rgba(22, 30, 110, .86);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left)); background: rgba(22, 30, 110, .86);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
   .av-nuit .av-haut { background: rgba(26, 28, 60, .88); }
@@ -1078,8 +1078,14 @@
   .av-btn-quetes .av-sym { width: 24px; height: 24px; }
   .av-pastille-num { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #EF4444; color: #fff; font-size: 11.5px; font-weight: 800; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #1E2050; }
   .av-haut .av-compteurs { gap: 4px; flex-wrap: nowrap; }
-  @media (max-width: 440px) { .av-haut .av-compteur { padding: 4px 8px 4px 5px; font-size: 14px; gap: 3px; } .av-haut .av-compteur .av-sym { width: 17px; height: 17px; } .av-haut { gap: 6px; padding-left: 10px; padding-right: 10px; } }
   .av-haut .av-compteur { padding: 4px 9px 4px 6px; font-size: 14px; }
+  /* sur un téléphone, les compteurs se serrent ; s'il n'y a plus la place, le dernier passe à la ligne, qu'on ne voit pas : les boutons, eux, restent toujours à l'écran */
+  @media (max-width: 440px) {
+    .av-haut { gap: 6px; padding-left: 10px; padding-right: 10px; }
+    .av-haut .av-compteurs { flex: 0 1 auto; min-width: 0; gap: 14px 3px; flex-wrap: wrap; height: 32px; overflow: hidden; }
+    .av-haut .av-compteur { padding: 4px 7px 4px 4px; font-size: 13.5px; line-height: 20px; gap: 3px; }
+    .av-haut .av-compteur .av-sym { width: 16px; height: 16px; }
+  }
   .av-route.annee { background: linear-gradient(135deg, #0E9384, #0B6F64); box-shadow: 0 5px 0 #08544C; }
   .av-route.reperes { background: linear-gradient(135deg, #D9702A, #B5561C); box-shadow: 0 5px 0 #8C4214; }
   .av-noeud.revision { background: #0E9384; box-shadow: 0 7px 0 #08544C, 0 12px 20px rgba(0, 0, 0, .28); }
@@ -1461,7 +1467,7 @@
     .bq-bulle { margin: 12px auto; }
     .bq-corps .bq-grille { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .bq-corps .bq-chose { padding: 8px 5px 9px; } .bq-corps .bq-chose b { font-size: 13px; }
-    .bq-corps .bq-chose small { top: 4px; right: 4px; font-size: 10.5px; padding: 1px 6px; }
+    .bq-corps .bq-chose small { top: 4px; right: 4px; font-size: 12px; padding: 1px 6px; }
   }
   .bq-corps { max-width: 980px; margin: 0 auto; padding: 0 14px calc(30px + env(safe-area-inset-bottom, 0px)); }
   .bq-bulle { position: relative; width: fit-content; max-width: 620px; margin: 14px auto 16px; padding: 9px 16px 11px; border-radius: 14px; background: #F4F2FF; color: #1C1F4A; text-align: center; }
@@ -1500,10 +1506,17 @@
   .vl-outil span { display: block; font-size: 12.5px; color: #B9B6D9; font-weight: 600; margin-top: 2px; }
   .vl-outil:hover, .vl-outil:focus-visible { border-color: #FFD34D; }
   /* la ville ensemble */
-  .vl-ensemble { position: absolute; right: 12px; top: 118px; z-index: 2; border: 0; border-radius: 12px; padding: 7px 12px; background: #2E9E6A; color: #fff; font: 800 14px Inter, system-ui, sans-serif; box-shadow: 0 3px 0 #1D6B47; cursor: pointer; }
-  .vl-son { position: absolute; right: 12px; top: 118px; z-index: 2; width: 40px; height: 36px; padding: 7px 9px; border: 0; border-radius: 12px; background: rgba(20, 23, 63, .9); color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; }
+  .vl-ensemble { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(var(--vl-haut, 62px) + 56px); z-index: 2; border: 0; border-radius: 12px; padding: 7px 12px; background: #2E9E6A; color: #fff; font: 800 14px Inter, system-ui, sans-serif; box-shadow: 0 3px 0 #1D6B47; cursor: pointer; }
+  .vl-son { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(var(--vl-haut, 62px) + 56px); z-index: 2; width: 40px; height: 36px; padding: 7px 9px; border: 0; border-radius: 12px; background: rgba(20, 23, 63, .9); color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; }
   .vl-son svg { display: block; width: 100%; height: 100%; }
-  .vl-ensemble ~ .vl-son { top: 164px; }
+  .vl-ensemble ~ .vl-son { top: calc(var(--vl-haut, 62px) + 102px); }
+  @media (hover: none) { .vl-son { width: 46px; height: 44px; padding: 10px 11px; } .vl-ensemble { min-height: 44px; } .vl-ensemble ~ .vl-son { top: calc(var(--vl-haut, 62px) + 110px); } }
+  /* un téléphone couché : le bandeau maigrit, le son vient à côté de « Les lieux » */
+  @media (max-height: 480px) and (min-width: 481px) {
+    .av-ville .av-haut { padding-top: calc(5px + env(safe-area-inset-top, 0px)); padding-bottom: 6px; }
+    .vl-son, .vl-ensemble ~ .vl-son { top: calc(var(--vl-haut, 52px) + 7px); right: calc(max(12px, env(safe-area-inset-right)) + 116px); }
+    .vl-ensemble { top: calc(var(--vl-haut, 52px) + 59px); }
+  }
   .vl-ensemble.coupe { background: #7A5A1E; box-shadow: 0 3px 0 #4F3A12; }
   .av-modal-boite.ens-boite { width: min(720px, 100%); }
   .ens-boite .dx-accueil { flex-wrap: wrap; gap: 18px 28px; }
@@ -1550,6 +1563,18 @@
     .bat-hote { width: auto; padding-left: 56px; } .bat-hote canvas { position: absolute; left: 0; } .bat-hote b { margin-top: 23px; font-size: 12px; padding: 2px 8px; }
     .bat-gens canvas { width: 52px; height: 76px; }
     .av.bat.habite .jeu-lieu { margin-bottom: 26px; }
+  }
+  /* un téléphone couché : tout ce qui n'est pas la question se serre, et les réponses vont par deux */
+  @media (max-height: 480px) and (min-width: 560px) {
+    .av.bat .jeu-haut { padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 4px; max-width: 720px; }
+    .av.bat.habite .jeu-lieu { margin-bottom: 8px; }
+    .av.bat .bat-gens { max-width: 680px; }
+    .av.bat .jeu-question { max-width: 720px; padding: 10px 16px 14px; margin-bottom: 8px; }
+    .av.bat .jeu-consigne { font-size: 19px; margin: 4px 0 10px; }
+    .av.bat .jeu-options:not(.court) { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .av.bat .jeu-guide { margin-bottom: 10px; } .av.bat .jeu-bulle:not(.grand) { margin-top: 0; padding: 7px 14px; line-height: 1.35; } .av.bat .jeu-bulle.grand { padding: 8px 14px; }
+    .av.bat .jeu-puces { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .av.bat .jeu-pied { max-width: 720px; padding: 6px 16px calc(8px + env(safe-area-inset-bottom, 0px)); }
   }
   .av.bat.habite .jeu-guide.hote .jeu-guide-fig { display: none; }
   @media (max-width: 480px) { .av.bat.habite .jeu-guide-fig { display: none; } }
@@ -1854,6 +1879,7 @@
   .dx-code-tel { font-weight: 800; letter-spacing: .1em; color: #FFD34D; }
   .dx-attente { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin: 26px 0 18px; }
   .dx-attente h2 { font-size: 24px; font-weight: 800; margin: 6px 0 0; }
+  @media (max-height: 480px) { .dx-attente { margin: 8px 0; gap: 4px; } .dx-attente .dx-perso.grand { width: 56px; height: 56px; } }
   .dx-attente.bien h2 { color: #6BDB98; }
   .dx-attente.mal h2 { color: #FF8A8A; }
   .dx-gain { font-size: 22px; font-weight: 800; color: #FFD34D; margin: 0; }
@@ -10228,7 +10254,7 @@
     ecran.appendChild(haut);
     var quartiers = quartiersVille(m, ici);
     var ville = VilleMoteur.creer({
-      racine: scene, base: "ville/", quartiers: quartiers, place: placeVille(m), perso: persoVille(av.perso), hautPx: 62,
+      racine: scene, base: "ville/", quartiers: quartiers, place: placeVille(m), perso: persoVille(av.perso), bandeau: haut, hautPx: 62,
       depart: v && v.n === n ? { x: v.x, y: v.y } : lieuCours ? { lieu: chId } : null,
       objectif: suite ? { lieu: ici.ch.id, texte: ici.num + " · " + (suite.noeud.court || suite.noeud.nom) } : null,
       ensemble: optionsEnsemble(n), passants: passantsVille(n, m), ouverture: true, retour: !!(v && v.n === n && v.b), bruit: bruitVille,

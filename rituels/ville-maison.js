@@ -165,7 +165,7 @@ var SOLS = {
 
 // ----- l'habillage : la barre du bas, la fiche d'un objet, l'atelier de décoration -----
 var STYLE = [
-  ".mz-racine{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:Inter,system-ui,sans-serif;background:#10122B;--mz-haut:62px;padding-top:var(--mz-haut);box-sizing:border-box;overflow:hidden}",
+  ".mz-racine{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:Inter,system-ui,sans-serif;background:#10122B;--mz-haut:calc(62px + env(safe-area-inset-top));padding-top:var(--mz-haut);box-sizing:border-box;overflow:hidden}",
   ".mz-racine button{font-family:inherit;color:inherit;cursor:pointer}",
   ".mz-scene{position:relative;flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}",
   ".mz-toile{display:block;image-rendering:pixelated;border-radius:6px;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .16s}",
@@ -214,6 +214,7 @@ var STYLE = [
   "@media (min-aspect-ratio:1/1){.mz-racine.decore{flex-direction:row}.mz-atelier{width:min(372px,44%);box-shadow:-4px 0 0 rgba(0,0,0,.25)}.mz-rayons{flex-wrap:wrap;overflow:visible}.mz-choses{flex-wrap:wrap;align-content:flex-start;flex:1}}",
   "@media (max-width:480px){.mz-barre{gap:7px;padding-left:8px;padding-right:8px}.mz-barre button{padding:9px 11px;font-size:14px}.mz-fiche-fig{width:64px;height:76px}}",
   "@media (max-height:480px) and (min-width:560px){.mz-racine:not(.decore){flex-direction:row}.mz-racine:not(.decore) .mz-barre{flex-direction:column;justify-content:center;padding-right:calc(14px + env(safe-area-inset-right))}}",
+  "@media (max-height:480px) and (min-width:481px){.mz-racine{--mz-haut:calc(52px + env(safe-area-inset-top))}}",
   "@media (max-height:480px){.mz-barre{padding-top:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.mz-barre button{min-height:40px;padding-top:7px;padding-bottom:7px}}",
   "@media (prefers-reduced-motion:reduce){.mz-fiche{animation:none}.mz-toile{transition:none}}"
 ].join("\n");
