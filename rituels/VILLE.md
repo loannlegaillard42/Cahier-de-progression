@@ -91,7 +91,14 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `personnage.png` | Le chevalier : de face, de profil et de dos, avec deux pas. Réduit de moitié sur place |
 | `interieur.png` | La salle d'étude médiévale, fond des intérieurs |
 
-**Les lettres en pixels** (panneaux, noms des personnages, maison, boutique) : `rituels/ville/panneaux.woff2`, la police libre « Jersey 15 ». Elle remplace « Pixelify Sans », où le C se lisait comme un O, le B comme un 8 et les parenthèses comme des accolades. Tout ce qui se lit longuement reste en Inter.
+**Deux polices, deux rôles** (étape 2 de la charte). Les deux sont libres et gardées dans le site.
+
+| Police | Où | Pourquoi |
+|---|---|---|
+| `Panneaux` (`ville/panneaux.woff2`, « Jersey 15 »), lettres en pixels | Seulement les titres courts et décoratifs : « Chapitre 1 », « Quartier 1 · Histoire · Thème 1 », le nom de celui qui parle, le colporteur, le titre d'un souvenir | L'identité pixel art. Le C y est plus ouvert que dans l'original, pour ne plus ressembler au O |
+| `Lecture` (`ville/lecture.woff2`, « Atkinson Hyperlegible Next ») | Tout ce qui se lit : titres des chapitres sur les panneaux, noms, dialogues, questions, explications, cours, maison, boutique | Dessinée pour les lecteurs en difficulté : C et O, I et l, 0 et O ne se confondent pas |
+
+Règles : pas de phrase en lettres de pixels ; 15 px au moins pour une phrase, 13 px pour une étiquette ; pas de longues majuscules ; un mot n'est jamais coupé, un « ? » ou un « » » jamais seul sur sa ligne. Les couleurs n'ont pas changé. Les autres pages de Réviser restent en Inter.
 
 Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche.
 
@@ -245,3 +252,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 25 décembre 2026 | La maison de l'élève et la boutique (§3 ter) : deux pièces à décorer, un souvenir par chapitre terminé, tout s'achète en ducats |
 | 25 décembre 2026 | Une police plus lisible sur les panneaux, gardée dans le site : elle marche aussi sans connexion |
 | 25 décembre 2026 | Étape 1 de la charte : le confort sur téléphone (boutons, panneaux, étiquettes, téléphone couché, encoche) |
+| 25 décembre 2026 | Étape 2 de la charte : la typographie. Une police de lecture pour tout ce qui se lit, les lettres en pixels gardées pour les titres décoratifs, textes plus grands |

@@ -1,8 +1,9 @@
 La police des panneaux de la ville : panneaux.woff2
 
 - C'est « Jersey 15 » (The Soft Type Project), prise dans le paquet @fontsource/jersey-15, version 5.3.1.
-- Une seule modification : les lettres sont agrandies de 1,32 (unitsPerEm : 1350 devient 1023), pour avoir à taille égale
-  la hauteur d'Inter, qui la remplace tant qu'elle n'est pas chargée.
+- Deux modifications :
+  1. les lettres sont agrandies de 1,32 (unitsPerEm : 1350 devient 1023), pour avoir à taille égale la hauteur d'Inter ;
+  2. C, c, Ç et ç sont redessinés avec une ouverture plus large, pour ne plus se confondre avec O et o.
 - Elle est libre : on peut l'utiliser, la modifier et la partager, avec la licence ci-dessous.
 
 ----------------------------------------------------------------------
