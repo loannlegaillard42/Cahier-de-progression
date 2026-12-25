@@ -184,7 +184,7 @@ function oiseau(q) {
   });
 }
 var ANIMAUX = {
-  chat: quatrePattes({ c: "#E08A3C", o: "#B5652A", m: "#FBEBD8", pointues: true }), chien: quatrePattes({ c: "#C79A62", o: "#7E5A34", m: "#F2E3CB" }),
+  chat: quatrePattes({ c: "#9A9AA2", o: "#6C6C78", m: "#EDEDF2", pointues: true }), chien: quatrePattes({ c: "#C79A62", o: "#7E5A34", m: "#F2E3CB" }),
   lion: quatrePattes({ c: "#E2B04A", o: "#B4812B", m: "#F6E0A8", criniere: "#A8611F" }),
   chouette: oiseau({ c: "#A98660", v: "#EAD9BC", a: "#7C5C3C" }), perroquet: oiseau({ c: "#D8433A", v: "#F0B93A", a: "#2F7FD0" }),
   tortue: bete(function (r, pas) {

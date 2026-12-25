@@ -10,7 +10,7 @@
                                plaque: { sur, titre, bas, cls },
                                cours: { id, bulle, entrable } }],         // un bâtiment par chapitre ; cours : ce qu'ouvre son panneau
                      haltes: [{ apres, id, bulle, entrable, plaque }] }],  // un puits de révision après le lieu n° apres
-       place: { maison, gauche, droite, defi },                           // la place : la maison, le puits, la fontaine, le défi
+       place: { maison, gauche, droite, defi, boutique: { …, image } },    // la place : la maison, le puits, la fontaine, le défi, l'étal (image : un canvas)
        perso: { peau, cheveux, c, c2, sprite }, depart: { x, y } | { lieu: id },
        objectif: { lieu: id, texte },                                     // un bouton qui mène droit au lieu, et l'ouvre
        surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte,
@@ -79,7 +79,7 @@ var CSS = [
   ".vl-panneau.loin .vl-planche b,.vl-panneau.loin .vl-planche em{display:none}",
   ".vl-panneau.loin .vl-planche small{opacity:1;font-size:1em}",
   ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:600 var(--vl-f)/1.2 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
-  ".vl-plaque.du{background:#C2414C}",
+  ".vl-plaque.du{background:#C2414C}.vl-plaque.neuf{background:#FFD34D;color:#1C1F4A}.vl-plaque.enseigne{background:#FFF3D0;color:#7A1F29}",
   // l'annonce du quartier, la position, la bulle, la liste
   ".vl-annonce{position:absolute;left:12px;top:calc(var(--vl-haut) + 10px);max-width:min(460px,calc(100% - 24px));background:#EBD3A2;color:#3A2414;border:4px solid #6B4423;border-radius:8px;",
   "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);font-family:'Pixelify Sans',Inter,system-ui,sans-serif;animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
@@ -300,9 +300,17 @@ function creer(o) {
   rueHorizontale(RUE0);
   var hx = Math.floor(LARG / 2) - 1;
   var MAISON = poserBatiment(hx, RUE0, place.maison || { bulle: "Ta maison", entrable: false }, "maison", GRAND);
-  if (MAISON.lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque", text: MAISON.lieu.plaque.titre }), MAISON), MAISON.cx, MAISON.haut - 2);
+  if (MAISON.lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (MAISON.lieu.plaque.cls || ""), text: MAISON.lieu.plaque.titre }), MAISON), MAISON.cx, MAISON.haut - 2);
   for (var y4 = RUE0 - 3; y4 < RUE0; y4++) for (var x4 = hx - 10; x4 < hx + 11; x4++) if (tuile(x4, y4) === "h") mettre(x4, y4, "d");
-  poser("banc", hx + 4, RUE0 - 2, 2, 1); poser("banc", hx - 5, RUE0 - 2, 2, 1);
+  poser("banc", hx + 4, RUE0 - 2, 2, 1);
+  // la boutique, si l'hôte en a une : son étal (image : un canvas déjà dessiné) ; sinon un banc
+  if (place.boutique) {
+    var B0 = place.boutique, bi = B0.image, bqx = hx - 6;
+    for (var i5 = 0; i5 < 3; i5++) { mettre(bqx + i5, RUE0 - 1, "T"); mettre(bqx + i5, RUE0 - 2, "T"); }
+    objet(bi, [0, 0, bi.width, bi.height], (bqx + 1.5) * TUILE, RUE0 * TUILE);
+    var pb = pointInteret(B0, "boutique", [[bqx, RUE0 - 1], [bqx + 1, RUE0 - 1], [bqx + 2, RUE0 - 1]], { x: bqx + 1, y: RUE0 }, { x0: bqx, y0: RUE0 - 4, x1: bqx + 2, y1: RUE0 - 1 });
+    if (B0.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (B0.plaque.cls || ""), text: B0.plaque.titre }), pb), (bqx + 1.5) * TUILE, RUE0 * TUILE);
+  } else poser("banc", hx - 5, RUE0 - 2, 2, 1);
   function objetPlace(lieu, sorte, x, y, l, h) {
     poser(sorte, x, y, l, h);
     var tu = []; for (var i = 0; i < l; i++) tu.push([x + i, y + h - 1]);
@@ -401,8 +409,9 @@ function creer(o) {
     g.globalCompositeOperation = "destination-in"; g.globalAlpha = 1; image();
     return TERNES[cle] = c;
   }
+  function imageDe(ob) { return ob.img === "bat" ? IMG.batiments : ob.img === "decor" ? IMG.decor : ob.img; }
   function dessinerObjet(ob, ox, oy, vw, vh) {
-    var r = ob.r, im = ob.img === "bat" ? IMG.batiments : IMG.decor;
+    var r = ob.r, im = imageDe(ob);
     if (ob.x > ox + vw || ob.x + ob.w < ox || ob.y > oy + vh || ob.base < oy) return;
     if (ob.alpha < 1) ctx.globalAlpha = ob.alpha;
     if (im.ok && ob.b && ob.b.eveil < 1) ctx.drawImage(terne(r, Math.floor(ob.b.eveil * 12)), ob.x, ob.y, ob.w, ob.h);
@@ -1022,7 +1031,7 @@ function creer(o) {
     }
     dedans.appendChild(el("h3", { text: "La place" }));
     POI.forEach(function (p) {
-      if (p === MAISON || (p.sorte !== "batiment" && !p.quartier && ["puits", "fontaine", "defi"].indexOf(p.sorte) >= 0 && isPlace(p)))
+      if (p === MAISON || (p.sorte !== "batiment" && !p.quartier && ["puits", "fontaine", "defi", "boutique"].indexOf(p.sorte) >= 0 && isPlace(p)))
         dedans.appendChild(bouton(p, null, p.lieu.plaque ? p.lieu.plaque.titre : p.lieu.bulle, p.lieu.plaque && p.lieu.plaque.bas));
     });
     Q.forEach(function (q) {
@@ -1196,7 +1205,7 @@ function creer(o) {
     plan: function () {
       var c = document.createElement("canvas"), x = c.getContext("2d");
       c.width = monde.width; c.height = monde.height; x.drawImage(monde, 0, 0);
-      OBJETS.forEach(function (ob) { var im = ob.img === "bat" ? IMG.batiments : IMG.decor; if (im.ok) { x.globalAlpha = ob.alpha; x.drawImage(im, ob.r[0], ob.r[1], ob.r[2], ob.r[3], ob.x, ob.y, ob.w, ob.h); x.globalAlpha = 1; } });
+      OBJETS.forEach(function (ob) { var im = imageDe(ob); if (im.ok) { x.globalAlpha = ob.alpha; x.drawImage(im, ob.r[0], ob.r[1], ob.r[2], ob.r[3], ob.x, ob.y, ob.w, ob.h); x.globalAlpha = 1; } });
       return c.toDataURL();
     }
   };
