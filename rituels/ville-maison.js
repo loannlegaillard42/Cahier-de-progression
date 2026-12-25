@@ -74,7 +74,7 @@ var DESSINS = {
     a: function (g, t) { [[0, 8, "#F2811D", 5200], [2600, 12, "#F4D03F", 7300], [900, 6, "#E2567A", 6100]].forEach(function (f) { var k = ((t + f[0]) % f[3]) / f[3], d = k < .5, x = Math.round(4 + (d ? k * 2 : 2 - k * 2) * 20); g.r(x, f[1], 4, 2, f[2]); g.r(d ? x - 1 : x + 4, f[1] - (Math.floor(t / 160) % 2), 1, 3, f[2]); g.r(d ? x + 3 : x, f[1], 1, 1, N); }); var b = (t / 90) % 14; g.r(22, Math.round(15 - b * .8), 1, 1, "#DFF4FA"); } },
   cheminee: { l: 3, p: 1, h: 42, feu: [24, 42, 86], d: function (g) {
     g.b(6, 0, 36, 20, PI); g.b(0, 18, 48, 7, "#C7C3BA"); g.b(2, 25, 10, 32, PI); g.b(36, 25, 10, 32, PI);
-    for (var i = 0; i < 4; i++) { g.r(7 + (i % 2) * 5, 4 + i * 4, 34, 1, PF); g.r(14 + (i % 2) * 8, 1 + i * 4, 1, 3, PF); g.r(30 - (i % 2) * 6, 1 + i * 4, 1, 3, PF); g.r(3, 31 + i * 7, 8, 1, PF); g.r(37, 31 + i * 7, 8, 1, PF); }
+    for (var i = 0; i < 4; i++) { g.r(7, 4 + i * 4, 34, 1, PF); g.r(14 + (i % 2) * 8, 1 + i * 4, 1, 3, PF); g.r(30 - (i % 2) * 6, 1 + i * 4, 1, 3, PF); g.r(3, 31 + i * 7, 8, 1, PF); g.r(37, 31 + i * 7, 8, 1, PF); }
     g.r(12, 25, 24, 32, "#1E1720"); g.r(12, 25, 24, 2, PF); g.r(14, 52, 20, 5, "#3A2A26"); g.r(15, 50, 18, 3, BF); g.r(18, 48, 12, 3, B); g.r(5, 14, 4, 4, OR); g.r(39, 12, 3, 6, "#3E8FA0"); },
     a: function (g, t) { for (var i = 0; i < 7; i++) { var k = Math.floor(t / 120 + i * 2.3) % 4, h = [9, 13, 11, 15][k] - Math.abs(i - 3) * 2; g.r(16 + i * 2, 50 - h, 3, h, "#E2571E"); g.r(17 + i * 2, 50 - Math.round(h * .7), 2, Math.round(h * .7), "#F7A928"); if (i > 1 && i < 5) g.r(17 + i * 2, 50 - Math.round(h * .35), 1, Math.round(h * .35), "#FFF0A8"); } } },
   // ----- les souvenirs des chapitres -----
