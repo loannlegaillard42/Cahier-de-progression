@@ -91,6 +91,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `personnage.png` | Le chevalier : de face, de profil et de dos, avec deux pas. Réduit de moitié sur place |
 | `interieur.png` | La salle d'étude médiévale, fond des intérieurs |
 
+**Les lettres en pixels** (panneaux, noms des personnages, maison, boutique) : `rituels/ville/panneaux.woff2`, la police libre « Jersey 15 ». Elle remplace « Pixelify Sans », où le C se lisait comme un O, le B comme un 8 et les parenthèses comme des accolades. Tout ce qui se lit longuement reste en Inter.
+
 Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche.
 
 ---
@@ -231,3 +233,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 24 décembre 2026 | L'immersion : la ville endormie qui se réveille, les personnages du cours, les passants, le jour et la nuit, les saisons, les bruits (§3 bis) |
 | 24 décembre 2026 | Correction signalée par Loann : les passants, la fontaine et la préparation du contrôle ne reprennent plus les questions ratées dans une autre classe |
 | 25 décembre 2026 | La maison de l'élève et la boutique (§3 ter) : deux pièces à décorer, un souvenir par chapitre terminé, tout s'achète en ducats |
+| 25 décembre 2026 | Une police plus lisible sur les panneaux, gardée dans le site : elle marche aussi sans connexion |

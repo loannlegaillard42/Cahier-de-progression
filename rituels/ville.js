@@ -46,7 +46,6 @@ var TUILE = 16, GRAND = 2, CASE = 7, ECART = 3, RUE0 = 9, PAS_RUE = 10;
 var MARCHE = 5.2, COURSE = 8.5;               // tuiles par seconde : à pied ; en courant (Maj, ou en route vers un lieu choisi)
 
 var CSS = [
-  "@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');",
   ".vl-racine{position:absolute;inset:0;overflow:hidden;background:#10122B;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;--vl-t:48px;--vl-f:12px;--vl-l:150px}",
   ".vl-racine button{font:inherit;color:inherit;cursor:pointer}",
   ".vl-toile{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}",
@@ -64,7 +63,7 @@ var CSS = [
   // les panneaux : planche de bois, lettres en pixels, deux poteaux
   ".vl-panneau{display:flex;flex-direction:column;align-items:center}",
   ".vl-planche{max-width:var(--vl-l);padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
-  "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.2 'Pixelify Sans',Inter,system-ui,sans-serif}",
+  "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.2 Panneaux,Inter,system-ui,sans-serif}",
   ".vl-planche small{display:block;font-size:.82em;font-weight:700;opacity:.75;letter-spacing:.02em}",
   ".vl-planche b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}",
   ".vl-planche em{display:block;font-style:normal;font-weight:700;margin-top:2px;color:#8A5A12}",
@@ -78,11 +77,11 @@ var CSS = [
   // sur un petit écran, un panneau loin du personnage ne montre que son numéro
   ".vl-panneau.loin .vl-planche b,.vl-panneau.loin .vl-planche em{display:none}",
   ".vl-panneau.loin .vl-planche small{opacity:1;font-size:1em}",
-  ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:600 var(--vl-f)/1.2 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
+  ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:600 var(--vl-f)/1.2 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-plaque.du{background:#C2414C}.vl-plaque.neuf{background:#FFD34D;color:#1C1F4A}.vl-plaque.enseigne{background:#FFF3D0;color:#7A1F29}",
   // l'annonce du quartier, la position, la bulle, la liste
   ".vl-annonce{position:absolute;left:12px;top:calc(var(--vl-haut) + 10px);max-width:min(460px,calc(100% - 24px));background:#EBD3A2;color:#3A2414;border:4px solid #6B4423;border-radius:8px;",
-  "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);font-family:'Pixelify Sans',Inter,system-ui,sans-serif;animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
+  "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);font-family:Panneaux,Inter,system-ui,sans-serif;animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
   ".vl-annonce small{display:block;font-size:13px;font-weight:700;opacity:.75}",
   ".vl-annonce b{display:block;font-size:20px;line-height:1.15}",
   "@keyframes vl-glisse{0%{transform:translateX(-110%)}9%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(-110%);opacity:0}}",
@@ -106,7 +105,7 @@ var CSS = [
   ".vl-liste button.lieu.eteint{opacity:.6}",
   ".vl-liste .fermer{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4;margin-top:10px}",
   // à plusieurs : les pseudos, les réactions, les élèves dans un bâtiment
-  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:600 11px/1.35 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap}",
+  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:600 11px/1.35 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap}",
   ".vl-nom.gens{background:#F4F2FF;color:#1C1F4A;border-radius:7px}",
   ".vl-nom.prof{background:#FFD34D;color:#1C1F4A}",
   ".vl-reaction{padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 13px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
@@ -124,7 +123,7 @@ var CSS = [
   ".vl-dial-port{flex:none;width:118px;margin:0 -10px -2px 0;position:relative;z-index:1;pointer-events:none}",
   ".vl-dial-port svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}",
   ".vl-dial-boite{flex:1;min-width:0;position:relative;background:#1C1F4A;border:4px solid #F4F2FF;border-radius:18px;padding:20px 20px 14px;box-shadow:0 7px 0 rgba(0,0,0,.4);min-height:128px;box-sizing:border-box;display:flex;flex-direction:column}",
-  ".vl-dial-nom{position:absolute;left:14px;top:-19px;background:#FFD34D;color:#1C1F4A;border-radius:10px;padding:3px 13px;font:700 17px/1.4 'Pixelify Sans',Inter,system-ui,sans-serif;box-shadow:0 3px 0 #B88A00;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".vl-dial-nom{position:absolute;left:14px;top:-19px;background:#FFD34D;color:#1C1F4A;border-radius:10px;padding:3px 13px;font:700 17px/1.4 Panneaux,Inter,system-ui,sans-serif;box-shadow:0 3px 0 #B88A00;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
   ".vl-dial-qui{display:block;font-size:12px;font-weight:700;color:#B9B6D9;margin-bottom:3px}",
   ".vl-dial-texte{margin:0;font-size:18px;line-height:1.45;font-weight:600;flex:1}",
   ".vl-dial-texte i{visibility:hidden;font-style:normal}",

@@ -11,6 +11,9 @@
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+  /* les lettres en pixels de la ville, de la maison et de la boutique : « Jersey », dans le site pour marcher sans connexion
+     (licence et réglage : ville/panneaux-licence.txt). Une seule graisse, pour toutes : pas de faux gras. */
+  @font-face { font-family: Panneaux; src: url('ville/panneaux.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
   :root {
     --bg: #FAF8F3; --panel: #FFFFFF; --ink: #22282A; --sub: #55605F; --faint: #736D63;
@@ -1463,7 +1466,7 @@
   .bq-corps { max-width: 980px; margin: 0 auto; padding: 0 14px calc(30px + env(safe-area-inset-bottom, 0px)); }
   .bq-bulle { position: relative; width: fit-content; max-width: 620px; margin: 14px auto 16px; padding: 9px 16px 11px; border-radius: 14px; background: #F4F2FF; color: #1C1F4A; text-align: center; }
   .bq-bulle::before { content: ""; position: absolute; left: 50%; top: -9px; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: #F4F2FF; }
-  .bq-bulle strong { font: 700 15px/1.2 'Pixelify Sans', Inter, system-ui, sans-serif; color: #A8323A; }
+  .bq-bulle strong { font: 700 15px/1.2 Panneaux, Inter, system-ui, sans-serif; color: #A8323A; }
   .bq-bulle p { margin: 2px 0 0; font-weight: 600; font-size: 15.5px; line-height: 1.35; }
   .av .bq-zone .av-onglets { justify-content: center; }
   .bq-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }

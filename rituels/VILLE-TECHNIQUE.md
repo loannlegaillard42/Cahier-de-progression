@@ -105,6 +105,7 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 - le sol est dessiné une fois dans un canevas hors écran ;
 - les objets qui se dressent sont triés par leur base, pour que le personnage passe derrière un arbre quand il est au-dessus de son pied ;
 - les panneaux sont en HTML, au-dessus du canevas, et suivent la caméra ;
+- leur police, `Panneaux`, est déclarée par la page hôte (`@font-face` dans `reviser.html` et `ville.html`) ; le fichier `ville/panneaux.woff2` et sa licence sont dans le site ;
 - le sol suit l'ordre « dual grid » de SpriteCook (tableau `PIECE`) : chaque tuile dessinée regarde ses quatre cases voisines, avec un décalage d'une demi-tuile.
 
 **L'immersion** (le pourquoi est dans `VILLE.md`, §3 bis) :
