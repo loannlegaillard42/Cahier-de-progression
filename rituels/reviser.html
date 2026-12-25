@@ -581,9 +581,23 @@
   dl.presentation dd { margin: 0; }
   .details-liste li { cursor: pointer; border-radius: 8px; }
   .details-liste li.actif { background: var(--warnSoft); }
-  .voile-image { gap: 10px; }
-  .voile-image .doc-cadre.plein { display: inline-block; width: auto; }
-  .voile-image .doc-cadre.plein img { width: auto; max-width: 94vw; max-height: 78vh; }
+  .voile.voile-image { z-index: 300; gap: 0; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); justify-content: flex-start; align-items: stretch; background: #14172F; color: #F4F2FF; font-family: Lecture, Inter, system-ui, sans-serif; }
+  .loupe-haut { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 16px; background: #262A5C; text-align: left; }
+  .loupe-haut strong { flex: 1; min-width: 0; font-size: 16px; line-height: 1.25; }
+  .loupe-btn, .voile.voile-image .fermer { position: static; flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0; border: 2px solid #6C70C8; border-radius: 14px; background: #2E3270; color: #fff; font: 800 26px/1 Lecture, Inter, system-ui, sans-serif; }
+  .loupe-btn:disabled { opacity: .4; }
+  .voile-image > * { flex: none; align-self: stretch; width: auto; min-width: 0; max-width: none; }
+  .voile-image > .loupe-vue { flex: 1; min-height: 0; display: flex; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; cursor: zoom-in; }
+  .loupe-vue.proche { cursor: grab; }
+  .loupe-vue > * { flex: none; margin: auto; }
+  .loupe-vue .doc-cadre.plein { width: auto; border-radius: 0; }
+  .loupe-vue.texte { cursor: auto; padding: 14px; }
+  .loupe-papier { --mer: #D3E6EF; --terre: #FBF6EA; --cote: #7E8E94; background: #FFFDF8; color: #22282A; text-align: left; }
+  .loupe-papier svg { display: block; width: 100%; height: auto; }
+  .loupe-papier.texte { width: 100%; max-width: 40em; padding: 1em 1.1em; border-radius: 14px; }
+  .loupe-legende { max-height: 26vh; overflow: auto; padding: 8px 16px; background: #FFFDF8; color: #3C4446; text-align: left; }
+  .loupe-legende small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.35; color: #6A645A; }
+  .loupe-question { margin: 0; padding: 12px 16px; background: #262A5C; font-size: 17px; font-weight: 700; line-height: 1.35; text-align: left; }
   .doc-image-ppo { margin-top: 8px; }
 
   /* ---------- QR code ---------- */
@@ -871,12 +885,17 @@
   .jeu-graphique, .jeu-croquis { margin: 4px 0 16px; padding: 10px 10px 8px; border-radius: 16px; background: #FFFDF8; color: #22282A; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
   .jeu-graphique figcaption, .jeu-croquis figcaption { margin: 0 4px 6px; font: 700 14px/1.3 Lecture, Inter, system-ui, sans-serif; color: #1F4E5F; }
   .gr-svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .gr-txt { font: 500 10.5px Lecture, Inter, system-ui, sans-serif; fill: #55605F; }
-  .gr-petit { font-size: 9.5px; }
+  .gr-txt { font: 500 12px Lecture, Inter, system-ui, sans-serif; fill: #55605F; }
+  .gr-petit { font-size: 11px; }
   .gr-gras { font-weight: 700; fill: #22282A; }
-  .gr-unite { font-size: 9.5px; font-weight: 600; }
+  .gr-unite { font-size: 11px; font-weight: 600; }
   .gr-val { font-weight: 700; fill: #22282A; }
-  .gr-age { font-size: 8.5px; fill: #22282A; }
+  .gr-age { font-size: 10.5px; fill: #22282A; }
+  /* sur un téléphone, le graphique est réduit : ses textes sont écrits plus gros pour rester lisibles */
+  @media (max-width: 559px) {
+    .gr-txt { font-size: 14px; } .gr-petit, .gr-unite { font-size: 13px; } .gr-age { font-size: 12px; }
+    .jeu-question :is(.jeu-graphique, .jeu-croquis) { margin-inline: -8px; padding-inline: 7px; }
+  }
   .gr-axe { stroke: #8A8478; stroke-width: 1.2; }
   .gr-grille { stroke: #E4DFD4; stroke-width: 1; }
   .gr-ligne { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
@@ -948,9 +967,49 @@
   .jeu-doc .doc-cadre { border-radius: 16px; border: 2px solid #4A50A0; }
   .jeu-doc figcaption { margin-top: 6px; font-size: 14px; color: #B9B6D9; text-align: center; }
   .pastille-detail.rate { background: var(--ko); }
-  .jeu-doc-mini { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 8px; border-radius: 14px; background: #262A5C; }
-  .jeu-vignette { width: 84px; height: 84px; flex: none; object-fit: cover; border-radius: 10px; }
-  .jeu-doc-mini figcaption { font-size: 15px; font-weight: 700; }
+  /* le document d'une question : un papier posé au-dessus de la question ; il reste là pendant qu'on répond et qu'on lit la correction */
+  .jeu-document { --h: 32vh; --h: 32dvh; --mer: #D3E6EF; --terre: #FBF6EA; --cote: #7E8E94; position: relative; z-index: 1; flex: none; width: calc(100% - 20px); max-width: 600px; margin: 0 auto 8px; padding: 6px 8px 8px; border-radius: 16px; background: #FFFDF8; color: #22282A; box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+  .jeu-document figcaption { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 4px; color: #1F4E5F; font-size: 15px; line-height: 1.25; }
+  .jeu-document figcaption strong { flex: 1; min-width: 0; }
+  .av .jd-loupe { flex: none; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px; background: #1F4E5F; color: #fff; }
+  .jd-loupe svg { width: 24px; height: 24px; }
+  .jeu-graphique, .jeu-croquis, .jeu-question .jeu-doc { position: relative; }
+  .av :is(.jeu-graphique, .jeu-croquis) > .jd-loupe { position: absolute; top: 6px; right: 6px; }
+  .av .jeu-question .jeu-doc > .jd-loupe { position: absolute; bottom: 0; right: 0; background: #2E3270; border: 2px solid #6C70C8; }
+  .jeu-question .jeu-doc > figcaption { display: flex; align-items: center; min-height: 42px; margin-top: 8px; padding-right: 52px; text-align: left; }
+  /* on complète la légende sans perdre la carte de vue */
+  @media (min-height: 600px) { .jeu-question > .jeu-croquis { position: sticky; top: 0; z-index: 2; } }
+  :is(.jeu-graphique, .jeu-croquis):has(> .jd-loupe) > figcaption { min-height: 38px; padding-right: 48px; }
+  .jd-vue { display: flex; justify-content: center; cursor: zoom-in; }
+  .jd-vue > img, .jd-vue > svg { display: block; width: min(100%, calc(var(--h) * var(--ratio, 1.5))); height: auto; aspect-ratio: var(--ratio, 1.5); border-radius: 8px; }
+  .jeu-document.texte .jd-vue { cursor: auto; }
+  .jd-texte { margin: 0; }
+  .jd-texte p { margin: 0 0 .6em; } .jd-texte p:last-child { margin: 0; }
+  .jeu-document .jd-texte { width: 100%; max-height: var(--h); overflow: auto; padding: 0 6px 4px; font-size: 17px; line-height: 1.45; }
+  .jd-legende { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 6px; font-size: 14px; font-weight: 600; line-height: 1.3; color: #3C4446; }
+  .jd-legende span { display: inline-flex; align-items: center; gap: 6px; }
+  .jd-legende i svg { display: block; width: 32px; height: 19px; }
+  .jd-legende.frise { display: grid; gap: 2px; }
+  .jd-legende b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; background: #1F4E5F; color: #fff; font-size: 13px; }
+  .jd-source { display: block; margin: 5px 4px 0; font-size: 12.5px; line-height: 1.3; color: #6A645A; }
+  .jeu-document.frise, .loupe-papier.frise { --ink: #22282A; --faint: #6A645A; --accent: #1F5F6E; --bg: #fff; --b0: #F3C9A6; --b1: #BFDDE3; --b2: #D6D0EE; --b3: #CFE3BE; }
+  .avec-doc .jeu-consigne { margin: 2px 0 8px; font-size: 17px; }
+  .avec-doc .jeu-guide { margin-bottom: 12px; }
+  .jeu-document .f-num, .loupe-papier .f-num, .dc-docu .f-num { fill: #fff; }
+  /* sur un téléphone, la place va au document et aux réponses : la source d'une image se lit en l'agrandissant */
+  @media (max-width: 559px) {
+    .avec-doc .jeu-guide-fig, .jeu-document:not(.texte) .jd-source { display: none; }
+    .avec-doc .jeu-bulle { margin-top: 0; padding: 9px 13px; line-height: 1.35; } .avec-doc .jeu-bulle::before { display: none; }
+    .jeu-document .jd-legende { max-height: 114px; overflow: auto; }
+  }
+  @media (max-width: 559px), (max-height: 480px) {
+    /* la bulle dit déjà quoi faire : la consigne n'est plus que pour la lecture à voix haute */
+    .avec-doc .jeu-question:has(> .jeu-guide) > .jeu-consigne { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  }
+  .jeu.corrige .jeu-document { --h: 22vh; --h: 22dvh; }
+  .jeu-document.serre { padding-top: 8px; }
+  .jeu-document.serre figcaption { position: absolute; top: 6px; right: 6px; z-index: 1; margin: 0; }
+  .jeu-document.serre :is(figcaption strong, .jd-source) { display: none; }
   .jeu-pied { width: 100%; max-width: 600px; margin: 0 auto; padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
   .jeu-pied:empty { display: none; }
   .jeu-valider, .jeu-continuer {
@@ -1563,7 +1622,7 @@
   @media (max-width: 699px), (max-width: 999px) and (max-height: 899px) {
     .av.bat .bat-gens { display: flex; justify-content: space-between; align-items: flex-end; width: calc(100% - 48px); max-width: 520px; margin: -34px auto -3px; height: 48px; flex: none; }
     .bat-hote, .bat-eleve { position: relative; height: 48px; width: 52px; overflow: hidden; }
-    .bat-hote { width: auto; padding-left: 56px; } .bat-hote canvas { position: absolute; left: 0; } .bat-hote b { margin-top: 22px; font-size: 14px; line-height: 1.2; padding: 2px 8px; }
+    .bat-hote { width: auto; padding-left: 56px; } .bat-hote canvas { position: absolute; left: 0; top: 0; } .bat-hote b { margin-top: 22px; font-size: 14px; line-height: 1.2; padding: 2px 8px; }
     .bat-gens canvas { width: 52px; height: 76px; }
     .av.bat.habite .jeu-lieu { margin-bottom: 26px; }
   }
@@ -1579,6 +1638,42 @@
     .av.bat .jeu-puces { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
     .av.bat .jeu-pied { max-width: 720px; padding: 6px 16px calc(8px + env(safe-area-inset-bottom, 0px)); }
   }
+  /* un écran large, ou un téléphone couché : le document à gauche, sur toute la hauteur ; la question et sa correction à droite */
+  @media (min-width: 900px), (min-width: 560px) and (max-height: 480px) {
+    .av.jeu.avec-doc { display: grid; grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 16px; padding-inline: max(10px, calc(50% - 640px)); }
+    .av.jeu.avec-doc > .jeu-haut { grid-area: 1 / 1 / 2 / -1; max-width: none; }
+    .av.jeu.avec-doc > .jeu-lieu { grid-area: 2 / 1 / 3 / -1; max-width: none; }
+    .av.jeu.avec-doc > .bat-gens { grid-area: 3 / 2; }
+    .av.jeu.avec-doc > .jeu-document { grid-area: 3 / 1 / 6 / 2; align-self: start; }
+    .av.jeu.avec-doc > .jeu-corps { grid-area: 4 / 2; }
+    .av.jeu.avec-doc > .jeu-pied { grid-area: 5 / 2; }
+    .av.jeu.avec-doc .jeu-document { --h: calc(100vh - 250px); --h: calc(100dvh - 250px); width: 100%; max-width: none; }
+    .av.jeu.avec-doc :is(.jeu-question, .jeu-pied) { width: 100%; max-width: none; }
+  }
+  @media (min-width: 560px) and (max-height: 480px) {
+    .av.jeu.avec-doc .jeu-document { --h: calc(100vh - 168px); --h: calc(100dvh - 168px); padding: 4px 6px 6px; margin-bottom: 4px; }
+    .av.jeu.avec-doc .jeu-options:not(.court) { grid-template-columns: 1fr; }
+  }
+  /* avec un document, ceux qui posent la question ne montrent que leur tête, au-dessus d'elle */
+  @media (min-width: 1000px), (min-width: 700px) and (min-height: 900px) {
+    .av.bat.avec-doc .bat-gens { position: static; display: flex; justify-content: space-between; align-items: flex-end; width: calc(100% - 48px); max-width: 520px; height: 48px; margin: 0 auto -3px; }
+    .avec-doc .bat-hote, .avec-doc .bat-eleve { position: relative; inset: auto; bottom: auto; height: 48px; width: 52px; overflow: hidden; }
+    .avec-doc .bat-hote { width: auto; padding-left: 56px; }
+    .avec-doc .bat-gens canvas { width: 52px; height: 76px; } .avec-doc .bat-hote canvas { position: absolute; left: 0; top: 0; }
+    .avec-doc .bat-hote b { position: static; transform: none; margin-top: 18px; }
+  }
+  .av.bat .jeu-document { border: 3px solid #F4F2FF; }
+  @media (max-width: 559px), (max-height: 480px) {
+    .av.bat.avec-doc > .jeu-lieu { display: none; }
+    .av.bat.avec-doc > .bat-gens { margin-top: -6px; }
+    .av.bat.avec-doc .bat-hote:not(.absent) { display: flex; align-items: flex-end; }
+    .av.bat.avec-doc .bat-hote b { margin: 0 0 4px; }
+    .avec-doc .jeu-bulle::before { display: none; }
+    .av.bat.avec-doc :is(.jeu-guide, .jeu-carte) { clear: none; }
+    .av.bat.avec-doc .jeu-question { padding-top: 10px; }
+  }
+  @media (max-width: 559px) and (max-height: 600px) { .av.bat.avec-doc.corrige > .bat-gens { display: none; } }
+  @media (min-width: 560px) and (max-height: 480px) { .av.bat.avec-doc.corrige > .bat-gens { display: none; } .av.jeu.avec-doc .jd-source { display: none; } }
   .av.bat.habite .jeu-guide.hote .jeu-guide-fig { display: none; }
   @media (max-width: 480px) { .av.bat.habite .jeu-guide-fig { display: none; } }
   @media (max-width: 480px) and (max-height: 700px) { .av.bat.habite .jeu-lieu span { display: none; } }
@@ -1745,6 +1840,11 @@
   .dc-media .doc-cadre img { max-height: 58vh; width: auto; max-width: 100%; margin: 0 auto; }
   .dc-media.jeu-geo { background: var(--mer); }
   .dc-media figcaption { margin-top: 6px; color: #B9B6D9; font-size: clamp(12px, 1.1vw, 16px); text-align: center; }
+  .dc-docu { --mer: #D3E6EF; --terre: #FBF6EA; --cote: #7E8E94; --ink: #22282A; --faint: #6A645A; --accent: #1F5F6E; --bg: #fff; --b0: #F3C9A6; --b1: #BFDDE3; --b2: #D6D0EE; --b3: #CFE3BE; }
+  .dc-papier { border-radius: 14px; overflow: hidden; background: #FFFDF8; color: #22282A; text-align: left; }
+  .dc-papier > img, .dc-papier > svg { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain; }
+  .dc-papier > .jd-texte { max-height: 56vh; overflow: auto; padding: 1em 1.2em; font-size: clamp(17px, 1.7vw, 28px); line-height: 1.45; }
+  .dc-docu .jd-legende, .dc-docu .gr-legende { margin-top: 0; padding: 8px 14px; background: #FFFDF8; font-size: clamp(14px, 1.3vw, 20px); }
   .dc-media .pastille-detail { width: clamp(26px, 2.4vw, 40px); height: clamp(26px, 2.4vw, 40px); font-size: clamp(12px, 1.2vw, 18px); }
   .dc-options { display: grid; gap: 1.6vh 1.4vw; }
   .dc-options.courtes { grid-template-columns: 1fr 1fr; }
@@ -2026,7 +2126,7 @@
       c.parties.forEach(function (s, k) { (Array.isArray(s[champ]) ? s[champ] : []).forEach(function (x) { range[x] = true; if (k < nb) ouvert[x] = true; }); });
       v[champ] = (Array.isArray(c[champ]) ? c[champ] : []).filter(function (x) { var id = String(x[CLES_RANGEMENT[champ]]); return ouvert[id] || !range[id]; });
     });
-    ["questions", "tris", "suites"].forEach(function (champ) {
+    ["questions", "questionsDoc", "tris", "suites"].forEach(function (champ) {
       v[champ] = (Array.isArray(c[champ]) ? c[champ] : []).filter(function (x) { return !x.p || x.p <= nb; });
     });
     v.intrus = specs.some(function (s) { return s.intrus; }) ? c.intrus : [];
@@ -2100,6 +2200,7 @@
     son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
     sonCoupe: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
     revoir: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
+    loupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/>',
     plein: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     casque: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
     pont: '<path d="M2 17h20"/><path d="M3 17c4-6 14-6 18 0"/><path d="M7.5 13.2V17M12 12V17M16.5 13.2V17"/>'
@@ -2951,6 +3052,15 @@
           var opts = el("ul", { class: "rl-options" }, [el("li", { class: "rl-ok", text: x.r })].concat(liste(x, "faux").map(function (f) { return el("li", { text: f }); })));
           items.push(boite("rl-q", kk, "Question", [el("div", { class: "rl-tete", text: x.q }), opts, x.expl ? el("div", { class: "rl-note", text: x.expl }) : null]));
         });
+        liste(b.data, "questionsDoc").forEach(function (x) {
+          var kk = b.id === "cours" ? (x.p ? x.p - 1 : null) : rangBloc(b), docu = trouverDocument(c.id, x.doc);
+          if (!garde(kk)) return;
+          nbQ++;
+          var bonnes = typeof x.vrai === "boolean" ? [x.vrai ? "Vrai" : "Faux"] : x.detail ? ["À toucher sur l'image : " + x.detail] : x.ordre ? [x.ordre.join(" → ")]
+            : x.categories ? x.categories.map(function (n, k) { return n + " : " + liste(x, "items").filter(function (i) { return i[1] === k; }).map(function (i) { return i[0]; }).join(", "); }) : [x.r + (x.ecrire ? " (à écrire)" : "")];
+          var opts = el("ul", { class: "rl-options" }, bonnes.map(function (r) { return el("li", { class: "rl-ok", text: r }); }).concat(liste(x, "faux").map(function (f) { return el("li", { text: f }); })));
+          items.push(boite("rl-q", kk, "Question sur document", [el("div", { class: "rl-tete", text: x.q }), el("div", { class: "rl-note", text: docu ? "Document : " + docu.d.titre : "Document introuvable : " + x.doc }), opts, x.expl ? el("div", { class: "rl-note", text: x.expl }) : null]));
+        });
         if (items.length) gQ.push({ nom: nomBloc(b), items: items });
       });
       if (gQ.length) sections.push({ id: "questions", nom: "Questions", n: nbQ, el: section("questions", "Questions des fiches d'activités", gQ, pluriel(nbQ, "question") + " · la bonne réponse en vert", false) });
@@ -3288,7 +3398,8 @@
     boite.appendChild(dessinerFrise(reps, periodes, largeur));
     return boite;
   }
-  function dessinerFrise(reps, periodes, W) {
+  // parDebut : les périodes descendent dans l'ordre du temps, même quand le nom de l'une est écrit à sa gauche
+  function dessinerFrise(reps, periodes, W, parDebut) {
     var vals = [];
     reps.forEach(function (r) { vals.push(valeurDate(r.a)); if (r.b !== undefined) vals.push(valeurDate(r.b)); });
     periodes.forEach(function (p) { vals.push(valeurDate(p.de)); vals.push(valeurDate(p.a)); });
@@ -3311,7 +3422,7 @@
       else if (x2 + 6 + tw < W) { b.tx = x2 + 6; b.ancre = "start"; b.e1 = x1; b.e2 = x2 + 6 + tw; }
       else { b.tx = x1 - 6; b.ancre = "end"; b.e1 = x1 - 6 - tw; b.e2 = x2; }
       return b;
-    }).sort(function (a, b) { return a.e1 - b.e1; });
+    }).sort(function (a, b) { return parDebut ? a.x1 - b.x1 : a.e1 - b.e1; });
     bandes.forEach(function (b) {
       var l = 0;
       while (lignesP[l] !== undefined && lignesP[l] > b.e1 - 4) l++;
@@ -5087,21 +5198,206 @@
     return el("figcaption", { class: "doc-credit" }, [d.source || "", d.credit ? (d.source ? " · " : "") + d.credit : ""].join(""));
   }
 
-  // image en plein écran (pour lire les détails sur un petit écran)
-  function agrandir(d) {
-    var precedent = document.activeElement;
-    var fermer = el("button", { class: "btn-icone fermer", type: "button", "aria-label": "Fermer", icone: "fermer" });
-    var c = cadreImage(d, { sansPastilles: false });
+  // ----- Un document en plein écran : on le touche (ou + et −, ou deux doigts) pour s'en approcher, on le fait glisser -----
+  // opts : sansPastilles, question (le texte de la question, qui reste sous les yeux)
+  function agrandir(d, opts) {
+    opts = opts || {};
+    var c = cadreImage(d, { sansPastilles: !!opts.sansPastilles });
     c.cadre.classList.add("plein");
-    var voile = el("div", { class: "voile voile-image", role: "dialog", "aria-modal": "true", "aria-label": d.titre }, [fermer, c.cadre, el("p", { class: "petit", text: d.titre })]);
-    function close() { document.removeEventListener("keydown", touche, true); voile.remove(); if (precedent && precedent.focus) precedent.focus(); }
-    function touche(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+    loupe(d.titre, c.cadre, { question: opts.question, legende: opts.legende, ratio: function () { return c.img.naturalWidth / c.img.naturalHeight || 1.5; }, image: c.img });
+  }
+  function loupe(titre, contenu, opts) {
+    var precedent = document.activeElement, z = 1, texte = !opts.ratio, ZMAX = texte ? 2 : 5;
+    var fermer = el("button", { class: "btn-icone fermer", type: "button", "aria-label": "Fermer", icone: "fermer" });
+    var moins = el("button", { class: "loupe-btn", type: "button", "aria-label": texte ? "Écrire plus petit" : "Reculer", text: "−" });
+    var plus = el("button", { class: "loupe-btn", type: "button", "aria-label": texte ? "Écrire plus gros" : "Zoomer", text: "+" });
+    var vue = el("div", { class: "loupe-vue" + (texte ? " texte" : ""), tabindex: "0" }, contenu);
+    var voile = el("div", { class: "voile voile-image", role: "dialog", "aria-modal": "true", "aria-label": titre }, [
+      el("div", { class: "loupe-haut" }, [el("strong", { text: titre }), moins, plus, fermer]), vue,
+      opts.legende || null, opts.question ? el("p", { class: "loupe-question", text: opts.question }) : null]);
+    function taille() {
+      if (texte) { contenu.style.fontSize = 19 * z + "px"; return; }
+      var l = Math.min(vue.clientWidth, vue.clientHeight * opts.ratio());
+      contenu.style.width = Math.max(40, l * z) + "px";
+    }
+    // on s'approche du point touché : il reste au même endroit de l'écran
+    function zoomer(nz, x, y) {
+      nz = Math.max(texte ? .8 : 1, Math.min(ZMAX, nz));
+      var v = vue.getBoundingClientRect(), a = contenu.getBoundingClientRect();
+      if (x === undefined) { x = v.left + v.width / 2; y = v.top + v.height / 2; }
+      var px = (x - a.left) / a.width, py = (y - a.top) / a.height;
+      z = nz; taille();
+      if (!texte) { var b = contenu.getBoundingClientRect(); vue.scrollLeft += b.left + px * b.width - x; vue.scrollTop += b.top + py * b.height - y; }
+      moins.disabled = z <= (texte ? .8 : 1); plus.disabled = z >= ZMAX;
+      vue.classList.toggle("proche", !texte && z > 1);
+    }
+    moins.addEventListener("click", function () { zoomer(z / (texte ? 1.2 : 1.6)); });
+    plus.addEventListener("click", function () { zoomer(z * (texte ? 1.2 : 1.6)); });
+    // deux doigts, ou la souris qui fait glisser l'image ; un toucher simple rapproche, puis recule
+    var ecart = 0, z0 = 1, souris = null, glisse = false;
+    function distanceDoigts(e) { return Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+    vue.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { ecart = distanceDoigts(e); z0 = z; glisse = true; } }, { passive: true });
+    vue.addEventListener("touchmove", function (e) {
+      if (e.touches.length !== 2 || !ecart) return;
+      e.preventDefault();
+      zoomer(z0 * distanceDoigts(e) / ecart, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+    }, { passive: false });
+    vue.addEventListener("touchend", function (e) { if (!e.touches.length) { ecart = 0; setTimeout(function () { glisse = false; }, 60); } });
+    if (!texte) {
+      vue.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") souris = { x: e.clientX, y: e.clientY, l: vue.scrollLeft, t: vue.scrollTop }; });
+      vue.addEventListener("pointermove", function (e) {
+        if (!souris) return;
+        if (Math.abs(e.clientX - souris.x) + Math.abs(e.clientY - souris.y) > 5) glisse = true;
+        vue.scrollLeft = souris.l - (e.clientX - souris.x); vue.scrollTop = souris.t - (e.clientY - souris.y);
+      });
+      ["pointerup", "pointerleave"].forEach(function (n) { vue.addEventListener(n, function () { if (souris) { souris = null; setTimeout(function () { glisse = false; }, 0); } }); });
+      vue.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      contenu.addEventListener("click", function (e) { if (glisse || e.target.closest("button")) return; zoomer(z > 1 ? 1 : 2.4, e.clientX, e.clientY); });
+      if (opts.image) opts.image.addEventListener("load", taille);
+    }
+    function close() { document.removeEventListener("keydown", touche, true); window.removeEventListener("resize", taille); voile.remove(); if (precedent && precedent.focus) precedent.focus({ preventScroll: true }); }
+    function touche(e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomer(z * 1.4); } else if (e.key === "-") { e.preventDefault(); zoomer(z / 1.4); }
+      else if (e.key === "Tab") {
+        // le clavier reste dans la fenêtre tant qu'elle est ouverte
+        var l = [].slice.call(voile.querySelectorAll("button:not(:disabled):not([hidden]), [tabindex]")), k = l.indexOf(document.activeElement);
+        e.preventDefault(); l[(k + (e.shiftKey ? l.length - 1 : 1)) % l.length].focus();
+      }
+    }
     fermer.addEventListener("click", close);
-    voile.addEventListener("click", function (e) { if (e.target === voile) close(); });
+    voile.addEventListener("click", function (e) { if (e.target === voile || (e.target === vue && !glisse)) close(); });
     document.addEventListener("keydown", touche, true);
+    window.addEventListener("resize", taille);
     document.body.appendChild(voile);
+    zoomer(1);
     fermer.focus();
   }
+
+  // ----- Le document d'une question : affiché en grand à côté (ou au-dessus) de la question, du début jusqu'à la correction -----
+  // Un document est rangé dans le chapitre (documents, graphiques, croquis ou frises) et retrouvé par son id.
+  function trouverDocument(c, id) {
+    var ch = chapitre(c), x = ch && documentParId(ch, id), y;
+    if (x) return { genre: x.d.image ? "image" : "texte", d: x.d, id: id };
+    if ((y = chercherParId(c, "graphiques", id))) return { genre: "graphique", d: y, id: id };
+    if ((y = chercherParId(c, "croquis", id))) return dessinCroquis(y) ? { genre: "croquis", d: y, id: id } : null;
+    if ((y = chercherParId(c, "frises", id))) return { genre: "frise", d: y, id: id };
+    return null;
+  }
+  // celui d'une question ; muet : la question porte sur l'auteur, la nature ou la date, on ne montre pas la source
+  function documentDe(q) { return q.docu || (q.image ? { genre: "image", d: q.image, muet: true } : null); }
+  // ce qu'il y a à regarder ; ratio : largeur / hauteur de ce qui se zoome (rien pour un texte)
+  function dessinDocument(docu, large) {
+    var d = docu.d, r = { legende: null };
+    if (docu.genre === "image") {
+      r.el = r.image = el("img", { src: d.image, alt: d.alt || d.titre, decoding: "async", draggable: "false" });
+      r.ratio = function () { return r.image.naturalWidth / r.image.naturalHeight || 1.5; };
+      return r;
+    }
+    if (docu.genre === "texte") {
+      r.el = el("blockquote", { class: "jd-texte" });
+      String(d.extrait || "").split(/\n+/).forEach(function (p) { r.el.appendChild(el("p", { text: insecable(p) })); });
+      return r;
+    }
+    if (docu.genre === "graphique") {
+      var g = dessinGraphique(d);
+      r.el = g.svg;
+      if (g.legende.length) r.legende = el("div", { class: "gr-legende" }, g.legende.map(function (l) { return el("span", {}, [el("i", { class: "gr-pastille " + l.cls + (l.aire ? " aire" : "") }), l.nom]); }));
+    } else if (docu.genre === "croquis") {
+      var k = dessinCroquis(d);
+      r.el = k.svg;
+      r.legende = el("div", { class: "jd-legende" }, d.elements.map(function (e, i) { return el("span", {}, [el("i", {}, k.figure(i)), e.nom]); }));
+    } else {
+      var reps = trierReperes(liste(d, "reperes"));
+      r.el = dessinerFrise(reps, liste(d, "periodes"), large || 360, true);
+      r.legende = el("div", { class: "jd-legende" + (reps.some(function (x) { return x.txt; }) ? " frise" : "") }, reps.map(function (x, i) { return el("span", {}, [el("b", { text: String(i + 1) }), x.date + (x.txt ? " : " + x.txt : "")]); }));
+    }
+    var vb = r.el.getAttribute("viewBox").split(" ");
+    r.ratio = function () { return vb[2] / vb[3]; };
+    return r;
+  }
+  function titreDocument(docu) { return docu.d.titre + (docu.d.date && !docu.muet ? " — " + docu.d.date : ""); }
+  function sourceDocument(docu) { var d = docu.d; return docu.muet ? "" : [d.auteur && !(d.source || "").match(d.auteur) ? d.auteur : "", d.source || "", d.credit || ""].filter(Boolean).join(" · "); }
+  function agrandirDocument(docu, question, sansLegende) {
+    var r = dessinDocument(docu, 560), s = sourceDocument(docu);
+    if (sansLegende) r.legende = null;
+    var bas = r.legende || s ? el("div", { class: "loupe-legende" }, [r.legende, s ? el("small", { text: s }) : null]) : null;
+    if (docu.genre === "image") { agrandir(docu.d, { sansPastilles: true, question: question, legende: bas }); return; }
+    loupe(titreDocument(docu), el("div", { class: "loupe-papier " + docu.genre }, r.el), { question: question, legende: bas, ratio: r.ratio });
+  }
+  function boutonLoupe(ouvrir) {
+    var b = el("button", { class: "jd-loupe", type: "button", "aria-label": "Agrandir le document" });
+    b.innerHTML = icone("loupe");
+    b.addEventListener("click", function (e) { e.stopPropagation(); ouvrir(); });
+    return b;
+  }
+  // le panneau posé dans l'écran du jeu ; question() : son texte ; perdu : appelé si l'image ne se charge pas
+  function panneauDocument(docu, question, perdu) {
+    var r = dessinDocument(docu, Math.max(300, Math.min(480, window.innerWidth - 40))), s = sourceDocument(docu);
+    var ouvrir = function () { agrandirDocument(docu, question ? question() : ""); };
+    var vue = el("div", { class: "jd-vue" }, r.el);
+    var fig = el("figure", { class: "jeu-document " + docu.genre }, [
+      el("figcaption", {}, [el("strong", { text: titreDocument(docu) }), boutonLoupe(ouvrir)]), vue, r.legende, s ? el("small", { class: "jd-source", text: s }) : null]);
+    if (r.ratio) {
+      var mesurer = function () { fig.style.setProperty("--ratio", r.ratio().toFixed(3)); };
+      mesurer();
+      vue.addEventListener("click", ouvrir);
+      if (r.image) {
+        r.image.addEventListener("load", mesurer);
+        r.image.addEventListener("error", function () { if (perdu) perdu(); });
+      }
+    }
+    return fig;
+  }
+  // pose (ou retire) le document de la question dans l'écran du jeu, juste avant la zone de la question
+  function poserDocument(ecran, corps, q, perdu) {
+    var ancien = ecran.querySelector(":scope > .jeu-document"), docu = documentDe(q);
+    if (ancien) ancien.remove();
+    ecran.classList.remove("corrige");
+    ecran.classList.toggle("avec-doc", !!docu);
+    surveillerPlace(ecran);
+    if (!docu) return null;
+    var fig = panneauDocument(docu, function () { return texteQuestion(q); }, perdu);
+    ecran.insertBefore(fig, corps);
+    fig.querySelectorAll("img").forEach(function (i) { i.addEventListener("load", function () { ajusterPlace(ecran); }); });
+    ajusterPlace(ecran);
+    return fig;
+  }
+  // la place change quand la fiche de correction monte ou quand on tourne le téléphone
+  function surveillerPlace(ecran) {
+    if (ecran.__place) return;
+    ecran.__place = true;
+    var vigie = new MutationObserver(function () { ajusterPlace(ecran); });
+    function tourne() { if (ecran.isConnected) ajusterPlace(ecran); else { window.removeEventListener("resize", tourne); vigie.disconnect(); } }
+    vigie.observe(ecran.querySelector(".jeu-pied"), { childList: true });
+    window.addEventListener("resize", tourne);
+  }
+  // rien ne doit sortir de l'écran, ni le document, ni le bouton « Continuer » : le document cède d'abord de la place,
+  // puis sa légende et son titre ; en dernier, l'explication se fait défiler
+  function ajusterPlace(ecran) {
+    var fig = ecran.querySelector(":scope > .jeu-document"), pied = ecran.querySelector(".jeu-pied"), expl = pied.querySelector(".jeu-expl"), leg = fig && fig.querySelector(".jd-legende, .gr-legende");
+    [leg, expl].forEach(function (x) { if (x) x.style.maxHeight = ""; });
+    if (fig) { fig.style.removeProperty("--h"); fig.classList.remove("serre"); }
+    var e = ecran.getBoundingClientRect(), x = fig || pied, k = x.getBoundingClientRect().width / x.offsetWidth || 1, corrige = ecran.classList.contains("corrige");
+    function reste() { return pied.getBoundingClientRect().bottom - e.bottom; }
+    function reduire(x, min, r) { if (r > 1 && x) x.style.maxHeight = Math.max(min, x.getBoundingClientRect().height - r) / k + "px"; }
+    if (fig) {
+      var r = fig.getBoundingClientRect(), v = fig.querySelector(".jd-vue").firstChild.getBoundingClientRect();
+      var cote = getComputedStyle(ecran).display === "grid", trop = cote ? r.bottom + 6 - e.bottom : Math.max(reste(), corrige ? 0 : r.height - e.height * .52);
+      if (trop > 0) fig.style.setProperty("--h", Math.max(84, v.height - trop) / k + "px");
+      reduire(leg, 34, cote ? fig.getBoundingClientRect().bottom + 6 - e.bottom : reste());
+      if (!cote && corrige && reste() > 1) fig.classList.add("serre");
+    }
+    if (corrige) reduire(expl, 52, reste());
+  }
+  // la lecture à voix haute dit aussi le titre du document, et son texte si c'est un extrait
+  function avecDocumentLu(ecran, zone) {
+    var doc = ecran.querySelector(":scope > .jeu-document"), tout = el("div");
+    if (doc) { tout.appendChild(doc.cloneNode(true)); tout.querySelectorAll("button, .jd-source").forEach(function (x) { x.remove(); }); }
+    tout.appendChild(zone.cloneNode(true));
+    return tout;
+  }
+  function texteQuestion(q) { return q.bulle || q.texte || q.enonce || q.consigne || ""; }
 
   function vueDocuments(ch, cible) {
     var garder = function (b) { return imagesChapitre(ch, b.id).length > 0; };
@@ -5451,7 +5747,7 @@
           var gauche = i ? (X(g.x[i - 1]) + X(a)) / 2 : m.g, droite = i < g.x.length - 1 ? (X(a) + X(g.x[i + 1])) / 2 : W - m.d;
           var c = cible(i, gauche, m.h, droite - gauche, H - m.h);
           c.appendChild(svgEl("line", { class: "gr-repere", x1: X(a), y1: m.h, x2: X(a), y2: H - m.b }));
-          texte(c, X(a), H - m.b + 15, String(a));
+          texte(c, X(a), H - m.b + 18, String(a));
           svg.appendChild(c);
         });
       } else {
@@ -5475,7 +5771,7 @@
       var XH = function (v) { return m.g + v / eh.haut * (W - m.g - m.d); };
       for (var t = 0; t <= eh.haut + 1e-9; t += eh.pas) {
         trait(XH(t), m.h, XH(t), H - m.b, t === 0 ? "gr-axe" : "gr-grille");
-        texte(svg, XH(t), H - m.b + 14, nombreFr(t) + (g.unite === "%" ? " %" : ""), "gr-petit");
+        texte(svg, XH(t), H - m.b + 14, nombreFr(t) + (g.unite === "%" && t + eh.pas > eh.haut + 1e-9 ? " %" : ""), "gr-petit");
       }
       var ref = typeof g.moyenne === "number" ? g.valeurs[g.moyenne] : null;
       g.x.forEach(function (lab, i) {
@@ -5490,7 +5786,7 @@
       });
       if (ref !== null) legende.push({ cls: "gr-plus", nom: "Au-dessus de la moyenne", aire: true }, { cls: "gr-moins", nom: "En dessous de la moyenne", aire: true });
     } else if (g.type === "pyramide") {
-      var na = g.ages.length, haut = 11, centre = W / 2, demi = 25, mx = g.max || 8;
+      var na = g.ages.length, haut = 12.5, centre = W / 2, demi = 25, mx = g.max || 8;
       m = { h: 22, b: 24 };
       nouveau(m.h + na * haut + m.b);
       var k = (W / 2 - demi - 10) / mx;
@@ -5513,7 +5809,7 @@
         c.setAttribute("aria-label", noms[i] + " : " + nombreFr(g.hommes[i]) + " % d'hommes, " + nombreFr(g.femmes[i]) + " % de femmes");
         c.appendChild(svgEl("rect", { class: "gr-barre gr-h", x: centre - demi - g.hommes[i] * k, y: y + 1, width: Math.max(.5, g.hommes[i] * k), height: haut - 2 }));
         c.appendChild(svgEl("rect", { class: "gr-barre gr-f", x: centre + demi, y: y + 1, width: Math.max(.5, g.femmes[i] * k), height: haut - 2 }));
-        texte(c, centre, y + haut - 2.5, a, "gr-age");
+        texte(c, centre, y + haut - 2.7, a, "gr-age");
         svg.appendChild(c);
       });
     }
@@ -5686,7 +5982,7 @@
     svg.appendChild(gMer);
     svg.appendChild(gTerre);
     var avecFleuves = cq.elements.some(function (e) { return e.fleuves; });
-    if (f.frontieres) svg.appendChild(svgEl("path", { class: "k-frontiere", d: f.frontieres }));
+    if (f.frontieres && !cq.sansFrontieres) svg.appendChild(svgEl("path", { class: "k-frontiere", d: f.frontieres }));
     if (f.fleuves) svg.appendChild(svgEl("path", { class: "k-fleuve" + (avecFleuves ? " cq-fleuve" : ""), d: f.fleuves }));
     var gHaut = svgEl("g", {});
     svg.appendChild(gHaut);
@@ -6943,6 +7239,29 @@
     });
     return qs;
   }
+  // ----- Les questions écrites sur un document (champ questionsDoc) : elles prennent la forme d'un jeu qui existe déjà -----
+  // { doc: id du document, q, expl, p (partie), et : r + faux (choix) | vrai (vrai ou faux) | r + ecrire (réponse à écrire)
+  //   | detail (le nom du détail numéroté à toucher) | ordre: [étapes dans l'ordre] | categories + items (à classer) }
+  function questionDocument(x, c, diff) {
+    var docu = trouverDocument(c, x.doc), CONSIGNES = { image: "Observe le document", texte: "Lis le document", graphique: "Lis le graphique", croquis: "Observe la carte", frise: "Observe la frise" };
+    if (!docu || !x.q) return null;
+    var q = { surDoc: x.doc, docu: docu, docref: { c: c, id: x.doc }, expl: x.expl || "" }, consigneDoc = x.consigne || CONSIGNES[docu.genre];
+    function avec(o) { Object.keys(o).forEach(function (k) { q[k] = o[k]; }); return q; }
+    if (typeof x.vrai === "boolean") return avec({ type: "vf", texte: x.q, vrai: x.vrai });
+    if (x.detail) {
+      var k = liste(docu.d, "details").map(function (d) { return d.nom; }).indexOf(x.detail);
+      return docu.genre === "image" && k >= 0 ? { surDoc: x.doc, type: "detail", d: docu.d, ref: q.docref, k: k, question: x.q, bonneTexte: "le numéro " + (k + 1), expl: x.expl || docu.d.details[k].txt } : null;
+    }
+    if (Array.isArray(x.ordre)) return avec(questionsSuite({ suites: [{ consigne: x.q, items: x.ordre, expl: x.expl }] })[0]);
+    if (Array.isArray(x.categories)) return avec(questionsTri({ tris: [{ consigne: x.q, categories: x.categories, items: x.items, expl: x.expl }], n: diff.nom === "Collège" ? "5e" : "" })[0]);
+    if (x.ecrire) return avec({ type: "saisie", consigne: consigneDoc, bulle: x.q, bonne: String(x.r), nombre: /^\d+$/.test(x.r) });
+    if (!Array.isArray(x.faux) || !x.faux.length) return null;
+    return avec({ type: "choix", consigne: consigneDoc, bulle: x.q, options: choisirOptions([x.r].concat(melanger(x.faux)), x.r, diff.options), bonne: x.r });
+  }
+  function poolDocuments(ch, b) {
+    var diff = difficulte(ch), c = b.data.chId || (ch.parent || ch).id;
+    return liste(b.data, "questionsDoc").map(function (x) { return questionDocument(x, c, diff); }).filter(Boolean);
+  }
   // des questions toutes faites (champ questions : { q, r, faux, expl }) ; les siècles sont calculés
   function questionsSiecles() {
     var qs = [];
@@ -7030,6 +7349,8 @@
   // un niveau : des types variés, à tour de rôle, sans trop de questions longues ; le nombre de réponses
   // écrites et de cartes « expertes » dépend de la classe
   function composer(pool, nb, diff) {
+    var surDoc = pool.filter(function (q) { return q.surDoc; });
+    if (surDoc.length) return composerDocuments(surDoc, pool.filter(function (q) { return !q.surDoc; }), nb, diff);
     var max = { tri: 2, paires: 1, ordre: 1, curseur: 2, carte: diff.carte, experte: diff.experte, detail: 2, quisuisje: 2, saisie: diff.saisie, graphique: 4, legende: 2, intrus: 3,
       erreur: diff.erreurs || 0, plan: diff.plan || 0 };
     var parType = {};
@@ -7042,6 +7363,26 @@
       types.forEach(function (t) { if (out.length < nb && parType[t].length) out.push(parType[t].shift()); });
     }
     return out;
+  }
+
+  function composerDocuments(surDoc, reste, nb, diff) {
+    var groupes = {}, paquets = [], pris = 0, voulu = Math.max(1, Math.round(nb * .4));
+    surDoc.forEach(function (q, i) { q.rang = i; (groupes[q.surDoc] = groupes[q.surDoc] || []).push(q); });
+    var docs = melanger(Object.keys(groupes)).map(function (k) { return melanger(groupes[k]); }), out = composer(reste, nb, diff);
+    // deux questions par document au plus, tant que d'autres documents attendent ; plus s'il n'y a pas assez d'autres questions
+    function prendre(combien, parDoc) {
+      docs.forEach(function (g, i) {
+        paquets[i] = paquets[i] || [];
+        while (g.length && pris < combien && paquets[i].length < parDoc) { paquets[i].push(g.shift()); pris++; }
+      });
+    }
+    prendre(voulu, 2); prendre(voulu, 99);
+    out = out.slice(0, nb - pris);
+    prendre(nb - out.length, 99);
+    paquets = paquets.filter(function (l) { return l.length; }).map(function (l) { return l.sort(function (a, b) { return a.rang - b.rang; }); });
+    // les paquets s'intercalent entre les autres questions
+    var suite = melanger(out.map(function () { return 0; }).concat(paquets));
+    return suite.reduce(function (l, x) { return l.concat(x || out.shift()); }, []);
   }
 
   // ----- Les parcours : un chapitre, le parcours de l'année d'une classe, les repères fondamentaux -----
@@ -7114,7 +7455,7 @@
       v[champ] = liste(ch, champ).filter(function (x) { return garder[String(x[cles[champ]])]; });
     });
     v.intrus = spec.intrus ? liste(ch, "intrus") : [];
-    ["questions", "tris", "suites"].forEach(function (champ) { v[champ] = liste(ch, champ).filter(function (x) { return x.p === k + 1; }); });
+    ["questions", "questionsDoc", "tris", "suites"].forEach(function (champ) { v[champ] = liste(ch, champ).filter(function (x) { return x.p === k + 1; }); });
     v.periodes = []; v.ppo = []; v.parties = null; v.parent = ch; v.partie = k;
     return v;
   }
@@ -7123,6 +7464,9 @@
     MODELES_NIVEAUX.forEach(function (m) { t = t.concat(m.pool(ch, b)); });
     return t;
   }
+  // tout, avec les questions sur documents ; elles ne comptent pas quand on découpe le chemin en étapes : les étoiles déjà
+  // gagnées restent à leur place quand on en ajoute à un chapitre
+  function poolComplet(ch, b) { return poolTout(ch, b).concat(poolDocuments(ch, b)); }
   // « Deux empires chrétiens : l'Empire byzantin… » → « Deux empires chrétiens » (le nom court, sous l'île)
   function titreCourt(t) {
     var m = String(t).split(/ : |; | \(/);
@@ -7156,12 +7500,12 @@
       var court = num + sep + titreCourt(titres[0]) + (ks.length > 1 ? "…" : "");
       noeuds.push({ type: "niveau", cle: cle, unite: u, rang: noeuds.length + 1, icone: "essentiel", partie: num, court: court,
         nom: num + sep + titres.join(" — "),
-        poolDe: function () { var t = []; ks.forEach(function (k) { var e = etapes[k]; t = t.concat(poolTout(e.v, e.b)); }); return t; } });
+        poolDe: function () { var t = []; ks.forEach(function (k) { var e = etapes[k]; t = t.concat(poolComplet(e.v, e.b)); }); return t; } });
       g.ppo.forEach(function (id) {
         var b = ppos[id];
         if (!b || poolTout(ch, b).length < 4) return;
         noeuds.push({ type: "niveau", cle: ch.id + "|" + b.id + "|tout", unite: u, rang: noeuds.length + 1, icone: "carte", ppo: true,
-          court: b.nom, nom: "Point de passage : " + (b.data.titre || b.nom), poolDe: function () { return poolTout(ch, b); } });
+          court: b.nom, nom: "Point de passage : " + (b.data.titre || b.nom), poolDe: function () { return poolComplet(ch, b); } });
       });
       // le passage vers l'île suivante : six sauts de plateforme en plateforme sur ce qu'on vient d'apprendre
       var suivant = groupes[gi + 1];
@@ -7219,8 +7563,10 @@
       if (!niv.length) return;
       var u = { bloc: b, num: unites.length + 1, nom: b.id === "cours" ? "Le cours" : ch.special === "annee" ? b.data.titre : b.nom,
         petit: ch.special === "annee" ? b.data.court : "Unité " + (unites.length + 1) };
+      // les questions sur documents rejoignent l'étape des lieux et des documents (sinon la dernière)
+      var avecDocs = niv.filter(function (m) { return m.id === "lieux"; })[0] || niv[niv.length - 1];
       niv.forEach(function (m, k) {
-        noeuds.push({ type: "niveau", cle: ch.id + "|" + b.id + "|" + m.id, unite: u, m: m, rang: k + 1, nom: m.titre(b), icone: m.icone });
+        noeuds.push({ type: "niveau", cle: ch.id + "|" + b.id + "|" + m.id, unite: u, m: m, rang: k + 1, nom: m.titre(b), icone: m.icone, docs: m === avecDocs });
       });
       noeuds.push({ type: "coffre", cle: ch.id + "|" + b.id, unite: u, nom: "Le coffre", icone: "coffre" });
       if (ch.special === "annee" && unites.length >= 1) noeuds.push({ type: "revision", cle: ch.id + "|rev|" + b.id, unite: u, jusque: unites.length, nom: "Révision : les " + (unites.length + 1) + " premiers chapitres", icone: "eclair" });
@@ -7260,10 +7606,10 @@
   function poolNoeud(ch, route, n) {
     if (n.poolDe) return n.poolDe();
     if (n.type === "recharge" && n.m) return n.m.pool(ch, n.unite.bloc);
-    if (n.type === "niveau") return n.m.pool(ch, n.unite.bloc);
+    if (n.type === "niveau") return n.m.pool(ch, n.unite.bloc).concat(n.docs ? poolDocuments(ch, n.unite.bloc) : []);
     var tout = [];
     (n.type === "revision" ? route.unites.slice(0, n.jusque + 1) : route.unites).forEach(function (u) {
-      MODELES_NIVEAUX.forEach(function (m) { tout = tout.concat(m.pool(ch, u.bloc)); });
+      tout = tout.concat(poolComplet(ch, u.bloc));
     });
     return tout;
   }
@@ -7271,12 +7617,12 @@
   // ----- L'île des erreurs : une question ratée revient le lendemain, puis 3 et 7 jours après une bonne réponse -----
   var DELAIS_ERREURS = [1, 3, 7];
   function debutJour(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
-  function signature(q) { return q.type + "|" + (q.bonneTexte || q.bonne || "") + "|" + (q.bulle || q.enonce || q.texte || q.expl || ""); }
+  function signature(q) { return q.type + "|" + (q.bonneTexte || q.bonne || "") + "|" + (q.bulle || q.enonce || q.texte || q.question || q.expl || "") + (q.surDoc ? "|" + q.surDoc : ""); }
   // n : la classe où la question a été ratée ; elle ne revient que dans cette classe
   function ajouterErreur(q, n) {
     if (q.type === "paires") return;
     var e = {};
-    Object.keys(q).forEach(function (k) { if (["fond", "d", "image", "g", "cq", "revue", "erreur"].indexOf(k) < 0) e[k] = q[k]; });
+    Object.keys(q).forEach(function (k) { if (["fond", "d", "image", "docu", "g", "cq", "revue", "erreur"].indexOf(k) < 0) e[k] = q[k]; });
     if (q.fond) e.fondId = q.fond.id;
     var sig = signature(q);
     av.erreurs = av.erreurs.filter(function (x) { return x.sig !== sig; });
@@ -7290,6 +7636,7 @@
     if (q.fondId) { q.fond = typeof FONDS !== "undefined" ? FONDS[q.fondId] : null; if (!q.fond) return null; }
     if (q.gref) { q.g = chercherParId(q.gref.c, "graphiques", q.gref.id); if (!q.g) return null; }
     if (q.cref) { q.cq = chercherParId(q.cref.c, "croquis", q.cref.id); if (!q.cq || !dessinCroquis(q.cq)) return null; }
+    if (q.docref) { q.docu = trouverDocument(q.docref.c, q.docref.id); if (!q.docu) return null; }
     if (q.items) q.items = melanger(q.items);
     if (q.ref) {
       var c = chapitre(q.ref.c), x = c ? documentParId(c, q.ref.id) : null;
@@ -7307,7 +7654,7 @@
   var textesClasses = null;
   function classeErreur(e) {
     if (e.n) return e.n;
-    var tous = typeof COURS !== "undefined" ? COURS : CHAPITRES, q = e.q || {}, r = q.ref || q.gref || q.cref, c = r && tous.filter(function (x) { return x.id === r.c; })[0];
+    var tous = typeof COURS !== "undefined" ? COURS : CHAPITRES, q = e.q || {}, r = q.ref || q.gref || q.cref || q.docref, c = r && tous.filter(function (x) { return x.id === r.c; })[0];
     if (c) return e.n = c.n;
     function net(x) { return String(x).toLowerCase().replace(/[\s\u00a0\u202f]+/g, " "); }
     if (!textesClasses) {
@@ -7755,6 +8102,7 @@
     // plus de cœur : on ne commence pas le niveau
     if (reserve && vies <= 0) { vueSansCoeur(ch, n, retour); return; }
     annonces = [];
+    qs.forEach(function (q) { var x = documentDe(q); if (x && x.genre === "image") new Image().src = x.d.image; });
     var ecran = ecranAventure("av-nuit jeu" + (bat ? " bat" : ""));
     var barre = barreProgres(0);
     var quitter = el("a", { class: "av-btn-rond", href: retour, "aria-label": "Quitter le niveau" });
@@ -7789,6 +8137,15 @@
       corps.appendChild(zone);
       arreterLecture();
       var repondu = false;
+      poserDocument(ecran, corps, q, function () {
+        // sans connexion, une image jamais vue ne s'affiche pas : la question est retirée, sans rien coûter
+        if (repondu || !zone.isConnected) return;
+        repondu = true; clearInterval(minuterie);
+        file.splice(pos, 1); qs = qs.filter(function (x) { return x !== q; });
+        if (!qs.length) { location.hash = retour; return; }
+        majHaut();
+        if (pos >= file.length) bilan(); else poser();
+      });
       // dans un bâtiment de la ville, c'est son hôte qui interroge (sauf pour « Qui suis-je ? » : il donnerait la réponse)
       guide.hote = hotes.length && q.type !== "quisuisje" ? hotes[Math.floor(pos / 2) % hotes.length] : null;
       if (scene) scene.hote(guide.hote);
@@ -7800,7 +8157,7 @@
       });
       zone.__question = q; // pour les tests automatiques
       if (chrono) {
-        var duree = chrono * (FACTEURS_CHRONO[q.type] || 1) * 1000, debut = Date.now();
+        var duree = chrono * (FACTEURS_CHRONO[q.type] || 1) * (q.docref ? (q.docu.genre === "texte" ? 2 : 1.5) : 1) * 1000, debut = Date.now();
         var sablier = el("div", { class: "jeu-chrono", role: "timer", "aria-label": "Temps restant" }, [el("i")]);
         zone.insertBefore(sablier, zone.firstChild);
         clearInterval(minuterie);
@@ -7816,7 +8173,7 @@
           repondre(q, false, { titre: "Temps écoulé !" });
         }, 100);
       }
-      var ecoute = boutonLire(zone, "Écouter la question");
+      var ecoute = boutonLire(function () { return avecDocumentLu(ecran, zone); }, "Écouter la question");
       zone.insertBefore(ecoute, zone.firstChild);
       if (acces.auto) setTimeout(function () { if (ecoute.isConnected && !zone.querySelector(".bien, .mal")) ecoute.click(); }, 300);
       var focus = zone.querySelector("input:not([type=range]), button:not(.jeu-lire):not(.err-mot), input, [tabindex]");
@@ -7831,7 +8188,7 @@
         compter("bonnes");
         if (q.type === "carte" || q.type === "experte") compter("carte");
         if (q.type === "curseur" || q.type === "ordre") compter("dates");
-        if (q.type === "detail" || q.type === "graphique" || q.type === "legende") compter("docs");
+        if (q.type === "detail" || q.type === "graphique" || q.type === "legende" || q.docref) compter("docs");
         if (q.type === "saisie") compter("saisie");
         if (combo === 5) compter("combo5");
         if (combo > (av.stats.comboMax || 0)) { av.stats.comboMax = combo; verifierRecompenses(); }
@@ -7889,6 +8246,7 @@
       var ecoute = boutonLire(feuille, "Écouter la correction");
       feuille.insertBefore(ecoute, feuille.firstChild);
       pied.innerHTML = "";
+      ecran.classList.add("corrige");
       pied.appendChild(feuille);
       if (acces.auto) ecoute.click(); else arreterLecture();
       annoncer(h.textContent + " " + (expl || ""));
@@ -7964,6 +8322,7 @@
     // gagne : le niveau est allé au bout (on montre les étoiles) ; reussi : il débloque la suite
     function finEcran(titre, etoiles, stats, gagne, message, reussi, relire) {
       continuer = null;
+      poserDocument(ecran, corps, {});
       haut.style.visibility = "hidden";
       corps.innerHTML = "";
       pied.innerHTML = "";
@@ -8056,7 +8415,7 @@
   // une question du chapitre → une question à plateformes : un énoncé et 2 à 4 réponses courtes
   function versPlateformes(q, nb) {
     var P = versProjection(q);
-    if (!P || !P.options || P.ouverte || P.carte || P.doc || P.graphique || P.croquis || P.image) return null;
+    if (!P || !P.options || P.ouverte || P.carte || P.doc || P.graphique || P.croquis || P.image || P.docu) return null;
     var opts = P.options.slice(), bonne = opts.filter(function (o) { return normaliser(o) === normaliser(P.bonne); })[0];
     if (bonne === undefined) return null;
     if (nb && opts.length > nb) opts = melanger([bonne].concat(melanger(opts.filter(function (o) { return o !== bonne; })).slice(0, nb - 1)));
@@ -8422,11 +8781,6 @@
     plan: function () { return RENDUS.choix.apply(null, arguments); },
     choix: function (ch, q, zone, pied, fin) {
       zone.appendChild(consigne(q.consigne));
-      if (q.image) {
-        var img = el("img", { class: "jeu-vignette", src: q.image.image, alt: q.image.titre });
-        if (q.image.vignette) img.style.objectPosition = q.image.vignette;
-        zone.appendChild(el("figure", { class: "jeu-doc-mini" }, [img, el("figcaption", { text: q.image.titre })]));
-      }
       if (q.bulle) zone.appendChild(guideBulle(ch, insecable(q.bulle), q.grand));
       var court = q.options.every(function (o) { return String(o).length <= 14; });
       var g = grilleReponses(q.options, court);
@@ -8836,7 +9190,11 @@
       zone.appendChild(consigne(q.mode === "touche" ? "Touche le graphique" : "Lis le graphique"));
       zone.appendChild(el("div", { class: "jeu-cible petit", text: q.enonce }));
       var gr = dessinGraphique(q.g), fait = false;
-      zone.appendChild(figureGraphique(q.g, gr, q.anonyme));
+      var fig = figureGraphique(q.g, gr, q.anonyme);
+      fig.appendChild(boutonLoupe(function () {
+        agrandirDocument(q.anonyme ? { genre: "graphique", muet: true, d: Object.assign({}, q.g, { titre: fig.firstChild.textContent }) } : { genre: "graphique", d: q.g }, q.enonce);
+      }));
+      zone.appendChild(fig);
       if (q.mode !== "touche") { boutonsReponses(zone, q.options, q.bonne, fin); return; }
       gr.svg.classList.add("touche");
       zone.appendChild(el("p", { class: "jeu-aide", text: "Touche directement le graphique." }));
@@ -8861,7 +9219,8 @@
     legende: function (ch, q, zone, pied, fin) {
       zone.appendChild(consigne("Complète la légende du croquis"));
       var d = dessinCroquis(q.cq);
-      zone.appendChild(el("figure", { class: "jeu-croquis" }, [el("figcaption", { text: q.cq.titre }), d.svg]));
+      zone.appendChild(el("figure", { class: "jeu-croquis" }, [el("figcaption", { text: q.cq.titre }), d.svg,
+        boutonLoupe(function () { agrandirDocument({ genre: "croquis", d: q.cq }, "", true); })]));
       var attendu = q.lignes.map(function (i) { return q.cq.elements[i].nom; });
       var place = attendu.map(function () { return null; }), choixPuce = null, choixCase = -1, fait = false;
       var tableau = el("div", { class: "cq-legende" });
@@ -8959,7 +9318,8 @@
     detail: function (ch, q, zone, pied, fin) {
       zone.appendChild(consigne("Observe le document"));
       var dt = q.d.details[q.k];
-      zone.appendChild(el("div", { class: "jeu-cible petit" }, ["Touche le numéro qui montre : ", el("strong", { text: dt.nom })]));
+      zone.appendChild(q.question ? el("div", { class: "jeu-cible petit" }, [el("strong", { text: insecable(q.question) }), " Touche le bon numéro."])
+        : el("div", { class: "jeu-cible petit" }, ["Touche le numéro qui montre : ", el("strong", { text: dt.nom })]));
       var fait = false;
       var cadre = cadreImage(q.d, { surDetail: function (i) {
         if (fait) return;
@@ -8970,7 +9330,8 @@
         cadre.pastilles.forEach(function (p) { p.disabled = true; });
         fin(juste);
       } });
-      zone.appendChild(el("figure", { class: "jeu-doc" }, [cadre.cadre, el("figcaption", { text: q.d.titre + (q.d.date ? " — " + q.d.date : "") })]));
+      zone.appendChild(el("figure", { class: "jeu-doc" }, [cadre.cadre, el("figcaption", { text: q.d.titre + (q.d.date ? " — " + q.d.date : "") }),
+        boutonLoupe(function () { agrandir(q.d, { question: q.question || "Le numéro qui montre : " + dt.nom }); })]));
     }
   };
 
@@ -11848,6 +12209,7 @@
     // l'écran « passe le téléphone » : la personne suivante prend la main avant de voir sa question
     function annonceTour() {
       continuer = null;
+      poserDocument(ecran, corps, {});
       majScores();
       corps.innerHTML = "";
       pied.innerHTML = "";
@@ -11876,13 +12238,15 @@
       var zone = el("div", { class: "jeu-question" }, bandeau);
       corps.appendChild(zone);
       arreterLecture();
+      poserDocument(ecran, corps, q);
       RENDUS[q.type]({ d: "histoire" }, q, zone, pied, function (juste, extra) { repondre(q, juste, extra || {}); });
       zone.__question = q; // pour les tests automatiques
-      zone.insertBefore(boutonLire(zone, "Écouter la question"), zone.firstChild);
+      zone.insertBefore(boutonLire(function () { return avecDocumentLu(ecran, zone); }, "Écouter la question"), zone.firstChild);
       var focus = zone.querySelector("input:not([type=range]), button:not(.jeu-lire):not(.err-mot), input, [tabindex]");
       if (focus) focus.focus({ preventScroll: true });
     }
     function repondre(q, juste, extra) {
+      ecran.classList.add("corrige");
       var j = d.joueurs[d.tour], autre = d.joueurs[1 - d.tour];
       j.resultats.push(!!juste);
       if (juste) j.score++;
@@ -11916,6 +12280,7 @@
     }
     function fin() {
       continuer = null;
+      poserDocument(ecran, corps, {});
       var a = d.joueurs[0], b = d.joueurs[1];
       var egalite = a.score === b.score, gagnant = a.score > b.score ? a : b;
       d.enCours = !egalite ? false : d.enCours;
@@ -11982,7 +12347,7 @@
   function pseudoControle(n) { return { id: "controle-" + n, n: n, d: "histoire", special: "controle", titre: "Je prépare mon contrôle", num: nomNiveau(n) }; }
   function poolChapitre(c) {
     var t = [];
-    blocs(c).forEach(function (b) { MODELES_NIVEAUX.forEach(function (m) { t = t.concat(m.pool(c, b)); }); });
+    blocs(c).forEach(function (b) { t = t.concat(poolComplet(c, b)); });
     return t;
   }
   function questionsSeance(n, plan, k, total) {
@@ -12190,6 +12555,16 @@
   }
   // une question du jeu → une question à projeter : options A, B, C, D, ou question ouverte (ardoise)
   function versProjection(q) {
+    var P = projection(q);
+    if (P && q.docu) P.docu = q.docu;
+    return P;
+  }
+  // le document d'une question, projeté en grand
+  function mediaDocument(docu) {
+    var r = dessinDocument(docu, 560), s = sourceDocument(docu);
+    return el("figure", { class: "dc-media jeu-doc dc-docu " + docu.genre }, [el("div", { class: "dc-papier" }, r.el), r.legende, el("figcaption", { text: titreDocument(docu) + (s ? " — " + s : "") })]);
+  }
+  function projection(q) {
     var lettres = ["A", "B", "C", "D", "E", "F", "G", "H"];
     switch (q.type) {
       case "choix": case "plan": return { consigne: q.consigne, enonce: q.bulle || "", grand: q.grand, image: q.image, options: q.options, bonne: q.bonne, expl: q.expl };
@@ -12206,7 +12581,7 @@
       case "detail":
         var nb = liste(q.d, "details").length, nums = [];
         for (var i = 1; i <= nb; i++) nums.push(String(i));
-        return { consigne: "Observez le document", enonce: "Quel numéro montre : " + q.d.details[q.k].nom + " ?", doc: q.d, k: q.k, options: nums, bonne: String(q.k + 1), expl: q.expl };
+        return { consigne: "Observez le document", enonce: q.question || "Quel numéro montre : " + q.d.details[q.k].nom + " ?", doc: q.d, k: q.k, options: nums, bonne: String(q.k + 1), expl: q.expl };
       case "graphique":
         if (q.mode !== "touche") return { consigne: "Lisez le graphique", enonce: q.enonce, graphique: q.g, anonyme: q.anonyme, options: q.options, bonne: q.bonne, expl: q.expl };
         var etiq = etiquettesGraphique(q.g), bonneG = etiq[q.cibles[0]];
@@ -12363,7 +12738,7 @@
         P.indices.forEach(function (t, i) { ind.appendChild(el("p", { text: t, hidden: i >= indices })); });
         scene.appendChild(ind);
       }
-      if (P.enonce) scene.appendChild(el("div", { class: "dc-enonce" + (P.grand ? " grand" : "") , text: P.enonce }));
+      if (P.enonce) scene.appendChild(el("div", { class: "dc-enonce" + (P.grand ? " grand" : "") , text: insecable(P.enonce) }));
       if (P.liste) { var ul = el("div", { class: "dc-liste" }); P.liste.forEach(function (t) { ul.appendChild(el("p", { text: t })); }); scene.appendChild(ul); }
       var media = null;
       if (P.carte) {
@@ -12387,7 +12762,7 @@
       } else if (P.image) {
         var img = el("img", { src: P.image.image, alt: P.image.titre });
         media = el("figure", { class: "dc-media jeu-doc" }, [el("div", { class: "doc-cadre" }, img), el("figcaption", { text: P.image.titre })]);
-      }
+      } else if (P.docu) media = mediaDocument(P.docu);
       var corpsQ = el("div", { class: "dc-corps" + (media ? " avec-media" : "") });
       if (media) corpsQ.appendChild(media);
       if (P.options) {
@@ -12681,7 +13056,7 @@
     d.titre.textContent = "Question " + (i + 1) + " sur " + d.questions.length;
     scene.appendChild(el("h2", { class: "dc-consigne", text: P.consigne }));
     if (P.indices) { var ind = el("div", { class: "dc-indices" }); P.indices.forEach(function (t) { ind.appendChild(el("p", { text: t })); }); scene.appendChild(ind); }
-    if (P.enonce) scene.appendChild(el("div", { class: "dc-enonce" + (P.grand ? " grand" : ""), text: P.enonce }));
+    if (P.enonce) scene.appendChild(el("div", { class: "dc-enonce" + (P.grand ? " grand" : ""), text: insecable(P.enonce) }));
     var media = null;
     if (P.carte) {
       var carte = creerCarte(P.carte.fond, [P.carte.lieu], { titre: "Carte", nomAccessible: function () { return "Le lieu à reconnaître"; }, surLieu: function () {}, surTouche: function () {} });
@@ -12693,6 +13068,7 @@
       media = el("figure", { class: "dc-media jeu-doc" }, [cadre.cadre, el("figcaption", { text: P.doc.titre })]);
     } else if (P.graphique) media = el("div", { class: "dc-media" }, figureGraphique(P.graphique, dessinGraphique(P.graphique), P.anonyme));
     else if (P.image) media = el("figure", { class: "dc-media jeu-doc" }, [el("div", { class: "doc-cadre" }, el("img", { src: P.image.image, alt: P.image.titre })), el("figcaption", { text: P.image.titre })]);
+    else if (P.docu) media = mediaDocument(P.docu);
     var corpsQ = el("div", { class: "dc-corps" + (media ? " avec-media" : "") });
     if (media) corpsQ.appendChild(media);
     var opts = el("div", { class: "dc-options dx-options" });
