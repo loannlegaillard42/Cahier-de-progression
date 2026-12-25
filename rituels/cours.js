@@ -34,24 +34,32 @@
                           nature, auteur, date, annee?, source, credit,
                           contexte?, montre, details: [{ nom, x, y (en % de la largeur et de la hauteur), r?, txt }] }
                  — un document image ajoute l'outil « Les documents » (présenter le document, repérer ses détails)
-     carte       fond de carte du chapitre (identifiant dans cartes.js : mediterranee, europe, france, atlantique-nord, inde,
+     carte       fond de carte du chapitre (identifiant dans cartes.js : mediterranee, islam, europe, france, atlantique-nord, inde,
                  amazonie, monde), ou liste de fonds du plus détaillé au plus large : chaque lieu va sur le premier qui le contient
      graphiques  graphiques des fiches, à lire ou à toucher dans le mode aventure (voir reviser.html, « Graphiques, croquis et intrus ») :
                  { id, type: "courbes" | "barres" | "barres-h" | "pyramide", titre, source, unite, …, questions?: [{ q, r, faux, expl }] }
-     croquis     { id, titre, fond, sansFrontieres? (true : les frontières d'aujourd'hui ne sont pas tracées), txt, elements: [{ nom, zone | ellipse | ligne | points | fleches | fleuves, couleur, motif?, forme? }] }
-                 — l'élève complète la légende ; les aplats et les hachures sont découpés sur les terres
+                 aPart?: true — le graphique ne sert qu'aux questionsDoc : il n'ajoute pas d'étape au chemin du chapitre
+     croquis     { id, titre, fond, sansFrontieres? (true : les frontières d'aujourd'hui ne sont pas tracées), txt, elements: [{ nom, zone | ellipse | ligne | points | fleches | fleuves, couleur, motif?, forme? }],
+                   etiquettes?: [{ nom, p: [lon, lat], cote?: "haut" | "bas" | "gauche" | "droite", mer?: true }] }
+                 — l'élève complète la légende ; les aplats et les hachures sont découpés sur les terres ;
+                   etiquettes : quelques noms écrits sur la carte (une ville, une mer), jamais la réponse à la légende
      frises      { id, titre, periodes: [{ de, a, nom }], reperes: [{ a, date, txt? }] } — une frise à observer (voir questionsDoc)
      questionsDoc  questions posées sur un document, dans le chapitre ou dans un point de passage. Le document reste affiché pendant
                  toute la question et sa correction, et se regarde de près avec la loupe :
                  { doc: l'id d'un document, d'un graphique, d'un croquis ou d'une frise du chapitre (un document de point de passage
                    sans id s'appelle <ppo>-<rang>, ex. "bernard-1"), p: la partie du plan (1, 2…), q: la question, expl: ce qu'il
                    fallait voir et comprendre, consigne?: remplace « Observe le document », et une réponse au choix :
-                   r + faux: [trois au plus]         choisir la bonne réponse
+                   r + faux: [trois au plus]         choisir la bonne réponse. Une mauvaise réponse s'écrit "la réponse", ou
+                                                     ["la réponse", "pourquoi ce n'est pas ça"] : la raison s'affiche si l'élève la choisit
                    vrai: true | false                vrai ou faux
                    r + ecrire: true                  écrire un mot ou un nombre
                    detail: "nom du détail"           toucher le bon numéro sur l'image (un des « details » du document)
                    ordre: ["1er", "2e", "3e"…]       remettre dans l'ordre
-                   categories: [noms] + items: [["étiquette", rang de sa catégorie, à partir de 0]]   classer }
+                   categories: [noms] + items: [["étiquette", rang de sa catégorie, à partir de 0]]   classer
+                   legende: true                     compléter la légende du croquis (sans q),
+                   s?: la compétence travaillée, affichée avec la question : "observer" (J'observe), "prelever" (Je prélève :
+                   je relève une information), "interpreter" (J'interprète : j'explique, je conclus) }
+                 — sur un même document, écrire les questions dans cet ordre : observer, prélever, interpréter ;
                  — une bonne question ne peut pas être réussie sans regarder le document
      intrus      { items (quatre), intrus, expl } — « Trouve l'intrus »
      trous       textes à compléter : { titre, texte } — les mots entre [crochets] sont à retrouver
@@ -250,6 +258,105 @@ const COURS = [
       { nom: "Rome", txt: "Ville du pape, chef de l'Église catholique ; Charlemagne y est couronné en 800." },
       { nom: "Ravenne", txt: "Ville d'Italie, capitale de l'Empire romain d'Occident à sa fin ; on y voit la mosaïque de Justinien." }
     ],
+    croquis: [
+      { id: "deux-empires", titre: "Deux empires chrétiens vers 814", fond: "mediterranee",
+        txt: "L'Empire byzantin garde l'Orient de l'ancien Empire romain ; Charlemagne a rassemblé une grande partie de l'Occident.",
+        etiquettes: [{ nom: "Aix-la-Chapelle", p: [6.08, 50.78], cote: "droite" }, { nom: "Rome", p: [12.49, 41.9], cote: "bas" }, { nom: "Constantinople", p: [28.98, 41.01], cote: "haut" },
+          { nom: "Mer Méditerranée", p: [17, 34.4], mer: true }],
+        elements: [
+          { nom: "Empire carolingien", couleur: "#3B6FD4", opacite: ".55",
+            zone: [[[-1.6, 48.6], [-1.9, 49.9], [1.5, 51.4], [3.5, 53], [11, 53], [11.8, 51.5], [12.2, 50.3], [13.8, 48.8], [16.6, 48], [16.3, 46.5], [14.6, 45.1], [13.5, 44.7], [12.6, 45.4], [12.6, 44.2], [14, 42.6], [13.6, 41.3], [11.8, 41.5], [9.9, 43.2], [8.8, 44.1], [7.4, 43.4], [4, 42.9], [3.4, 42.2], [2.2, 41.1], [1, 41.6], [0.4, 42.4], [-1.2, 42.9], [-2.1, 43.6], [-1.8, 46], [-2.4, 47.2], [-1.6, 47.8]],
+              [[8.3, 43.1], [9.7, 43.1], [9.7, 41.3], [8.3, 41.3]]] },
+          { nom: "Empire byzantin", couleur: "#C2571A", opacite: ".6",
+            zone: [[[25.8, 40.2], [25.9, 39], [26.2, 37], [28, 36.3], [30.5, 36], [33, 35.9], [34.3, 36.6], [35.5, 37.8], [37.5, 39], [39, 40], [41.2, 41.4], [38, 41.6], [35, 42.3], [31, 41.7], [29, 41.5], [27, 40.6]],
+              [[29.3, 41.3], [28.1, 42.1], [26.5, 41.7], [24.5, 41.4], [22.8, 41.1], [22.2, 40], [21.6, 39], [20.4, 38.6], [20.6, 37], [22, 36.2], [23.6, 36.2], [24.6, 37.6], [24.8, 38.5], [23.6, 39.6], [24.6, 40.3], [26.2, 40], [28, 40.6]],
+              [[23.3, 35.8], [26.5, 35.6], [26.4, 34.7], [23.3, 34.7]], [[12.2, 38.3], [15.7, 38.4], [15.4, 36.4], [12.2, 37.3]], [[15.7, 39.9], [17.4, 39.6], [16.7, 38.2], [15.5, 37.8]], [[17.3, 40.8], [18.8, 40.3], [18.5, 39.6], [17.8, 40.1]]] },
+          { nom: "Capitale d'un empire", forme: "etoile", couleur: "#1B1B1B", points: [[6.08, 50.78], [28.98, 41.01]] },
+          { nom: "Ville du pape", forme: "carre", couleur: "#D62828", points: [[12.49, 41.9]] }
+        ] },
+      { id: "deux-eglises", titre: "Deux Églises chrétiennes vers 1200", fond: "mediterranee",
+        txt: "Depuis le schisme de 1054, l'Église catholique et l'Église orthodoxe sont séparées ; en 1204, des croisés pillent Constantinople.",
+        etiquettes: [{ nom: "Rome", p: [12.49, 41.9], cote: "bas" }, { nom: "Venise", p: [12.33, 45.44], cote: "haut" }, { nom: "Constantinople", p: [28.98, 41.01], cote: "haut" }],
+        elements: [
+          { nom: "Chrétiens catholiques", couleur: "#3B6FD4", opacite: ".5",
+            zone: [[[-9.5, 43.5], [-9.6, 38.6], [-6, 39], [-3, 39], [-0.8, 40], [0.8, 40.4], [3.6, 42], [4, 42.9], [7.4, 43.3], [10, 42.7], [12, 41.2], [15.5, 39.6], [15.3, 38.3], [12, 38.3], [12.2, 37.3], [15.3, 36.3], [16.4, 37.8], [17.5, 39.3], [18.8, 40], [16.5, 41.9], [14.2, 42.9], [12.7, 44.4], [13.4, 44.6], [15.2, 43.6], [17.8, 42.5], [18.7, 43.6], [19.2, 44.9], [21.5, 44.9], [22.7, 44.6], [25, 45.4], [26.4, 46.6], [25, 48], [23.8, 49.6], [24, 53], [-6, 53], [-6, 49.8], [-5.5, 47.8], [-2.2, 46.5], [-1.8, 43.8]],
+              [[8, 43.2], [9.8, 43.2], [9.8, 38.7], [8, 38.7]]] },
+          { nom: "Chrétiens orthodoxes", couleur: "#C2571A", opacite: ".55",
+            zone: [[[17.8, 42.5], [18.7, 43.6], [19.2, 44.9], [21.5, 44.9], [22.7, 44.6], [25, 45.4], [26.4, 46.6], [28.5, 47.5], [30, 45.8], [28.8, 43.8], [28.2, 42], [29.3, 41.4], [33, 42.2], [35.4, 42.2], [39.8, 41.2], [39, 40.6], [35, 41], [32, 40.6], [30.4, 39.6], [29.4, 38], [28.8, 36.6], [26.8, 36.4], [26.6, 34.8], [23.3, 34.8], [22, 36.2], [20.4, 38], [19, 40.4]],
+              [[23.8, 49.6], [25, 48], [28.5, 47.5], [32, 48.5], [38, 50.5], [40, 53], [24, 53]]] },
+          { nom: "Pays dirigés par des musulmans", couleur: "#2E8B57", motif: "hachures",
+            zone: [[[-9.6, 38.6], [-6, 39], [-3, 39], [-0.8, 40], [0.8, 40.4], [0.4, 38.4], [-2, 36.4], [-6.4, 36], [-9.4, 36.8]],
+              [[-11, 27], [-11, 32], [-6.4, 36], [0, 36.4], [11.5, 37.6], [12, 33], [20, 33], [30, 31.8], [34, 31.4], [36, 34.5], [35.8, 36.6], [30.6, 36.2], [29.4, 38], [30.4, 39.6], [32, 40.6], [35, 41], [39, 40.6], [42, 40.6], [48, 42], [48, 27]]] },
+          { nom: "Siège du pape", forme: "carre", couleur: "#1F3F8F", points: [[12.49, 41.9]] },
+          { nom: "Siège du patriarche", forme: "triangle", couleur: "#8A2F00", points: [[28.98, 41.01]] },
+          { nom: "Croisés de 1204", couleur: "#B3123A", fleches: [[[13.2, 44.9], [18.4, 41]], [[18.6, 40.6], [22.4, 36]], [[22.8, 35.9], [25.9, 39.8]]] }
+        ] }
+    ],
+    frises: [
+      { id: "empires-frise", titre: "Les empires, de 395 à 1453",
+        periodes: [{ de: 395, a: 476, nom: "Empire romain d'Occident" }, { de: 395, a: 1453, nom: "Empire byzantin" }, { de: 800, a: 843, nom: "Empire carolingien" }],
+        reperes: [{ a: 395, date: "395" }, { a: 476, date: "476" }, { a: 800, date: "800" }, { a: 843, date: "843" }, { a: 1453, date: "1453" }] }
+    ],
+    documents: [
+      { id: "justinien", titre: "L'empereur Justinien, mosaïque de Ravenne", image: "docs/5e-h1-c1/justinien.jpg", vignette: "50% 20%",
+        nature: "Mosaïque", auteur: "Anonyme", date: "vers 547", annee: 547,
+        source: "Basilique San Vitale, Ravenne (Italie), Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Justinien est l'empereur byzantin de 527 à 565. Il vient de reprendre l'Italie. Cette mosaïque orne le chœur d'une église.",
+        montre: "Un empereur chrétien : la couronne et le manteau pourpre disent son pouvoir, l'auréole dit qu'il est l'élu de Dieu.",
+        details: [
+          { nom: "La couronne", x: 50, y: 24, txt: "Une couronne de perles et de pierres précieuses : c'est un empereur." },
+          { nom: "L'auréole", x: 89, y: 33, txt: "Le cercle autour de sa tête, comme pour les saints : le basileus est considéré comme l'élu de Dieu." },
+          { nom: "Le manteau pourpre", x: 66, y: 82, txt: "Le pourpre est la couleur des empereurs romains : Justinien se dit leur héritier." },
+          { nom: "La grande broche", x: 21, y: 68, txt: "Elle ferme le manteau de l'empereur. L'or et les pierres montrent sa richesse." }
+        ] },
+      { id: "denier", titre: "Un denier de Charlemagne", image: "docs/5e-h1-c1/denier.jpg",
+        nature: "Monnaie", auteur: "Atelier de Mayence", date: "vers 812-814", annee: 813,
+        source: "Bibliothèque nationale de France, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Charlemagne est empereur depuis 800. Ses pièces d'argent circulent dans tout l'Empire.",
+        montre: "Autour du portrait, on lit KAROLVS IMP AVG : « Charles, empereur auguste ». Charlemagne se fait représenter comme un empereur romain." },
+      { id: "sacre-800", titre: "Le couronnement de Charlemagne, peint par Jean Fouquet", image: "docs/5e-h1-c1/sacre-charlemagne.jpg", vignette: "48% 60%",
+        nature: "Enluminure (miniature d'un manuscrit)", auteur: "Jean Fouquet", date: "vers 1455-1460", annee: 1457,
+        source: "Grandes Chroniques de France, Bibliothèque nationale de France, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Le 25 décembre 800, à Rome, le pape Léon III couronne Charlemagne empereur. Le peintre travaille pour un roi de France, plus de 650 ans après.",
+        montre: "Le pape donne la couronne : le pouvoir de l'empereur vient de Dieu. Les fleurs de lys et les costumes sont ceux du XVᵉ siècle.",
+        details: [
+          { nom: "Le pape", x: 41, y: 53, txt: "Coiffé de la tiare, il pose la couronne sur la tête de Charlemagne." },
+          { nom: "Charlemagne", x: 55, y: 77, txt: "À genoux devant le pape, il reçoit la couronne d'empereur." },
+          { nom: "Les évêques", x: 24, y: 62, txt: "Avec leurs mitres blanches, ils entourent le pape." },
+          { nom: "Les étendards", x: 68, y: 30, txt: "L'aigle de l'Empire et les fleurs de lys des rois de France, qui n'existaient pas encore en 800." }
+        ] }
+    ],
+    questionsDoc: [
+      { doc: "deux-empires", p: 1, s: "observer", legende: true,
+        expl: "Les couleurs montrent l'étendue des empires, les petits signes montrent les villes. Lis toujours la légende avant la carte." },
+      { doc: "deux-empires", p: 1, s: "prelever", q: "Quelle ville est la capitale de l'Empire carolingien ?", r: "Aix-la-Chapelle",
+        faux: [["Rome", "Rome a un carré rouge : c'est la ville du pape, pas une capitale d'empire."], ["Constantinople", "Constantinople a bien une étoile, mais dans l'autre empire : l'Empire byzantin."]],
+        expl: "Il faut chercher l'étoile dans la zone bleue. C'est à Aix-la-Chapelle que se trouve le palais de Charlemagne." },
+      { doc: "deux-empires", p: 1, s: "interpreter", q: "La ville du pape est dans l'empire de Charlemagne. Qu'est-ce que cela aide à comprendre ?", r: "Pourquoi le pape couronne Charlemagne",
+        faux: [["Pourquoi le pape dirige Byzance", "L'Empire byzantin est dirigé par le basileus, depuis Constantinople."], ["Pourquoi Rome devient la capitale", "L'étoile de la capitale carolingienne est à Aix-la-Chapelle, pas à Rome."]],
+        expl: "Charlemagne protège le pape, qui vit à Rome. En 800, le pape le couronne empereur : chacun renforce le pouvoir de l'autre." },
+      { doc: "justinien", p: 1, s: "prelever", detail: "L'auréole", q: "Quel détail montre que l'empereur est considéré comme l'élu de Dieu ?",
+        expl: "Un cercle entoure sa tête, comme pour les saints. Le basileus est chef de l'État et de l'armée, et on le considère comme l'élu de Dieu." },
+      { doc: "denier", p: 1, s: "interpreter", q: "Sur sa monnaie, Charlemagne porte une couronne de laurier. Que veut-il montrer ?", r: "Il est l'héritier des empereurs romains",
+        faux: [["Il est le chef de tous les prêtres", "Le chef de l'Église d'Occident est le pape. Il n'y a ici ni croix ni habit de prêtre."], ["Il a gagné des jeux", "Le laurier ne parle pas de sport ici : c'est la couronne des empereurs romains sur leurs monnaies."]],
+        expl: "Autour du portrait, on lit KAROLVS IMP AVG : « Charles, empereur auguste ». Charlemagne reprend les signes et les titres des empereurs de Rome." },
+      { doc: "sacre-800", p: 1, s: "observer", detail: "Le pape", q: "Qui donne la couronne à Charlemagne ?",
+        expl: "Le pape, coiffé de la tiare, pose la couronne sur la tête de Charlemagne à genoux. C'est Léon III, à Rome, le 25 décembre 800." },
+      { doc: "sacre-800", p: 1, s: "interpreter", q: "Cette image a été peinte vers 1455. Que faut-il en penser ?", r: "Le peintre n'a pas vu la scène",
+        faux: [["Le peintre était à Rome en 800", "Entre 800 et 1455, il y a plus de 650 ans : c'est impossible."], ["Charlemagne n'a jamais été couronné", "D'autres textes racontent ce couronnement. C'est la façon de le montrer qui est imaginée."]],
+        expl: "Le peintre imagine la scène plus de 650 ans après. Il y met des fleurs de lys et des costumes de son temps, celui des rois de France du XVᵉ siècle." },
+      { doc: "empires-frise", p: 1, s: "prelever", q: "Quel empire a duré le plus longtemps ?", r: "L'Empire byzantin",
+        faux: [["L'Empire carolingien", "Sa bande est la plus courte : de 800 à 843, moins de cinquante ans."], ["L'Empire romain d'Occident", "Sa bande s'arrête dès 476."]],
+        expl: "Sa bande va de 395 à 1453 : plus de mille ans ! L'Empire carolingien, lui, est partagé dès 843." },
+      { doc: "deux-eglises", p: 2, s: "prelever", q: "Range chaque mot du bon côté, à l'aide de la carte.", categories: ["Catholiques", "Orthodoxes"],
+        items: [["À l'ouest", 0], ["Rome", 0], ["Le pape", 0], ["À l'est", 1], ["Constantinople", 1], ["Le patriarche", 1]],
+        expl: "Depuis le schisme de 1054, il y a deux Églises : à l'ouest, les catholiques suivent le pape de Rome ; à l'est, les orthodoxes suivent le patriarche de Constantinople." },
+      { doc: "deux-eglises", p: 2, s: "observer", q: "D'après la carte, catholiques et orthodoxes vivent dans les mêmes régions.", vrai: false,
+        expl: "Les catholiques (en bleu) sont à l'ouest, les orthodoxes (en orange) à l'est. La frontière passe entre l'Italie et la Grèce." },
+      { doc: "deux-eglises", p: 2, s: "interpreter", q: "Regarde la flèche de 1204. Pourquoi cette attaque sépare-t-elle les deux Églises pour toujours ?", r: "Des chrétiens attaquent des chrétiens",
+        faux: [["Des musulmans attaquent des chrétiens", "La flèche part de Venise, en zone catholique : ces croisés sont des chrétiens d'Occident."], ["Le pape attaque sa propre ville", "La ville du pape est Rome. La flèche arrive à Constantinople, la ville du patriarche."]],
+        expl: "Partis de Venise, les croisés catholiques pillent Constantinople, la grande ville des orthodoxes. Après cela, la séparation devient définitive." }
+    ],
     trous: [
       { titre: "La fin de l'Empire romain", texte: "En [395], l'Empire romain est partagé en deux : l'Occident et l'Orient. Au Vᵉ siècle, des peuples [barbares] envahissent l'Occident et y fondent leurs royaumes. En [476], l'Empire romain d'Occident disparaît. L'Empire romain d'Orient, protégé par sa capitale [Constantinople], survit : il prendra le nom d'Empire byzantin." },
       { titre: "Deux empires chrétiens", texte: "Au VIᵉ siècle, l'empereur [Justinien] agrandit l'Empire byzantin et y impose les lois romaines. L'empereur byzantin, le [basileus], est considéré comme l'élu de Dieu. En [800], Charlemagne est sacré empereur par le pape. Il gouverne depuis [Aix-la-Chapelle] avec l'aide des [comtes], surveillés par les [missi dominici]. En 843, le traité de [Verdun] partage son empire." },
@@ -354,6 +461,84 @@ const COURS = [
       { nom: "Bagdad", txt: "Capitale des Abbassides, fondée en 762 ; prise par les Mongols en 1258." },
       { nom: "Cordoue", txt: "Capitale d'un califat en Espagne musulmane (al-Andalus)." },
       { nom: "Tolède", txt: "Ville d'Espagne où, au XIIᵉ siècle, des traducteurs font passer en latin des livres arabes." }
+    ],
+    croquis: [
+      { id: "empire-califes", titre: "Les conquêtes des califes, de 632 à 750", fond: "islam",
+        txt: "En un peu plus d'un siècle, l'empire des califes s'étend de l'Arabie à l'Atlantique et à l'Indus.",
+        etiquettes: [{ nom: "La Mecque", p: [39.83, 21.42], cote: "bas" }, { nom: "Médine", p: [39.6, 24.47], cote: "droite" }, { nom: "Damas", p: [36.3, 33.5], cote: "haut" }, { nom: "Bagdad", p: [44.4, 33.3], cote: "droite" },
+          { nom: "Espagne", p: [-4, 39.8] }, { nom: "Océan\nAtlantique", p: [-10.5, 25], mer: true, cote: "droite" }],
+        elements: [
+          { nom: "À la mort de Mahomet, en 632", couleur: "#1E7A46", opacite: ".7",
+            zone: [[34.4, 29.4], [36.5, 29.5], [40, 30], [44, 29.5], [47.6, 29.6], [50.2, 26.8], [51.8, 24.4], [54, 24.3], [56.4, 26.3], [60, 22.5], [57.8, 18.6], [55, 16.7], [52, 15], [48, 13.6], [45, 12.5], [43, 12.4], [42.3, 16], [39.6, 20], [38, 22.5], [36.4, 25.5]] },
+          { nom: "Conquêtes de 632 à 661", couleur: "#E39A1B", opacite: ".65",
+            zone: [[11.2, 33.6], [15, 32.8], [20, 31.4], [23, 33.2], [29, 31.6], [32.5, 31.8], [34, 31.4], [34.8, 33], [35.6, 36], [36.2, 37], [38.5, 37.6], [41, 39], [44, 41.2], [48, 42.2], [50.2, 40.4], [49, 38], [52, 36.8], [55, 37.3], [60, 37.2], [62, 36], [63, 32], [61.5, 29], [61.4, 25], [57, 26.4], [54, 26.3], [51, 27.6], [49, 30], [47.6, 29.6], [44, 29.5], [40, 30], [36.5, 29.5], [34.4, 29.4], [34, 27.6], [35.8, 24], [33, 23.6], [31, 24], [28, 27], [24, 29], [18, 29.3], [11.2, 31]] },
+          { nom: "Conquêtes de 661 à 750", couleur: "#C2446E", opacite: ".6",
+            zone: [[[11.2, 33.6], [11.4, 37.5], [7, 37.4], [0, 36.3], [-5.5, 36], [-10.4, 31.6], [-11, 29.4], [-5, 30.5], [0, 32], [5, 32.5], [11.2, 31]],
+              [[-10, 38.5], [-9.6, 42], [-6, 42.4], [-2, 42.9], [2.8, 43.6], [3.6, 42.3], [0.8, 40.6], [0.2, 38.6], [-2, 36.4], [-5.6, 35.9], [-7.6, 36.6], [-9.4, 36.8]],
+              [[60, 37.2], [58, 40], [60, 43], [66, 44], [71, 42], [73, 40], [71, 37], [69, 35], [66, 32], [63, 31], [63, 32], [62, 36]],
+              [[61.4, 25], [61.5, 29], [66, 30], [71, 31], [72.5, 29], [71, 25], [68.5, 23.3], [66.5, 24.6]]] },
+          { nom: "Ville sainte", forme: "carre", couleur: "#0E4429", points: [[39.83, 21.42], [39.6, 24.47]] },
+          { nom: "Capitale des califes après 661", forme: "etoile", couleur: "#1B1B1B", points: [[36.3, 33.5], [44.4, 33.3]] }
+        ] }
+    ],
+    frises: [
+      { id: "califes-frise", titre: "Les califes, de 632 à 1258",
+        periodes: [{ de: 632, a: 661, nom: "Premiers califes" }, { de: 661, a: 750, nom: "Omeyyades (Damas)" }, { de: 750, a: 1258, nom: "Abbassides (Bagdad)" }],
+        reperes: [{ a: 622, date: "622 : l'Hégire" }, { a: 762, date: "762 : fondation de Bagdad" }, { a: 1258, date: "1258 : les Mongols prennent Bagdad" }] }
+    ],
+    documents: [
+      { id: "kairouan", titre: "La Grande Mosquée de Kairouan", image: "docs/5e-h1-c2/kairouan.jpg",
+        nature: "Photographie", auteur: "Marek Szarejko", date: "XXIᵉ siècle",
+        source: "Grande Mosquée de Kairouan (Tunisie), Wikimedia Commons", credit: "Marek Szarejko, CC BY-SA 2.0, via Wikimedia Commons",
+        contexte: "Kairouan, en Tunisie, est fondée par les conquérants arabes en 670. Sa mosquée est reconstruite au IXᵉ siècle.",
+        montre: "Les parties d'une mosquée : le minaret, la cour entourée de galeries, la salle de prière.",
+        details: [
+          { nom: "Le minaret", x: 16, y: 35, txt: "La haute tour d'où l'on appelle les musulmans à la prière, cinq fois par jour." },
+          { nom: "La cour", x: 46, y: 64, txt: "Un grand espace ouvert, entouré de galeries, où les fidèles se rassemblent." },
+          { nom: "La salle de prière", x: 78, y: 44, txt: "Couverte et surmontée de coupoles : les musulmans y prient tournés vers La Mecque." },
+          { nom: "Le mur", x: 36, y: 82, txt: "Des murs épais entourent la mosquée et la séparent de la ville." }
+        ] },
+      { id: "bibliotheque", titre: "Une bibliothèque du monde musulman", image: "docs/5e-h1-c2/bibliotheque.jpg",
+        nature: "Enluminure (miniature d'un manuscrit)", auteur: "Al-Wasiti", date: "1237", annee: 1237,
+        source: "Maqamat d'al-Hariri, copié à Bagdad, Bibliothèque nationale de France (Arabe 5847), Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Le livre raconte les voyages d'un marchand. Il est copié et peint à Bagdad, vingt ans avant l'arrivée des Mongols.",
+        montre: "Des livres rangés à plat dans des casiers et des hommes qui lisent et discutent : dans les villes, le savoir circule.",
+        details: [
+          { nom: "Les livres", x: 50, y: 37, txt: "Des dizaines de livres, posés à plat dans leurs casiers." },
+          { nom: "Le livre ouvert", x: 68, y: 72, txt: "Un homme lit à voix haute : les autres l'écoutent." },
+          { nom: "Les hommes qui écoutent", x: 25, y: 80, txt: "Tournés vers le lecteur, ils parlent avec les mains : on lit et on discute ensemble." }
+        ] }
+    ],
+    questionsDoc: [
+      { doc: "empire-califes", p: 1, s: "observer", legende: true,
+        expl: "Chaque couleur correspond à une étape des conquêtes. On lit la carte dans l'ordre du temps : vert, orange, puis rose." },
+      { doc: "empire-califes", p: 1, s: "prelever", q: "Quand l'Espagne est-elle conquise ?", r: "Entre 661 et 750",
+        faux: [["Avant 632", "En 632, la zone verte ne couvre que l'Arabie."], ["Entre 632 et 661", "Cette période est en orange : l'Égypte, la Syrie, la Perse. L'Espagne est en rose."]],
+        expl: "L'Espagne est en rose, comme le Maghreb : ces régions sont conquises au temps des califes omeyyades de Damas." },
+      { doc: "empire-califes", p: 1, s: "interpreter", q: "En 750, l'empire va de l'Atlantique à l'Indus. Quel problème cela pose-t-il au calife ?", r: "Il est difficile de tout diriger",
+        faux: [["L'empire n'a plus d'accès à la mer", "Regarde les côtes : l'empire touche la Méditerranée, l'Atlantique et l'océan Indien."], ["Un seul peuple y habite", "L'empire réunit au contraire de nombreux peuples : Arabes, Perses, Berbères…"]],
+        expl: "L'empire est immense et réunit des peuples très différents. Il finit par se diviser : d'autres califes s'installent à Cordoue et au Caire." },
+      { doc: "califes-frise", p: 1, s: "prelever", q: "Quels califes ont régné le plus longtemps ?", r: "Les Abbassides",
+        faux: [["Les Omeyyades", "Leur bande va de 661 à 750 : un peu moins d'un siècle."], ["Les premiers califes", "Leur bande est la plus courte : de 632 à 661."]],
+        expl: "La bande des Abbassides va de 750 à 1258 : plus de cinq siècles. Leur capitale est Bagdad." },
+      { doc: "califes-frise", p: 1, s: "prelever", q: "Remets ces événements dans l'ordre de la frise.", ordre: ["L'Hégire", "Les Omeyyades prennent le pouvoir", "La fondation de Bagdad", "Les Mongols prennent Bagdad"],
+        expl: "622, 661, 762, 1258 : une frise se lit de gauche à droite, du plus ancien au plus récent." },
+      { doc: "kairouan", p: 2, s: "prelever", detail: "Le minaret", q: "D'où appelle-t-on les musulmans à la prière ?",
+        expl: "Du haut du minaret, la tour de la mosquée. L'appel retentit cinq fois par jour." },
+      { doc: "kairouan", p: 2, s: "prelever", q: "Lequel des cinq piliers de l'islam pratique-t-on surtout dans ce bâtiment ?", r: "La prière",
+        faux: [["Le pèlerinage", "Le pèlerinage se fait à La Mecque, en Arabie. Cette mosquée est en Tunisie."], ["Le jeûne du ramadan", "Le jeûne se pratique partout, du lever au coucher du soleil : il ne demande pas de bâtiment."]],
+        expl: "La mosquée est le lieu de prière des musulmans : ils se rassemblent dans la cour et dans la grande salle, tournés vers La Mecque." },
+      { doc: "kairouan", p: 2, s: "interpreter", q: "Kairouan est en Tunisie, loin de l'Arabie. Que montre cette grande mosquée ?", r: "L'islam s'est installé au Maghreb",
+        faux: [["L'islam est né en Tunisie", "L'islam est né en Arabie, à La Mecque et à Médine."], ["Kairouan a remplacé La Mecque", "La Mecque reste la ville sainte : c'est vers elle que l'on prie, même à Kairouan."]],
+        expl: "La ville est fondée par les conquérants arabes en 670. L'islam se diffuse avec l'empire, et l'on bâtit des mosquées loin de l'Arabie." },
+      { doc: "bibliotheque", p: 3, s: "observer", q: "Que voit-on dans les casiers, derrière les hommes ?", r: "Des livres posés à plat",
+        faux: [["Des tissus à vendre", "Ce n'est pas un souk : personne n'achète, et un homme tient un livre ouvert."], ["Des briques pour construire", "Regarde l'homme qui tient un livre ouvert : les casiers en contiennent d'autres, fermés."]],
+        expl: "Ce sont des dizaines de livres, couchés les uns sur les autres. Nous sommes dans une bibliothèque." },
+      { doc: "bibliotheque", p: 3, s: "prelever", detail: "Le livre ouvert", q: "Quel détail montre qu'un homme lit pour les autres ?",
+        expl: "Il tient son livre ouvert et les autres se tournent vers lui, en parlant avec les mains : on lit et on discute ensemble." },
+      { doc: "bibliotheque", p: 3, s: "interpreter", q: "Cette image a été peinte à Bagdad en 1237. Que nous apprend-elle ?", r: "Le savoir y a une grande place",
+        faux: [["La ville est en guerre", "On ne voit ni soldat ni arme. Les Mongols ne prennent Bagdad qu'en 1258."], ["Seuls les califes savent lire", "On ne voit pas de calife : ce sont des habitants de la ville qui lisent et discutent."]],
+        expl: "Dans les grandes villes du monde musulman, on copie, on lit et on traduit des livres. Ces savoirs circulent ensuite, par exemple grâce aux traducteurs de Tolède." }
     ],
     trous: [
       { titre: "Les débuts de l'islam", texte: "Selon la tradition musulmane, en [622], Mahomet quitte La Mecque pour Médine : c'est l'[Hégire]. Après sa mort en 632, ses successeurs, les [califes], dirigent les musulmans et conquièrent un immense [empire]. En 661, les Omeyyades installent leur capitale à [Damas] ; en 762, les Abbassides fondent [Bagdad]." },
@@ -1639,6 +1824,60 @@ const COURS = [
         "En 2000, il propose de nommer « Anthropocène » une nouvelle période, marquée par l'action irréversible de l'être humain sur la Terre."
       ] }
     ],
+    frises: [
+      { id: "quatre-periodes", titre: "Le découpage traditionnel de l'histoire",
+        periodes: [{ de: -3300, a: 476, nom: "Antiquité" }, { de: 476, a: 1492, nom: "Moyen Âge" }, { de: 1492, a: 1789, nom: "Époque moderne" }, { de: 1789, a: 2026, nom: "Époque contemporaine" }],
+        reperes: [{ a: 476, date: "476" }, { a: 1492, date: "1492" }, { a: 1789, date: "1789" }] },
+      { id: "moyen-ages", titre: "Quand commence et finit le Moyen Âge ?",
+        periodes: [{ de: 476, a: 1453, nom: "476-1453" }, { de: 476, a: 1492, nom: "476-1492" }, { de: 650, a: 1453, nom: "Début selon Pirenne" }, { de: 476, a: 1750, nom: "« Long Moyen Âge » de Le Goff" }],
+        reperes: [{ a: 476, date: "476" }, { a: 1453, date: "1453" }, { a: 1492, date: "1492" }] }
+    ],
+    graphiques: [
+      { id: "co2", type: "barres", titre: "Le CO₂ dans l'air, de 1750 à 2025", unite: "ppm",
+        source: "carottes de glace de l'Antarctique et observatoire de Mauna Loa (NOAA, NASA) ; ppm : molécules de CO₂ pour un million de molécules d'air",
+        x: ["1750", "1850", "1900", "1950", "2000", "2025"], valeurs: [277, 285, 296, 311, 370, 427], quoi: "la quantité de CO₂ dans l'air", feminin: true, aPart: true }
+    ],
+    documents: [
+      { id: "tesson", titre: "Un tesson gravé, Athènes", image: "docs/2de-h1-c1/ostrakon.jpg",
+        nature: "Tesson de poterie gravé (ostrakon)", auteur: "Un citoyen athénien", date: "vers 482 av. J.-C.", annee: -482,
+        source: "Musée de l'Agora antique, Athènes, Wikimedia Commons", credit: "Marsyas, CC BY-SA 2.5, via Wikimedia Commons",
+        contexte: "Trouvé à Athènes. On y lit en grec : « Thémistocle, fils de Néoclès ». Ces tessons servaient à voter l'exil d'un homme politique.",
+        montre: "Un objet modeste devient une source : il porte un texte, et sa matière comme le lieu de sa découverte renseignent aussi l'historien." }
+    ],
+    questionsDoc: [
+      { doc: "tesson", p: 1, s: "observer", q: "Quelle sorte de source est ce tesson ?", r: "Une source matérielle et écrite",
+        faux: [["Une source orale, enregistrée", "Une source orale est une parole recueillie ou enregistrée. Ici, c'est un objet."], ["Une source numérique", "C'est de l'argile cuite et gravée, pas des données informatiques."], ["Une source sans texte", "Regarde les lettres grecques gravées dans l'argile."]],
+        expl: "L'argile, la forme et le lieu de la découverte renseignent autant que le texte gravé : une même trace peut être matérielle et écrite." },
+      { doc: "tesson", p: 1, s: "interpreter", q: "On y lit « Thémistocle, fils de Néoclès ». Que peut en faire l'historien ?", r: "Une hypothèse, à recouper avec d'autres sources",
+        faux: [["Un récit complet de la vie de Thémistocle", "Un nom gravé ne raconte pas une vie : il faut bien d'autres sources."], ["La preuve qu'il a été exilé cette année-là", "Ce tesson prouve un vote contre lui, pas le résultat du vote."], ["Rien, car l'objet est cassé", "Même brisée, une trace parle, si on l'interroge."]],
+        expl: "Le tesson montre qu'un citoyen a voté contre Thémistocle. Pour connaître la suite, l'historien le compare à des textes et à d'autres tessons." },
+      { doc: "quatre-periodes", p: 2, s: "observer", q: "La Préhistoire est représentée sur cette frise.", vrai: false,
+        expl: "La frise commence vers 3300 av. J.-C., avec l'invention de l'écriture. La Préhistoire est avant, à gauche, et elle est bien plus longue que tout le reste." },
+      { doc: "quatre-periodes", p: 2, s: "prelever", q: "Quelle période de la frise dure le plus longtemps ?", r: "L'Antiquité",
+        faux: [["Le Moyen Âge", "De 476 à 1492 : environ mille ans, bien moins que l'Antiquité."], ["L'époque moderne", "De 1492 à 1789 : à peine trois siècles."], ["L'époque contemporaine", "De 1789 à nos jours : c'est la bande la plus courte."]],
+        expl: "D'environ 3300 av. J.-C. à 476 : plus de 3 700 ans, plus que les trois autres périodes réunies." },
+      { doc: "quatre-periodes", p: 2, s: "interpreter", q: "Les périodes ont des durées très inégales. Qu'est-ce que cela montre ?", r: "Le découpage est un choix des historiens",
+        faux: [["Le temps passait plus lentement autrefois", "Une année dure toujours autant : c'est notre découpage qui change."], ["Il ne s'est presque rien passé avant 476", "L'Antiquité est très riche : Égypte, Grèce, Rome… On la découpe d'ailleurs elle-même en périodes."], ["Les dates de la frise sont fausses", "Les événements ont bien eu lieu à ces dates. C'est leur choix comme bornes qui se discute."]],
+        expl: "On regroupe les siècles qui semblent se ressembler et on choisit une date symbolique pour changer de période. D'autres découpages sont possibles." },
+      { doc: "moyen-ages", p: 3, s: "prelever", q: "D'après la frise, quand le Moyen Âge commence-t-il pour Henri Pirenne ?", r: "Au VIIᵉ siècle",
+        faux: [["En 476", "476 est la borne traditionnelle. La bande de Pirenne commence plus à droite."], ["En 1453", "1453 est une borne de fin, pas de début."], ["Au Iᵉʳ siècle", "Aucune bande de la frise ne commence aussi tôt."]],
+        expl: "Pour l'historien belge, 476 ne change pas tout : la vraie rupture avec le monde romain vient des conquêtes arabes du VIIᵉ siècle." },
+      { doc: "moyen-ages", p: 3, s: "interpreter", q: "Finir le Moyen Âge en 1492 plutôt qu'en 1453, c'est donner plus d'importance à quoi ?", r: "Au voyage de Colomb vers l'Amérique",
+        faux: [["À la chute de Constantinople", "C'est l'événement de 1453, l'autre borne possible."], ["À la fin de l'Empire romain d'Occident", "C'est 476 : la borne du début, pas celle de la fin."], ["À la Révolution française", "C'est 1789, la fin de l'époque moderne."]],
+        expl: "1453 regarde vers l'Orient et Byzance, 1492 vers l'Atlantique. Choisir une borne, c'est choisir ce qui compte le plus." },
+      { doc: "moyen-ages", p: 4, s: "prelever", q: "De combien de temps le « long Moyen Âge » de Le Goff dépasse-t-il 1492 ?", r: "Environ 250 ans",
+        faux: [["Environ 50 ans", "50 ans après 1492, on n'est qu'en 1542 : la bande va bien plus loin."], ["Environ 500 ans", "500 ans après 1492, on serait en 1992."], ["Environ 1 000 ans", "C'est à peu près la durée du Moyen Âge traditionnel, pas ce qui le dépasse."]],
+        expl: "La bande de Le Goff va jusque vers 1750, au milieu du XVIIIᵉ siècle : 1750 − 1492 = 258 ans." },
+      { doc: "moyen-ages", p: 4, s: "interpreter", q: "Que veut montrer Jacques Le Goff en allongeant ainsi le Moyen Âge ?", r: "La vie des sociétés change lentement",
+        faux: [["Rien n'a changé entre 476 et 1750", "Il ne nie pas les changements : il dit qu'ils sont plus lents que les dates ne le font croire."], ["Colomb n'a jamais atteint l'Amérique", "L'événement n'est pas contesté. C'est son rôle de rupture qui l'est."], ["La Révolution commence en 1750", "La Révolution française commence en 1789."]],
+        expl: "Campagnes, croyances, techniques : tout cela évolue dans le temps long. Une seule date, comme 1492, ne suffit pas à changer d'époque." },
+      { doc: "co2", p: 5, s: "prelever", q: "À partir de quand la quantité de CO₂ augmente-t-elle nettement plus vite ?", r: "Après 1950",
+        faux: [["Entre 1750 et 1850", "+ 8 ppm en un siècle : c'est la hausse la plus lente."], ["Entre 1850 et 1900", "+ 11 ppm seulement en cinquante ans."], ["Entre 1900 et 1950", "+ 15 ppm, contre + 59 entre 1950 et 2000."]],
+        expl: "De 1750 à 1950 : 34 ppm de plus en deux siècles. De 1950 à 2025 : 116 ppm de plus en 75 ans." },
+      { doc: "co2", p: 5, s: "interpreter", q: "Pourquoi ce graphique sert-il d'argument pour parler d'Anthropocène ?", r: "Les humains y transforment l'atmosphère",
+        faux: [["Elle montre l'apparition des humains", "Les humains existent depuis bien plus longtemps que 1750."], ["Elle montre un phénomène naturel", "La hausse suit l'usage du charbon, puis du pétrole et du gaz : elle vient des activités humaines."], ["Elle prouve que la période est officielle", "Ce sont des mesures. L'adoption officielle du mot reste débattue."]],
+        expl: "Usines, transports, déforestation : en brûlant charbon, pétrole et gaz, les sociétés changent la composition de l'air. Paul Crutzen y voit une nouvelle période." }
+    ],
     trous: [
       { titre: "Le temps de l'historien", texte: "L'[histoire] étudie le passé des sociétés humaines à partir de [traces] : elle ne le raconte pas tel quel, elle l'interroge et le reconstruit. [Périodiser], c'est découper ce passé en unités de sens, appelées « [périodes] ». Le temps vécu par les contemporains est [continu] : personne, en 475, ne savait qu'il vivait « la fin de l'Antiquité ». Une périodisation n'est donc pas une donnée du passé : c'est une [construction], qui dépend d'un [point de vue]." },
       { titre: "Les grandes périodes", texte: "La Préhistoire s'achève avec l'invention de l'[écriture]. L'[Antiquité] se termine en [476], quand Odoacre dépose le dernier empereur romain d'Occident. Le [Moyen Âge] dure jusqu'en [1453] ou en [1492]. L'époque [moderne] s'achève avec la Révolution française, en [1789] ; commence alors l'époque [contemporaine]." },
@@ -1743,6 +1982,98 @@ const COURS = [
       { nom: "Rome", txt: "Centre de l'Empire romain, qui entoure toute la Méditerranée aux Iᵉʳ-IIᵉ siècles." },
       { nom: "Nicée", txt: "Ville d'Asie Mineure où Constantin réunit environ 300 évêques en 325." },
       { nom: "Alexandrie", txt: "Grande ville d'Égypte fondée par Alexandre le Grand au IVᵉ siècle av. J.-C., célèbre pour sa bibliothèque." }
+    ],
+    croquis: [
+      { id: "colonies-grecques", titre: "Des cités fondées par des Grecs, vers 750-600 av. J.-C.", fond: "mediterranee",
+        txt: "Des groupes de Grecs quittent leur cité et en fondent une autre au loin ; chaque nouvelle cité est indépendante, mais garde la langue et les dieux de sa métropole.",
+        etiquettes: [{ nom: "Marseille", p: [5.37, 43.3], cote: "haut" }, { nom: "Syracuse", p: [15.29, 37.07], cote: "gauche" }, { nom: "Cyrène", p: [21.86, 32.82], cote: "bas" }, { nom: "Byzance", p: [28.98, 41.01], cote: "haut" },
+          { nom: "Phocée", p: [26.75, 38.67], cote: "droite" }],
+        elements: [
+          { nom: "Le monde grec d'origine", couleur: "#3B6FD4", opacite: ".6",
+            zone: [[[19.6, 40], [22, 40.2], [23.2, 40.2], [24.6, 38.4], [24.8, 36], [22, 36], [20.2, 37.6]], [[25.6, 40], [27.4, 39.8], [28, 38], [28.6, 36.4], [26.6, 36], [25.6, 38]], [[23.2, 35.8], [26.5, 35.6], [26.4, 34.7], [23.2, 34.7]], [[24.6, 37.8], [26, 37.6], [26, 36], [24.4, 36]]] },
+          { nom: "Côtes où des Grecs s'installent", couleur: "#E39A1B", epaisseur: 5,
+            ligne: [[[3.1, 42.1], [3.6, 43.3], [5.4, 43.2], [7.3, 43.7]], [[14, 40.9], [15.4, 40], [16, 38.8], [15.7, 37.9], [16.6, 38.4], [17.1, 39.2], [16.6, 39.8], [17.2, 40.5]], [[15.6, 38.2], [15.2, 37.2], [15, 36.7], [13.6, 37.2], [12.5, 37.6]],
+              [[19.9, 31.8], [20.1, 32.4], [21.8, 32.9], [23.1, 32.6]], [[23.4, 40.2], [24.4, 40.8], [26, 40.8], [27.4, 41], [29, 41.2], [28, 42.2], [28.6, 43.8], [30.5, 46.2], [33, 46], [33.4, 44.6], [36.4, 45.2]], [[29, 41.2], [31.4, 41.3], [35.1, 42.1], [38, 41], [39.7, 41]]] },
+          { nom: "Route des fondateurs de Marseille", couleur: "#B3123A", fleches: [[[26, 38], [23.2, 35.6]], [[22.6, 35.6], [16.6, 38]], [[15.4, 38.8], [6.1, 42.7]]] },
+          { nom: "Nouvelle cité grecque", forme: "etoile", couleur: "#1B1B1B", points: [[5.37, 43.3], [15.29, 37.07], [21.86, 32.82], [28.98, 41.01]] },
+          { nom: "Leur cité d'origine", forme: "rond", couleur: "#3B2A8C", points: [[26.75, 38.67]] }
+        ] },
+      { id: "empire-romain", titre: "L'Empire romain à son apogée, en 117 apr. J.-C.", fond: "mediterranee",
+        txt: "En 117, l'Empire entoure toute la Méditerranée ; ses frontières sont gardées par l'armée.",
+        etiquettes: [{ nom: "Rome", p: [12.49, 41.9], cote: "bas" }, { nom: "Alexandrie", p: [29.9, 31.2], cote: "bas" }, { nom: "Carthage", p: [10.32, 36.85], cote: "bas" }, { nom: "Lyon", p: [4.83, 45.76], cote: "haut" }, { nom: "Antioche", p: [36.16, 36.2], cote: "droite" },
+          { nom: "Rhin", p: [8, 50.9], mer: true, cote: "droite" }, { nom: "Danube", p: [20, 48], mer: true, cote: "droite" }],
+        elements: [
+          { nom: "Empire romain en 117", couleur: "#B3392F", opacite: ".5",
+            zone: [[-11, 44.5], [-11, 36], [-6, 35.6], [-7.5, 33.5], [-5, 33.8], [-1, 34.8], [5, 34.6], [8, 33.8], [10, 32.4], [15, 30.6], [20, 30], [25, 30.8], [30, 28.4], [30.6, 27], [35, 27], [36, 29.2], [37.4, 31.6], [40.4, 34.6], [44.6, 32.4], [47, 30.4], [48, 31], [46, 34], [46, 36.6], [47.6, 39.6], [45, 41.2], [41.4, 41.8], [36, 42.6], [30, 41.8], [29.4, 45.2], [27.8, 45.4], [26.6, 46.8], [24.6, 47.6], [22, 47], [21, 44.9], [19, 45.4], [18.9, 47.8], [16, 48.3], [13, 48.8], [10.4, 49], [8, 50.2], [6.6, 51.4], [4, 52.2], [2, 51.4], [1.8, 53], [-6, 53], [-6, 49.6], [-5.6, 47.6], [-2, 46], [-2, 44]] },
+          { nom: "Limes : frontière gardée par l'armée", couleur: "#1B1B1B", epaisseur: 3.4, tirets: true,
+            ligne: [[[4.2, 52], [6.6, 51.4], [7.6, 50.4], [9, 49.6], [10.6, 48.9], [13.4, 48.6], [16.4, 48.1], [18.9, 47.7], [18.9, 46], [20.6, 45], [22, 47], [24.6, 47.6], [26.6, 46.8], [27.8, 45.4], [29.6, 45.1]],
+              [[-7.2, 33.6], [-5, 33.8], [-1, 34.8], [5, 34.6], [8, 33.8], [10, 32.4]], [[35, 29.4], [36.6, 31.4], [39, 34.6], [40.6, 35.4]]] },
+          { nom: "Capitale", forme: "etoile", couleur: "#1B1B1B", points: [[12.49, 41.9]] },
+          { nom: "Grande ville de province", forme: "rond", couleur: "#3B2A8C", points: [[29.9, 31.2], [10.32, 36.85], [4.83, 45.76], [36.16, 36.2]] }
+        ] }
+    ],
+    graphiques: [
+      { id: "population-athenes", type: "barres-h", titre: "Les habitants d'Athènes au IVᵉ siècle av. J.-C. (en milliers, estimation)", unite: "milliers d'habitants",
+        source: "femmes et enfants : ceux des citoyens ; ordres de grandeur d'après M. H. Hansen, La Démocratie athénienne à l'époque de Démosthène",
+        x: ["Citoyens", "Femmes, enfants", "Métèques", "Esclaves"], valeurs: [30, 70, 40, 150], quoi: "le nombre", ou: "le groupe", aPart: true }
+    ],
+    documents: [
+      { id: "ostrakon", titre: "Un ostrakon au nom de Thémistocle", image: "docs/2de-h1-c1/ostrakon.jpg",
+        nature: "Tesson de poterie gravé (ostrakon)", auteur: "Un citoyen athénien", date: "vers 482 av. J.-C.", annee: -482,
+        source: "Musée de l'Agora antique, Athènes, Wikimedia Commons", credit: "Marsyas, CC BY-SA 2.5, via Wikimedia Commons",
+        contexte: "Une fois par an, les citoyens peuvent voter l'exil d'un homme : chacun grave un nom sur un tesson. Il faut 6 000 votants.",
+        montre: "En grec : « Thémistocle, fils de Néoclès ». Stratège vainqueur à Salamine, il est finalement ostracisé vers 471 av. J.-C." },
+      { id: "prima-porta", titre: "Auguste de Prima Porta", image: "docs/2de-h1-c1/prima-porta.jpg", vignette: "55% 12%",
+        nature: "Statue en marbre", auteur: "Anonyme", date: "début du Iᵉʳ siècle", annee: 14,
+        source: "Musées du Vatican, Rome, Wikimedia Commons", credit: "Joel Bellviure, CC BY-SA 4.0, via Wikimedia Commons",
+        contexte: "Trouvée dans la villa de Livie, l'épouse d'Auguste, à Prima Porta, près de Rome. Elle copie sans doute une statue de bronze faite de son vivant.",
+        montre: "Un portrait de propagande : un chef de guerre jeune et calme, protégé par les dieux.",
+        details: [
+          { nom: "Le bras levé", x: 21, y: 18, txt: "Le geste de l'orateur ou du général qui s'adresse à ses soldats." },
+          { nom: "La cuirasse", x: 57, y: 35, txt: "Sculptée d'une scène de victoire : un ennemi, le Parthe, y rend les enseignes prises aux légions romaines." },
+          { nom: "Cupidon", x: 39, y: 79, txt: "Fils de Vénus. La famille d'Auguste, les Julii, dit descendre de cette déesse." },
+          { nom: "Les pieds nus", x: 62, y: 91, txt: "On représente ainsi les héros et les dieux, pas un général en campagne." }
+        ] },
+      { id: "res-gestae", titre: "Auguste raconte son pouvoir", source: "Auguste, Res Gestae Divi Augusti (« Actes du divin Auguste »), 34, vers 14 apr. J.-C. ; texte gravé dans tout l'Empire (traduit du latin).",
+        extrait: "« Pendant mon sixième et mon septième consulat, après avoir éteint les guerres civiles et alors que tous s'accordaient à me confier tous les pouvoirs, j'ai remis la République au jugement du Sénat et du peuple romain. Pour ce mérite, le Sénat m'a donné par décret le nom d'Auguste […]. Depuis ce temps, je l'ai emporté sur tous par mon autorité, mais je n'ai pas eu plus de pouvoir que ceux qui furent mes collègues dans chaque magistrature. »",
+        montre: "Auguste se présente comme celui qui rend la République. Il cache que l'accumulation des magistratures et son « autorité » le placent au-dessus de tous." }
+    ],
+    questionsDoc: [
+      { doc: "colonies-grecques", p: 1, s: "prelever", q: "D'où viennent les fondateurs de Marseille ?", r: "D'une cité grecque d'Asie Mineure",
+        faux: [["De Rome, en Italie", "La carte ne montre que des Grecs : aucune flèche ne part de Rome."], ["De Syracuse, en Sicile", "Syracuse est une étoile : c'est elle aussi une cité nouvelle."], ["De Byzance, vers la mer Noire", "Byzance est une autre fondation grecque, vers la mer Noire."]],
+        expl: "La flèche part de Phocée, sur la côte de l'actuelle Turquie. Vers 600 av. J.-C., des Phocéens fondent Massalia : Marseille est encore appelée « la cité phocéenne »." },
+      { doc: "colonies-grecques", p: 1, s: "interpreter", q: "Toutes ces cités sont au bord de la mer. Qu'est-ce que cela révèle ?", r: "Les Grecs circulent et commercent par bateau",
+        faux: [["Un roi grec possède toute la Méditerranée", "Chaque cité est indépendante : il n'y a pas de royaume grec unifié."], ["Les Grecs ignorent l'agriculture", "Ils cherchent souvent des terres à cultiver, près des côtes."], ["Les Grecs fuient l'Empire romain", "Vers 750-600 av. J.-C., Rome n'est encore qu'une petite cité."]],
+        expl: "Le monde grec est un archipel de cités reliées par la mer. Elles sont indépendantes, mais partagent une langue, des dieux et des jeux." },
+      { doc: "population-athenes", p: 1, s: "prelever", q: "Quelle part des habitants sont des citoyens ?", r: "Environ 1 sur 10",
+        faux: [["Environ 3 sur 10", "30 est un nombre de milliers, pas une part : il faut le comparer au total, 290."], ["Environ 5 sur 10", "5 sur 10, c'est à peu près la part des esclaves."], ["Environ 9 sur 10", "C'est l'inverse : environ 9 habitants sur 10 ne sont pas citoyens."]],
+        expl: "30 + 70 + 40 + 150 = 290 milliers d'habitants, dont 30 de citoyens : environ 10 %. Ce sont des estimations, discutées par les historiens." },
+      { doc: "population-athenes", p: 1, s: "interpreter", q: "Quelle limite de la démocratie athénienne voit-on ici ?", r: "La plupart des habitants en sont exclus",
+        faux: [["Les citoyens n'ont aucun pouvoir", "Ils votent les lois, gouvernent et jugent. Le graphique montre qu'ils sont peu nombreux."], ["Les métèques y votent à la place des citoyens", "Les métèques sont des étrangers libres : ils ne votent pas."], ["Les plus riches y votent seuls", "Le graphique ne parle pas de richesse. Même pauvre, un citoyen vote."]],
+        expl: "Femmes, métèques et esclaves n'ont pas de droits politiques. Le peuple gouverne, mais ce « peuple » n'est qu'une petite partie des habitants." },
+      { doc: "ostrakon", p: 1, s: "observer", q: "Qu'a-t-on gravé sur ce tesson ?", r: "Le nom d'un homme",
+        faux: [["Une loi", "Le texte est très court : deux mots. Les lois étaient gravées sur de grandes pierres."], ["Une scène de bataille", "Il n'y a pas de dessin, seulement des lettres grecques."], ["Le prix du vase", "Ce sont des lettres qui forment un nom, pas un nombre."]],
+        expl: "« Thémistocle, fils de Néoclès » : le stratège qui bat les Perses à Salamine. On écrit aussi le nom du père pour éviter les confusions." },
+      { doc: "ostrakon", p: 1, s: "interpreter", q: "Que nous apprend ce tesson sur la démocratie athénienne ?", r: "On peut exiler un homme trop puissant",
+        faux: [["Les chefs sont choisis par ce vote", "C'est l'inverse : on y écrit le nom de celui qu'on veut exiler."], ["Les condamnés sont mis à mort", "L'ostracisme est un exil de dix ans : on garde ses biens et sa citoyenneté."], ["Tous les habitants savent lire et votent", "Seuls les citoyens votent."]],
+        expl: "C'est l'ostracisme, du grec ostrakon, « tesson ». Même un héros comme Thémistocle peut être exilé : la cité se méfie du pouvoir d'un seul." },
+      { doc: "empire-romain", p: 2, s: "prelever", q: "Quels fleuves suit la frontière gardée par l'armée, au nord ?", r: "Le Rhin et le Danube",
+        faux: [["Le Rhône et la Loire", "Ces fleuves coulent en Gaule, à l'intérieur de l'Empire."], ["Le Nil et le Tigre", "Ils sont au sud-est de la carte, pas au nord."], ["Le Tibre et le Pô", "Ces fleuves sont en Italie, au cœur de l'Empire."]],
+        expl: "Le trait noir, le limes, suit le Rhin puis le Danube. Au-delà vivent les peuples que les Romains appellent « barbares »." },
+      { doc: "empire-romain", p: 2, s: "interpreter", q: "Les Romains appellent la Méditerranée mare nostrum, « notre mer ». Pourquoi ?", r: "Toutes ses côtes sont romaines",
+        faux: [["Rome y interdit la navigation", "Au contraire : les bateaux y circulent, pour transporter le blé, le vin ou l'huile."], ["Ils n'ont pas d'autre mer", "Regarde à l'ouest et à l'est : l'Empire touche aussi l'Atlantique et la mer Noire."], ["Rome est bâtie sur une île", "Rome est au centre de l'Italie."]],
+        expl: "L'Empire fait le tour complet de la Méditerranée. Elle relie les provinces : routes, monnaie, droit et latin unifient cet espace." },
+      { doc: "prima-porta", p: 2, s: "prelever", detail: "Cupidon", q: "Quel détail rappelle que la famille d'Auguste dit descendre de Vénus ?",
+        expl: "Le petit personnage ailé est Cupidon, le fils de Vénus. Il est monté sur un dauphin, car la déesse est née de la mer." },
+      { doc: "prima-porta", p: 2, s: "interpreter", q: "Quelle image du pouvoir cette statue veut-elle donner ?", r: "Un chef vainqueur, aimé des dieux",
+        faux: [["Un magistrat comme les autres", "Un magistrat porte la toge. Ici, tout le distingue : la cuirasse, Cupidon, les pieds nus."], ["Un roi assis sur son trône", "Il est debout et sans couronne : Auguste refuse justement le titre de roi."], ["Un vieil homme fatigué", "Le visage est jeune et calme, alors qu'il meurt à plus de 75 ans."]],
+        expl: "La cuirasse et le geste montrent l'imperator, les pieds nus et Cupidon le rapprochent des dieux. C'est une image de propagande, pas un portrait fidèle." },
+      { doc: "res-gestae", p: 2, s: "prelever", q: "Selon Auguste, à qui a-t-il remis la République ?", r: "Au Sénat et au peuple romain",
+        faux: [["À l'armée", "L'armée n'est pas citée. Relis la fin de la première phrase."], ["À ses collègues magistrats", "Il se compare à eux à la fin du texte, mais ce n'est pas à eux qu'il remet la République."], ["À son héritier", "Aucun héritier n'est nommé dans ce passage."]],
+        expl: "« J'ai remis la République au jugement du Sénat et du peuple romain » : en 27 av. J.-C., Auguste se présente comme celui qui restaure la République." },
+      { doc: "res-gestae", p: 2, s: "interpreter", q: "« Je l'ai emporté sur tous par mon autorité » : que laisse échapper Auguste ?", r: "Il domine tous les autres",
+        faux: [["Il a rendu tous ses pouvoirs", "C'est ce qu'il veut faire croire. Cette phrase dit le contraire."], ["Il n'est plus magistrat", "Il parle de ses collègues « dans chaque magistrature » : il en exerce toujours."], ["Il obéit au Sénat", "Le Sénat lui donne un nom honorifique. C'est Auguste qui l'emporte sur tous."]],
+        expl: "Les formes de la République restent, mais un seul homme domine : c'est le Principat. Ce texte est écrit par Auguste, à sa propre gloire : il faut le lire avec prudence." }
     ],
     trous: [
       { titre: "La démocratie athénienne", texte: "Au Vᵉ siècle av. J.-C., Athènes est une [démocratie] : les citoyens gouvernent. Chaque citoyen est égal devant la loi : c'est l'[isonomie]. Il peut voter les lois à l'[Ecclésia], gouverner et rendre la justice. Pour être citoyen, il faut être un homme, avoir 18 ans, avoir accompli l'[éphébie] et être né de deux parents athéniens. Les citoyens ne représentent que 10 à 15 % des habitants : les femmes, les [métèques] et les esclaves sont exclus." },
@@ -2407,6 +2738,88 @@ const COURS = [
       { nom: "Valladolid", lon: -4.72, lat: 41.65, txt: "Ville de Castille où se tient, en 1550-1551, la controverse entre Las Casas et Sepúlveda, convoquée par Charles Quint." },
       { nom: "Potosí", lon: -65.75, lat: -19.59, txt: "Ville minière des Andes (actuelle Bolivie), née vers 4 000 m d'altitude après la découverte de l'argent en 1545." },
       { nom: "Séville", lon: -5.98, lat: 37.39, txt: "Seul port autorisé à commercer avec l'Amérique : la Casa de Contratación y contrôle l'arrivée de l'argent." }
+    ],
+    croquis: [
+      { id: "voyages", titre: "Trois voyages européens (1492-1522)", fond: "monde", sansFrontieres: true,
+        txt: "Colomb atteint les Caraïbes, Vasco de Gama l'Inde, l'expédition de Magellan et d'Elcano boucle le tour du monde.",
+        etiquettes: [{ nom: "Séville", p: [-5.98, 37.39], cote: "haut" }, { nom: "Guanahani", p: [-74.5, 24.05], cote: "haut" }, { nom: "Calicut", p: [75.78, 11.25], cote: "haut" }, { nom: "Moluques", p: [127.5, 0.8], cote: "bas" }],
+        elements: [
+          { nom: "Christophe Colomb, 1492", couleur: "#D62828", epaisseur: 3.4, ligne: [[-6.9, 37.2], [-15.4, 28.1], [-30, 27], [-55, 26.5], [-74.5, 24.05]] },
+          { nom: "Vasco de Gama, 1497-1498", couleur: "#1E7A46", epaisseur: 3.4, ligne: [[-9.2, 38.7], [-17, 28], [-24, 15], [-18, 2], [-24, -14], [-16, -30], [12, -34], [20, -36.4], [31, -31], [40.6, -16], [40.6, -3.2], [52, 4], [66, 9], [75.78, 11.25]] },
+          { nom: "Magellan puis Elcano, 1519-1522", couleur: "#3B2A8C", epaisseur: 3.2, tirets: true,
+            ligne: [[[-6.4, 36.8], [-19, 26], [-20, 6], [-34, -10], [-42, -24], [-54, -36], [-66, -48], [-70, -53], [-76, -51], [-84, -36], [-110, -22], [-140, -14], [-169, 2]], [[179, 5], [160, 11], [144, 13], [125, 10.6], [118, 6], [127.5, 0.8]], [[127.5, 0.8], [124, -9], [104, -20], [78, -34], [44, -41], [18, -37.6], [2, -22], [-14, 0], [-25, 14], [-20, 32], [-8, 36.6]]] },
+          { nom: "Ligne du traité de Tordesillas, 1494", couleur: "#E08600", epaisseur: 3, ligne: [[-46.6, 75], [-46.6, -56]] }
+        ] }
+    ],
+    graphiques: [
+      { id: "mexique-population", type: "barres", titre: "La population du centre du Mexique, 1518-1605 (en millions, estimation)", unite: "millions d'habitants",
+        source: "d'après W. Borah et S. F. Cook ; estimations discutées", x: ["1518", "1532", "1548", "1568", "1585", "1605"], valeurs: [25.2, 16.8, 6.3, 2.65, 1.9, 1.1], quoi: "la population", feminin: true, aPart: true },
+      { id: "argent-seville", type: "barres", titre: "L'argent arrivé à Séville, par décennie (en tonnes)", unite: "tonnes",
+        source: "d'après E. J. Hamilton, 1934 (arrivées officielles)", x: ["1530", "1540", "1550", "1560", "1570", "1580", "1590"], valeurs: [86, 178, 303, 943, 1119, 2103, 2708], quoi: "la quantité d'argent", feminin: true, aPart: true },
+      { id: "traite-captifs", type: "barres", titre: "Les Africains déportés vers l'Amérique, par période de 25 ans (en milliers)", unite: "milliers de personnes",
+        source: "estimations de la base SlaveVoyages (slavevoyages.org), par période de 25 ans", x: ["1501", "1526", "1551", "1576", "1601", "1626"], valeurs: [13, 51, 61, 152, 353, 315], quoi: "le nombre de captifs", aPart: true }
+    ],
+    documents: [
+      { id: "potosi", titre: "Le Cerro de Potosí, gravure", image: "docs/2de-h2-c3/potosi.jpg", vignette: "48% 30%",
+        nature: "Gravure sur bois", auteur: "Anonyme, dans le livre de Pedro Cieza de León", date: "1553", annee: 1553,
+        source: "Pedro Cieza de León, Chronique du Pérou, Séville, 1553, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Pedro Cieza de León, soldat et chroniqueur espagnol, passe par Potosí en 1549, quatre ans après la découverte de l'argent.",
+        montre: "Une ville qui pousse au pied d'une montagne d'argent : l'une des premières images de Potosí publiées en Europe.",
+        details: [
+          { nom: "Les filons d'argent", x: 43, y: 23, txt: "Cinq lignes portent un nom qui commence par « veta » : filon, en espagnol." },
+          { nom: "Un homme sur le chemin", x: 55, y: 33, txt: "Des chemins relient la ville à la montagne." },
+          { nom: "L'église San Francisco", x: 47, y: 62, txt: "Le clocher et la croix : les Espagnols installent aussi leur religion." },
+          { nom: "Le cours d'eau", x: 12, y: 50, txt: "Il descend et traverse toute la ville." },
+          { nom: "Les maisons", x: 12, y: 75, txt: "Une ville née d'un coup, autour de la mine." }
+        ] }
+    ],
+    questionsDoc: [
+      { doc: "voyages", p: 1, s: "prelever", q: "Qui atteint l'Inde en contournant l'Afrique ?", r: "Vasco de Gama",
+        faux: [["Christophe Colomb", "Son trait rouge part vers l'ouest et s'arrête aux Caraïbes."], ["Magellan", "Il part vers l'ouest, contourne l'Amérique et meurt aux Philippines."], ["Elcano", "Il passe bien au sud de l'Afrique, mais au retour, et sans s'arrêter en Inde."]],
+        expl: "Le trait vert longe l'Afrique et arrive à Calicut, en 1498. Les Portugais ont trouvé une route maritime vers les épices d'Asie." },
+      { doc: "voyages", p: 1, s: "interpreter", q: "Le Brésil devient portugais, le Mexique espagnol. Quel trait de la carte l'explique ?", r: "La ligne de Tordesillas",
+        faux: [["Le trajet de Colomb", "Il montre où Colomb est passé, pas à qui revient la terre."], ["Le trajet de Vasco de Gama", "Il mène en Inde et ne partage pas l'Amérique."], ["Le trajet de Magellan", "Il longe l'Amérique du Sud, mais ne fixe aucune frontière."]],
+        expl: "En 1494, à Tordesillas, les deux royaumes se partagent le monde : l'est de la ligne au Portugal, l'ouest à l'Espagne. L'est du Brésil est du côté portugais." },
+      { doc: "voyages", p: 1, s: "interpreter", q: "Que ne montre pas cette carte ?", r: "Le rôle des non-Européens, comme Enrique",
+        faux: [["Les dates des voyages", "Elles sont dans la légende."], ["La route de l'expédition de Magellan", "Elle est tracée en tirets violets."], ["Le port de départ des Espagnols", "Séville est écrite sur la carte."]],
+        expl: "Les traits portent des noms européens. Or des pilotes, des marins et des interprètes, comme le Malais Enrique, ont rendu ces voyages possibles." },
+      { doc: "valladolid-1", p: 2, s: "prelever", q: "Quelle raison de Sepúlveda parle de la « nature » des Indiens ?", r: "La deuxième",
+        faux: [["La première", "Elle parle de leurs « délits », surtout l'idolâtrie."], ["La troisième", "Elle parle de la foi : la soumission aiderait à prêcher."], ["La quatrième", "Elle parle des sacrifices humains."]],
+        expl: "« Du fait de leur nature, ils sont serviles et barbares » : Sepúlveda reprend une idée d'Aristote pour justifier la conquête." },
+      { doc: "valladolid-2", p: 2, s: "prelever", q: "Comment Las Casas répond-il à l'idée que les Indiens seraient inférieurs ?", r: "Il cite leurs savoirs et leurs arts",
+        faux: [["Il dit qu'ils sont déjà chrétiens", "Il parle de leur « conversion » : elle est en cours."], ["Il dit qu'ils sont plus forts à la guerre", "Le texte ne parle pas de leurs armées."], ["Il compare leurs richesses à celles de l'Espagne", "Il n'est pas question de richesse, mais d'intelligence."]],
+        expl: "Lecture, écriture, musique, grammaire, logique : ils ont « d'aussi bons entendements ». Pour Las Casas, ils ont la raison et sont libres." },
+      { doc: "valladolid-2", p: 2, s: "interpreter", q: "Sur quel point Las Casas ne s'oppose-t-il pas à Sepúlveda ?", r: "Convertir les Indiens au christianisme",
+        faux: [["Faire la guerre aux Indiens", "Il dénonce « les brigandages, les vols et les morts »."], ["Déclarer les Indiens « barbares »", "Il défend au contraire leur intelligence."], ["Faire confiance aux conquérants", "Il les appelle des « hommes tyranniques »."]],
+        expl: "Il loue ceux qui ont travaillé « pour la conversion de ces gens ». Le débat porte sur la manière de convertir : la colonisation, elle, continue." },
+      { doc: "mexique-population", p: 2, s: "prelever", q: "Entre 1518 et 1568, par combien la population est-elle divisée ?", r: "Par près de 10",
+        faux: [["Par 2 environ", "La moitié de 25, c'est environ 12 millions : en 1568, il en reste bien moins."], ["Par 4 environ", "C'est le cas dès 1548 : 25,2 divisé par 6,3."], ["Par près de 100", "Il resterait alors 250 000 habitants."]],
+        expl: "De 25,2 à environ 2,7 millions d'habitants en cinquante ans. Ces chiffres sont des estimations, mais tous les historiens parlent d'un effondrement." },
+      { doc: "mexique-population", p: 2, s: "interpreter", q: "Quelle est la première cause de cette chute ?", r: "Les maladies venues d'Europe",
+        faux: [["Le départ des Indiens vers l'Europe", "Très peu d'Indiens traversent l'océan : ils meurent sur place."], ["La traite atlantique", "Elle déporte des Africains vers l'Amérique, pas des Indiens."], ["Une longue sécheresse", "La chute commence avec l'arrivée des Espagnols, en 1519."]],
+        expl: "Variole, rougeole, grippe : c'est le choc microbien. La guerre, le travail forcé et la famine aggravent la catastrophe." },
+      { doc: "potosi", p: 3, s: "observer", detail: "Les filons d'argent", q: "« Veta » veut dire « filon » en espagnol. Où sont gravés les filons d'argent ?",
+        expl: "Cinq filons sont dessinés près du sommet, chacun avec son nom. L'argent est la raison d'être de la gravure… et de la ville." },
+      { doc: "potosi", p: 3, s: "prelever", detail: "L'église San Francisco", q: "Quel détail montre que les Espagnols installent aussi leur religion ?",
+        expl: "Un clocher surmonté d'une croix, et un nom de saint : S. Francisco. La colonisation, c'est aussi la christianisation." },
+      { doc: "potosi", p: 3, s: "interpreter", q: "L'argent est découvert en 1545. En 1553, la gravure montre déjà une ville. Que faut-il en conclure ?", r: "La richesse des mines attire très vite",
+        faux: [["Le climat y est doux et fertile", "À 4 000 m d'altitude, il fait froid et presque rien ne pousse."], ["C'était la capitale des Incas", "Leur capitale est Cuzco. Potosí naît en 1545, avec la mine."], ["C'est un port tourné vers l'Europe", "On ne voit pas la mer : Potosí est au cœur des Andes."]],
+        expl: "En huit ans, une ville apparaît à 4 000 m d'altitude, pour une seule raison : l'argent. À partir de 1573, la mita y envoie de force des Indiens." },
+      { doc: "argent-1", p: 3, s: "interpreter", q: "Pourquoi ce religieux parle-t-il d'une « bouche de l'enfer » ?", r: "Le travail à la mine tue les Indiens",
+        faux: [["La mine est dans un volcan", "C'est une image : il parle d'une « grande quantité de gens » sacrifiés."], ["Les Espagnols y adorent le diable", "Leur « dieu », ici, c'est l'argent : il dénonce leur cupidité."], ["La mine est épuisée", "Elle vient d'être découverte, « il y a quatre ans »."]],
+        expl: "Des milliers d'Indiens y entrent chaque année, « que la cupidité des Espagnols sacrifie à son dieu ». L'argent est présenté comme une idole." },
+      { doc: "argent-seville", p: 3, s: "prelever", q: "Quand les arrivées d'argent changent-elles d'échelle ?", r: "Dans les années 1560",
+        faux: [["Dans les années 1530", "C'est la barre la plus basse : 86 tonnes."], ["Dans les années 1540", "178 tonnes : Potosí vient seulement d'être découverte, en 1545."], ["Dans les années 1550", "303 tonnes : la hausse reste modérée."]],
+        expl: "De 303 à 943 tonnes : les arrivées triplent d'un coup. Elles dépassent 2 700 tonnes dans les années 1590, quand la mita fournit des travailleurs forcés." },
+      { doc: "traite-captifs", p: 3, s: "prelever", q: "De la période 1551-1575 à la période 1601-1625, par combien la traite est-elle multipliée ?", r: "Par près de 6",
+        faux: [["Par 2 environ", "61 × 2 = 122 : c'est moins que la barre de 1576."], ["Par 3 environ", "61 × 3 = 183 : la barre de 1601 monte presque deux fois plus haut."], ["Par près de 60", "61 × 60 = 3 660 : bien trop."]],
+        expl: "De 61 000 à 353 000 personnes : 353 ÷ 61 = 5,8. Chaque barre additionne 25 ans d'embarquements forcés." },
+      { doc: "traite-captifs", p: 3, s: "interpreter", q: "Pourquoi la traite augmente-t-elle si vite après 1575 ?", r: "Les plantations de sucre se multiplient au Brésil",
+        faux: [["Les Africains partent chercher de l'argent", "Ils ne partent pas : ils sont capturés, vendus et déportés."], ["Les mines d'Hispaniola rouvrent", "Elles sont épuisées : les colons y développent aussi le sucre."], ["L'Espagne abolit le travail forcé", "La mita des Indiens continue dans les mines."]],
+        expl: "La canne à sucre demande une main-d'œuvre nombreuse. Les planteurs portugais achètent des captifs africains : la traite et le sucre progressent ensemble." },
+      { doc: "sucre-1", p: 3, s: "interpreter", q: "Que veut dire Antonil par « les mains et les pieds du maître » ?", r: "Les esclaves font tout le travail",
+        faux: [["Les esclaves conseillent le maître", "Les mains et les pieds exécutent : l'image refuse justement aux esclaves le rôle de la tête."], ["Le maître travaille avec les esclaves", "S'il a besoin d'autres « mains », c'est qu'il ne travaille pas lui-même."], ["Les esclaves sont bien traités", "Le texte dit qu'ils sont indispensables, pas qu'ils sont bien traités."]],
+        expl: "Sans eux, pas de plantation ni de moulin. L'image dit aussi leur condition : ils ne sont vus que comme des outils du maître." }
     ],
     trous: [
       { titre: "Des voyages européens à déconstruire", texte: "Après la prise de [Constantinople] par les Ottomans en 1453, les Européens cherchent une route maritime vers les [épices] d'Asie. Ils partent pour commercer, pour propager la [foi] chrétienne et pour mieux connaître le monde. La [caravelle], l'[astrolabe] et la [boussole] permettent de naviguer en haute mer. Mais le récit des « Grandes Découvertes » est un regard européen : l'interprète malais [Enrique] a rendu possible l'expédition de [Magellan]." },
@@ -4226,6 +4639,35 @@ const COURS = [
           { nom: "Une parcelle qui avance dans la forêt", x: 92.8, y: 74, txt: "Le front pionnier progresse : de nouvelles bandes défrichées s'enfoncent dans la forêt." }
         ] }
     ],
+    graphiques: [
+      { id: "deforestation-bresil", type: "barres", titre: "La forêt détruite chaque année en Amazonie brésilienne (en milliers de km²)", unite: "milliers de km²",
+        source: "INPE (Brésil), programme PRODES, valeurs arrondies, d'août à juillet", x: ["2004", "2008", "2012", "2016", "2021", "2023", "2025"], valeurs: [27.8, 12.9, 4.6, 7.9, 13, 9.1, 5.7], quoi: "la surface détruite", feminin: true, aPart: true }
+    ],
+    questionsDoc: [
+      { doc: "risques-monde", p: 1, s: "observer", q: "Où se trouvent les trois mégapoles, les ronds noirs de la carte ?", r: "Sur la ceinture de feu du Pacifique",
+        faux: [["Au centre des continents", "Les trois ronds noirs sont près des côtes."], ["Autour de l'océan Atlantique", "Aucun rond noir ne borde l'Atlantique."], ["Dans la zone arctique", "La zone rouge du nord n'a pas de rond noir."]],
+        expl: "Tokyo, Manille et Mexico sont sur le trait rouge en tirets, ou tout près : des millions d'habitants y vivent avec les séismes et les volcans." },
+      { doc: "risques-monde", p: 1, s: "interpreter", q: "Tokyo est sur la ceinture de feu. Cette carte suffit-elle à dire que Tokyo est très vulnérable ?", r: "Non : elle ne dit rien de sa préparation",
+        faux: [["Oui : plus il y a d'aléas, plus on est vulnérable", "C'est confondre exposition et vulnérabilité."], ["Oui : elle donne le nombre de victimes", "La légende ne parle pas de victimes."], ["Non : Tokyo n'est pas exposée", "Le rond noir de Tokyo est bien sur la zone de séismes."]],
+        expl: "La carte montre l'exposition. La vulnérabilité dépend de la richesse et de la préparation : constructions, alertes, exercices. Tokyo est très exposée, mais peu vulnérable." },
+      { doc: "rondonia-2016", p: 2, s: "observer", detail: "Une piste", q: "Par quoi commence l'avancée du front pionnier ?",
+        expl: "Une piste droite est ouverte dans la forêt. Elle donne accès aux terres : on défriche ensuite de chaque côté." },
+      { doc: "rondonia-2016", p: 2, s: "interpreter", q: "Pourquoi parle-t-on d'une déforestation en « arêtes de poisson » ?", r: "Les parcelles bordent les pistes",
+        faux: [["On y élève surtout des poissons", "Les parcelles servent à l'élevage bovin ou au soja."], ["La forêt repousse en lignes droites", "Les lignes claires sont des zones coupées, pas de nouveaux arbres."], ["Les fleuves découpent la forêt", "Les fleuves font des courbes. Ces lignes droites sont tracées par des humains."]],
+        expl: "La piste est la colonne vertébrale, les parcelles défrichées sont les arêtes. Vues du ciel, ces formes droites révèlent l'action humaine." },
+      { doc: "deforestation-bresil", p: 2, s: "prelever", q: "Que se passe-t-il entre 2012 et 2021 ?", r: "Elle repart à la hausse",
+        faux: [["Elle continue de baisser", "Les barres montent : 4,6 puis 7,9 puis 13."], ["Elle reste stable", "De 4,6 à 13 : elle est presque multipliée par trois."], ["Elle s'arrête", "Aucune barre n'est à zéro."]],
+        expl: "De 4,6 à 13 milliers de km² par an. La déforestation dépend des choix politiques : contrôles et amendes la freinent, leur abandon la relance." },
+      { doc: "deforestation-bresil", p: 2, s: "interpreter", q: "Depuis 2021, les barres baissent. La forêt s'agrandit-elle ?", r: "Non : on en détruit encore",
+        faux: [["Oui : la forêt repousse", "Le graphique ne mesure que la forêt détruite, pas celle qui repousse."], ["Oui : on ne coupe plus d'arbres", "En 2025, 5 700 km² ont encore été détruits."], ["Non : on détruit de plus en plus", "Les barres passent de 13 à 9,1 puis 5,7 : la destruction ralentit."]],
+        expl: "Chaque barre s'ajoute aux précédentes. En 2025, on détruit encore 5 700 km² de forêt : à peu près la surface d'un département français." },
+      { doc: "amazonie", p: 3, s: "observer", q: "Où se trouve l'arc de déforestation, en hachures rouges ?", r: "Au sud et à l'est de la forêt",
+        faux: [["Le long du fleuve Amazone", "Les hachures orange y signalent des sécheresses et des crues, pas la déforestation."], ["Au nord-ouest de la forêt", "On n'y voit ni hachures rouges ni flèches."], ["Au bord de l'océan Pacifique", "Entre la forêt et le Pacifique, il y a les Andes."]],
+        expl: "Les hachures rouges bordent la forêt au contact des champs de soja et des pâturages : c'est là que le front avance." },
+      { doc: "amazonie", p: 3, s: "interpreter", q: "Pourquoi le croquis montre-t-il les fronts pionniers par des flèches rouges ?", r: "Pour montrer un mouvement",
+        faux: [["Pour montrer une ville", "Un lieu précis se représente par un point."], ["Pour montrer une région uniforme", "Une surface se représente par un aplat ou des hachures."], ["Pour gagner de la place", "Un figuré se choisit pour ce qu'il veut dire."]],
+        expl: "Le front avance du sud vers le nord, dans la forêt. La flèche dit le mouvement et sa direction ; le rouge dit la pression." }
+    ],
     trous: [
       { titre: "Aléa, vulnérabilité, risque", texte: "Un [aléa] est un phénomène qui peut se produire, comme une sécheresse ou une crue. Il devient un [risque] quand il touche une société [vulnérable]. Le Japon est très [exposé] aux séismes, mais peu vulnérable car il est riche et préparé." },
       { titre: "Une forêt sous pression", texte: "L'Amazonie est riche en [ressources] : bois, or, fer, terres agricoles. Le [front pionnier] avance sur la forêt : on ouvre une piste, on brûle la forêt, puis on installe de l'élevage ou du soja. Cette [déforestation] détruit la biodiversité et affaiblit un grand [puits de carbone]. L'[orpaillage] pollue les fleuves au mercure." }
@@ -4381,6 +4823,31 @@ const COURS = [
           { nom: "L'océan Atlantique", x: 82, y: 59.5, txt: "L'aléa : les vagues et les tempêtes rongent la côte sableuse de Gironde." }
         ] }
     ],
+    questionsDoc: [
+      { doc: "france-milieux", p: 1, s: "prelever", q: "Dans quel milieu l'agriculture intensive se trouve-t-elle surtout ?", r: "Les plaines et les plateaux",
+        faux: [["Les montagnes", "Les zones brunes n'ont pas de hachures vertes : la pente et le froid gênent les cultures."], ["Le domaine méditerranéen", "La zone jaune n'a pas de hachures vertes."], ["Les littoraux touristiques", "Les traits bleus montrent le tourisme, pas l'agriculture."]],
+        expl: "Les hachures vertes couvrent le Bassin parisien, le Bassin aquitain et la Bretagne : des terres basses, faciles à mécaniser." },
+      { doc: "france-milieux", p: 1, s: "interpreter", q: "Qu'ont en commun les Alpes (hachures rouges) et la côte méditerranéenne (trait bleu) ?", r: "Le tourisme les met en valeur",
+        faux: [["L'agriculture intensive les occupe", "Les hachures vertes sont ailleurs, dans les plaines."], ["Personne n'y vit", "La carte y montre au contraire des activités humaines."], ["Elles ont le même climat", "La légende les sépare : montagnes d'un côté, domaine méditerranéen de l'autre."]],
+        expl: "Stations de sports d'hiver d'un côté, littoral touristique de l'autre. Des milieux très différents peuvent être valorisés par la même activité." },
+      { doc: "signal-2021", p: 2, s: "observer", detail: "Les ganivelles", q: "Qu'a-t-on installé pour retenir le sable ?",
+        expl: "Ces clôtures de bois, les ganivelles, freinent le vent et retiennent le sable : on protège la dune, qui protège la côte." },
+      { doc: "signal-2021", p: 2, s: "prelever", q: "Range chaque élément : aléa ou enjeu ?", categories: ["Aléa", "Enjeu"],
+        items: [["Les vagues", 0], ["Les tempêtes", 0], ["L'érosion de la dune", 0], ["L'immeuble", 1], ["Les logements", 1]],
+        expl: "L'aléa est le phénomène qui menace ; l'enjeu, ce qui est menacé. Le risque naît de leur rencontre." },
+      { doc: "signal-2021", p: 2, s: "interpreter", q: "En 2021, l'immeuble est vide depuis 2014. Qu'est-ce que l'évacuation a changé ?", r: "Elle a mis les habitants à l'abri",
+        faux: [["Elle a arrêté l'érosion", "L'océan continue d'avancer : l'aléa n'a pas changé."], ["Elle a sauvé le bâtiment des vagues", "L'immeuble est démoli en 2023."], ["Elle a fait reculer l'océan", "Personne ne peut commander aux tempêtes."]],
+        expl: "Risque = aléa + enjeux. On n'a pas pu supprimer l'aléa, alors on a retiré les enjeux humains : c'est une façon de réduire le risque." },
+      { doc: "france-milieux", p: 3, s: "prelever", q: "Quel milieu compte le plus de parcs nationaux (ronds verts) ?", r: "Les montagnes",
+        faux: [["Les plaines et les plateaux", "On n'y voit qu'un rond vert, au nord-est."], ["Les grandes vallées", "Les couloirs violets n'ont pas de rond vert."], ["Le littoral atlantique", "Aucun rond vert sur cette côte."]],
+        expl: "Alpes, Pyrénées, Cévennes : les montagnes concentrent les ronds verts. Moins peuplées, elles gardent des espaces naturels remarquables." },
+      { doc: "france-milieux", p: 3, s: "interpreter", q: "Dans les Alpes, parcs nationaux et stations de ski sont voisins. Quel défi cela pose-t-il ?", r: "Accueillir des touristes sans abîmer le milieu",
+        faux: [["Interdire la montagne aux habitants et au ski", "Protéger ne veut pas dire interdire : seul le cœur du parc est très réglementé."], ["Transformer les parcs en stations", "Le statut de parc national sert justement à l'éviter."], ["Installer des champs de blé en altitude", "Le relief et le climat ne s'y prêtent pas."]],
+        expl: "C'est l'idée du développement durable : concilier l'activité économique, la vie des habitants et la protection de l'environnement." },
+      { doc: "france-milieux", p: 4, s: "interpreter", q: "Cette carte s'intitule « La France ». Que manque-t-il ?", r: "Les territoires d'outre-mer",
+        faux: [["La Corse", "Elle est bien là, en bas à droite."], ["Les montagnes", "Elles sont en brun."], ["Le littoral touristique", "Il est tracé en bleu."]],
+        expl: "Guadeloupe, Martinique, Guyane, La Réunion, Mayotte… Sans eux, on oublie la forêt amazonienne, les récifs coralliens et l'essentiel de la ZEE française." }
+    ],
     trous: [
       { titre: "Des milieux variés", texte: "La France possède des milieux très variés, en métropole et en [outre-mer]. Grâce à ces territoires, elle dispose de la deuxième [ZEE] du monde. Les sociétés transforment les milieux : c'est l'[anthropisation]." },
       { titre: "Risques et protection", texte: "L'immeuble du Signal, en Gironde, a été évacué en 2014 à cause de l'[érosion côtière] : l'aléa et les [enjeux] forment le [risque]. Pour protéger les milieux, l'État crée des [parcs nationaux] ; les régions créent des [parcs naturels régionaux], habités, qui concilient protection et développement local." }
@@ -4512,6 +4979,95 @@ const COURS = [
       { nom: "Trafalgar", txt: "Défaite navale de 1805 qui interdit définitivement la mer à Napoléon." },
       { nom: "Waterloo", txt: "Dernière défaite de Napoléon, le 18 juin 1815, en Belgique actuelle." }
     ],
+    frises: [
+      { id: "regimes-1789", titre: "Les régimes politiques en France, de 1789 à 1815",
+        periodes: [{ de: "1789-07-09", a: "1792-08-10", nom: "Monarchie constitutionnelle" }, { de: "1792-09-21", a: "1799-11-09", nom: "Première République" }, { de: "1799-11-09", a: "1804-05-18", nom: "Consulat" }, { de: "1804-05-18", a: "1815-06-22", nom: "Premier Empire" }],
+        reperes: [{ a: 1791, date: "1791 : Constitution" }, { a: "1799-11-09", date: "1799 : coup d'État de Bonaparte" }, { a: "1815-06-18", date: "1815 : Waterloo" }] }
+    ],
+    documents: [
+      { id: "trois-ordres", titre: "« A faut esperer q'eu se jeu la finira bentot »", image: "docs/1re-h1-c1/trois-ordres.jpg", vignette: "55% 35%",
+        nature: "Gravure coloriée, caricature", auteur: "Anonyme", date: "1789", annee: 1789,
+        source: "Musée Carnavalet, Paris (marges non reproduites)", credit: "CC0, Paris Musées / musée Carnavalet, via Wikimedia Commons",
+        contexte: "Au printemps 1789, le roi réunit les états généraux : les trois ordres du royaume s'y retrouvent, chacun avec ses députés.",
+        montre: "La société d'ordres dessinée comme un jeu : un vieux paysan porte un membre du clergé et un noble.",
+        details: [
+          { nom: "Le noble", x: 38, y: 41, txt: "Chapeau à plumes, décoration et épée au côté." },
+          { nom: "Le membre du clergé", x: 54, y: 31, txt: "On le reconnaît à son rabat, le petit col noir des hommes d'Église." },
+          { nom: "Le tiers état", x: 70, y: 60, txt: "Un vieux paysan courbé, appuyé sur sa houe." },
+          { nom: "Les papiers", x: 31, y: 66, txt: "On y lit des impôts et des redevances : sel et tabac, tailles, corvées, dîmes, milice." },
+          { nom: "Les lapins", x: 14, y: 82, txt: "Ils mangent un chou ; à droite, des oiseaux mangent le grain." }
+        ] },
+      { id: "jeu-de-paume", titre: "Le Serment du Jeu de paume, dessiné par David", image: "docs/1re-h1-c1/jeu-de-paume.jpg",
+        nature: "Dessin à la plume", auteur: "Jacques-Louis David", date: "1791", annee: 1791,
+        source: "Musée national du château de Versailles, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Le 20 juin 1789, à Versailles, les députés du tiers état, rejoints par quelques membres du clergé, jurent de ne pas se séparer avant d'avoir donné une Constitution au royaume. David dessine la scène deux ans plus tard, pour un immense tableau resté inachevé.",
+        montre: "Une nation unie : tous les bras se tendent vers Bailly, le peuple regarde depuis les fenêtres, trois religieux s'embrassent.",
+        details: [
+          { nom: "Bailly", x: 50.5, y: 52, txt: "Debout sur une table, le président de l'Assemblée lit le serment : tous les bras se tendent vers lui." },
+          { nom: "Les trois religieux", x: 44, y: 76, txt: "Dom Gerle, un moine ; l'abbé Grégoire, un prêtre catholique ; Rabaut Saint-Étienne, un pasteur protestant." },
+          { nom: "Le peuple aux fenêtres", x: 76, y: 20, txt: "Hommes, femmes et enfants assistent au serment : la nation est témoin." },
+          { nom: "Le vent dans les rideaux", x: 31, y: 16, txt: "L'orage gronde dehors : un souffle de changement entre dans la salle." },
+          { nom: "Le député qui ne jure pas", x: 95, y: 75, txt: "Martin-Dauch, assis, bras croisés sur la poitrine : le seul à refuser." }
+        ] },
+      { id: "ddhc", titre: "La Déclaration des droits de l'homme et du citoyen", source: "Assemblée nationale constituante, 26 août 1789 (articles 1, 3 et 6, extraits).",
+        extrait: "« Art. 1. Les hommes naissent et demeurent libres et égaux en droits. Les distinctions sociales ne peuvent être fondées que sur l'utilité commune.\nArt. 3. Le principe de toute souveraineté réside essentiellement dans la nation. Nul corps, nul individu ne peut exercer d'autorité qui n'en émane expressément.\nArt. 6. La loi est l'expression de la volonté générale. Tous les citoyens ont droit de concourir personnellement, ou par leurs représentants, à sa formation. »",
+        montre: "La naissance ne donne plus de rang, la souveraineté passe du roi à la nation, et la loi est faite par les citoyens ou leurs représentants." },
+      { id: "gouges", titre: "Olympe de Gouges réclame la tribune", source: "Olympe de Gouges, Déclaration des droits de la femme et de la citoyenne, septembre 1791 (articles 1 et 10, extraits).",
+        extrait: "« Art. 1. La femme naît libre et demeure égale à l'homme en droits. […]\nArt. 10. Nul ne doit être inquiété pour ses opinions même fondamentales ; la femme a le droit de monter sur l'échafaud ; elle doit avoir également celui de monter à la tribune, pourvu que ses manifestations ne troublent pas l'ordre public établi par la loi. »",
+        montre: "Olympe de Gouges reprend la Déclaration de 1789, article par article, pour montrer qu'elle a oublié les femmes." },
+      { id: "sacre-1804", titre: "Le Sacre de Napoléon, peint par David", image: "docs/1re-h1-c1/sacre-napoleon.jpg", vignette: "55% 75%",
+        nature: "Peinture (huile sur toile)", auteur: "Jacques-Louis David", date: "1805-1807", annee: 1807,
+        source: "Musée du Louvre, Paris, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Le 2 décembre 1804, à Notre-Dame de Paris, Napoléon se couronne lui-même, puis couronne Joséphine. Il commande ce tableau à David, son « premier peintre ».",
+        montre: "Napoléon tient la couronne ; le pape, assis derrière lui, ne fait que bénir. L'empereur ne tient son pouvoir que de lui-même.",
+        details: [
+          { nom: "La couronne", x: 54.5, y: 55, txt: "Napoléon la tient lui-même : il vient de se couronner et va couronner Joséphine." },
+          { nom: "Napoléon", x: 59, y: 71, txt: "Coiffé de lauriers comme un empereur romain, il est debout au centre de la lumière." },
+          { nom: "Le pape Pie VII", x: 69, y: 74, txt: "Assis derrière l'empereur, il bénit la scène : il ne donne pas la couronne." },
+          { nom: "Joséphine", x: 46, y: 80, txt: "À genoux, elle attend la couronne que son mari va poser sur sa tête." },
+          { nom: "La mère de Napoléon", x: 44.6, y: 55, txt: "Peinte au centre de la tribune, elle était en réalité absente : David la montre sur ordre de l'empereur." }
+        ] }
+    ],
+    questionsDoc: [
+      { doc: "trois-ordres", p: 1, s: "observer", detail: "Le tiers état", q: "Quel personnage représente le tiers état ?",
+        expl: "Le vieux paysan porte les deux autres sur son dos. Le tiers état, c'est plus de 9 Français sur 10, et c'est lui qui paie l'essentiel des impôts." },
+      { doc: "trois-ordres", p: 1, s: "prelever", detail: "Les lapins", q: "Le droit de chasse est réservé aux seigneurs. Quel détail en montre la conséquence pour les paysans ?",
+        expl: "Les lapins mangent le chou et les oiseaux le grain : le paysan n'a pas le droit de les chasser. Les cahiers de doléances s'en plaignent souvent." },
+      { doc: "trois-ordres", p: 1, s: "interpreter", q: "« Il faut espérer que ce jeu-là finira bientôt. » De quel « jeu » s'agit-il ?", r: "Des privilèges de deux ordres",
+        faux: [["Du travail dans les champs", "Le paysan ne se plaint pas de travailler, mais de porter les deux autres."], ["Du pouvoir du roi", "Le roi n'est pas dessiné : en 1789, la gravure vise les privilèges, pas la monarchie."], ["De la guerre contre l'Autriche", "Elle ne commence qu'en 1792."]],
+        expl: "Le clergé et la noblesse vivent sur le dos du tiers état. La nuit du 4 août 1789 abolit les privilèges : le « jeu » est fini, du moins dans la loi." },
+      { doc: "jeu-de-paume", p: 1, s: "observer", detail: "Le député qui ne jure pas", q: "Un seul député refuse de prêter serment. Lequel ?",
+        expl: "Assis à droite, Martin-Dauch croise les bras sur sa poitrine. Au milieu de centaines de bras tendus, son refus se voit : l'unanimité n'était pas totale." },
+      { doc: "jeu-de-paume", p: 1, s: "prelever", q: "Au premier plan, qui sont les trois hommes qui s'embrassent ?", r: "Deux catholiques et un protestant",
+        faux: [["Le roi et deux ministres", "Louis XVI est absent : c'est contre sa volonté que l'on se réunit."], ["Un noble, un prêtre et un paysan", "Ce ne sont pas les trois ordres : regarde l'habit de moine et la soutane."], ["Trois députés de Paris", "Ils sont réunis par leur habit religieux, pas par leur ville."]],
+        expl: "Dom Gerle, un moine, l'abbé Grégoire, un prêtre, et Rabaut Saint-Étienne, un pasteur. Dom Gerle était absent ce jour-là : David compose un symbole." },
+      { doc: "jeu-de-paume", p: 1, s: "interpreter", q: "Tous les bras se tendent vers le centre. Que veut montrer David ?", r: "La nation parle d'une seule voix",
+        faux: [["Les députés se disputent la parole", "Ils jurent ensemble : les gestes vont tous dans le même sens."], ["Les députés acclament le roi", "Au centre se tient Bailly, le président de l'Assemblée, pas le roi."], ["Le peuple envahit la salle", "Le peuple regarde depuis les fenêtres, sans entrer."]],
+        expl: "Le 20 juin 1789, les députés jurent de donner une Constitution au royaume. En 1791, David en fait l'image d'une nation unie : c'est une œuvre engagée." },
+      { doc: "ddhc", p: 2, s: "prelever", q: "D'après l'article 3, d'où vient toute autorité ?", r: "De la nation",
+        faux: [["De Dieu", "C'est l'idée de la monarchie de droit divin, que ce texte abandonne."], ["Du roi", "Aucun individu ne peut exercer une autorité qui ne vienne de la nation : le roi non plus."], ["Des nobles et du clergé", "« Nul corps » : aucun groupe ne peut se l'attribuer."]],
+        expl: "« Le principe de toute souveraineté réside essentiellement dans la nation » : la souveraineté passe du roi à la nation." },
+      { doc: "ddhc", p: 2, s: "interpreter", q: "Quel article met fin à la société d'ordres ?", r: "L'article 1",
+        faux: [["L'article 3", "Il dit qui détient la souveraineté, pas comment la société est organisée."], ["L'article 6", "Il dit qui fait la loi."], ["Aucun des trois", "Relis l'article 1 : que deviennent les distinctions de naissance ?"]],
+        expl: "Si les hommes naissent « égaux en droits », la naissance ne donne plus de privilèges. Seule « l'utilité commune » peut justifier des distinctions." },
+      { doc: "gouges", p: 2, s: "interpreter", q: "Que réclame Olympe de Gouges en parlant de l'échafaud et de la tribune ?", r: "Le droit de prendre part à la vie politique",
+        faux: [["L'abolition de la peine de mort", "Elle part d'un constat : les femmes sont punies comme les hommes. Sa demande est dans la suite de la phrase."], ["Des places réservées au théâtre", "La tribune est ici le lieu où l'on parle devant l'Assemblée."], ["Des peines plus légères pour les femmes", "Elle veut l'égalité, pas un traitement à part."]],
+        expl: "Si la loi peut punir les femmes, elle doit aussi leur donner la parole. En 1789, les « droits de l'homme » n'ont pas donné de droits politiques aux femmes." },
+      { doc: "regimes-1789", p: 3, s: "prelever", q: "Combien de temps dure la monarchie constitutionnelle ?", r: "Environ 3 ans",
+        faux: [["Environ 1 an", "Elle va de l'été 1789 à l'été 1792."], ["Environ 7 ans", "C'est la durée de la Première République."], ["Environ 11 ans", "C'est la durée du Premier Empire."]],
+        expl: "De juillet 1789 au 10 août 1792. La fuite du roi, puis la guerre, ruinent la confiance : la République est proclamée le 21 septembre 1792." },
+      { doc: "regimes-1789", p: 5, s: "interpreter", q: "Quatre régimes en vingt-six ans : qu'est-ce que cela montre ?", r: "On cherche comment exercer la souveraineté",
+        faux: [["Tous les acquis de 1789 ont disparu", "L'égalité devant la loi et les départements demeurent, même sous l'Empire."], ["Le roi a toujours gouverné", "Il n'y a plus de roi de 1792 à 1814."], ["Les Français ont voté pour chaque régime", "Bonaparte prend le pouvoir par un coup d'État, en 1799."]],
+        expl: "La nation est souveraine, mais qui parle en son nom ? Une assemblée, un roi limité, un homme seul : chaque régime donne sa réponse." },
+      { doc: "sacre-1804", p: 5, s: "observer", detail: "La couronne", q: "Quel objet Napoléon tient-il lui-même, au lieu de le recevoir du pape ?",
+        expl: "Il vient de se couronner et va couronner Joséphine. Le pape, assis derrière lui, se contente de bénir." },
+      { doc: "sacre-1804", p: 5, s: "interpreter", q: "Que veut dire Napoléon en se couronnant lui-même ?", r: "Son pouvoir ne vient pas de l'Église",
+        faux: [["Il refuse toute religion", "La scène a lieu à Notre-Dame, et il a signé le Concordat avec le pape en 1801."], ["Il rend le pouvoir au peuple", "Aucun représentant du peuple ne lui donne la couronne : il la prend seul."], ["Il rétablit les Bourbons", "Il fonde sa propre dynastie."]],
+        expl: "Il garde le décor du sacre des rois, mais met le pape au second plan. Il dit tenir son pouvoir de la nation, consultée par plébiscite… et surtout de lui-même." },
+      { doc: "sacre-1804", p: 5, s: "interpreter", q: "La mère de Napoléon trône au centre de la tribune. Elle était pourtant absente ce jour-là. Que faut-il en conclure ?", r: "Ce tableau est une œuvre de propagande",
+        faux: [["David s'est trompé de cérémonie", "Il y assistait, et il a peint le tableau sur commande."], ["Le sacre n'a jamais eu lieu", "Il a bien eu lieu, le 2 décembre 1804 : c'est sa mise en scène qui est arrangée."], ["Ce tableau n'est pas utile à l'historien", "Il l'est : il montre l'image que Napoléon voulait donner de lui."]],
+        expl: "Napoléon commande l'œuvre et veut une famille unie. L'historien n'y cherche pas la vérité de la scène, mais ce que le pouvoir veut faire croire." }
+    ],
     trous: [
       { titre: "1789-1791 : la nation souveraine", texte: "En 1789, la France est une monarchie absolue et une [société d'ordres]. Le 17 juin, les députés du tiers état se proclament [Assemblée nationale]. Le 26 août, la Déclaration des droits de l'homme et du citoyen affirme que la souveraineté réside dans la [nation]. La Constitution de 1791 fait de la France une [monarchie constitutionnelle], avec un suffrage [censitaire]." },
       { titre: "1793-1815 : de la Terreur à l'Empire", texte: "En 1793-1794, pendant la [Terreur], le gouvernement révolutionnaire suspend les libertés pour vaincre ses ennemis. Par le coup d'État du 18 [Brumaire], Bonaparte prend le pouvoir ; les citoyens ne votent plus que par [plébiscite]. Il crée des institutions durables, les « [masses de granit] », dont le [Code civil] en 1804. En Europe, la domination française fait naître le [nationalisme] des peuples." }
@@ -4626,6 +5182,122 @@ const COURS = [
       { nom: "Navarin", txt: "Baie du Péloponnèse où la flotte turco-égyptienne est détruite en 1827." },
       { nom: "Palerme", txt: "Ville de Sicile insurgée le 12 janvier 1848 : le premier foyer du printemps des peuples." },
       { nom: "Francfort", txt: "Ville où siège en 1848 la première assemblée élue de toute l'Allemagne." }
+    ],
+    croquis: [
+      { id: "revolutions", titre: "Trois vagues de révolutions en Europe (1820-1848)", fond: "europe",
+        txt: "En 1820-1821, en 1830 puis en 1848, des peuples se soulèvent pour des libertés ou pour une nation.",
+        etiquettes: [{ nom: "Paris", p: [2.35, 48.86], cote: "haut" }, { nom: "Bruxelles", p: [4.35, 50.85], cote: "haut" }, { nom: "Varsovie", p: [21.01, 52.23], cote: "haut" }, { nom: "Madrid", p: [-3.7, 40.42], cote: "haut" }, { nom: "Naples", p: [14.25, 40.85], cote: "droite" },
+          { nom: "Vienne", p: [16.37, 48.21], cote: "haut" }, { nom: "Berlin", p: [13.4, 52.52], cote: "haut" }, { nom: "Budapest", p: [19.04, 47.5], cote: "bas" }, { nom: "Milan", p: [9.19, 45.46], cote: "bas" }, { nom: "Palerme", p: [13.36, 38.12], cote: "bas" }, { nom: "Grèce", p: [22.4, 38.6], cote: "gauche" }],
+        elements: [
+          { nom: "1820-1821", forme: "triangle", couleur: "#1E7A46", points: [[-3.7, 40.42], [14.25, 40.85], [22.4, 38.4]] },
+          { nom: "1830", forme: "carre", couleur: "#E08600", points: [[2.35, 48.86], [4.35, 50.85], [21.01, 52.23]] },
+          { nom: "1848", forme: "etoile", couleur: "#C2183A", points: [[2.35, 47.75], [16.37, 48.21], [13.4, 52.52], [19.04, 47.5], [9.19, 45.46], [13.36, 38.12]] }
+        ] }
+    ],
+    graphiques: [
+      { id: "electeurs", type: "barres", titre: "Le nombre d'électeurs en France (en milliers)", unite: "milliers d'électeurs",
+        source: "P. Meuriot, La Population et les lois électorales en France, 1916 ; ordres de grandeur pour 1814 et 1848", x: ["1814", "1831", "1847", "1848"], valeurs: [100, 166, 248, 9400], quoi: "le nombre d'électeurs", aPart: true }
+    ],
+    documents: [
+      { id: "gateau", titre: "Le gâteau des Rois, tiré au congrès de Vienne", image: "docs/1re-h1-c2/gateau.jpg", vignette: "70% 45%",
+        nature: "Gravure coloriée, caricature", auteur: "Anonyme, publiée à Paris", date: "1815", annee: 1815,
+        source: "Musée Carnavalet, Paris (marges non reproduites)", credit: "CC0, Paris Musées / musée Carnavalet, via Wikimedia Commons",
+        contexte: "Le congrès de Vienne se tient de septembre 1814 à juin 1815. La gravure date sans doute des Cent-Jours, quand Napoléon revient au pouvoir (mars-juin 1815).",
+        montre: "Les souverains se partagent la carte de l'Europe comme un gâteau. Napoléon, l'épée à la main, défend la France.",
+        details: [
+          { nom: "L'empereur d'Autriche", x: 10, y: 43, txt: "François Iᵉʳ tire vers lui le nord de l'Italie : on lit « Lombardie » et « État de Venise »." },
+          { nom: "Le tsar de Russie", x: 34, y: 39, txt: "Alexandre Iᵉʳ pose la main sur l'est de l'Europe." },
+          { nom: "La balance", x: 60, y: 25, txt: "Le prince régent du Royaume-Uni la tient, avec de l'or dans l'autre main." },
+          { nom: "Napoléon", x: 83, y: 36, txt: "Son épée est posée sur la carte : « Gare à qui y touchera ! »." },
+          { nom: "Talleyrand", x: 41, y: 77, txt: "Le représentant de Louis XVIII à Vienne est sous la table, avec le portrait du roi." }
+        ] },
+      { id: "charte-1814", titre: "La Charte de 1814", source: "Charte constitutionnelle du 4 juin 1814 (préambule, articles 1 et 13, extraits).",
+        extrait: "« Nous avons volontairement, et par le libre exercice de notre autorité royale, accordé et accordons, fait concession et octroi à nos sujets […] de la Charte constitutionnelle qui suit.\nArt. 1. Les Français sont égaux devant la loi, quels que soient d'ailleurs leurs titres et leurs rangs. […]\nArt. 13. La personne du roi est inviolable et sacrée. […] Au roi seul appartient la puissance exécutive. »",
+        montre: "Un compromis : le roi reprend la souveraineté et « octroie » la Charte à ses sujets, mais il garde l'égalité devant la loi de 1789." },
+      { id: "scio", titre: "Scènes des massacres de Scio, par Delacroix", image: "docs/1re-h1-c2/scio.jpg", vignette: "50% 65%",
+        nature: "Peinture (huile sur toile)", auteur: "Eugène Delacroix", date: "1824", annee: 1824,
+        source: "Musée du Louvre, Paris, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "En avril 1822, pendant la guerre d'indépendance grecque, les troupes ottomanes massacrent ou réduisent en esclavage une grande partie des habitants de l'île de Chios (Scio).",
+        montre: "Des civils épuisés, mourants ou captifs. Delacroix expose ce tableau au Salon de 1824, à Paris.",
+        details: [
+          { nom: "Le cavalier ottoman", x: 88, y: 36, txt: "À cheval, il domine toute la scène et entraîne une captive." },
+          { nom: "Les villages en feu", x: 15, y: 39, txt: "La fumée montre que toute l'île est ravagée." },
+          { nom: "Le soldat au fusil", x: 38, y: 52, txt: "Il surveille les prisonniers." },
+          { nom: "Les Grecs prisonniers", x: 24, y: 68, txt: "Assis ou couchés, sans armes : ils n'ont plus la force de résister." },
+          { nom: "La vieille femme", x: 67, y: 66, txt: "Son regard levé vers le ciel exprime le désespoir." }
+        ] },
+      { id: "liberte", titre: "La Liberté guidant le peuple, par Delacroix", image: "docs/1re-h1-c2/liberte.jpg", vignette: "55% 25%",
+        nature: "Peinture (huile sur toile)", auteur: "Eugène Delacroix", date: "1830", annee: 1830,
+        source: "Musée du Louvre, Paris, Wikimedia Commons", credit: "Domaine public, via Wikimedia Commons",
+        contexte: "Les 27, 28 et 29 juillet 1830, les Parisiens se soulèvent contre Charles X, qui veut suspendre la liberté de la presse. Delacroix peint la scène dans les mois qui suivent.",
+        montre: "Une allégorie au milieu d'une vraie barricade : la Liberté entraîne des Parisiens de tous les milieux.",
+        details: [
+          { nom: "Le drapeau tricolore", x: 41, y: 12, txt: "Interdit depuis 1815, il redevient le drapeau de la France en 1830." },
+          { nom: "La Liberté", x: 60, y: 27, txt: "Une allégorie : le bonnet phrygien rappelle la Révolution de 1789." },
+          { nom: "L'homme au chapeau haut-de-forme", x: 24, y: 36, txt: "Son chapeau et sa redingote le distinguent de l'homme au sabre, en chemise." },
+          { nom: "L'homme au sabre", x: 9, y: 36, txt: "Chemise ouverte et tablier : c'est un ouvrier." },
+          { nom: "Le garçon aux pistolets", x: 74, y: 38, txt: "Les gamins de Paris participent aussi aux combats." },
+          { nom: "Notre-Dame", x: 87, y: 40, txt: "Ses tours situent la scène : nous sommes à Paris." }
+        ] },
+      { id: "sorrieu", titre: "La République universelle, par Sorrieu", image: "docs/1re-h1-c2/sorrieu.jpg", vignette: "25% 45%",
+        nature: "Lithographie en couleurs", auteur: "Frédéric Sorrieu", date: "1848", annee: 1848,
+        source: "« République universelle démocratique et sociale. Le Pacte », musée Carnavalet, Paris (marges non reproduites)", credit: "CC0, Paris Musées / musée Carnavalet, via Wikimedia Commons",
+        contexte: "En 1848, des révolutions éclatent dans une grande partie de l'Europe. Sorrieu imagine l'avenir qu'il espère.",
+        montre: "Une utopie : les peuples d'Europe et d'Amérique, chacun derrière son drapeau, marchent ensemble vers la République.",
+        details: [
+          { nom: "La statue de la Liberté", x: 20, y: 48, txt: "Elle tient un flambeau et une table où l'on lit « Droits de l'homme »." },
+          { nom: "Les couronnes brisées", x: 54, y: 93, txt: "Les débris de la monarchie, que les peuples laissent au sol." },
+          { nom: "Le drapeau « Allemagne »", x: 35, y: 55, txt: "Noir, rouge et or : les couleurs de ceux qui veulent une Allemagne unie." },
+          { nom: "Le Christ et la fraternité", x: 50, y: 26, txt: "Le mot « Fraternité » l'entoure : en 1848, beaucoup de républicains sont aussi croyants." },
+          { nom: "Le cortège", x: 75, y: 63, txt: "Hommes, femmes et enfants de tous les pays, à perte de vue." }
+        ] }
+    ],
+    questionsDoc: [
+      { doc: "gateau", p: 1, s: "prelever", detail: "L'empereur d'Autriche", q: "Agrandis la carte : quel souverain tire vers lui la Lombardie et Venise ?",
+        expl: "François Iᵉʳ d'Autriche. En 1815, le royaume lombard-vénitien lui revient : c'est l'une des causes des révoltes italiennes de 1848." },
+      { doc: "gateau", p: 1, s: "interpreter", q: "Pourquoi le dessinateur compare-t-il l'Europe à un gâteau ?", r: "Les rois se la partagent entre eux",
+        faux: [["Les peuples y vivent dans l'abondance", "Aucun habitant n'est dessiné : on ne voit que des souverains et leurs ministres."], ["Le congrès finit par un banquet", "Sur la table, il n'y a pas de repas : c'est une carte."], ["Les peuples y choisissent leur part", "Personne ne les consulte : ils sont absents de la scène."]],
+        expl: "Les vainqueurs de Napoléon redessinent l'Europe sans demander l'avis des peuples. Cet oubli nourrit les révoltes nationales, jusqu'en 1848." },
+      { doc: "gateau", p: 1, s: "interpreter", q: "La gravure paraît à Paris en 1815. Quel camp défend-elle ?", r: "Celui de Napoléon",
+        faux: [["Celui de Louis XVIII", "Son portrait est sous la table, et son ministre Talleyrand rampe par terre."], ["Celui des rois vainqueurs", "Ils se servent sur la carte, comme des gourmands."], ["Celui des Anglais", "Le prince régent tient de l'or : on l'accuse de tout peser en argent."]],
+        expl: "Napoléon est debout et protège la France de son épée ; les autres sont ridicules. Une caricature prend parti : il faut toujours chercher qui parle." },
+      { doc: "charte-1814", p: 2, s: "prelever", q: "Quel mot montre que la Charte est un cadeau du roi, et non un droit du peuple ?", r: "« octroi »",
+        faux: [["« égaux »", "Ce mot parle de l'égalité devant la loi, pas de l'origine de la Charte."], ["« inviolable »", "Ce mot protège la personne du roi."], ["« rangs »", "Ce mot rappelle les anciennes distinctions entre Français."]],
+        expl: "« Nous avons volontairement […] accordé et accordons, fait concession et octroi à nos sujets » : la Charte est accordée d'en haut. On parle de « charte octroyée »." },
+      { doc: "charte-1814", p: 2, s: "interpreter", q: "Quel héritage de 1789 Louis XVIII conserve-t-il ?", r: "L'égalité devant la loi",
+        faux: [["La souveraineté de la nation", "C'est le contraire : la Charte vient de « notre autorité royale »."], ["La République", "« La personne du roi est inviolable et sacrée » : c'est une monarchie."], ["Le suffrage universel", "Le texte n'en parle pas ; en réalité, il faut payer 300 francs d'impôt pour voter."]],
+        expl: "L'article 1 reprend l'égalité devant la loi. La Restauration ne revient pas à l'Ancien Régime : elle cherche un compromis." },
+      { doc: "electeurs", p: 2, s: "prelever", q: "En 1831, la monarchie de Juillet abaisse le cens. Quel est l'effet sur le nombre d'électeurs ?", r: "Il augmente, mais reste faible",
+        faux: [["Il diminue", "La barre passe de 100 à 166 milliers."], ["Il est multiplié par dix environ", "Il faudrait 1 000 milliers en 1831 ; il n'y en a que 166."], ["Il dépasse un million", "166 milliers, c'est 166 000 électeurs."]],
+        expl: "De 100 000 à 166 000 électeurs, pour plus de 30 millions d'habitants : le pays légal reste minuscule. C'est encore un suffrage censitaire." },
+      { doc: "electeurs", p: 4, s: "interpreter", q: "Entre 1847 et 1848, le nombre d'électeurs est multiplié par près de 40. Pourquoi ?", r: "Tous les hommes adultes peuvent voter",
+        faux: [["Les femmes obtiennent le droit de vote", "En France, les femmes ne votent qu'à partir de 1945."], ["La population a été multipliée par 40", "En un an, c'est impossible : la population change à peine."], ["Le cens passe de 300 à 200 francs", "C'était en 1831, et l'effet a été bien plus faible."]],
+        expl: "Le 5 mars 1848, la IIᵉ République supprime le cens : tous les hommes de 21 ans votent. On dit « suffrage universel », mais il est seulement masculin." },
+      { doc: "revolutions", p: 4, s: "prelever", q: "Quelle ville se soulève à la fois en 1830 et en 1848 ?", r: "Paris",
+        faux: [["Bruxelles", "Elle n'a qu'un carré : 1830, l'année de l'indépendance belge."], ["Vienne", "Elle n'a qu'une étoile : 1848."], ["Naples", "Sur cette carte, elle n'a qu'un triangle : 1820."]],
+        expl: "Paris a un carré et une étoile. Les Trois Glorieuses, puis février 1848, donnent le signal à d'autres villes d'Europe." },
+      { doc: "revolutions", p: 4, s: "interpreter", q: "Pourquoi appelle-t-on 1848 « le printemps des peuples » ?", r: "Les révoltes gagnent toute l'Europe à la fois",
+        faux: [["Toutes ces révolutions ont réussi", "La plupart sont écrasées dès 1848-1849."], ["Un seul peuple s'est soulevé", "Regarde les étoiles : Paris, Milan, Vienne, Berlin, Budapest, Palerme…"], ["Les rois ont donné la liberté d'eux-mêmes", "Ce sont des insurrections : ils cèdent sous la pression."]],
+        expl: "En quelques semaines, six étoiles s'allument du nord au sud. Les peuples réclament des libertés, une Constitution ou une nation. Presque tout échoue, mais les idées restent." },
+      { doc: "scio", p: 3, s: "observer", detail: "Le cavalier ottoman", q: "Quel personnage montre la force du vainqueur ?",
+        expl: "À cheval, le sabre au côté, il domine des Grecs assis ou couchés. Delacroix oppose un vainqueur en mouvement à des victimes immobiles." },
+      { doc: "scio", p: 3, s: "interpreter", q: "Delacroix n'est jamais allé à Chios. Pourquoi peint-il ce massacre en 1824 ?", r: "Pour gagner l'opinion à la cause grecque",
+        faux: [["Pour raconter ce qu'il a vu sur place", "Il peint à Paris, d'après des témoignages."], ["Pour célébrer une victoire ottomane", "Regarde les visages : toute la pitié va aux vaincus."], ["Pour défendre l'ordre de Vienne", "C'est l'inverse : les Grecs se révoltent pour former une nation, ce que cet ordre refuse."]],
+        expl: "Le tableau émeut le public du Salon et nourrit le philhellénisme. Des Européens donnent de l'argent, d'autres partent se battre. La Grèce devient indépendante en 1830." },
+      { doc: "liberte", p: 3, s: "observer", detail: "Notre-Dame", q: "Quel détail prouve que la scène se passe à Paris ?",
+        expl: "Les tours de Notre-Dame dépassent de la fumée. Un drapeau tricolore y flotte aussi : les insurgés ont pris la ville." },
+      { doc: "liberte", p: 3, s: "prelever", detail: "Le drapeau tricolore", q: "Quel symbole de 1789 remplace le drapeau blanc des Bourbons ?",
+        expl: "Le drapeau tricolore, interdit sous la Restauration. Louis-Philippe l'adopte en 1830 : il se dit « roi des Français », et non plus « roi de France »." },
+      { doc: "liberte", p: 3, s: "interpreter", q: "Ouvrier, homme en redingote, gamin de Paris : pourquoi Delacroix les réunit-il ?", r: "Pour montrer un peuple uni contre le roi",
+        faux: [["Pour montrer que les riches écrasent les pauvres", "Ils combattent côte à côte, dans la même direction."], ["Pour peindre les électeurs de 1830", "La plupart ne votent pas : le suffrage est censitaire."], ["Pour faire le portrait de la famille royale", "Ce sont des insurgés : ils se battent contre Charles X."]],
+        expl: "Tous suivent la Liberté. Mais l'union ne dure pas : la monarchie de Juillet garde un suffrage censitaire, et le peuple des barricades reste sans droit de vote." },
+      { doc: "sorrieu", p: 4, s: "prelever", detail: "Les couronnes brisées", q: "Quel détail annonce la fin des rois ?",
+        expl: "Des couronnes et des débris jonchent le sol. Les peuples ne les regardent même plus : ils avancent vers la statue de la Liberté." },
+      { doc: "sorrieu", p: 4, s: "interpreter", q: "Un peuple défile derrière le drapeau « Allemagne », un État qui n'existe pas en 1848. Que veut dire Sorrieu ?", r: "Chaque peuple a droit à sa nation",
+        faux: [["L'Allemagne est unie depuis 1815", "Le congrès de Vienne l'a laissée divisée en 39 États."], ["L'armée allemande envahit la France", "Personne n'est en guerre : on se salue, on lève son chapeau."], ["Les princes allemands mènent la révolution", "Les couronnes sont brisées au sol : les princes ont disparu."]],
+        expl: "Être un peuple, c'est vouloir former une nation libre : voilà l'aspiration nationale. L'Allemagne et l'Italie ne sont unifiées que vers 1870." },
+      { doc: "sorrieu", p: 4, s: "interpreter", vrai: false, q: "Cette image représente un défilé qui a vraiment eu lieu en 1848.",
+        expl: "C'est un rêve, une utopie. En réalité, la plupart des révolutions de 1848 sont écrasées dès 1849. L'image nous apprend les espoirs, pas les faits." }
     ],
     trous: [
       { titre: "L'ordre de 1815 et la France", texte: "En 1815, le congrès de [Vienne], présidé par [Metternich], redessine l'Europe sans consulter les peuples. En France, Louis XVIII accorde une [charte octroyée] ; seuls les hommes payant le [cens] votent. En juillet 1830, les [Trois Glorieuses] renversent Charles X : Louis-Philippe devient « roi des Français »." },
