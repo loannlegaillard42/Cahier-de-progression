@@ -78,7 +78,7 @@ Fonctions du jeu que la ville réutilise : `modeleMonde(n)` (les lieux de l'ann�
 
 ```
 VilleMoteur.creer({
-  racine, base: "ville/", hautPx,
+  racine, base: "ville/", bandeau, hautPx,
   quartiers: [{ nom, sur, d, panneau: { bulle },
                 lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable, plaque: { sur, titre, bas, cls }, ref, eveil: 0 à 1, gens: [{ nom, perso, marque }] }],
                 haltes: [{ apres, id, bulle, entrable, plaque, href }] }],
@@ -105,6 +105,10 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 - le sol est dessiné une fois dans un canevas hors écran ;
 - les objets qui se dressent sont triés par leur base, pour que le personnage passe derrière un arbre quand il est au-dessus de son pied ;
 - les panneaux sont en HTML, au-dessus du canevas, et suivent la caméra ;
+- **`ranger` donne sa place à chaque étiquette**, à chaque image : les boutons (`BOUTONS`) passent d'abord, puis le panneau devant soi (`et.pres`), les autres panneaux, les bulles, les noms. Une étiquette sans place reçoit la classe `cache`. Un nouveau bouton posé sur la ville doit être ajouté à `BOUTONS` ;
+- `vue` calcule la caméra : elle peut dépasser la carte de la hauteur des boutons (`margeH`, `margeB`), et `lisiere` y prolonge la forêt et la haie ;
+- la hauteur du bandeau est mesurée (`bandeau`), et donnée à la page par la variable `--vl-haut` ;
+- leur police, `Panneaux`, est déclarée par la page hôte (`@font-face` dans `reviser.html` et `ville.html`) ; le fichier `ville/panneaux.woff2` et sa licence sont dans le site ;
 - le sol suit l'ordre « dual grid » de SpriteCook (tableau `PIECE`) : chaque tuile dessinée regarde ses quatre cases voisines, avec un décalage d'une demi-tuile.
 
 **L'immersion** (le pourquoi est dans `VILLE.md`, §3 bis) :

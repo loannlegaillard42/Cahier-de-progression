@@ -6,9 +6,9 @@
 //   la dernière version ; le cache sert hors connexion.
 // - Les images et les polices : le cache d'abord, mis à jour en arrière-plan pour la visite suivante.
 // Le service worker de l'application principale (../sw.js) laisse ce dossier de côté.
-const CACHE = "reviser-v26";
+const CACHE = "reviser-v27";
 const BASE = [
-  "./reviser.html", "./cours.js", "./cartes.js", "./questions.js", "./reperes.js", "./methode.js", "./activation.json", "./ville.js", "./ville-perso.js", "./ville-habitants.js", "./ville-decors.js", "./ville-maison.js", "./serveur-ville.js",
+  "./reviser.html", "./cours.js", "./cartes.js", "./questions.js", "./reperes.js", "./methode.js", "./activation.json", "./ville.js", "./ville-perso.js", "./ville-habitants.js", "./ville-decors.js", "./ville-maison.js", "./serveur-ville.js", "./ville/panneaux.woff2",
   "../vendor/qrcode-generator-1.4.4.js", "../icon-192.png"
 ];
 const POLICES = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;

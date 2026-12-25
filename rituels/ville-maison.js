@@ -165,13 +165,13 @@ var SOLS = {
 
 // ----- l'habillage : la barre du bas, la fiche d'un objet, l'atelier de décoration -----
 var STYLE = [
-  ".mz-racine{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:Inter,system-ui,sans-serif;background:#10122B;--mz-haut:62px;padding-top:var(--mz-haut);box-sizing:border-box;overflow:hidden}",
+  ".mz-racine{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;font-family:Inter,system-ui,sans-serif;background:#10122B;--mz-haut:calc(62px + env(safe-area-inset-top));padding-top:var(--mz-haut);box-sizing:border-box;overflow:hidden}",
   ".mz-racine button{font-family:inherit;color:inherit;cursor:pointer}",
   ".mz-scene{position:relative;flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}",
   ".mz-toile{display:block;image-rendering:pixelated;border-radius:6px;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .16s}",
   ".mz-racine.decore .mz-toile{touch-action:none;cursor:grab}.mz-racine.tient .mz-toile{cursor:grabbing}",
   ".mz-toile.passe{opacity:0}",
-  ".mz-nom{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:rgba(20,23,63,.94);border-radius:9px;padding:3px 10px 4px;font:600 14px/1.3 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35);z-index:2}",
+  ".mz-nom{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:rgba(20,23,63,.94);border-radius:9px;padding:3px 10px 4px;font:600 14px/1.3 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35);z-index:2}",
   ".mz-nom[hidden]{display:none}",
   ".mz-barre{flex:none;display:flex;gap:10px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}",
   ".mz-barre button,.mz-fiche .rangee>*,.mz-fin{flex:0 1 auto;min-height:46px;border:0;border-radius:14px;padding:10px 16px;font:800 15px/1.2 Inter,system-ui,sans-serif;background:#343A7D;box-shadow:0 4px 0 #171A40;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}",
@@ -187,7 +187,7 @@ var STYLE = [
   ".mz-fig{display:block;image-rendering:pixelated;max-width:100%;max-height:100%;object-fit:contain}",
   ".mz-fiche-txt{flex:1;min-width:0}",
   ".mz-fiche small{display:block;font-size:12.5px;font-weight:700;color:#B9B6D9;padding-right:34px}",
-  ".mz-fiche h2{margin:2px 0 4px;font:700 20px/1.2 'Pixelify Sans',Inter,system-ui,sans-serif;color:#FFD34D;padding-right:34px}",
+  ".mz-fiche h2{margin:2px 0 4px;font:700 20px/1.2 Panneaux,Inter,system-ui,sans-serif;color:#FFD34D;padding-right:34px}",
   ".mz-fiche p{margin:0;font-size:16.5px;line-height:1.42;font-weight:600}",
   ".mz-fiche .rangee{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mz-fiche .rangee>*{flex:1 1 150px}",
   ".mz-fiche-x{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:11px;background:#343A7D;font:800 17px/1 Inter,system-ui,sans-serif}",
@@ -214,6 +214,7 @@ var STYLE = [
   "@media (min-aspect-ratio:1/1){.mz-racine.decore{flex-direction:row}.mz-atelier{width:min(372px,44%);box-shadow:-4px 0 0 rgba(0,0,0,.25)}.mz-rayons{flex-wrap:wrap;overflow:visible}.mz-choses{flex-wrap:wrap;align-content:flex-start;flex:1}}",
   "@media (max-width:480px){.mz-barre{gap:7px;padding-left:8px;padding-right:8px}.mz-barre button{padding:9px 11px;font-size:14px}.mz-fiche-fig{width:64px;height:76px}}",
   "@media (max-height:480px) and (min-width:560px){.mz-racine:not(.decore){flex-direction:row}.mz-racine:not(.decore) .mz-barre{flex-direction:column;justify-content:center;padding-right:calc(14px + env(safe-area-inset-right))}}",
+  "@media (max-height:480px) and (min-width:481px){.mz-racine{--mz-haut:calc(52px + env(safe-area-inset-top))}}",
   "@media (max-height:480px){.mz-barre{padding-top:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.mz-barre button{min-height:40px;padding-top:7px;padding-bottom:7px}}",
   "@media (prefers-reduced-motion:reduce){.mz-fiche{animation:none}.mz-toile{transition:none}}"
 ].join("\n");

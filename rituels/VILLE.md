@@ -91,6 +91,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `personnage.png` | Le chevalier : de face, de profil et de dos, avec deux pas. Réduit de moitié sur place |
 | `interieur.png` | La salle d'étude médiévale, fond des intérieurs |
 
+**Les lettres en pixels** (panneaux, noms des personnages, maison, boutique) : `rituels/ville/panneaux.woff2`, la police libre « Jersey 15 ». Elle remplace « Pixelify Sans », où le C se lisait comme un O, le B comme un 8 et les parenthèses comme des accolades. Tout ce qui se lit longuement reste en Inter.
+
 Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche.
 
 ---
@@ -114,6 +116,16 @@ Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche
 - **Rien de nouveau n'est enregistré** : l'éveil se déduit des étapes faites. Seule nouveauté : la mémoire que l'accueil a été vu.
 
 Pour voir la ville la nuit ou en hiver : ajouter `&heure=22&mois=12` après `?demo` dans l'adresse.
+
+### Sur un téléphone
+
+Seul l'affichage change : la carte, les déplacements et les révisions sont les mêmes partout.
+
+- Les boutons restent toujours entiers à l'écran, même avec une encoche ou le téléphone couché. Le bouton A s'éclaircit quand il n'y a rien à ouvrir.
+- Une étiquette ne passe jamais sous un bouton ni sous une autre : la moins utile s'efface, le temps de quelques pas.
+- Le panneau devant lequel on se tient se lit en entier, au-dessus de la tête de l'élève.
+- La place et la dernière rue ne sont plus coincées sous les boutons : la forêt et la haie continuent au-delà de la carte.
+- Pendant une conversation, la vue remonte pour montrer ceux qui se parlent.
 
 ---
 
@@ -231,3 +243,5 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 24 décembre 2026 | L'immersion : la ville endormie qui se réveille, les personnages du cours, les passants, le jour et la nuit, les saisons, les bruits (§3 bis) |
 | 24 décembre 2026 | Correction signalée par Loann : les passants, la fontaine et la préparation du contrôle ne reprennent plus les questions ratées dans une autre classe |
 | 25 décembre 2026 | La maison de l'élève et la boutique (§3 ter) : deux pièces à décorer, un souvenir par chapitre terminé, tout s'achète en ducats |
+| 25 décembre 2026 | Une police plus lisible sur les panneaux, gardée dans le site : elle marche aussi sans connexion |
+| 25 décembre 2026 | Étape 1 de la charte : le confort sur téléphone (boutons, panneaux, étiquettes, téléphone couché, encoche) |

@@ -13,7 +13,7 @@
        place: { maison, gauche, droite, defi, boutique: { …, image } },    // la place : la maison, le puits, la fontaine, le défi, l'étal (image : un canvas)
        perso: { peau, cheveux, c, c2, sprite }, depart: { x, y } | { lieu: id },
        objectif: { lieu: id, texte },                                     // un bouton qui mène droit au lieu, et l'ouvre
-       surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte,
+       surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte (ou bandeau: l'élément lui-même, mesuré),
        // l'immersion, tout est facultatif :
        //   lieu.eveil : de 0 (le bâtiment dort, sans couleurs) à 1 (réveillé) ; lieu.gens : [{ nom, perso, marque }], ses hôtes
        //   place.gens : ceux de la place ; passants : [{ nom, perso, marque }], ils se promènent dans les rues
@@ -46,15 +46,22 @@ var TUILE = 16, GRAND = 2, CASE = 7, ECART = 3, RUE0 = 9, PAS_RUE = 10;
 var MARCHE = 5.2, COURSE = 8.5;               // tuiles par seconde : à pied ; en courant (Maj, ou en route vers un lieu choisi)
 
 var CSS = [
-  "@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');",
   ".vl-racine{position:absolute;inset:0;overflow:hidden;background:#10122B;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;--vl-t:48px;--vl-f:12px;--vl-l:150px}",
   ".vl-racine button{font:inherit;color:inherit;cursor:pointer}",
   ".vl-toile{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}",
   ".vl-etiquettes{position:absolute;inset:0;pointer-events:none;overflow:hidden}",
-  ".vl-etiquettes>div{position:absolute;left:0;top:0;will-change:transform}",
+  ".vl-etiquettes>div{position:absolute;left:0;top:0;will-change:transform;transition:opacity .12s}",
+  // une étiquette que cacherait un bouton, ou une autre étiquette, s'efface tout entière (voir ranger)
+  ".vl-etiquettes>.cache{opacity:0!important}",
+  ".vl-etiquettes>.cache,.vl-etiquettes>.cache *{pointer-events:none!important}",
+  ".vl-panneau.leve .vl-poteaux{visibility:hidden}",
+  // de près, un panneau montre son titre en entier
+  ".vl-panneau.pres{--vl-n:9}",
   ".vl-planche.cliquable,.vl-plaque.cliquable{pointer-events:auto;cursor:pointer}",
+  // les marges de l'écran : au moins 12 px, et davantage quand le téléphone couché a une encoche
+  ".vl-racine{--vl-g:max(12px,env(safe-area-inset-left));--vl-dr:max(12px,env(safe-area-inset-right));--vl-b:env(safe-area-inset-bottom)}",
   // l'objectif : un geste, et le personnage y va
-  ".vl-objectif{position:absolute;left:12px;top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);border:0;border-radius:12px;padding:8px 13px;background:#FFD34D;color:#1C1F4A;font-weight:800;font-size:14px;",
+  ".vl-objectif{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);border:0;border-radius:12px;padding:8px 13px;background:#FFD34D;color:#1C1F4A;font-weight:800;font-size:14px;",
   "text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 #B88A00;z-index:2}",
   ".vl-racine button.vl-objectif{color:#1C1F4A}",
   ".vl-racine.a-objectif .vl-ou,.vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 54px)}",
@@ -63,12 +70,13 @@ var CSS = [
   "@keyframes vl-ferme{from{opacity:0}}",
   // les panneaux : planche de bois, lettres en pixels, deux poteaux
   ".vl-panneau{display:flex;flex-direction:column;align-items:center}",
-  ".vl-planche{max-width:var(--vl-l);padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
-  "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.2 'Pixelify Sans',Inter,system-ui,sans-serif}",
-  ".vl-planche small{display:block;font-size:.82em;font-weight:700;opacity:.75;letter-spacing:.02em}",
-  ".vl-planche b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}",
+  ".vl-planche{text-wrap:balance;max-width:var(--vl-l);padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
+  "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.2 Panneaux,Inter,system-ui,sans-serif}",
+  ".vl-planche small{display:block;font-size:max(11.5px,.82em);font-weight:700;opacity:.75;letter-spacing:.02em}",
+  ".vl-planche b{display:-webkit-box;-webkit-line-clamp:var(--vl-n,3);-webkit-box-orient:vertical;overflow:hidden;font-weight:700}",
   ".vl-planche em{display:block;font-style:normal;font-weight:700;margin-top:2px;color:#8A5A12}",
-  ".vl-poteaux{width:46%;height:calc(var(--vl-t)*.42);border-left:4px solid #5A3A1E;border-right:4px solid #5A3A1E}",
+  ".vl-poteaux{position:relative;width:46%;height:calc(var(--vl-t)*.42);border:solid #5A3A1E;border-width:0 4px}",
+  ".vl-poteaux::after{content:'';position:absolute;left:-4px;right:-4px;top:100%;height:var(--vl-p,0px);border:solid #5A3A1E;border-width:0 4px}",
   ".vl-panneau.quartier .vl-planche{max-width:calc(var(--vl-l)*1.45);font-size:calc(var(--vl-f)*1.12);border-top-width:7px;border-top-color:#9C3B2B}",
   ".vl-panneau.quartier.geo .vl-planche{border-top-color:#22738F}",
   ".vl-panneau.fini .vl-planche{background:#F6E2A6;border-color:#9C6B12}",
@@ -77,19 +85,19 @@ var CSS = [
   ".vl-panneau.ici .vl-planche{border-color:#F5B82E;box-shadow:0 0 0 3px rgba(245,184,46,.55),0 3px 0 rgba(0,0,0,.35)}",
   // sur un petit écran, un panneau loin du personnage ne montre que son numéro
   ".vl-panneau.loin .vl-planche b,.vl-panneau.loin .vl-planche em{display:none}",
-  ".vl-panneau.loin .vl-planche small{opacity:1;font-size:1em}",
-  ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:600 var(--vl-f)/1.2 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
+  ".vl-panneau.loin .vl-planche small{opacity:1;font-size:1em}.vl-panneau.loin .vl-planche{max-width:calc(var(--vl-t)*6.8)}",
+  ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:600 var(--vl-f)/1.2 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-plaque.du{background:#C2414C}.vl-plaque.neuf{background:#FFD34D;color:#1C1F4A}.vl-plaque.enseigne{background:#FFF3D0;color:#7A1F29}",
   // l'annonce du quartier, la position, la bulle, la liste
-  ".vl-annonce{position:absolute;left:12px;top:calc(var(--vl-haut) + 10px);max-width:min(460px,calc(100% - 24px));background:#EBD3A2;color:#3A2414;border:4px solid #6B4423;border-radius:8px;",
-  "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);font-family:'Pixelify Sans',Inter,system-ui,sans-serif;animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
+  ".vl-annonce{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:min(460px,calc(100% - 24px));background:#EBD3A2;color:#3A2414;border:4px solid #6B4423;border-radius:8px;",
+  "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);font-family:Panneaux,Inter,system-ui,sans-serif;animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
   ".vl-annonce small{display:block;font-size:13px;font-weight:700;opacity:.75}",
   ".vl-annonce b{display:block;font-size:20px;line-height:1.15}",
   "@keyframes vl-glisse{0%{transform:translateX(-110%)}9%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(-110%);opacity:0}}",
-  ".vl-ou{position:absolute;left:12px;top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);background:rgba(20,23,63,.86);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13px;",
+  ".vl-ou{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);background:rgba(20,23,63,.86);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13px;",
   "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
   ".vl-ou small{color:#B9B6D9;font-weight:700;margin-right:6px}",
-  ".vl-lieux{position:absolute;right:12px;top:calc(var(--vl-haut) + 10px);border:0;background:rgba(20,23,63,.9);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
+  ".vl-lieux{position:absolute;right:var(--vl-dr);top:calc(var(--vl-haut) + 10px);border:0;background:rgba(20,23,63,.9);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
   ".vl-invite{position:absolute;left:50%;bottom:calc(126px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:#FFD34D;color:#1C1F4A;font-weight:800;padding:9px 18px;",
   "border-radius:999px;box-shadow:0 4px 0 #B88A00;font-size:16px;text-align:center;animation:vl-monte .18s ease-out;cursor:pointer;z-index:2}",
   ".vl-invite.gris{background:#E4DFD3;box-shadow:0 4px 0 #9C968B;cursor:default}",
@@ -106,10 +114,10 @@ var CSS = [
   ".vl-liste button.lieu.eteint{opacity:.6}",
   ".vl-liste .fermer{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4;margin-top:10px}",
   // à plusieurs : les pseudos, les réactions, les élèves dans un bâtiment
-  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:600 11px/1.35 'Pixelify Sans',Inter,system-ui,sans-serif;white-space:nowrap}",
+  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:600 11px/1.35 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap}",
   ".vl-nom.gens{background:#F4F2FF;color:#1C1F4A;border-radius:7px}",
   ".vl-nom.prof{background:#FFD34D;color:#1C1F4A}",
-  ".vl-reaction{padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 13px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
+  ".vl-reaction{z-index:1;padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 13px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
   ".vl-dedans-nb{padding:2px 9px;border-radius:999px;background:#2E9E6A;color:#fff;font:800 12px/1.4 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-planche u{display:block;text-decoration:none;font-weight:700;margin-top:1px;color:#22738F}",
   ".vl-panneau.loin .vl-planche u{display:none}",
@@ -117,14 +125,14 @@ var CSS = [
   ".vl-reagir{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px}",
   ".vl-reagir>button{border:0;border-radius:14px;padding:9px 13px;background:rgba(20,23,63,.92);font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.35)}",
   ".vl-reagir.ferme .choix{display:none}",
-  "@media not all and (hover:hover) and (pointer:fine){.vl-reagir{right:20px;bottom:calc(136px + env(safe-area-inset-bottom))}.vl-racine.a-plusieurs .vl-invite{max-width:calc(100% - 130px);left:12px;transform:none;animation:none}}",
+  "@media not all and (hover:hover) and (pointer:fine){.vl-reagir{right:20px;bottom:calc(136px + env(safe-area-inset-bottom))}.vl-racine.a-plusieurs .vl-invite{max-width:calc(100% - 140px);left:var(--vl-g);transform:none;animation:none}}",
   // la conversation
   ".vl-dial{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 20px));z-index:12;display:flex;align-items:flex-end;gap:0;cursor:pointer;animation:vl-parle .22s ease-out}",
   "@keyframes vl-parle{from{opacity:0;transform:translate(-50%,18px)}}",
   ".vl-dial-port{flex:none;width:118px;margin:0 -10px -2px 0;position:relative;z-index:1;pointer-events:none}",
   ".vl-dial-port svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}",
   ".vl-dial-boite{flex:1;min-width:0;position:relative;background:#1C1F4A;border:4px solid #F4F2FF;border-radius:18px;padding:20px 20px 14px;box-shadow:0 7px 0 rgba(0,0,0,.4);min-height:128px;box-sizing:border-box;display:flex;flex-direction:column}",
-  ".vl-dial-nom{position:absolute;left:14px;top:-19px;background:#FFD34D;color:#1C1F4A;border-radius:10px;padding:3px 13px;font:700 17px/1.4 'Pixelify Sans',Inter,system-ui,sans-serif;box-shadow:0 3px 0 #B88A00;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".vl-dial-nom{position:absolute;left:14px;top:-19px;background:#FFD34D;color:#1C1F4A;border-radius:10px;padding:3px 13px;font:700 17px/1.4 Panneaux,Inter,system-ui,sans-serif;box-shadow:0 3px 0 #B88A00;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
   ".vl-dial-qui{display:block;font-size:12px;font-weight:700;color:#B9B6D9;margin-bottom:3px}",
   ".vl-dial-texte{margin:0;font-size:18px;line-height:1.45;font-weight:600;flex:1}",
   ".vl-dial-texte i{visibility:hidden;font-style:normal}",
@@ -144,7 +152,7 @@ var CSS = [
   "@keyframes vl-iris-ferme{to{transform:scale(0)}}",
   "@keyframes vl-iris-ouvre{from{transform:scale(0)}}",
   // la manette tactile
-  ".vl-joy{position:absolute;left:0;bottom:0;width:46%;height:42%;touch-action:none}",
+  ".vl-joy{position:absolute;left:0;bottom:0;width:46%;height:42%;touch-action:none;z-index:3}",
   ".vl-joy i{position:absolute;opacity:0;transition:opacity .12s;width:104px;height:104px;border-radius:50%;border:3px solid rgba(255,255,255,.3);background:rgba(20,23,63,.4);transform:translate(-50%,-50%);pointer-events:none}",
   ".vl-joy.actif i{opacity:1}",
   ".vl-joy i::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(var(--dx,0px),var(--dy,0px))}",
@@ -153,16 +161,16 @@ var CSS = [
   "@media (hover:hover) and (pointer:fine){.vl-joy,.vl-a{display:none}}",
   "@media (hover:none){.vl-aide{display:none}}",
   // l'intérieur d'un bâtiment
-  ".vl-dedans{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:64px 12px calc(16px + env(safe-area-inset-bottom));",
+  ".vl-dedans{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:calc(64px + env(safe-area-inset-top)) var(--vl-dr) calc(16px + env(safe-area-inset-bottom)) var(--vl-g);",
   "background:#1A1410 center/cover no-repeat;image-rendering:pixelated;animation:vl-entre .45s ease-out}",
   ".vl-dedans::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(12,10,24,.1) 35%,rgba(12,10,24,.62));pointer-events:none}",
   ".vl-dedans>*{image-rendering:auto}",
   ".vl-dedans.sortie{animation:vl-sort .25s ease-in forwards}",
   "@keyframes vl-entre{from{opacity:0;transform:scale(1.08)}}",
   "@keyframes vl-sort{to{opacity:0}}",
-  ".vl-dedans-titre{position:absolute;left:12px;top:12px;max-width:calc(100% - 130px);background:rgba(20,23,63,.92);border-radius:14px;padding:7px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
+  ".vl-dedans-titre{position:absolute;left:var(--vl-g);top:calc(12px + env(safe-area-inset-top));max-width:calc(100% - 130px);background:rgba(20,23,63,.92);border-radius:14px;padding:7px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
   ".vl-dedans-titre small{display:block;font-size:11px;color:#B9B6D9;text-transform:uppercase;letter-spacing:.06em}",
-  ".vl-dedans-sortir{position:absolute;right:12px;top:12px;border:0;border-radius:12px;padding:9px 14px;font-weight:800;background:rgba(20,23,63,.92);box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:1}",
+  ".vl-dedans-sortir{position:absolute;right:var(--vl-dr);top:calc(12px + env(safe-area-inset-top));min-height:42px;border:0;border-radius:12px;padding:9px 14px;font-weight:800;background:rgba(20,23,63,.92);box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:1}",
   ".vl-dedans-corps{position:relative;width:min(680px,100%);max-height:100%;display:flex;flex-direction:column}",
   ".vl-carte{background:#1C1F4A;border:4px solid #fff;border-radius:18px;padding:14px 18px 16px;box-shadow:0 8px 0 rgba(0,0,0,.4);overflow:auto;max-height:100%}",
   ".vl-carte small.sur{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#FFD34D}",
@@ -174,7 +182,28 @@ var CSS = [
   ".vl-bouton.ok{background:#2E9E6A;box-shadow:0 4px 0 #1D6B47}",
   ".vl-bouton.ko{background:#C2414C;box-shadow:0 4px 0 #8A2731}",
   ".vl-bouton:active{transform:translateY(2px);box-shadow:none}",
-  "@media (max-width:480px){.vl-invite{font-size:14px;padding:7px 14px;bottom:calc(132px + env(safe-area-inset-bottom))}.vl-annonce b{font-size:16px}.vl-ou{display:none}}",
+  // au doigt : des boutons d'au moins 44 px ; le bouton A s'éclaircit tant qu'il n'y a rien à ouvrir
+  "@media (hover:none){.vl-lieux,.vl-objectif{min-height:44px}.vl-racine:not(.a-ouvrir) .vl-a{opacity:.5}.vl-reagir>button{min-height:44px}.vl-racine.a-objectif .vl-ou,.vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 62px)}}",
+  // un téléphone, debout ou couché : tout se serre en haut et en bas, la ville garde le milieu
+  "@media (max-width:480px),(max-height:480px){.vl-ou{display:none}.vl-racine .vl-objectif,.vl-racine .vl-lieux{font-weight:800;font-size:14px;line-height:1.25}",
+  ".vl-a{right:calc(var(--vl-dr) + 2px);bottom:calc(18px + var(--vl-b));width:72px;height:72px}",
+  ".vl-invite{font-size:14px;line-height:1.3;padding:7px 14px;text-wrap:balance;bottom:calc(106px + var(--vl-b))}",
+  ".vl-annonce{padding:5px 11px 7px;border-width:3px;box-shadow:0 4px 0 rgba(0,0,0,.4)}.vl-annonce small{font-size:12px}.vl-annonce b{font-size:16px}",
+  ".vl-racine .vl-reagir{right:calc(var(--vl-dr) + 2px);bottom:calc(104px + var(--vl-b))}}",
+  // debout : l'objectif tient sur deux lignes, à côté de « Les lieux »
+  "@media (max-width:480px){.vl-racine .vl-objectif{max-width:calc(100% - 134px);padding:5px 11px;white-space:normal}",
+  ".vl-objectif span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+  ".vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 62px)}}",
+  // l'intérieur : le nom du lieu tient sur deux lignes, sans passer derrière la carte (son chapitre est écrit dessus)
+  "@media (max-width:480px){.vl-dedans-titre{padding:4px 12px 5px;font-size:14px;line-height:1.25}.vl-dedans-titre small{display:none}.vl-dedans-titre span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}",
+  // pendant une conversation sur un téléphone, on ne voit plus que ceux qui se parlent
+  "@media (max-width:480px),(max-height:480px){.vl-racine.parle .vl-objectif,.vl-racine.parle .vl-lieux{visibility:hidden}.vl-dial-nom{font-size:16px}}",
+  "@media (max-width:360px){.vl-dial-port{width:78px}.vl-dial-nom{font-size:15px;padding:3px 10px;max-width:calc(100% - 96px)}}",
+  "@media (max-width:340px){.vl-lieux span{display:none}.vl-racine .vl-lieux{width:44px;padding:0;font-size:18px}.vl-racine .vl-objectif{max-width:calc(100% - 76px)}}",
+  // couché : la phrase de la porte descend entre les deux pouces
+  "@media (max-height:480px) and (min-width:481px){.vl-objectif,.vl-lieux,.vl-annonce{top:calc(var(--vl-haut) + 7px)}.vl-objectif{max-width:calc(100% - 290px)}",
+  ".vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 58px)}.vl-annonce{max-width:300px}",
+  ".vl-invite{bottom:calc(14px + var(--vl-b));max-width:calc(100% - 230px)}.vl-reagir{flex-flow:row wrap;justify-content:flex-end;max-width:310px}}",
   "@media (prefers-reduced-motion:reduce){.vl-dial,.vl-dial-suite,.vl-iris i{animation:none}.vl-iris{display:none}}",
   "@media (prefers-reduced-motion:reduce){.vl-annonce,.vl-dedans,.vl-invite,.vl-fondu{animation:none}}"
 ].join("\n");
@@ -202,7 +231,7 @@ function creer(o) {
   var base = o.base || "ville/", Q = o.quartiers || [], place = o.place || {};
   var racine = el("div", { class: "vl-racine" });
   o.racine.appendChild(racine);
-  racine.style.setProperty("--vl-haut", (o.hautPx || 0) + "px");
+  var hautPx = 0;                                     // la hauteur du bandeau, mesurée : elle change avec l'encoche et le sens du téléphone
 
   // ---------- les images ----------
   var attente = 0, IMG = {};
@@ -247,7 +276,7 @@ function creer(o) {
   }
   // les étiquettes : posées sur la carte, en HTML pour rester nettes
   var ETIQ = [];
-  function etiquette(noeud, wx, wy) { ETIQ.push({ el: noeud, x: wx, y: wy, panneau: !!noeud && noeud.classList.contains("vl-panneau") }); return noeud; }
+  function etiquette(noeud, wx, wy) { ETIQ.push({ el: noeud, x: wx, y: wy, ex: 0, ey: 0, panneau: !!noeud && noeud.classList.contains("vl-panneau") }); return noeud; }
   function cliquable(noeud, p) { noeud.classList.add("cliquable"); noeud.addEventListener("click", function () { allerOuvrir(p); }); return noeud; }
   function panneauHTML(pl, cls) {
     if (!pl) return null;
@@ -545,7 +574,7 @@ function creer(o) {
     Object.keys(AUTRES).forEach(function (id) { var b = AUTRES[id].b; if (b) n[b] = (n[b] || 0) + 1; });
     BATIMENTS.forEach(function (b) {
       var k = n[b.lieu.id] || 0;
-      if (k && !b.nb) { b.nb = el("div", { class: "vl-dedans-nb" }); calque.appendChild(b.nb); ETIQ.push({ el: b.nb, x: b.cx, y: b.devant.y * TUILE - 34 }); camPrec = null; }
+      if (k && !b.nb) { b.nb = el("div", { class: "vl-dedans-nb" }); calque.appendChild(b.nb); ETIQ.push({ el: b.nb, x: b.cx, y: b.devant.y * TUILE - 34, ex: 0, ey: 0 }); camPrec = null; }
       if (b.nb) { b.nb.textContent = "📖 " + k + (k > 1 ? " élèves révisent" : " élève révise"); b.nb.style.visibility = k ? "" : "hidden"; }
     });
   }
@@ -562,7 +591,7 @@ function creer(o) {
     var b = batimentDe(id), pl = b && b.pan && b.pan.firstChild;
     if (!pl) return;
     var u = pl.querySelector("u"); if (!u) { u = el("u"); pl.appendChild(u); }
-    u.textContent = t;
+    u.textContent = t; tailles++;
   }
   function animerAutres(dt) {
     Object.keys(AUTRES).forEach(function (id) {
@@ -575,8 +604,9 @@ function creer(o) {
   }
   // une bulle ou un pseudo suit son personnage
   function placer(noeud, x, y, ox, oy, e, visible) {
-    noeud.style.display = visible ? "" : "none";
-    if (visible) noeud.style.transform = "translate(" + Math.round((x * TUILE - ox) * e) + "px," + Math.round((y - oy) * e) + "px) translate(-50%,-100%)";
+    if (noeud.montre !== visible) { noeud.montre = visible; noeud.style.display = visible ? "" : "none"; }
+    noeud.ici = visible ? [Math.round((x * TUILE - ox) * e), Math.round((y - oy) * e)] : null;
+    if (visible) noeud.style.transform = "translate(" + noeud.ici[0] + "px," + noeud.ici[1] + "px) translate(-50%,-100%)";
   }
   function etiqueterAutres(ox, oy, e, L, H, t) {
     function bulle(a, x, y, voir) { if (!a.bulle) return; if (t > a.finBulle) { a.bulle.remove(); a.bulle = null; return; } placer(a.bulle, x, y, ox, oy, e, voir); }
@@ -757,18 +787,83 @@ function creer(o) {
     });
   }
   function etiqueterGens(ox, oy, e, t) {
-    // un panneau ne cache pas l'élève, ni celui à qui il parle : il devient transparent quand ils passent devant
-    var devant = [moi].concat(proche && proche.gens ? [proche.gens] : []);
-    ETIQ.forEach(function (et) {
-      if (!et.panneau || !et.el) return;
-      var l = (et.el.offsetWidth / 2) / e + 6, h = et.el.offsetHeight / e;
-      var gene = devant.some(function (g) { var py = g.y * TUILE; return Math.abs(g.x * TUILE - et.x) < l && py - 30 < et.y && py > et.y - h; });
-      if (gene !== et.gene) { et.gene = gene; et.el.style.opacity = gene ? ".3" : ""; }
-    });
     GENS.concat(PASSANTS).forEach(function (g) {
       var haut = g.y * TUILE - (g.marque ? 50 : 32), d = Math.hypot(g.x - moi.x, g.y - moi.y);
       placer(g.nom, g.x, haut, ox, oy, e, d < 3.4 && !dialogueOuvert && !g.bulle);
       if (g.bulle) { if (t > g.finBulle) { g.bulle.remove(); g.bulle = null; } else placer(g.bulle, g.x, haut - 15 / e, ox, oy, e, !dialogueOuvert); }
+    });
+  }
+  // chacun sa place : les boutons d'abord, puis le panneau devant soi, les autres panneaux, les noms du plus proche
+  // au plus loin. Ce qui passerait dessous s'efface ; le panneau qu'on a devant soi monte au-dessus des têtes.
+  var BOUTONS = ".vl-objectif,.vl-lieux,.vl-son,.vl-ensemble,.vl-ou,.vl-a,.vl-invite,.vl-aide,.vl-annonce,.vl-reagir>button,.vl-dial-boite,.vl-dial-port";
+  function ranger(e, L, t) {
+    if (!cadre || t > cadre.fin) {
+      var b0 = racine.getBoundingClientRect();
+      cadre = { fin: t + 140, r: [[-9, -9, L + 9, hautPx]] };
+      [].forEach.call(o.racine.querySelectorAll(BOUTONS), function (n) {
+        var b = n.getBoundingClientRect();
+        if (b.width && getComputedStyle(n).visibility !== "hidden") cadre.r.push([b.left - b0.left, b.top - b0.top, b.right - b0.left, b.bottom - b0.top]);
+      });
+    }
+    var pris = cadre.r.slice(), file = [], devant = [moi].concat(proche && proche.gens ? [proche.gens] : []), v = vue(), mx = (moi.x * TUILE - v.ox) * e, my = (moi.y * TUILE - v.oy) * e;
+    // la taille d'une étiquette ne se relit que si elle a changé : relire la page à chaque image coûterait cher à un petit téléphone
+    function ajouter(n, x, y, rang, et) {
+      var cle = tailles + (et && et.panneau ? (et.pres ? "p" : "l") : n.textContent);
+      if (n.cleTaille !== cle) { n.demi = n.offsetWidth / 2; n.haute = n.offsetHeight; n.cleTaille = n.demi ? cle : null; }
+      file.push({ n: n, x: x, y: y, w: n.demi, h: n.haute, et: et, rang: rang * 1e4 + Math.hypot(x - mx, y - my) });
+    }
+    ETIQ.forEach(function (et) { if (et.el && et.vu) ajouter(et.el, et.sx, et.sy, et.pres ? 0 : et.panneau ? 1 : 2, et); });
+    function nom(n, rang) { if (n && n.ici) ajouter(n, n.ici[0], n.ici[1], rang); }
+    GENS.concat(PASSANTS).forEach(function (g) { nom(g.nom, 4); nom(g.bulle, 3); });
+    Object.keys(AUTRES).forEach(function (id) { nom(AUTRES[id].nom, 4); nom(AUTRES[id].bulle, 3); });
+    nom(maBulle.bulle, 3);
+    file.sort(function (a, b) { return a.rang - b.rang; });
+    function croise(p, b) { return Math.min(b[2], p[2]) - Math.max(b[0], p[0]) > 2 && Math.min(b[3], p[3]) - Math.max(b[1], p[1]) > 2; }
+    function occupe(b) { return pris.some(function (p) { return croise(p, b); }); }
+    // ceux qu'une étiquette ne doit pas cacher : l'élève, celui à qui il parle, et les hôtes, qui ne bougent pas
+    var corps = devant.concat(GENS).map(function (g) { var x = (g.x * TUILE - v.ox) * e, y = (g.y * TUILE - v.oy) * e; return [x - 9 * e, y - 31 * e, x + 9 * e, y]; });
+    function couvre(b) { return corps.some(function (c) { return croise(c, b); }); }
+    file.forEach(function (f) {
+      var et = f.et, x = f.x, y = f.y, libre = true;
+      function boite(x, y) { return [x - f.w, y - f.h, x + f.w, y]; }
+      function bonne(p) { var b = boite(p[0], p[1]); return !occupe(b) && !couvre(b); }
+      if (et) {
+        // entière à l'écran tant que son pied y est ; sinon elle attend qu'on approche
+        if (x < -8 || x > L + 8) libre = false;
+        else x = f.w * 2 > L - 12 ? L / 2 : Math.max(6 + f.w, Math.min(L - 6 - f.w, x));
+        if (libre && et.panneau && !bonne([x, y])) {
+          // le panneau devant soi se lit toujours : au-dessus des têtes, sinon un peu plus bas, sinon à côté de l'élève
+          var tete = y;
+          for (var i = 0; i < 3; i++) corps.forEach(function (c) { if (croise(c, boite(x, tete))) tete = c[1]; });
+          var cote = [corps[0][2] + f.w + 2, corps[0][0] - f.w - 2].filter(function (c) { return c - f.w > 4 && c + f.w < L - 4; }), essais = [[x, tete]];
+          var bas = function (c) { return cadre.r.reduce(function (m, p) { return p[3] < y && p[2] > c - f.w && p[0] < c + f.w ? Math.max(m, p[3] + 4 + f.h) : m; }, y); };
+          if (et.pres) essais = essais.concat([[x, bas(x)]], cote.map(function (c) { return [c, y]; }), cote.map(function (c) { return [c, bas(c)]; }));
+          var pres = essais.filter(function (p) { return Math.abs(p[1] - y) < 48 * e && !occupe(boite(p[0], p[1])); });
+          // faute de mieux, devant un hôte : jamais devant l'élève, ni devant celui à qui il parle
+          var place = pres.filter(bonne)[0] || (et.pres && pres.filter(function (p) { return !corps.slice(0, devant.length).some(function (c) { return croise(c, boite(p[0], p[1])); }); })[0]);
+          if (place) { x = place[0]; y = place[1]; } else libre = false;
+        } else if (libre) libre = bonne([x, y]);
+        // il s'y rend en glissant
+        var ex = x - f.x, ey = y - f.y;
+        if (CALME || !et.vuAvant || Math.abs(ex - et.ex) + Math.abs(ey - et.ey) < 1) { et.ex = ex; et.ey = ey; } else { et.ex += (ex - et.ex) * .3; et.ey += (ey - et.ey) * .3; }
+        et.vuAvant = libre;
+        var tf = "translate(" + Math.round(f.x + et.ex) + "px," + Math.round(f.y + et.ey) + "px) translate(-50%,-100%)";
+        if (tf !== et.tf) { et.tf = tf; f.n.style.transform = tf; }
+        if (et.panneau) {
+          // ses poteaux s'allongent, sauf s'ils passaient sur l'élève
+          var porte = ey <= 0 && Math.abs(ex) < f.w * .4 && !croise(corps[0], [x - f.w, y, x + f.w, f.y]), p = porte ? Math.round(-ey) : 0;
+          f.n.classList.toggle("leve", !porte);
+          if (p !== et.p) { et.p = p; f.n.style.setProperty("--vl-p", p + "px"); }
+        }
+      } else if (f.rang >= 4e4) libre = !occupe(boite(x, y));          // un nom s'efface ; une bulle, elle, se pose au-dessus de la précédente
+      else {
+        for (var k = 0; k < 5 && occupe(boite(x, y - k * (f.h + 3))); k++);
+        if (k && k < 5) { y -= k * (f.h + 3); f.n.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-100%)"; }
+      }
+      if (libre) pris.push(boite(x, y));
+      // pour ne pas clignoter en marchant, elle ne revient qu'une fois sa place libre pour de bon
+      if (!libre) f.n.depuis = t; else if (f.n.depuis && t - f.n.depuis < 220) libre = false;
+      f.n.classList.toggle("cache", !libre);
     });
   }
   function dire(qui, texte) {
@@ -789,7 +884,28 @@ function creer(o) {
     racine.style.setProperty("--vl-t", t + "px");
     racine.style.setProperty("--vl-f", Math.max(10, Math.min(13, t * .5)) + "px");
     racine.style.setProperty("--vl-l", Math.max(96, Math.min(170, t * 4.2)) + "px");
-    camPrec = null;
+    // ce que les boutons prennent en haut et en bas : la carte peut glisser d'autant, et rien ne reste coincé dessous
+    hautPx = (o.bandeau && o.bandeau.offsetHeight) || o.hautPx || 0;
+    o.racine.style.setProperty("--vl-haut", hautPx + "px");
+    petit = t < 40;
+    if (petit) racine.style.setProperty("--vl-l", Math.round(Math.max(132, Math.min(160, w * .4))) + "px");
+    margeH = 0;
+    [".vl-objectif", ".vl-lieux"].forEach(function (q) { var n = racine.querySelector(q); if (n) margeH = Math.max(margeH, n.offsetTop + n.offsetHeight + 6); });
+    margeB = h > 480 && boutonA.offsetWidth ? 116 : 60;
+    camPrec = null; cadre = null; tailles++;
+  }
+  // la vue : la caméra suit le personnage, au milieu de ce que les boutons laissent libre
+  var petit = false, margeH = 0, margeB = 0, cadre = null, bas = null, tailles = 1;
+  function vue() {
+    var vw = toile.width / zoom, vh = toile.height / zoom, e = zoom / dpr, mi = Math.max(0, margeH - 60) / 2, b = bas === null ? mi : bas, mh = margeH / e, mb = (margeB + Math.max(0, mi - b)) / e;
+    var ox = monde.width < vw ? (monde.width - vw) / 2 : Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2));
+    var oy = monde.height + mh + mb < vh ? (monde.height + mb - mh - vh) / 2 : Math.max(-mh, Math.min(monde.height + mb - vh, cam.y * TUILE - vh / 2 - b / e));
+    return { ox: Math.round(ox), oy: Math.round(oy), vw: vw, vh: vh, e: e };
+  }
+  // au-delà de la carte : la forêt continue en haut, la haie en bas
+  function lisiere(r, y, fin, pas, ox, vw) {
+    if (IMG.decor.ok) for (var k = 0; y < fin; y += pas, k++) for (var x = k % 2 ? 0 : -16; x < monde.width; x += r === DEC.sapin ? 32 : 16)
+      if (x + r[2] > ox && x < ox + vw) ctx.drawImage(IMG.decor, r[0], r[1], r[2], r[3], x, y - r[3], r[2], r[3]);
   }
   var dernier = 0, camPrec = null, dernierePos = 0, prochainCri = 0, dernierPas = 0, dernierDt = 0, leveLesYeux = 0;
   function boucle(t) {
@@ -855,6 +971,10 @@ function creer(o) {
     moi.pas = moi.marche ? Math.floor(moi.marche) % 4 : 0;
     if (moi.pas % 2 && moi.pas !== dernierPas) bruit(pave(Math.floor(moi.x), Math.floor(moi.y)) ? "pas" : "herbe");
     dernierPas = moi.pas;
+    // la caméra : un peu plus bas que le milieu (les boutons sont en haut) ; et pendant une conversation, au-dessus de la boîte
+    var mi = Math.max(0, margeH - 60) / 2;
+    if (dialogueOuvert) mi = Math.min(mi, dialogueOuvert.boite.getBoundingClientRect().top - racine.getBoundingClientRect().top - 30 - toile.height / dpr / 2);
+    bas = bas === null || CALME ? mi : bas + (mi - bas) * Math.min(1, dt * 7);
     var haussee = performance.now() < leveLesYeux;                 // un bâtiment se réveille : le regard monte vers lui
     cam.x += (moi.x - cam.x) * Math.min(1, dt * 7); cam.y += (moi.y - (haussee ? 2.7 : 0) - cam.y) * Math.min(1, dt * (haussee ? 2.6 : 7));
     var p = devantMoi();
@@ -865,17 +985,13 @@ function creer(o) {
     if (z !== zoneIci) { zoneIci = z; majQuartier(); }
   }
   function dessiner(t) {
-    var vw = toile.width / zoom, vh = toile.height / zoom;
-    var ox = Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2));
-    var oy = Math.max(0, Math.min(monde.height - vh, cam.y * TUILE - vh / 2));
-    if (monde.width < vw) ox = (monde.width - vw) / 2;
-    if (monde.height < vh) oy = (monde.height - vh) / 2;
-    ox = Math.round(ox); oy = Math.round(oy);
+    var v = vue(), ox = v.ox, oy = v.oy, vw = v.vw, vh = v.vh;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = "#10122B"; ctx.fillRect(0, 0, toile.width, toile.height);
     ctx.setTransform(zoom, 0, 0, zoom, -ox * zoom, -oy * zoom);
     ctx.drawImage(monde, 0, 0);
+    if (oy < 0) lisiere(DEC.sapin, 16 * Math.floor(oy / 16), 17, 16, ox, vw);
     BATIMENTS.forEach(function (b) { if (b.allume || (b.fete && t < b.fete)) halo(b, t); });
     oiseaux(t, dernierDt);
     // tout le monde, du plus au fond au plus devant
@@ -891,6 +1007,7 @@ function creer(o) {
       else personnage(ctx, g.A, g.x * TUILE, g.y * TUILE + 6, g.d, g.pas);
     });
     for (; k < OBJETS.length; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
+    if (oy + vh > monde.height) lisiere(DEC.buisson, monde.height + 13, oy + vh + 27, 10, ox, vw);
     fumee(MAISON.cx + 13, MAISON.haut + 12, t);
     BATIMENTS.forEach(function (b) { sommeil(b, t); });
     saison(ox, oy, vw, vh, t);
@@ -905,25 +1022,29 @@ function creer(o) {
     var cle = ox + "," + oy + "," + zoom + "," + Math.round(moi.x * 2) + "," + Math.round(moi.y * 2);
     if (cle !== camPrec) {
       camPrec = cle;
-      var e = zoom / dpr, L = toile.width / dpr, H = toile.height / dpr, petit = TUILE * e < 40;
+      var e = v.e, L = toile.width / dpr, H = toile.height / dpr;
       var mx = moi.x * TUILE, my = moi.y * TUILE;
       ETIQ.forEach(function (et) {
         if (!et.el) return;
         var sx = (et.x - ox) * e, sy = (et.y - oy) * e;
-        var dedans = sx > -260 && sx < L + 260 && sy > -40 && sy < H + 260;
-        et.el.style.display = dedans ? "" : "none";
-        if (!dedans) return;
-        et.el.style.transform = "translate(" + Math.round(sx) + "px," + Math.round(sy) + "px) translate(-50%,-100%)";
+        et.vu = sx > -260 && sx < L + 260 && sy > -40 && sy < H + 260;
+        et.el.style.display = et.vu ? "" : "none";
+        if (!et.vu) return;
+        et.sx = Math.round(sx); et.sy = Math.round(sy);
         // petit écran : le panneau se déplie quand on s'en approche (même rue, quelques pas)
-        if (et.panneau) et.el.classList.toggle("loin", petit && !(Math.abs(mx - et.x) < 4.5 * TUILE && my - et.y > -2 * TUILE && my - et.y < 2.5 * TUILE));
+        et.pres = et.panneau && Math.abs(mx - et.x) < 4.5 * TUILE && my - et.y > -2 * TUILE && my - et.y < 2.5 * TUILE;
+        if (et.panneau) { et.el.classList.toggle("loin", petit && !et.pres); et.el.classList.toggle("pres", et.pres); }
       });
     }
+    ranger(v.e, toile.width / dpr, t);
   }
 
   // ---------- l'interface : la bulle, le quartier, la liste ----------
   var invite = null;
   function majInvite() {
     if (invite) { invite.remove(); invite = null; }
+    cadre = null;
+    racine.classList.toggle("a-ouvrir", !!proche && !pause && !passage);
     if (pause || passage || !proche) return;
     var l = proche.lieu;
     invite = el("div", { class: "vl-invite" + (l.entrable ? "" : " gris"), onclick: ouvrir, text: (l.entrable ? "▸ " : "") + l.bulle });
@@ -981,7 +1102,7 @@ function creer(o) {
       choix.firstChild.focus({ preventScroll: true });
     }
     var ctl = {
-      el: d,
+      el: d, boite: boite,
       avancer: function () { if (minuteur) { finDePage(); return; } if (choix.firstChild) return; if (++i < pages.length) poser(); else ctl.fermer(); },
       choisir: function (sens) { var l = [].slice.call(choix.children), k = l.indexOf(document.activeElement); if (l.length) l[(k + sens + l.length) % l.length].focus(); },
       fermer: function (vite) {
@@ -1005,19 +1126,18 @@ function creer(o) {
   }
   // le cercle qui se ferme sur le personnage, ou qui s'ouvre autour de lui
   function iris(ouvre) {
-    var e = zoom / dpr, vw = toile.width / zoom, vh = toile.height / zoom, r = el("i");
-    var ox = Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2)), oy = Math.max(0, Math.min(monde.height - vh, cam.y * TUILE - vh / 2));
-    r.style.left = Math.round((moi.x * TUILE - ox) * e) + "px"; r.style.top = Math.round((moi.y * TUILE - 10 - oy) * e) + "px";
+    var q = vue(), r = el("i");
+    r.style.left = Math.round((moi.x * TUILE - q.ox) * q.e) + "px"; r.style.top = Math.round((moi.y * TUILE - 10 - q.oy) * q.e) + "px";
     var v = el("div", { class: "vl-iris" + (ouvre ? " ouvre" : "") }, [r]);
     racine.appendChild(v);
     if (ouvre) setTimeout(function () { v.remove(); }, 640);
   }
-  racine.appendChild(el("button", { class: "vl-lieux", type: "button", text: "☰ Les lieux", onclick: ouvrirListe }));
+  racine.appendChild(el("button", { class: "vl-lieux", type: "button", "aria-label": "Les lieux de la ville", onclick: ouvrirListe }, ["☰", el("span", { text: " Les lieux" })]));
   if (o.objectif) {
     var pObj = POI.filter(function (p) { return p.sorte === "batiment" && p.lieu.id === o.objectif.lieu; })[0];
     if (pObj) {
       racine.classList.add("a-objectif");
-      racine.appendChild(el("button", { class: "vl-objectif", type: "button", text: "▶ " + o.objectif.texte, "aria-label": "Y aller : " + o.objectif.texte, onclick: function (e) { e.currentTarget.blur(); allerOuvrir(pObj); } }));
+      racine.appendChild(el("button", { class: "vl-objectif", type: "button", "aria-label": "Y aller : " + o.objectif.texte, onclick: function (e) { e.currentTarget.blur(); allerOuvrir(pObj); } }, [el("span", { text: "▶ " + o.objectif.texte })]));
     }
   }
   function ouvrirListe() {
@@ -1125,11 +1245,8 @@ function creer(o) {
   toile.addEventListener("click", clicVille);
   function clicVille(e) {
     if (enModal()) return;
-    var b = toile.getBoundingClientRect(), vw = toile.width / zoom, vh = toile.height / zoom;
-    var ox = Math.max(0, Math.min(monde.width - vw, cam.x * TUILE - vw / 2)), oy = Math.max(0, Math.min(monde.height - vh, cam.y * TUILE - vh / 2));
-    if (monde.width < vw) ox = (monde.width - vw) / 2;
-    if (monde.height < vh) oy = (monde.height - vh) / 2;
-    var mx = ((e.clientX - b.left) * dpr) / zoom + Math.round(ox), my = ((e.clientY - b.top) * dpr) / zoom + Math.round(oy);
+    var b = toile.getBoundingClientRect(), v = vue();
+    var mx = (e.clientX - b.left) / v.e + v.ox, my = (e.clientY - b.top) / v.e + v.oy;
     var px = mx / TUILE, py = my / TUILE, qui = PASSANTS.filter(function (g) { return Math.abs(px - g.x) < .75 && py > g.y - 1.9 && py < g.y + .5; })[0];
     if (qui) { rejoindre(qui); return; }
     allerVers(Math.floor(px), Math.floor(py));
@@ -1178,6 +1295,7 @@ function creer(o) {
     window.removeEventListener("keyup", surRelache);
     window.removeEventListener("blur", surFlou);
     window.removeEventListener("resize", redimensionner);
+    if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", surPolice);
     if (racine.isConnected) racine.remove();
     if (window.__ville === api) window.__ville = null;
   }
@@ -1195,6 +1313,7 @@ function creer(o) {
     autres: function () { return Object.keys(AUTRES).map(function (id) { var a = AUTRES[id]; return { id: id, pseudo: a.nom.textContent, x: a.x, y: a.y, b: a.b }; }); },
     pos: function () { var q = passage || moi; return { x: +q.x.toFixed(2), y: +q.y.toFixed(2), dir: moi.dir }; },
     // pour les essais automatiques
+    ecran: function () { var v = vue(); return { x: Math.round((moi.x * TUILE - v.ox) * v.e), pied: Math.round((moi.y * TUILE - v.oy) * v.e), haut: Math.round(30 * v.e) }; },
     poser: function (x, y) { moi.x = x; moi.y = y; cam.x = x; cam.y = y; chemin = null; },
     aller: allerVers, enChemin: function () { return !!(chemin && chemin.length); },
     proche: function () { return proche ? proche.lieu.bulle : null; },
@@ -1212,6 +1331,8 @@ function creer(o) {
   window.__ville = api;
   redimensionner();
   majQuartier(o.retour);
+  function surPolice() { tailles++; }                 // les lettres du jeu viennent d'arriver : les étiquettes n'ont plus la même taille
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", surPolice);
   if (o.ouverture && !CALME) iris(true);
   requestAnimationFrame(boucle);
   return api;
