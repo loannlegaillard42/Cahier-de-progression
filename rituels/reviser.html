@@ -1446,6 +1446,50 @@
   .av-ville-scene { position: absolute; inset: 0; }
   .av-ville .av-haut { position: absolute; left: 0; right: 0; top: 0; background: rgba(22, 30, 110, .72); }
   .av-ville .vl-carte .av-barre { margin: 6px 0 4px; }
+  /* la boutique : le comptoir du colporteur, les rayons, une marchandise de près */
+  .bq-devanture { height: 168px; overflow: hidden; display: flex; justify-content: center; border-bottom: 4px solid #171A40; }
+  .bq-devanture canvas { flex: none; }
+  @media (min-width: 901px) { .bq-devanture { height: 252px; } }
+  @media (max-height: 480px) { .bq-devanture { height: 112px; align-items: flex-start; } }
+  @media (max-width: 520px) {
+    .bq-devanture { height: 150px; align-items: flex-end; }
+    .av .bq-zone .av-onglets { gap: 5px; margin-bottom: 12px; }
+    .bq-zone .av-onglets .opt { padding: 8px 11px; font-size: 14px; min-height: 40px; }
+    .bq-bulle { margin: 12px auto; }
+    .bq-corps .bq-grille { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .bq-corps .bq-chose { padding: 8px 5px 9px; } .bq-corps .bq-chose b { font-size: 13px; }
+    .bq-corps .bq-chose small { top: 4px; right: 4px; font-size: 10.5px; padding: 1px 6px; }
+  }
+  .bq-corps { max-width: 980px; margin: 0 auto; padding: 0 14px calc(30px + env(safe-area-inset-bottom, 0px)); }
+  .bq-bulle { position: relative; width: fit-content; max-width: 620px; margin: 14px auto 16px; padding: 9px 16px 11px; border-radius: 14px; background: #F4F2FF; color: #1C1F4A; text-align: center; }
+  .bq-bulle::before { content: ""; position: absolute; left: 50%; top: -9px; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: #F4F2FF; }
+  .bq-bulle strong { font: 700 15px/1.2 'Pixelify Sans', Inter, system-ui, sans-serif; color: #A8323A; }
+  .bq-bulle p { margin: 2px 0 0; font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+  .av .bq-zone .av-onglets { justify-content: center; }
+  .bq-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+  .bq-chose { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 8px 11px; border: 2px solid #3E4384; border-radius: 16px; background: #282C5E; color: #fff; font: inherit; cursor: pointer; text-align: center; }
+  .bq-chose:hover, .bq-chose:focus-visible { border-color: #FFD34D; }
+  .bq-chose b { font-size: 14px; line-height: 1.2; min-height: 34px; display: flex; align-items: center; }
+  .bq-chose i { font-style: normal; font-weight: 800; font-size: 14px; color: #7FE3B0; }
+  .bq-chose small { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 999px; background: #1C1F48; color: #7FE3B0; font-size: 11.5px; font-weight: 800; }
+  .bq-fig { width: 100%; height: 86px; display: flex; align-items: center; justify-content: center; }
+  .bq-habit { display: block; width: 76px; height: 82px; } .bq-habit svg { width: 100%; height: 100%; display: block; }
+  .bq-prix { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; font-size: 15px; color: #9A9CC6; white-space: nowrap; }
+  .bq-prix .av-sym { width: 19px; height: 19px; }
+  .bq-chose.abordable .bq-prix, .bq-prix.grand, .bq-gains .bq-prix { color: #FFD34D; }
+  .bq-prix.grand { display: flex; justify-content: center; font-size: 20px; margin: 10px 0 0; } .bq-prix.grand .av-sym { width: 25px; height: 25px; }
+  .bq-boite p { font-size: 16px; line-height: 1.4; }
+  .bq-boite .jeu-fin-btns { margin-top: 16px; }
+  .bq-boite .bq-reste { margin: 2px 0 0; font-size: 14px; color: #B9B6D9; }
+  .bq-boite .av-barre { margin: 14px 0 0; }
+  .bq-grande { height: 132px; display: flex; align-items: center; justify-content: center; } .bq-grande .mz-fig { zoom: 1.5; } .bq-grande .bq-habit { width: 118px; height: 128px; }
+  @media (max-height: 480px) { .bq-grande { height: 88px; } .bq-grande .mz-fig { zoom: 1; } .bq-grande .bq-habit { width: 80px; height: 86px; } .bq-boite { padding: 12px 18px; width: min(520px, 100%); } .bq-boite h2 { margin: 2px 0; font-size: 20px; } .bq-boite .jeu-fin-btns { display: flex; flex-direction: row; gap: 10px; margin-top: 10px; } .bq-boite .jeu-fin-btns > * { flex: 1; } }
+  .bq-lien { display: block; text-decoration: none; text-align: center; }
+  .bq-gains { margin: 20px auto 0; max-width: 520px; border: 2px solid #3E4384; border-radius: 16px; padding: 11px 16px; font-weight: 700; } .bq-gains summary { cursor: pointer; }
+  .bq-gains-liste { display: grid; gap: 8px; margin-top: 10px; } .bq-gains-liste > div { display: flex; justify-content: space-between; align-items: center; }
+  .bq-gain { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; } .bq-gain .av-sym { width: 22px; height: 22px; }
+  .bq-prof { display: block; margin: 16px auto 0; }
+  .bq-bourse { font-size: 17px !important; }
   .vl-sous-titre { margin: 14px 0 6px !important; font-size: 12px; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .07em; color: #FFD34D !important; }
   .vl-outils { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .vl-outil { text-align: left; border: 2px solid #3E4384; background: #2A2E68; border-radius: 14px; padding: 9px 12px; color: #fff; }
@@ -1877,6 +1921,8 @@
 <script src="ville-perso.js"></script>
 <script src="ville-habitants.js"></script>
 <script src="ville.js"></script>
+<script src="ville-decors.js"></script>
+<script src="ville-maison.js"></script>
 <script src="serveur-ville.js"></script>
 <script src="../vendor/qrcode-generator-1.4.4.js"></script>
 <script>
@@ -2355,6 +2401,7 @@
   // #/c/<chapitre>/<outil> un outil du chapitre
   // #/aventure/<chapitre>  le mode aventure du chapitre (/perso : le personnage ; /jeu/<n> : un niveau ; /erreurs : l'île des erreurs)
   // #/aventure/annee-<classe>, #/aventure/reperes-<classe>  le parcours de l'année, les repères fondamentaux
+  // #/maison/<classe>, #/boutique/<classe>  la maison de l'élève, à décorer, et la boutique de la ville (en ducats)
   // #/sauvegarde/<code>    récupérer sa progression du mode aventure (le QR code du code de sauvegarde)
   // #/controle/<classe>    je prépare mon contrôle (/nouveau : le plan ; /seance : la séance du jour)
   // #/defi/<classe>[/<chapitres>]  le défi de classe à projeter (professeur)
@@ -2372,6 +2419,7 @@
     if (p[0] === "monde") return { vue: "monde", niveau: p[1] };
     if (p[0] === "ensemble") return { vue: "ensemble", code: p[1] };
     if (p[0] === "ville") return { vue: "ville", niveau: p[1], ch: p[2], outil: p[3] };
+    if (p[0] === "maison" || p[0] === "boutique") return { vue: p[0], niveau: p[1] };
     if (p[0] === "verifier") return { vue: "verifier", code: p[1] };
     if (p[0] === "express") return { vue: "express", niveau: p[1] };
     if (p[0] === "methode") return { vue: "methode", niveau: p[1], sous: p[2], x: p[3] };
@@ -2421,6 +2469,10 @@
     if (r.vue === "ensemble") { vueEnsemble(r.code); return; }
     if (r.vue === "ville") {
       if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && villeActive()) vueVille(r.niveau, r.ch, r.outil); else vueAccueil();
+      return;
+    }
+    if (r.vue === "maison" || r.vue === "boutique") {
+      if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && maisonDispo()) (r.vue === "maison" ? vueMaison : vueBoutique)(r.niveau); else vueAccueil();
       return;
     }
     if (r.vue === "methode") { if (rangNiveau(r.niveau) >= 0) vueMethode(r.niveau, r.sous, r.x); else vueAccueil(); return; }
@@ -5795,6 +5847,9 @@
     if (typeof av.titre !== "string") av.titre = "";
     if (!av.serie || typeof av.serie !== "object") av.serie = { n: 0, jour: "" };
     if (!av.jour || typeof av.jour !== "object") av.jour = { date: "" };
+    if (!av.maison || typeof av.maison !== "object") av.maison = {};
+    ["a", "p"].forEach(function (k) { if (!av.maison[k] || typeof av.maison[k] !== "object") av.maison[k] = {}; });
+    ["s", "neufs"].forEach(function (k) { if (!Array.isArray(av.maison[k])) av.maison[k] = []; });
     if (typeof av.son !== "boolean") av.son = true;
     if (!av.perso || typeof av.perso !== "object") av.perso = null;
     if (!av.coeurs || typeof av.coeurs !== "object" || typeof av.coeurs.n !== "number") av.coeurs = { n: COEURS_MAX, t: Date.now() };
@@ -7824,6 +7879,7 @@
       if (defi) compter("defis");
       compter("etoiles", etoiles);
       if (erreurs === 0) compter("sansFaute");
+      if (defi && !ch.special && maisonDispo()) noterSouvenirs(ch.n).forEach(function (c) { notifier("Un souvenir t'attend dans ta maison : " + souvenirDe(c).nom, "etoile"); });
       verifierRecompenses();
       sauverAventure();
       if (bat && reussi) reussiEnsemble(ch, etoiles);
@@ -8968,7 +9024,7 @@
   function transformer(octets, flux) { return new Response(new Blob([octets]).stream().pipeThrough(flux)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   function creerCodeSauvegarde() {
     var etat = { v: 1, p: av.perso, o: av.possede, m: av.musee, b: av.badges, t: av.titre, x: av.xp, d: av.ducats, s: av.serie, st: av.stats,
-      n: {}, c: Object.keys(av.coffres).filter(function (k) { return av.coffres[k]; }) };
+      h: { a: av.maison.a, s: av.maison.s, p: av.maison.p }, n: {}, c: Object.keys(av.coffres).filter(function (k) { return av.coffres[k]; }) };
     Object.keys(av.niveaux).forEach(function (k) { etat.n[k] = av.niveaux[k].e; });
     var octets = new TextEncoder().encode(JSON.stringify(etat));
     var compresse;
@@ -9018,6 +9074,21 @@
     Object.keys(etat.st || {}).forEach(function (k) { if (/^[a-zA-Z0-9]{1,20}$/.test(k)) res.stats[k] = nombre(etat.st[k], 1e7); });
     var titres = AV_TITRES_LIBRES.concat(AV_BADGES.filter(function (b) { return res.badges.indexOf(b.id) >= 0; }).map(function (b) { return b.titre; }));
     res.titre = titres.indexOf(etat.t) >= 0 ? etat.t : "";
+    res.maison = nettoyerMaison(etat.h);
+    return res;
+  }
+  // un code d'avant la maison n'en parle pas : on garde alors celle de l'appareil
+  function nettoyerMaison(h) {
+    if (!h || typeof h !== "object" || typeof MAISON_PIECES === "undefined") return null;
+    var res = { a: {}, s: [], neufs: [], p: {}, vue: true };
+    function connu(l, id) { return MAISON_RAYONS[l].some(function (c) { return c.id === id; }); }
+    Object.keys(h.a || {}).forEach(function (k) { var v = Math.floor(Number(h.a[k])); if (choseMaison(k) && v > 0) res.a[k] = Math.min(v, 99); });
+    res.s = (Array.isArray(h.s) ? h.s : []).filter(function (x, i, l) { return typeof x === "string" && !!chapitre(x) && l.indexOf(x) === i; });
+    MAISON_PIECES.forEach(function (d) {
+      var p = h.p && h.p[d.id]; if (!p || typeof p !== "object") return;
+      res.p[d.id] = { m: connu("papiers", p.m) ? p.m : d.mur, s: connu("sols", p.s) ? p.s : d.sol,
+        o: (Array.isArray(p.o) ? p.o : []).slice(0, 200).filter(function (x) { return Array.isArray(x) && typeof x[0] === "string" && x[0].length < 120 && (/^[sm]:/.test(x[0]) || choseMaison(x[0])) && [x[1], x[2]].every(function (v) { return typeof v === "number" && v % 1 === 0 && v >= 0 && v < 20; }); }).map(function (x) { return x[3] ? [x[0], x[1], x[2], 1] : [x[0], x[1], x[2]]; }) };
+    });
     return res;
   }
   function resumeEtat(e) {
@@ -9026,6 +9097,7 @@
   }
   function appliquerEtat(e) {
     ["perso", "possede", "niveaux", "coffres", "stats", "musee", "badges", "xp", "ducats", "serie", "titre"].forEach(function (k) { av[k] = e[k]; });
+    if (e.maison) av.maison = e.maison;
     sauverAventure();
     chargerAventure();
   }
@@ -9122,7 +9194,8 @@
     document.title = "Mon personnage — Mode aventure";
     var p = av.perso;
     var ecran = ecranAventure("av-nuit");
-    var lien = el("a", { class: "av-btn-rond", href: lienAventure(ch), "aria-label": "Retour au chemin" });
+    var maisonIci = maisonDispo() && rangNiveau(ch.n) >= 0, deMaison = maisonIci && chezMoi === ch.n;
+    var lien = el("a", { class: "av-btn-rond", href: deMaison ? lienMaison(ch.n) : lienAventure(ch), "aria-label": deMaison ? "Retour dans ma maison" : "Retour au chemin" });
     lien.innerHTML = icone("retour");
     ecran.appendChild(el("div", { class: "av-haut" }, [lien, el("strong", { class: "av-haut-titre", text: "Mon personnage" }), boutonSon()]));
     var corps = el("div", { class: "av-page" });
@@ -9136,6 +9209,7 @@
     majCompteurs();
     corps.appendChild(compteurs);
     corps.appendChild(el("a", { class: "av-mini-btn cv-lien", href: "#/carte/" + ch.n, text: "Montrer ma carte d'aventurier" }));
+    if (maisonIci && !deMaison) corps.appendChild(el("a", { class: "av-mini-btn cv-lien", href: lienMaison(ch.n), text: "Entrer dans ma maison" }));
     var ONGLETS = [{ id: "tenue", nom: "Tenues" }, { id: "chapeau", nom: "Chapeaux" }, { id: "objet", nom: "Objets" }, { id: "compagnon", nom: "Compagnons" },
       { id: "apparence", nom: "Apparence" }, { id: "badges", nom: "Badges et surnoms" }, { id: "musee", nom: "Musée" }, { id: "sauvegarde", nom: "Sauvegarde" }, { id: "reglages", nom: "Réglages" }];
     var onglets = el("div", { class: "segments av-onglets", role: "group", "aria-label": "Rubrique" });
@@ -9805,17 +9879,22 @@
     var pret = m.ouverts.some(function (x) { return x.etat.faits; }) || erreursDues(n).length;
     return melanger(l.slice()).slice(0, 3).map(function (p) { return { nom: p.nom, passant: p, perso: persoVille(p.perso), marque: pret && !(Date.now() - passantsVus[p.nom] < 6e5) ? "?" : null }; });
   }
+  // P : la question posée ; o : la réponse choisie ; n : la classe
+  function repondreAuPassant(P, o, n) {
+    var juste = o === P.bonne, q = P.q;
+    if (juste) { av.xp += 5; compter("bonnes"); if (q.erreur) { noterErreur(q.erreur, true); compter("revues"); } }
+    else if (q.erreur) noterErreur(q.erreur, false); else ajouterErreur(q, n);
+    sauverAventure(); son(juste ? "ok" : "ko");
+    return { juste: juste, texte: (juste || String(P.expl || "").indexOf(P.bonne) === 0 ? "" : "La réponse : " + P.bonne + ". ") + (P.expl || "") };
+  }
   function parlerPassant(ville, g, m) {
     var p = g.passant, V = VILLE_PAROLES, tete = portraitVille(p.perso), P = g.marque ? questionPassant(m) : null;
     function au(l) { return l[Math.floor(Math.random() * l.length)]; }
     if (!P) { ville.dialogue({ nom: p.nom, portrait: tete, pages: [au(V.bavardage)] }); return; }
     function repondre(o) {
-      var juste = o === P.bonne, q = P.q;
       g.marque = null; passantsVus[p.nom] = Date.now(); ville.marquer(g, null);
-      if (juste) { av.xp += 5; compter("bonnes"); if (q.erreur) { noterErreur(q.erreur, true); compter("revues"); } }
-      else if (q.erreur) noterErreur(q.erreur, false); else ajouterErreur(q, m.n);
-      sauverAventure(); son(juste ? "ok" : "ko");
-      ville.dialogue({ nom: p.nom, portrait: portraitVille(p.perso), ton: juste ? "bien" : "mal", pages: [(juste ? "Mais oui, c'est ça ! " : "Pas tout à fait. " + (String(P.expl || "").indexOf(P.bonne) === 0 ? "" : "La réponse : " + P.bonne + ". ")) + (P.expl || "")] });
+      var r = repondreAuPassant(P, o, m.n);
+      ville.dialogue({ nom: p.nom, portrait: portraitVille(p.perso), ton: r.juste ? "bien" : "mal", pages: [(r.juste ? "Mais oui, c'est ça ! " : "Pas tout à fait. ") + r.texte] });
     }
     ville.dialogue({ nom: p.nom, portrait: tete, pages: [au(V.question), P.consigne + (P.texte ? " " + P.texte : "")],
       choix: P.options.map(function (o) { return { texte: o, action: function () { repondre(o); } }; }) });
@@ -9880,8 +9959,12 @@
   function placeVille(m) {
     var n = m.n, place = {};
     place.gens = [{ nom: GUIDES.histoire.nom, accueil: true, perso: persoVille(GUIDES.histoire.perso) }];
-    place.maison = { id: "maison", entrable: true, href: lienAventure(m.pseudo, "perso"), plaque: { titre: "Ta maison" },
-      bulle: "Ta maison : ton personnage, la boutique, tes badges, ton musée" };
+    var neufs = maisonDispo() ? (noterSouvenirs(n), av.maison.neufs.filter(function (x) { return pourClasse(x, n); }).length) : 0;
+    place.maison = maisonDispo() ? { id: "maison", entrable: true, href: lienMaison(n), plaque: { titre: "Ta maison" + (neufs ? " · " + pluriel(neufs, "nouveau souvenir", "nouveaux souvenirs") : ""), cls: neufs ? "neuf" : "" },
+      bulle: "Ta maison : ta chambre à décorer, ton armoire, ton bureau" }
+      : { id: "maison", entrable: true, href: lienAventure(m.pseudo, "perso"), plaque: { titre: "Ta maison" }, bulle: "Ta maison : ton personnage, tes badges, ton musée" };
+    if (maisonDispo()) place.boutique = { id: "boutique", entrable: true, href: lienBoutique(n), image: MaisonMoteur.etal(persoVille(BOUTIQUE.perso)), plaque: { titre: "La boutique", cls: "enseigne" },
+      bulle: "La boutique du colporteur : meubles, décors et tenues, en ducats" };
     var chR = parcoursReperes(n), routeR = routeAventure(chR);
     if (routeR.noeuds.length) {
       var faitsR = routeR.noeuds.filter(noeudFait).length;
@@ -9902,12 +9985,228 @@
     return place;
   }
 
+  // ----- la maison de l'élève et la boutique (dessins et pièce : ville-maison.js ; noms, prix et textes : ville-decors.js) -----
+  // Rien de nouveau à gagner : on y dépense les ducats du jeu, et l'on y pose les souvenirs des chapitres terminés. Aucun effet sur les questions.
+  // av.maison : a { chose: nombre acheté }, s [chapitres dont on a le souvenir], neufs [ceux qu'on n'a pas encore vus],
+  //             p { pièce: { m: le mur, s: le sol, o: [[chose, colonne, rangée, retournée]] } }
+  // Une chose : son nom dans MAISON_RAYONS, « s:<chapitre> » pour un souvenir, « m:<document> » pour un tableau du musée.
+  var chezMoi = null, choseAPoser = null, boutiqueDepuis = null, rayonBoutique = "meubles";
+  function maisonDispo() { return villeActive() && typeof MaisonMoteur !== "undefined" && typeof MAISON_PIECES !== "undefined"; }
+  function lienMaison(n) { return "#/maison/" + encodeURIComponent(n); }
+  function lienBoutique(n) { return "#/boutique/" + encodeURIComponent(n); }
+  function choseMaison(id) { var t = null; Object.keys(MAISON_RAYONS).forEach(function (k) { MAISON_RAYONS[k].forEach(function (c) { if (c.id === id) t = c; }); }); return t; }
+  function stockMaison(id) {
+    if (/^s:/.test(id)) return souvenirGagne(id.slice(2)) ? 1 : 0;
+    if (/^m:/.test(id)) return av.musee.indexOf(id.slice(2)) >= 0 ? 1 : 0;
+    var c = choseMaison(id); return c ? (c.offert || 0) + (av.maison.a[id] || 0) : 0;
+  }
+  function placesMaison(id) { return Object.keys(av.maison.p).reduce(function (t, k) { return t + av.maison.p[k].o.filter(function (x) { return x[0] === id; }).length; }, 0); }
+  // le souvenir d'un chapitre ; un chapitre sans texte dans ville-decors.js donne un trophée à son nom
+  function souvenirDe(ch) {
+    var d = MAISON_SOUVENIRS[ch.id], r = liste(ch, "reperes")[0];
+    return d || { id: "trophee", nom: "Trophée : " + ch.titre, txt: r && r.date && r.txt ? r.date + " : " + r.txt : "Tu as terminé ce chapitre." };
+  }
+  // le professeur peut essayer tous les souvenirs des chapitres ouverts ; un élève, seulement ceux qu'il a gagnés
+  function souvenirGagne(id) { return av.maison.s.indexOf(id) >= 0 || (estProf() && !!chapitre(id)); }
+  function noterSouvenirs(n) {
+    var neufs = chapitresNiveau(n).filter(function (c) { return av.maison.s.indexOf(c.id) < 0 && etatChapitre(c).fini; });
+    neufs.forEach(function (c) { av.maison.s.push(c.id); av.maison.neufs.push(c.id); });
+    if (neufs.length) sauverAventure();
+    return neufs;
+  }
+  // chaque classe chez elle : on garde les souvenirs des classes passées, on ne voit jamais ceux d'une classe à venir
+  function pourClasse(chId, n) { var c = chapitre(chId); return !!c && rangNiveau(c.n) >= 0 && rangNiveau(c.n) <= rangNiveau(n); }
+  function visibleMaison(id, n) { return !/^[sm]:/.test(id) || pourClasse(id.slice(2).split("|")[0], n); }
+  function docMusee(cle) { var k = cle.indexOf("|"), c = chapitre(cle.slice(0, k)), x = c ? documentParId(c, cle.slice(k + 1)) : null; return x && x.d.image ? { ch: c, d: x.d } : null; }
+  function nomMaison(id) {
+    if (/^s:/.test(id)) { var c = chapitre(id.slice(2)); return c ? souvenirDe(c).nom : "Souvenir"; }
+    if (/^m:/.test(id)) { var x = docMusee(id.slice(2)); return x ? x.d.titre : "Document"; }
+    var t = choseMaison(id); return t ? t.nom : id;
+  }
+  function dessinMaison(id) {
+    if (/^m:/.test(id)) return "tableau";
+    if (/^s:/.test(id)) { var c = chapitre(id.slice(2)), s = c && souvenirDe(c).id; return MaisonMoteur.DESSINS[s] ? s : "trophee"; }
+    return id;
+  }
+
+  function vueMaison(n) {
+    document.title = "Ma maison — " + nomNiveau(n);
+    journee();
+    if (!av.perso) { vueCreation(parcoursAnnee(n)); return; }
+    noterSouvenirs(n);
+    chezMoi = n; boutiqueDepuis = null;
+    var M = av.maison, pseudo = parcoursAnnee(n), caches = {}, compte = {};
+    var pieces = MAISON_PIECES.map(function (d) {
+      var p = M.p[d.id] || (M.p[d.id] = { m: d.mur, s: d.sol, o: d.objets.map(function (x) { return x.slice(); }) });
+      // on ne montre que ce que l'élève possède vraiment ; ce qui vient d'une autre classe reste gardé, sans se voir
+      var bons = p.o.filter(function (x) { compte[x[0]] = (compte[x[0]] || 0) + 1; return compte[x[0]] <= stockMaison(x[0]); });
+      caches[d.id] = bons.filter(function (x) { return !visibleMaison(x[0], n); });
+      return { id: d.id, nom: d.nom, mur: p.m, sol: p.s, objets: bons.filter(function (x) { return visibleMaison(x[0], n); }).map(function (x) { return { id: x[0], x: x[1], y: x[2], r: x[3] || 0 }; }) };
+    });
+    // l'armoire et le bureau servent à se changer et à réviser : ils ne manquent jamais
+    MAISON_PIECES.forEach(function (d, i) { d.objets.forEach(function (x) { if (choseMaison(x[0]).fixe && !compte[x[0]]) pieces[i].objets.push({ id: x[0], x: x[1], y: x[2], r: 0 }); }); });
+    var ecran = ecranAventure("av-ville"), scene = el("div", { class: "av-ville-scene" });
+    var retour = el("a", { class: "av-btn-rond", href: lienVille(n), "aria-label": "Sortir dans la ville" }); retour.innerHTML = icone("retour");
+    ajouter(ecran, [scene, el("div", { class: "av-haut" }, [retour, el("strong", { class: "av-haut-titre", text: "Ma maison" }), el("div", { class: "av-compteurs" }, avecSymbole("ducat", String(av.ducats))), boutonSon()])]);
+    var heure = /[?&]heure=(\d+(?:\.\d+)?)/.exec(location.search);
+    function reste(id) { return Math.max(0, stockMaison(id) - placesMaison(id)); }
+    function rayon(k) { return MAISON_RAYONS[k].filter(function (c) { return stockMaison(c.id) > 0; }).map(function (c) { return { id: c.id, nom: c.nom, reste: reste(c.id) }; }); }
+    function fonds(k, f) { return MAISON_RAYONS[k].filter(function (c) { return stockMaison(c.id) > 0; }).map(function (c) { return { id: c.id, nom: c.nom, reste: 1, fond: f }; }); }
+    function souvenirs() {
+      var deja = {}, l = chapitresDansLOrdre(n).concat(M.s.map(chapitre)).filter(function (c) { if (!c || deja[c.id] || !pourClasse(c.id, n)) return false; return deja[c.id] = true; });
+      return l.map(function (c) { var ok = souvenirGagne(c.id), id = "s:" + c.id; return { id: id, nom: souvenirDe(c).nom, reste: ok ? reste(id) : 0, verrou: ok ? null : c.num, ch: c, neuf: M.neufs.indexOf(c.id) >= 0 }; });
+    }
+    function musee() { return av.musee.filter(function (k) { return pourClasse(k.split("|")[0], n) && docMusee(k); }).map(function (k) { return { id: "m:" + k, nom: docMusee(k).d.titre, photo: docMusee(k).d.image, reste: reste("m:" + k) }; }); }
+    var maison = MaisonMoteur.creer({
+      racine: scene, pieces: pieces, piece: pieces[0].id, perso: persoVille(av.perso), heure: heure ? Math.min(24, Number(heure[1])) : undefined, bruit: bruitVille,
+      dessin: dessinMaison, nom: nomMaison, photo: function (id) { var x = docMusee(id.slice(2)); return x ? { src: x.d.image, cadrage: x.d.vignette } : null; },
+      fixe: function (id) { var c = choseMaison(id); return !!(c && c.fixe); },
+      dire: function (t) { notifier(t, "parchemin"); },
+      rayons: function () {
+        return [{ id: "meubles", nom: "Meubles", choses: rayon("meubles") }, { id: "murs", nom: "Au mur", choses: rayon("murs") }, { id: "tapis", nom: "Tapis", choses: rayon("tapis") },
+          { id: "fonds", nom: "Murs et sols", choses: fonds("papiers", "mur").concat(fonds("sols", "sol")) },
+          { id: "souvenirs", nom: "Souvenirs", neuf: M.neufs.some(function (x) { return pourClasse(x, n); }), choses: souvenirs(), vide: "Termine un chapitre : il t'offre un souvenir à poser chez toi." },
+          { id: "musee", nom: "Musée", choses: musee(), vide: "Les documents trouvés dans les coffres, au bout de chaque unité, s'accrochent ici." }];
+      },
+      surVerrou: function (c) { notifier("« " + c.nom + " » s'obtient en terminant : " + c.ch.titre, "etoile"); },
+      surRayon: function (r) { if (r === "souvenirs" && M.neufs.length) { M.neufs = []; sauverAventure(); } },
+      surBoutique: function (r) { rayonBoutique = { murs: "murs", tapis: "tapis", fonds: "fonds" }[r] || "meubles"; allerBoutique(); },
+      surChange: function (P) { P.forEach(function (p) { M.p[p.id] = { m: p.mur, s: p.sol, o: p.objets.map(function (q) { return q.r ? [q.id, q.x, q.y, 1] : [q.id, q.x, q.y]; }).concat(caches[p.id]) }; }); sauverAventure(); },
+      surObjet: regarderObjet,
+      surSortir: function () { location.hash = lienVille(n); },
+      barre: [{ texte: "Décorer", principal: true, action: function () { maison.decorer("meubles"); } }, { texte: "Boutique", action: allerBoutique }, { texte: "Mon personnage", action: function () { location.hash = lienAventure(pseudo, "perso"); } }]
+    });
+    function allerBoutique() { boutiqueDepuis = n; location.hash = lienBoutique(n); }
+    function relire(c) { return c.n === n && estVisible(c) ? { texte: "Relire ce chapitre", href: lienCoursVille(c) } : null; }
+    function regarderObjet(id) {
+      if (id === "armoire") return { dessin: id, titre: "Ton armoire", texte: choseMaison(id).txt, boutons: [{ texte: "Changer de tenue", principal: true, href: lienAventure(pseudo, "perso") }] };
+      if (id === "bureau") {
+        var cartes = []; chapitresNiveau(n).forEach(function (c) { cartes = cartes.concat(cartesChapitre(c)); });
+        var nb = aRevoir(cartes), dues = erreursDues(n).length;
+        return { dessin: id, titre: "Ton bureau", texte: nb ? choseMaison(id).txt : "Ta table de travail. Aucune carte à revoir aujourd'hui : tu peux en apprendre de nouvelles.",
+          boutons: [{ texte: nb ? "Réviser · " + pluriel(nb, "carte") : "Apprendre des cartes", principal: true, href: "#/express/" + n }, dues ? { texte: "Mes erreurs · " + dues, href: lienAventure(pseudo, "erreurs") } : null].filter(Boolean) };
+      }
+      if (/^s:/.test(id)) {
+        var c = chapitre(id.slice(2)), s = souvenirDe(c), e = c.n === n ? etatChapitre(c) : null;
+        return { dessin: id, sur: nomNiveau(c.n) + " · " + c.num, titre: s.nom, texte: s.txt, boutons: [e && e.faits ? { texte: "Une question là-dessus", principal: true, action: function () { questionSouvenir(id, c, e); } } : null, relire(c)].filter(Boolean) };
+      }
+      if (/^m:/.test(id)) {
+        var x = docMusee(id.slice(2));
+        return { photo: x.d.image, sur: [x.d.date, x.ch.num].filter(Boolean).join(" · "), titre: x.d.titre, boutons: [{ texte: "Voir en grand", principal: true, reste: true, action: function () { agrandir(x.d); } }, relire(x.ch)].filter(Boolean) };
+      }
+      var t = choseMaison(id); return t ? { dessin: id, titre: t.nom, texte: t.txt || "" } : null;
+    }
+    // un souvenir fait réviser son chapitre, et lui seul
+    function questionSouvenir(id, c, e) {
+      var P = questionPassant({ n: null, ouverts: [{ ch: c, etat: e }] });
+      if (!P) { questionsPosees = {}; P = questionPassant({ n: null, ouverts: [{ ch: c, etat: e }] }); }
+      if (!P) { maison.fiche({ dessin: id, titre: nomMaison(id), texte: "Pas de question pour le moment. Repasse après ta prochaine étape !" }); return; }
+      maison.fiche({ dessin: id, sur: P.consigne, titre: P.texte || nomMaison(id), boutons: P.options.map(function (o) { return { texte: o, action: function () {
+        var r = repondreAuPassant(P, o, n);
+        maison.fiche({ dessin: id, ton: r.juste ? "bien" : "mal", titre: r.juste ? "Exact !" : "Pas tout à fait", texte: r.texte, boutons: [{ texte: "Une autre question", principal: true, action: function () { questionSouvenir(id, c, e); } }, { texte: "Merci, ça ira" }] });
+      } }; }) });
+    }
+    // on arrive : ce qu'on vient d'acheter, un nouveau souvenir, ou le mot d'accueil
+    var neuf = M.neufs.filter(function (x) { return pourClasse(x, n); })[0], pose = choseAPoser; choseAPoser = null;
+    if (pose) maison.decorer(pose.rayon, pose.id, pose.fond);
+    else if (neuf) {
+      var sN = souvenirDe(chapitre(neuf));
+      maison.fiche({ dessin: "s:" + neuf, sur: "Nouveau souvenir · " + chapitre(neuf).num, titre: sN.nom, texte: sN.txt, boutons: [{ texte: "Le poser", principal: true, action: function () { maison.decorer("souvenirs", "s:" + neuf); } }, { texte: "Plus tard" }] });
+      M.neufs = M.neufs.filter(function (x) { return x !== neuf; }); sauverAventure();
+    } else if (!M.vue) {
+      M.vue = true; sauverAventure();
+      maison.fiche({ dessin: "coffre", titre: "Bienvenue chez toi !", texte: "Chaque chapitre terminé t'offre un souvenir. Avec tes ducats, tu trouveras le reste à la boutique. À toi de décorer !", boutons: [{ texte: "Décorer", principal: true, action: function () { maison.decorer("meubles"); } }, { texte: "Je visite" }] });
+    }
+  }
+
+  // la boutique : un seul endroit pour tout ce qui s'achète, meubles, décors et tenues, au même prix que dans « Mon personnage »
+  function vueBoutique(n) {
+    document.title = "La boutique — " + nomNiveau(n);
+    journee();
+    if (!av.perso) { vueCreation(parcoursAnnee(n)); return; }
+    MaisonMoteur.styles();
+    var ecran = ecranAventure("av-nuit av-boutique"), depuis = boutiqueDepuis === n;
+    var retour = el("a", { class: "av-btn-rond", href: depuis ? lienMaison(n) : lienVille(n), "aria-label": depuis ? "Retour chez moi" : "Retour à la ville" }); retour.innerHTML = icone("retour");
+    var bourse = el("div", { class: "av-compteurs" });
+    function majBourse() { bourse.innerHTML = ""; bourse.appendChild(avecSymbole("ducat", String(av.ducats), "av-compteur bq-bourse")); }
+    majBourse();
+    ecran.appendChild(el("div", { class: "av-haut" }, [retour, el("strong", { class: "av-haut-titre", text: "La boutique" }), bourse, boutonSon()]));
+    var dit = el("p", { "aria-live": "polite" }), devanture = el("div", { class: "bq-devanture" }), zone = el("div", { class: "bq-zone" });
+    function au(l) { return l[Math.floor(Math.random() * l.length)]; }
+    function parler(t) { dit.textContent = t; }
+    parler(BOUTIQUE.accueil[av.maison.vueB ? 1 + Math.floor(Math.random() * (BOUTIQUE.accueil.length - 1)) : 0]);
+    if (!av.maison.vueB) { av.maison.vueB = true; sauverAventure(); }
+    function peindre() { var w = devanture.clientWidth || 380, z = w > 900 ? 3 : 2; devanture.innerHTML = ""; var c = MaisonMoteur.comptoir(persoVille(BOUTIQUE.perso), Math.ceil(w / z)); c.style.cssText = "width:" + Math.ceil(w / z) * z + "px;height:" + c.height * z + "px;max-width:none;max-height:none"; devanture.appendChild(c); }
+    var corps = el("div", { class: "bq-corps" }, [
+      el("div", { class: "bq-bulle" }, [el("strong", { text: BOUTIQUE.nom }), dit])
+    ]);
+    function decors(k, r, f) { return MAISON_RAYONS[k].filter(function (c) { return c.prix; }).map(function (c) { return { id: c.id, nom: c.nom, prix: c.prix, txt: c.txt, rayon: r, fond: f, unique: !!f, a: stockMaison(c.id) }; }); }
+    function habits(cat) { return AV_CATS.filter(function (c) { return c[0] === cat; })[0][1].filter(function (x) { return x.id && !x.cache && x.id !== "tunique"; }).map(function (x) { return { id: x.id, nom: x.nom, prix: AV_PRIX[cat], cat: cat, unique: true, a: possede(cat, x.id) ? 1 : 0 }; }); }
+    var RAYONS = [["meubles", "Meubles", function () { return decors("meubles", "meubles"); }], ["murs", "Au mur", function () { return decors("murs", "murs"); }], ["tapis", "Tapis", function () { return decors("tapis", "tapis"); }],
+      ["fonds", "Murs et sols", function () { return decors("papiers", "fonds", "mur").concat(decors("sols", "fonds", "sol")); }],
+      ["tenue", "Tenues", function () { return habits("tenue"); }], ["chapeau", "Chapeaux", function () { return habits("chapeau"); }], ["objet", "Objets", function () { return habits("objet"); }], ["compagnon", "Compagnons", function () { return habits("compagnon"); }]];
+    function figure(c) {
+      if (!c.cat) return MaisonMoteur.vignette(c.id);
+      var f = el("span", { class: "bq-habit", "aria-hidden": "true" });
+      f.innerHTML = c.cat === "compagnon" ? '<svg viewBox="0 108 40 42" focusable="false">' + svgCompagnon(c.id) + "</svg>" : dessinPerso(avecPiece(av.perso, c.cat, c.id));
+      return f;
+    }
+    function montrer(id) {
+      rayonBoutique = id; zone.innerHTML = "";
+      var r = RAYONS.filter(function (x) { return x[0] === id; })[0] || RAYONS[0], onglets = el("div", { class: "segments av-onglets", role: "group", "aria-label": "Rayons" });
+      RAYONS.forEach(function (x) { onglets.appendChild(el("button", { class: "opt", type: "button", text: x[1], "aria-pressed": String(x === r), onclick: function () { son("clic"); montrer(x[0]); } })); });
+      var g = el("div", { class: "bq-grille" });
+      r[2]().sort(function (a, b) { return a.prix - b.prix; }).forEach(function (c) {
+        var aMoi = c.unique && c.a, b = el("button", { class: "bq-chose" + (aMoi ? " a-moi" : av.ducats >= c.prix ? " abordable" : ""), type: "button", "data-id": c.id, "aria-label": c.nom + " : " + (aMoi ? "déjà à toi" : c.prix + " ducats") },
+          [el("span", { class: "bq-fig" }, figure(c)), el("b", { text: c.nom }), aMoi ? el("i", { text: "À toi" }) : avecSymbole("ducat", String(c.prix), "bq-prix"), !c.unique && c.a ? el("small", { text: "× " + c.a, title: "Tu en as " + c.a }) : null]);
+        b.addEventListener("click", function () { son("clic"); voir(c); });
+        g.appendChild(b);
+      });
+      ajouter(zone, [onglets, g]);
+    }
+    // une marchandise de près : son histoire, son prix, ce qu'il restera
+    function voir(c) {
+      var precedent = document.activeElement, fond = el("div", { class: "av-modal", role: "dialog", "aria-modal": "true", "aria-label": c.nom }), boite = el("div", { class: "av-modal-boite bq-boite" });
+      function fermer() { document.removeEventListener("keydown", touche, true); fond.remove(); var b = zone.querySelector('[data-id="' + c.id + '"]'); if (b) b.focus({ preventScroll: true }); else if (precedent && precedent.isConnected) precedent.focus(); }
+      function touche(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fermer(); } }
+      function remplir(l) { boite.innerHTML = ""; ajouter(boite, l); var b = boite.querySelector(".jeu-valider:not(:disabled), .jeu-continuer, .jeu-secondaire"); if (b) b.focus(); }
+      var grande = el("div", { class: "bq-grande" }, figure(c)), titre = el("h2", { text: c.nom });
+      function installer() { fermer(); if (c.cat) { av.perso[c.cat] = c.id; sauverAventure(); parler("Ça te va bien !"); montrer(rayonBoutique); return; } choseAPoser = { rayon: c.rayon, id: c.id, fond: c.fond }; location.hash = lienMaison(n); }
+      function usage() { return el("button", { class: "jeu-valider", type: "button", text: c.cat === "compagnon" ? "L'emmener" : c.cat ? "Le porter" : "Le poser chez moi", onclick: installer }); }
+      function fini(t) { return el("button", { class: "jeu-secondaire", type: "button", text: t, onclick: fermer }); }
+      var manque = c.prix - av.ducats, ici = chapitreDuMoment(modeleMonde(n)), suite = ici && suiteChapitre(ici.ch, ici.etat);
+      if (c.unique && c.a) remplir([grande, titre, c.txt ? el("p", { text: c.txt }) : null, el("div", { class: "jeu-fin-btns" }, [usage(), fini("Fermer")])]);
+      else if (manque > 0) { parler(BOUTIQUE.pauvre); remplir([grande, titre, c.txt ? el("p", { text: c.txt }) : null, barreProgres(av.ducats / c.prix), avecSymbole("ducat", av.ducats + " sur " + c.prix, "bq-prix grand"),
+        el("div", { class: "jeu-fin-btns" }, [el("a", { class: "jeu-valider bq-lien", href: suite ? suite.href : lienVille(n), text: "Gagner des ducats", onclick: function () { fermer(); } }), fini("Plus tard")])]); }
+      else remplir([grande, titre, c.txt ? el("p", { text: c.txt }) : null, avecSymbole("ducat", String(c.prix), "bq-prix grand"), el("p", { class: "bq-reste", text: "Il te restera " + pluriel(av.ducats - c.prix, "ducat") + "." }),
+        el("div", { class: "jeu-fin-btns" }, [el("button", { class: "jeu-valider", type: "button", text: "Acheter", onclick: function () {
+          if (av.ducats < c.prix) return;
+          av.ducats -= c.prix;
+          if (c.cat) { av.possede[c.cat].push(c.id); verifierRecompenses(); } else av.maison.a[c.id] = (av.maison.a[c.id] || 0) + 1;
+          sauverAventure(); son("fin"); majBourse(); parler(au(BOUTIQUE.merci)); montrer(rayonBoutique);
+          remplir([grande, el("h2", { text: "C'est à toi !" }), el("p", { text: c.nom }), el("div", { class: "jeu-fin-btns" }, [usage(), fini("Continuer mes achats")])]);
+        } }), fini("Laisser")])]);
+      fond.appendChild(boite); fond.addEventListener("click", function (e) { if (e.target === fond) fermer(); });
+      document.body.appendChild(fond); document.addEventListener("keydown", touche, true);
+      var premier = boite.querySelector(".jeu-valider"); if (premier) premier.focus();
+    }
+    // d'où viennent les ducats : le travail, et rien d'autre
+    var gains = el("details", { class: "bq-gains" }, [el("summary", { text: "Comment gagner des ducats ?" }), el("div", { class: "bq-gains-liste" }, [["etoile", "Une étape réussie", "8 à 21"], ["flamme", "Un défi gagné", "30 à 40"], ["parchemin", "Une quête du jour", "10 à 20"], ["ducat", "Un coffre ouvert", "15"], ["medaille", "Un badge", "20"], ["coche", "Une erreur corrigée", "3"]].map(function (x) { return el("div", {}, [avecSymbole(x[0], x[1], "bq-gain"), avecSymbole("ducat", "+" + x[2], "bq-prix")]); }))]);
+    ajouter(corps, [zone, gains]);
+    // le professeur peut remplir sa bourse, pour essayer
+    if (estProf()) corps.appendChild(el("button", { class: "av-mini-btn bq-prof", type: "button", text: "Professeur : + 500 ducats pour essayer", onclick: function () { av.ducats += 500; sauverAventure(); majBourse(); son("clic"); montrer(rayonBoutique); } }));
+    ajouter(ecran, [devanture, corps]);
+    montrer(rayonBoutique); peindre();
+    window.addEventListener("resize", function maj() { if (devanture.isConnected) peindre(); else window.removeEventListener("resize", maj); });
+  }
+
   // chId, outil : la ville s'ouvre sur le cours de ce chapitre (« Relire l'essentiel » depuis un niveau)
   function vueVille(n, chId, outil) {
     document.title = "La ville de l'année — " + nomNiveau(n);
     journee();
     if (!av.perso) { vueCreation(parcoursAnnee(n)); return; }
     migrerParcours(n);
+    chezMoi = boutiqueDepuis = null;
     var m = modeleMonde(n), ici = chapitreDuMoment(m), v = lireVille();
     var ecran = ecranAventure("av-ville"), parti = false;
     var lieuCours = chId ? m.ouverts.filter(function (l) { return l.ch.id === chId; })[0] : null;

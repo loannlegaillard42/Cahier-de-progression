@@ -46,6 +46,9 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | **24 décembre : une véritable immersion, sans dépenser de crédit** | Demande de Loann. La ville est endormie ; les étapes réussies la réveillent ; les personnages du cours l'habitent et posent les questions |
 | Les personnages ne disent que ce qui est dans `cours.js` | Un élève retient ce qu'un personnage lui dit : cela doit être juste, et au programme |
 | **On ne met en scène ni Mahomet, ni ses compagnons** ; le chapitre sur l'islam est tenu par un savant de Bagdad | Respect des élèves et des familles. Tout personnage inventé porte la mention « Personnage imaginaire » |
+| **25 décembre : l'élève a sa maison, à décorer, et une boutique dans la ville** | Demande de Loann. Dessinées par le code, sans dépenser de crédit |
+| Une seule monnaie : les ducats déjà gagnés en révisant. Jamais d'argent réel, aucun avantage pour les questions | Le travail paie ; acheter ne remplace pas réviser |
+| **Un souvenir de chapitre se gagne, il ne s'achète pas** | La maison montre ce que l'élève a appris, pas seulement ce qu'il a dépensé |
 
 ---
 
@@ -59,6 +62,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `rituels/reviser.html` | La ville dans Réviser. Fonctions `vueVille`, `quartiersVille`, `placeVille`, `persoVille`, `interieurChapitre`, `entreeVille`, `lienCarte` |
 | `rituels/ville-habitants.js` | **Ce que disent les personnages.** À relire et à corriger comme une fiche de cours : un hôte par chapitre, les passants, l'accueil d'Hérodote |
 | `rituels/ville-perso.js` | Le dessin des personnages et de leurs compagnons, en pixels |
+| `rituels/ville-decors.js` | **La boutique et la maison : noms, prix, textes des objets, souvenirs des chapitres.** À relire et à corriger comme une fiche de cours |
+| `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
 | `rituels/ville/spritecook-assets.json` | Les identifiants SpriteCook des images d'origine |
@@ -72,7 +77,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 - **Le panneau = le cours** : où l'on en est, L'essentiel, cartes mémoire, questions des rituels, quiz, frise, etc.
 - Le bouton jaune en haut à gauche mène droit au chapitre du moment et y entre : un seul geste pour réviser.
 - Au retour d'un niveau, on retrouve la ville devant la porte. Après un passage par la carte de l'année, les retours mènent à la carte.
-- La place réunit la maison (personnage, boutique, badges, musée), le puits des repères, la fontaine des erreurs et le grand défi. Une halte de révision est un puits dans la rue.
+- La place réunit la maison de l'élève, la boutique du colporteur (§3 ter), le puits des repères, la fontaine des erreurs et le grand défi. Une halte de révision est un puits dans la rue.
 - Le bandeau du haut reprend les cœurs, la série, les ducats, les étoiles, les quêtes et l'avatar du jeu.
 - Commandes : flèches ou ZQSD (Maj pour courir). On entre en avançant vers une porte, en cliquant un bâtiment, ou avec Entrée. Sur tablette et téléphone : manette au pouce gauche, bouton A, ou un simple toucher sur un bâtiment. Une liste des lieux amène directement devant une porte.
 
@@ -112,9 +117,29 @@ Pour voir la ville la nuit ou en hiver : ajouter `&heure=22&mois=12` après `?de
 
 ---
 
+## 3 ter. La maison et la boutique
+
+| Où | Ce qu'on y fait |
+|---|---|
+| **Ta maison**, sur la place | Deux pièces où l'on marche : la chambre et le cabinet de curiosités. Le compagnon suit, ou dort dans son panier |
+| L'armoire | Mène à « Mon personnage » |
+| Le bureau | Mène aux cartes à revoir et aux erreurs de la classe |
+| **Décorer** | On pose, on glisse, on tourne, on range. Murs et sols changent aussi |
+| Un souvenir | On le touche : ce qu'il rappelle, « Une question là-dessus », « Relire ce chapitre » |
+| **La boutique**, l'étal rouge sur la place | Meubles, décors, tapis, murs, sols, tenues, chapeaux, objets, compagnons. Chaque meuble a une phrase d'histoire |
+
+- **Les souvenirs** : un par chapitre (la couronne impériale pour Byzance et les Carolingiens, l'amphore pour la Méditerranée antique…). Il arrive quand le défi du chapitre est gagné. Un chapitre sans texte dans `ville-decors.js` donne un trophée.
+- **Le musée** : les documents trouvés dans les coffres s'accrochent au mur.
+- **Chaque classe chez elle** : dans la maison de 5e, on ne voit ni souvenir, ni document, ni question d'une classe supérieure. Ils restent gardés.
+- **Prix** : de 10 à 80 ducats. Une étape réussie en rapporte 8 à 21, une quête du jour 10 à 20. Les tenues gardent leur prix (30 à 80).
+- **Pour essayer en professeur** : tous les souvenirs des chapitres ouverts sont disponibles, et la boutique a un bouton « + 500 ducats ».
+
+---
+
 ## 4. Pour essayer
 
 - Dans Réviser : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.
+- La maison : `rituels/reviser.html?demo#/maison/5e` ; la boutique : `rituels/reviser.html?demo#/boutique/5e`.
 - Pour un élève, pendant l'essai : `rituels/reviser.html?ville#/ville/5e`.
 - Pour voir le chevalier : choisir la « Cotte de chevalier » et le casque dans le vestiaire.
 
@@ -152,10 +177,10 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 1 | Mettre le serveur sur Railway, noter son adresse, puis essayer la ville ensemble avec une classe de 5e, sur le réseau de l'établissement | Offre gratuite de Railway, ou 5 $ par mois | À faire (avec le frère de Loann) |
 | 2 | Faire compter L'Arène dans la série et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
-| C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), quartiers qui s'ouvrent, trophées dans la maison | 0 | En partie fait |
+| C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
 | B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, identité de chaque quartier (port, marché) | 12 à 60 crédits pour les images | Si l'essai est concluant |
 | 4 | La ville de la classe, qui dure (§5, étape 2) | 0 | Si la ville en direct plaît |
-| D | Une planche de sprites par tenue de Réviser, puis la maison (façade, toit, meubles, pièces) | 150 crédits et plus | Plus tard |
+| D | Une planche de sprites par tenue de Réviser, puis la façade et le toit de la maison (l'intérieur est **fait**, §3 ter) | 150 crédits et plus | Plus tard |
 | 5 | Les comptes (§5, étape 3) | — | Seulement avec l'accord de l'établissement |
 
 **Questions à poser aux élèves pendant l'essai**
@@ -163,13 +188,15 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 2. Est-ce que la ville te donne envie de revenir ?
 3. Qu'est-ce qui t'a gêné (trajet trop long, panneaux, commandes) ?
 4. As-tu parlé aux personnages ? Cite une chose que l'un d'eux t'a apprise.
+5. La maison t'a-t-elle fait réviser davantage, ou y as-tu surtout passé du temps à décorer ?
 
 ---
 
 ## 7. Garde-fous
 
 - La ville doit rester facultative. La carte de l'année et le bouton « Continuer » donnent toujours un accès direct aux révisions.
-- Pas de dépense de crédits ni de gros chantier (tenues, maison) avant l'avis des élèves.
+- Pas de dépense de crédits ni de gros chantier d'images (tenues, façades) avant l'avis des élèves.
+- Aucun achat avec de l'argent réel, aucune offre limitée dans le temps, aucun tirage au sort. Un achat n'aide jamais à répondre.
 - Ne jamais rendre la ville nécessaire pour accéder à un chapitre.
 - Garder la liste des lieux, pour arriver directement devant une porte sans marcher.
 - Pas de données personnelles d'élèves sans l'accord de l'établissement, et pas de messagerie libre entre élèves.
@@ -183,7 +210,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 - Le moteur ne connaît ni les cours ni la sauvegarde. L'hôte lui donne les quartiers et les lieux, déjà décrits (textes, états), et reçoit `surEntrer(lieu)`. L'en-tête de `ville.js` décrit cette interface.
 - `window.__ville` donne des points d'appui pour les essais automatiques : `points`, `poser`, `aller`, `enChemin`, `proche`, `plan`.
 - Le sol suit l'ordre « dual grid » de SpriteCook : chaque tuile dessinée regarde les quatre cases qui l'entourent, décalée d'une demi-tuile (tableau `PIECE`).
-- Chaque changement de `ville.js`, `ville-perso.js`, `ville-habitants.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
+- Chaque changement de `ville.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
 - Pour générer de nouvelles images, l'environnement doit autoriser `api.spritecook.ai`. Partir des planches existantes comme références de style : leurs identifiants sont dans `ville/spritecook-assets.json`.
 - Le personnage a été réduit de moitié avec la « couleur majoritaire » de chaque bloc de 2 × 2 pixels, ce qui garde le contour. La réduction au plus proche abîme le dessin.
 
@@ -203,3 +230,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 24 décembre 2026 | La ville ensemble : le serveur (sans compte, rien n'est gardé), les autres élèves dans la ville, les bâtiments rallumés par la classe |
 | 24 décembre 2026 | L'immersion : la ville endormie qui se réveille, les personnages du cours, les passants, le jour et la nuit, les saisons, les bruits (§3 bis) |
 | 24 décembre 2026 | Correction signalée par Loann : les passants, la fontaine et la préparation du contrôle ne reprennent plus les questions ratées dans une autre classe |
+| 25 décembre 2026 | La maison de l'élève et la boutique (§3 ter) : deux pièces à décorer, un souvenir par chapitre terminé, tout s'achète en ducats |
