@@ -38,9 +38,9 @@
                  amazonie, monde), ou liste de fonds du plus détaillé au plus large : chaque lieu va sur le premier qui le contient
      graphiques  graphiques des fiches, à lire ou à toucher dans le mode aventure (voir reviser.html, « Graphiques, croquis et intrus ») :
                  { id, type: "courbes" | "barres" | "barres-h" | "pyramide", titre, source, unite, …, questions?: [{ q, r, faux, expl }] }
-     croquis     { id, titre, fond, txt, elements: [{ nom, zone | ellipse | ligne | points | fleches | fleuves, couleur, motif?, forme? }] }
+     croquis     { id, titre, fond, sansFrontieres? (true : les frontières d'aujourd'hui ne sont pas tracées), txt, elements: [{ nom, zone | ellipse | ligne | points | fleches | fleuves, couleur, motif?, forme? }] }
                  — l'élève complète la légende ; les aplats et les hachures sont découpés sur les terres
-     frises      { id, titre, periodes: [{ de, a, nom }], reperes: [{ a, date, txt }] } — une frise à observer (voir questionsDoc)
+     frises      { id, titre, periodes: [{ de, a, nom }], reperes: [{ a, date, txt? }] } — une frise à observer (voir questionsDoc)
      questionsDoc  questions posées sur un document, dans le chapitre ou dans un point de passage. Le document reste affiché pendant
                  toute la question et sa correction, et se regarde de près avec la loupe :
                  { doc: l'id d'un document, d'un graphique, d'un croquis ou d'une frise du chapitre (un document de point de passage
@@ -1232,6 +1232,9 @@ const COURS = [
       { nom: "Europe et Japon", txt: "Pays favorisés où la population stagne ou diminue, et vieillit." }
     ],
     graphiques: [
+      { id: "population-mondiale", type: "barres", titre: "La population mondiale de 1950 à 2050 (en milliards d'habitants)", unite: "milliards d'habitants",
+        source: "d'après ONU, World Population Prospects 2024, valeurs arrondies ; 2050 : projection moyenne",
+        x: ["1950", "1975", "2000", "2022", "2050"], valeurs: [2.5, 4.1, 6.2, 8, 9.7], projection: [4], quoi: "la population mondiale", feminin: true },
       { id: "inde-natalite", type: "courbes", titre: "Les taux de natalité et de mortalité en Inde (1950-2023)", unite: "‰",
         source: "d'après ONU, World Population Prospects 2024, valeurs arrondies (fiche 1, doc. 1)",
         x: [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2023],
@@ -1276,6 +1279,42 @@ const COURS = [
         ages: ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80-84", "85+"],
         hommes: [1.7, 2.0, 2.2, 2.3, 2.5, 2.5, 2.5, 2.8, 3.1, 3.8, 3.9, 3.3, 3.0, 2.9, 3.4, 2.9, 2.1, 1.8],
         femmes: [1.6, 1.9, 2.1, 2.2, 2.4, 2.4, 2.4, 2.7, 3.0, 3.7, 3.8, 3.2, 3.0, 3.0, 3.7, 3.4, 2.8, 3.6] }
+    ],
+    questionsDoc: [
+      { doc: "population-mondiale", p: 1, q: "Entre 1950 et 2022, par combien la population mondiale a-t-elle été multipliée ?", r: "Un peu plus de 3", faux: ["Un peu plus de 2", "Environ 10"],
+        expl: "De 2,5 milliards à 8 milliards d'habitants : la population a plus que triplé en 72 ans." },
+      { doc: "population-mondiale", p: 1, q: "Pourquoi la barre de 2050 est-elle dessinée autrement ?", r: "C'est une estimation pour le futur", faux: ["La population va disparaître", "Elle ne compte que les enfants"],
+        expl: "2050 n'est pas encore arrivé. L'ONU estime la population à partir de ce qui se passe aujourd'hui : c'est une projection, pas une certitude." },
+      { doc: "population-mondiale", p: 1, q: "Selon l'ONU, la population mondiale va diminuer d'ici 2050.", vrai: false,
+        expl: "La barre de 2050 est plus haute que celle de 2022 : de 8 à près de 10 milliards. La population augmente encore, mais moins vite qu'avant." },
+      { doc: "inde-natalite", p: 2, q: "En 2023, l'écart entre les deux courbes est plus petit qu'en 1970. Qu'est-ce que cela veut dire ?", r: "La population augmente moins vite", faux: ["La population diminue", "Les décès dépassent les naissances"],
+        expl: "Il y a toujours plus de naissances (16 ‰) que de décès (7 ‰) : la population augmente encore. Mais l'écart se réduit, donc la croissance ralentit." },
+      { doc: "inde-natalite", p: 2, q: "Entre 1950 et 2023, il y a eu des années avec plus de décès que de naissances en Inde.", vrai: false,
+        expl: "Les deux courbes ne se croisent jamais : celle de la natalité reste toujours au-dessus. L'accroissement naturel est positif." },
+      { doc: "inde-alphabetisation", p: 2, q: "Au Bihar, combien de femmes ne savent ni lire ni écrire ?", r: "Presque une sur deux", faux: ["Une sur dix", "Presque aucune"],
+        expl: "53 % des femmes savent lire et écrire, donc 47 % ne le savent pas. Au Kerala, c'est moins d'une femme sur dix : le développement est inégal." },
+      { doc: "inde-alphabetisation", p: 2, q: "Range ces États de l'Inde selon le graphique.", categories: ["Au-dessus de la moyenne", "En dessous de la moyenne"],
+        items: [["Kerala", 0], ["Maharashtra", 0], ["Tamil Nadu", 0], ["Bihar", 1], ["Rajasthan", 1], ["Uttar Pradesh", 1]],
+        expl: "La moyenne de l'Inde est de 65 %. En vert, les États où les femmes savent plus souvent lire et écrire ; en rouge, ceux qui sont en retard." },
+      { doc: "pyramide-inde", p: 2, q: "Le bas de la pyramide commence à rétrécir. Qu'est-ce que cela montre ?", r: "Il naît moins d'enfants qu'avant", faux: ["Il naît plus d'enfants qu'avant", "Les adultes sont peu nombreux"],
+        expl: "Les 0 à 4 ans sont moins nombreux que les 20 à 24 ans : les familles ont moins d'enfants. La population est encore jeune, mais elle commence à vieillir." },
+      { doc: "nigeria-population", p: 3, q: "En 2050, combien d'habitants le Nigeria pourrait-il avoir de plus qu'en 2022 ?", r: "Environ 150 millions", faux: ["Environ 50 millions", "Environ 375 millions"],
+        expl: "375 − 219 = 156 millions d'habitants en plus. C'est plus de deux fois la population de la France !" },
+      { doc: "nigeria-population", p: 3, q: "Le Nigeria a gagné plus d'habitants entre 2000 et 2022 qu'entre 1960 et 2000.", vrai: true,
+        expl: "96 millions de plus en 22 ans, contre 78 millions en 40 ans : la population du Nigeria augmente de plus en plus vite." },
+      { doc: "pyramide-nigeria", p: 3, q: "Pourquoi le bas de cette pyramide est-il si large ?", r: "Il naît beaucoup d'enfants", faux: ["Il y a beaucoup de personnes âgées", "Beaucoup d'adultes s'en vont"],
+        expl: "Chaque barre du bas est plus longue que celle du dessus : les familles ont beaucoup d'enfants. Plus de 4 Nigérians sur 10 ont moins de 15 ans." },
+      { doc: "pyramide-nigeria", p: 3, q: "Quel défi cette pyramide annonce-t-elle pour le Nigeria ?", r: "Ouvrir des écoles et créer des emplois", faux: ["Construire surtout des maisons de retraite", "Remplir des villes qui se vident"],
+        expl: "La population est très jeune : il faut l'instruire, la nourrir, puis lui trouver du travail. Une croissance aussi rapide freine le développement." },
+      { doc: "pyramide-japon", p: 4, q: "Au Japon, les 70 à 74 ans sont plus nombreux que les 0 à 4 ans.", vrai: true,
+        expl: "Environ 7 % de la population contre 3 % : plus de deux fois plus ! Il naît peu d'enfants et l'on vit longtemps : la population vieillit." },
+      { doc: "pyramide-japon", p: 4, q: "Quel défi cette pyramide annonce-t-elle pour le Japon ?", r: "S'occuper de nombreuses personnes âgées", faux: ["Construire beaucoup d'écoles", "Loger une population qui double"],
+        expl: "Le haut de la pyramide est large et le bas étroit : il y a beaucoup de personnes âgées, et moins de jeunes pour travailler." },
+      { doc: "monde-2050", p: 4, q: "Quel point commun entre l'Europe, la Chine et le Japon sur cette carte ?", r: "Leur population stagne ou diminue", faux: ["Leur population va beaucoup augmenter", "Leur population est très jeune"],
+        expl: "Ils sont de la même couleur. Les familles y ont peu d'enfants : la population n'augmente plus et elle vieillit." },
+      { doc: "monde-2050", p: 4, q: "Range ces territoires selon la carte.", categories: ["La population va augmenter", "Elle stagne ou diminue"],
+        items: [["Afrique au sud du Sahara", 0], ["Inde", 0], ["Europe", 1], ["Japon", 1], ["Chine", 1]],
+        expl: "D'ici 2050, la population augmente surtout en Afrique et en Asie du Sud, où elle est jeune. Elle stagne ou diminue là où elle vieillit." }
     ],
     croquis: [
       { id: "monde-2050", titre: "Où la population va-t-elle augmenter d'ici 2050 ?", fond: "monde",
@@ -1835,6 +1874,42 @@ const COURS = [
     ],
 
     /* Documents images, repris des fiches d'activités (Wikimedia Commons, domaine public ou licence libre) */
+    croquis: [
+      { id: "trois-civilisations", titre: "Trois civilisations autour de la Méditerranée, vers l'an 1000", fond: "mediterranee", sansFrontieres: true,
+        txt: "Vers l'an 1000, la Méditerranée est bordée par trois civilisations : l'Occident chrétien, autour du pape ; l'Empire byzantin ; le monde musulman, partagé entre trois califes.",
+        elements: [
+          { nom: "Ville du pape (Occident chrétien)", forme: "carre", couleur: "#2E5FA3", points: [[12.48, 41.89]] },
+          { nom: "Capitale du basileus (Empire byzantin)", forme: "etoile", couleur: "#7A3E9D", points: [[28.98, 41.01]] },
+          { nom: "Capitale d'un calife (monde musulman)", forme: "rond", couleur: "#2F7D4F", points: [[-4.78, 37.88], [31.24, 30.04], [44.36, 33.31]] }
+        ] }
+    ],
+    questionsDoc: [
+      { doc: "trois-civilisations", p: 1, q: "Que nous apprend cette carte sur le monde musulman vers l'an 1000 ?", r: "Il est partagé entre plusieurs califes", faux: ["Il est dirigé par un seul calife", "Il est limité à l'Orient", "Il n'a plus de calife"],
+        expl: "Trois ronds verts : Cordoue, Le Caire et Bagdad. Trois califes rivaux se disent chacun chef de la communauté des croyants." },
+      { doc: "trois-civilisations", p: 1, q: "Que montre la carte sur les chrétiens de la Méditerranée ?", r: "Ils ont deux centres, à l'ouest et à l'est", faux: ["Ils ont un seul centre, à l'ouest", "Ils ont un seul centre, à l'est", "Le pape et le basileus vivent dans la même ville"],
+        expl: "À l'ouest, Rome et le pape ; à l'est, Constantinople, avec le basileus et le patriarche. Les deux Églises se séparent en 1054." },
+      { doc: "trois-civilisations", p: 1, q: "D'après la carte, le monde musulman et l'Occident chrétien sont voisins.", vrai: true,
+        expl: "Le califat de Cordoue occupe une grande partie de la péninsule Ibérique : musulmans et chrétiens d'Occident s'y côtoient et s'y affrontent." },
+      { doc: "trois-ordres", p: 1, q: "Comment le peintre montre-t-il le paysan, à droite ?", r: "En retrait, derrière les deux autres", faux: ["Au centre, plus grand que les autres", "Armé d'une épée et d'un écu", "En prière à côté du clerc"],
+        expl: "Le clerc et le chevalier échangent des gestes ; le paysan attend, appuyé sur sa bêche. Dans cette société, les trois ordres n'ont pas le même rang." },
+      { doc: "trois-ordres", p: 1, q: "Range ces détails selon l'ordre qu'ils désignent.", categories: ["Ceux qui prient", "Ceux qui combattent", "Ceux qui travaillent"],
+        items: [["La tonsure", 0], ["La longue robe", 0], ["Le heaume", 1], ["L'écu", 1], ["La bêche", 2]],
+        expl: "À gauche le clerc, au centre le chevalier, à droite le paysan. C'est une société idéale, imaginée par des clercs, où chacun reste à sa place." },
+      { doc: "expulsion-1182", p: 2, detail: "La rouelle", q: "Quel détail prouve que le peintre n'était pas là en 1182 ?",
+        expl: "La rouelle n'est imposée aux juifs du royaume qu'en 1269. Au XIVᵉ siècle, le peintre représente 1182 avec les signes de son temps." },
+      { doc: "expulsion-1182", p: 2, q: "Comment le peintre montre-t-il que la décision vient du roi ?", r: "Couronné, il montre du doigt le chemin", faux: ["Assis sur un trône, il signe un parchemin", "À cheval, il conduit ses soldats", "Debout, il lève une épée"],
+        expl: "Philippe Auguste désigne la route de l'exil : il chasse les juifs du domaine royal et confisque leurs biens. Il les rappelle en 1198." },
+      { doc: "bernard-4", p: 2, q: "Quel est le point commun entre ces deux appels ?", r: "Ils font de la guerre un devoir religieux", faux: ["Ils s'adressent aux mêmes croyants", "Ils demandent de faire la paix", "Ils sont prononcés dans la même ville"],
+        expl: "Urbain II parle de « chevaliers du Christ », al-Sulamî d'un engagement de « tout musulman ». Dans les deux camps, on justifie la guerre au nom de la foi." },
+      { doc: "bernard-4", p: 2, q: "Selon al-Sulamî, qui doit participer au combat ?", r: "Tous les musulmans, riches ou pauvres", faux: ["Seulement les soldats du calife", "Seulement les plus riches", "Seulement les habitants de Damas"],
+        expl: "« Tout musulman, qu'il soit riche ou pauvre » : à Damas, en 1105, ce juriste appelle au djihad contre les Francs, installés en Orient depuis la première croisade." },
+      { doc: "venise-2", p: 3, q: "Que font les Vénitiens quand les Turcs prennent Constantinople, en 1453 ?", r: "Ils continuent à commercer avec eux", faux: ["Ils partent aussitôt en croisade", "Ils ferment leur port aux étrangers", "Ils reprennent la ville par la mer"],
+        expl: "Pour Venise, le commerce passe avant la guerre. Malgré les conflits, la Méditerranée reste un espace d'échanges." },
+      { doc: "venise-1572", p: 3, q: "Qu'est-ce qui protège la ville, d'après cette vue ?", r: "L'eau qui l'entoure", faux: ["Un rempart tout autour", "Une montagne", "Un château fort au centre"],
+        expl: "Aucune muraille autour de la ville : la lagune et ses passes étroites suffisent. Elles en font aussi un port ouvert sur la mer." },
+      { doc: "venise-1572", p: 3, q: "Quel indice montre que la puissance de Venise vient de la mer ?", r: "Les nombreux navires autour de la ville", faux: ["Les grands champs au premier plan", "Les routes qui mènent à la ville", "Les armées rangées sur la rive"],
+        expl: "Bateaux de commerce et galères relient Venise à ses comptoirs de Méditerranée : sa flotte fait sa richesse." }
+    ],
     documents: [
       { id: "expulsion-1182", titre: "L'expulsion des juifs du domaine royal (1182)", image: "docs/2de-h1-c2/expulsion-1182.jpg",
         nature: "Enluminure (miniature d'un manuscrit)", auteur: "Enlumineur anonyme", date: "XIVᵉ siècle", annee: 1350,
@@ -1948,6 +2023,18 @@ const COURS = [
               { nom: "L'inscription", x: 32.1, y: 15.9, txt: "Autour, le nom du doge (Francesco Foscari, « DVX ») et « S M VENETI », saint Marc de Venise : on sait qui a fait frapper la pièce." },
               { nom: "Le Christ", x: 77.6, y: 53.3, txt: "Au revers, le Christ bénit, entouré d'étoiles : la richesse de Venise est dédiée à Dieu." }
             ] }
+        ],
+        questionsDoc: [
+          { doc: "venise-1", q: "Selon l'historien, pourquoi Venise se tourne-t-elle vers la mer ?", r: "Ses campagnes proches ne suffisent pas", faux: ["Elle n'a plus assez de sel à vendre", "Elle veut prendre la place de Rome", "Le basileus lui en donne l'ordre"],
+            expl: "« La ville ne peut compter que sur les produits de ses proches campagnes » : elle vend son sel et, grâce à ses navires, va chercher au loin ce qui lui manque." },
+          { doc: "venise-2", q: "Qu'obtient Venise de l'Empire byzantin en 993 et en 1082 ?", r: "Des avantages pour commercer", faux: ["Une armée pour la défendre", "La ville de Constantinople", "Le titre de basileus"],
+            expl: "« Des droits et des positions de commerce privilégiées » : ses marchands paient moins de taxes que leurs rivaux et s'installent à Constantinople." },
+          { doc: "venise-1572", detail: "L'Arsenal", q: "Où Venise construit-elle ses galères ?",
+            expl: "À l'est de la ville, l'Arsenal est un grand chantier entouré de murs. On y construit et on y arme les galères des convois de commerce." },
+          { doc: "ducat", q: "Sur la face de gauche, que fait le doge ?", r: "Il s'agenouille devant saint Marc", faux: ["Il est assis sur un trône", "Il est couronné par le pape", "Il conduit une galère"],
+            expl: "Le chef de la République reçoit l'étendard des mains du saint patron de la ville : il sert Venise, il n'en est pas le maître." },
+          { doc: "ducat", q: "Que montre la face de droite ?", r: "Le Christ, entouré d'étoiles", faux: ["Le doge, assis sur son trône", "Un navire de commerce", "Le lion de Venise"],
+            expl: "La cité place sa richesse sous la protection de Dieu. Son poids fixe et son or pur le font accepter dans toute la Méditerranée ; cette pièce a même été retrouvée en Angleterre." }
         ],
         pieges: [
           "1204 : ne pas écrire que les croisés ont attaqué Constantinople « pour le compte de Venise ». Endettés envers Venise pour leur transport, ils suivent un prétendant byzantin, Alexis IV Ange, qui ne tient pas ses promesses. Venise en tire un immense profit, mais ce n'était pas un plan préparé à l'avance.",
@@ -2127,6 +2214,24 @@ const COURS = [
               { nom: "Le paysan", x: 70, y: 21, txt: "Ceux qui travaillent : vêtu simplement, il nourrit les deux autres ordres." },
               { nom: "La bêche", x: 76, y: 73, txt: "L'outil du travail de la terre : neuf personnes sur dix vivent alors du travail des champs." }
             ] }
+        ],
+        questionsDoc: [
+          { doc: "bernard-1", q: "Selon Bernard, pourquoi le chevalier du Christ peut-il tuer sans pécher ?", r: "Il combat pour son Seigneur", faux: ["Le roi lui en donne l'ordre", "Il se confesse avant la bataille", "Il ne tue que des brigands"],
+            expl: "« Les chevaliers du Christ combattent pour leur Seigneur » : la guerre devient un acte de foi. On parle de guerre sainte." },
+          { doc: "bernard-1", q: "Bernard approuve la mise à mort des païens dans tous les cas.", vrai: false,
+            expl: "« Il ne convient pas de tuer les païens si l'on peut trouver un autre moyen » : Bernard justifie le combat, mais il lui fixe une limite." },
+          { doc: "bernard-2", q: "Que montre ce récit de la force de Bernard ?", r: "Sa parole soulève la foule", faux: ["Il commande une armée", "Il distribue de l'argent", "Il oblige les paysans à partir"],
+            expl: "La foule réclame « des croix, des croix ! » et il doit couper ses vêtements pour en faire d'autres. Sans armée ni royaume, Bernard agit par la parole." },
+          { doc: "bernard-2", q: "Lis la source. Pourquoi faut-il lire ce récit avec prudence ?", r: "L'auteur est au service de Louis VII", faux: ["L'auteur écrit au XIXᵉ siècle", "L'auteur est un ennemi de la croisade", "L'auteur n'est pas chrétien"],
+            expl: "Odon de Deuil est le chapelain du roi, chef de la croisade. Il a intérêt à montrer une foule enthousiaste." },
+          { doc: "bernard-3", q: "Après l'échec, comment Bernard défend-il son appel à la croisade ?", r: "Il dit avoir obéi au pape et à Dieu", faux: ["Il accuse le roi Louis VII de trahison", "Il reconnaît s'être trompé", "Il nie avoir prêché la croisade"],
+            expl: "« Je n'ai fait qu'obéir à vos ordres, ou plutôt aux ordres de Dieu », écrit-il au pape Eugène III. Il ne remet pas son appel en cause." },
+          { doc: "tympan-vezelay", q: "Comment le sculpteur montre-t-il que le Christ est le personnage principal ?", r: "Il est au centre et bien plus grand", faux: ["Il est tout seul sur le tympan", "Il est le plus proche des portes", "Il porte une couronne et une épée"],
+            expl: "Au Moyen Âge, la taille d'un personnage indique son importance, pas la distance. Les fidèles comprennent sans savoir lire." },
+          { doc: "tympan-vezelay", detail: "Les peuples à évangéliser", q: "Où voit-on les peuples de toute la Terre ?",
+            expl: "Sur le linteau, juste sous le Christ et les apôtres : la parole doit aller jusqu'à eux. C'est dans ce lieu que Bernard prêche la croisade en 1146." },
+          { doc: "chapiteau-moulin", q: "Que fait le personnage de droite ?", r: "Il recueille la farine", faux: ["Il verse le grain", "Il répare la roue", "Il distribue du pain"],
+            expl: "Saint Paul recueille la farine, le Nouveau Testament ; à gauche, Moïse verse le grain, l'Ancien Testament. Le moulin représente le Christ." }
         ],
         pieges: [
           "Bernard ne décide pas la croisade : c'est le pape Eugène III, par sa bulle de 1145. Bernard la prêche.",
@@ -4838,6 +4943,30 @@ const COURS = [
       { titre: "La conclusion", texte: "Entre 1848 et 1870, la France entre dans l'âge démocratique : le [suffrage universel masculin], instauré en 1848, n'est plus jamais supprimé. Mais ce vote ne suffit pas à trancher la question du régime. Le peuple souverain est divisé et peu formé à la vie politique : il élit un président qui renverse la République, puis approuve un [régime autoritaire] par plébiscite. La démocratie existe sans les libertés ni la République. Il faudra attendre la [IIIᵉ République], après 1870, pour unir suffrage universel, libertés et République." }
     ],
     // p : numéro de la partie du plan (1 = introduction, 2 = I. A, 3 = I. B…)
+    frises: [
+      { id: "six-regimes", titre: "Les régimes politiques de la France, de 1789 à 1848",
+        periodes: [{ de: 1789, a: 1792, nom: "Monarchie constitutionnelle" }, { de: 1792, a: 1799, nom: "Iʳᵉ République" }, { de: 1799, a: 1804, nom: "Consulat" }, { de: 1804, a: 1814, nom: "Empire" },
+          { de: 1814, a: 1830, nom: "Restauration" }, { de: 1830, a: 1848, nom: "Monarchie de Juillet" }],
+        reperes: [{ a: 1789, date: "1789" }, { a: 1792, date: "1792" }, { a: 1799, date: "1799" }, { a: 1804, date: "1804" }, { a: 1814, date: "1814" }, { a: 1830, date: "1830" }, { a: 1848, date: "1848" }] }
+    ],
+    questionsDoc: [
+      { doc: "six-regimes", p: 1, q: "Que montre cette frise sur les régimes politiques de la France ?", r: "Aucun ne dure vingt ans", faux: ["La monarchie n'est jamais interrompue", "La République dure le plus longtemps", "Le même régime revient toujours"],
+        expl: "Six régimes en soixante ans. Le plus long, la monarchie de Juillet, dure dix-huit ans : la question du régime, ouverte en 1789, n'est pas tranchée." },
+      { doc: "six-regimes", p: 1, q: "Après la Révolution, la France n'a plus jamais eu de roi.", vrai: false,
+        expl: "De 1814 à 1848, deux monarchies se succèdent : la Restauration, puis la monarchie de Juillet. La République ne revient qu'en février 1848." },
+      { doc: "six-regimes", p: 1, q: "Quel régime la révolution de février 1848 renverse-t-elle ?", r: "La monarchie de Juillet", faux: ["La Restauration", "L'Empire", "La Iʳᵉ République"],
+        expl: "La monarchie de Juillet, celle de Louis-Philippe, est née d'une révolution en 1830. Une autre révolution la fait tomber en 1848." },
+      { doc: "philippoteaux-drapeau-rouge", p: 2, q: "Comment le peintre fait-il de Lamartine le héros de la scène ?", r: "Il le place debout au-dessus de la foule", faux: ["Il le peint à cheval, l'épée à la main", "Il le peint seul, loin de la foule", "Il lui fait porter un drapeau"],
+        expl: "Monté sur un siège, le bras levé, au milieu des regards et des drapeaux : toute la composition conduit vers Lamartine. Le tableau n'est pas neutre." },
+      { doc: "philippoteaux-drapeau-rouge", p: 2, detail: "Les traces des barricades", q: "Quel élément rappelle les combats des jours précédents ?",
+        expl: "Pavés arrachés, débris, canon : du 22 au 24 février, les barricades ont renversé Louis-Philippe. La scène se passe le 25." },
+      { doc: "philippoteaux-drapeau-rouge", p: 2, detail: "L'Hôtel de Ville", q: "Où siège le gouvernement provisoire ?",
+        expl: "L'Hôtel de Ville occupe tout le fond du tableau. La République y a été proclamée la veille, et la foule vient y porter ses demandes." },
+      { doc: "sand-2", p: 6, q: "Qu'est-ce qui étonne George Sand dans cette lettre ?", r: "Le peuple vote, et la bourgeoisie gagne", faux: ["Le droit de vote vient d'être supprimé", "Les ouvriers ont pris le pouvoir", "Le roi est revenu sur le trône"],
+        expl: "« Le peuple est souverain » et pourtant « la bourgeoisie l'emporte » : le suffrage universel ne donne pas la victoire aux républicains sociaux." },
+      { doc: "sand-2", p: 6, q: "Quand George Sand écrit cette lettre, le suffrage universel masculin existe toujours.", vrai: true,
+        expl: "En septembre 1848, il est « encore debout ». C'est la loi du 31 mai 1850 qui prive environ 3 millions d'électeurs du droit de vote." }
+    ],
     questions: [
       { p: 1, q: "Combien de régimes politiques la France connaît-elle de 1789 à 1848 ?", r: "Six", faux: ["Deux", "Trois", "Dix"], expl: "Monarchie constitutionnelle, Iʳᵉ République, Consulat, Empire, Restauration, monarchie de Juillet : la question du régime n'est pas tranchée." },
       { p: 1, q: "Sous la Restauration et la monarchie de Juillet, qui a le droit de vote ?", r: "Les hommes qui paient un impôt élevé, le cens", faux: ["Tous les hommes majeurs", "Tous les Français, hommes et femmes", "Les seuls nobles"], expl: "C'est le suffrage censitaire." },
@@ -4991,6 +5120,21 @@ const COURS = [
             extrait: "Freycinet, noté « le soir même » : « le drapeau rouge n'a fait que le tour du Champ-de-Mars, baigné dans les flots du sang du peuple ». Lamartine, en 1849 : « le drapeau rouge que vous nous rapportez n'a jamais fait que le tour du Champ de Mars, traîné dans le sang du peuple en 91 et en 93, et le drapeau tricolore a fait le tour du monde, avec le nom, la gloire et la liberté de la patrie ! »",
             montre: "Écrit après les journées de Juin, le récit de 1849 ajoute « en 91 et en 93 » : Lamartine associe le drapeau rouge aux violences de la Révolution pour rassurer ses lecteurs." }
         ],
+        questionsDoc: [
+          { doc: "lamartine-2", q: "Combien de millions de Français Lamartine oppose-t-il au peuple de Paris ? (en chiffres)", r: "35", ecrire: true,
+            expl: "« Trente-cinq millions d'hommes » : pour Lamartine, le peuple de Paris n'a pas le droit de décider seul pour toute la nation." },
+          { doc: "lamartine-2", q: "Selon Lamartine, à quoi renvoie chaque drapeau ?", categories: ["Le drapeau rouge", "Le drapeau tricolore"],
+            items: [["Le tour du champ de Mars", 0], ["Le sang du peuple", 0], ["Le tour du monde", 1], ["La République et l'Empire", 1], ["Nos libertés et nos gloires", 1]],
+            expl: "Lamartine relie le drapeau tricolore à une histoire glorieuse et le drapeau rouge à la violence : choisir un drapeau, c'est choisir une République." },
+          { doc: "lamartine-3", q: "Que représente le drapeau rouge pour cet ouvrier ?", r: "La misère et la rupture avec le passé", faux: ["La gloire des armées de Napoléon", "Le retour de la monarchie", "La paix avec l'Europe"],
+            expl: "« Symbole de nos misères et de la rupture avec le passé » : les ouvriers veulent une République sociale, qui change leur vie." },
+          { doc: "lamartine-3", q: "Lis la source. Pourquoi ce témoignage demande-t-il de la prudence ?", r: "Il paraît plus de soixante ans après", faux: ["Son auteur n'était pas à Paris", "Son auteur est Lamartine lui-même", "Il est écrit le soir même par un ouvrier"],
+            expl: "Freycinet était présent en 1848, mais il publie ses Souvenirs en 1912. La mémoire trie et arrange : il faut comparer avec d'autres sources." },
+          { doc: "lamartine-4", q: "Qu'ajoute Lamartine quand il raconte la scène en 1849 ?", r: "Un rappel des violences de la Révolution", faux: ["Un éloge des ouvriers parisiens", "Une critique du roi Louis-Philippe", "Des excuses pour avoir refusé"],
+            expl: "« En 91 et en 93 » : après les journées de Juin, il associe le drapeau rouge aux violences de la Révolution pour rassurer ses lecteurs." },
+          { doc: "philippoteaux-drapeau-rouge", q: "Quel camp ce tableau met-il en valeur ?", r: "Les républicains modérés", faux: ["Les ouvriers insurgés", "Les partisans du roi", "Les généraux de l'armée"],
+            expl: "Lamartine et les drapeaux tricolores occupent le centre ; la femme au drapeau rouge est sur le côté. Peint après coup, ce tableau prend parti." }
+        ],
         pieges: [
           "Lamartine n'est pas socialiste : républicain modéré, il refuse le drapeau rouge et la République sociale.",
           "Le tableau de Philippoteaux n'est pas une photographie de la scène : il est peint après coup et met Lamartine en valeur ; il faut le confronter aux témoignages.",
@@ -5094,6 +5238,16 @@ const COURS = [
           { titre: "« Assez, assez, vainqueur »", source: "George Sand, lettre à Louis-Napoléon Bonaparte, Nohant, 20 janvier 1852 (Lettres d'une vie, Folio classique, 2004).",
             extrait: "« Prince, ma famille est dispersée et jetée à tous les vents du ciel. Les amis de mon enfance et de ma vieillesse […] sont dans les cachots ou dans l'exil, votre rigueur s'est appesantie sur tous ceux qui prennent, qui acceptent ou qui subissent le titre de républicains socialistes. […] je crie vers vous le cœur saignant et les yeux en pleurs : Assez, assez, vainqueur […]. »",
             montre: "Après le coup d'État, elle intervient auprès du prince-président pour défendre les républicains réprimés." }
+        ],
+        questionsDoc: [
+          { doc: "sand-1", q: "Comment George Sand agit-elle en politique, d'après cette lettre ?", r: "Elle écrit des textes pour les ministères", faux: ["Elle siège comme députée à l'Assemblée", "Elle dirige un ministère à Paris", "Elle vote les lois de la République"],
+            expl: "Des circulaires, un Bulletin de la République : en 1848, une femme ne peut ni voter ni être élue. George Sand agit par l'écriture." },
+          { doc: "sand-1", q: "En mars 1848, George Sand est hostile au nouveau gouvernement.", vrai: false,
+            expl: "Elle rédige ses circulaires et son Bulletin : elle soutient la République née en février. Elle est alors actrice, pas seulement témoin." },
+          { doc: "sand-3", q: "Pour qui George Sand écrit-elle au prince-président ?", r: "Pour ses amis républicains emprisonnés ou exilés", faux: ["Pour les paysans ruinés du Berry", "Pour les officiers du coup d'État", "Pour les monarchistes chassés de l'Assemblée"],
+            expl: "Ils sont « dans les cachots ou dans l'exil » : après le coup d'État du 2 décembre 1851, les républicains socialistes sont réprimés." },
+          { doc: "sand-3", q: "Que montre le mot « vainqueur » à la fin de la lettre ?", r: "Les républicains ont perdu", faux: ["Les républicains ont gagné", "La guerre contre la Prusse est finie", "George Sand a gagné une élection"],
+            expl: "Elle s'adresse à celui qui a écrasé son camp et lui demande d'arrêter la répression. De l'espoir de 1848, il ne reste que la défense des vaincus." }
         ],
         pieges: [
           "George Sand n'est ni électrice ni élue : en 1848, les femmes n'ont aucun droit politique. Son action passe par l'écriture (lettres, circulaires, Bulletins de la République) et par ses relations.",

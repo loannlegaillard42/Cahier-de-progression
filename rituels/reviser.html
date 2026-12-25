@@ -3398,7 +3398,8 @@
     boite.appendChild(dessinerFrise(reps, periodes, largeur));
     return boite;
   }
-  function dessinerFrise(reps, periodes, W) {
+  // parDebut : les périodes descendent dans l'ordre du temps, même quand le nom de l'une est écrit à sa gauche
+  function dessinerFrise(reps, periodes, W, parDebut) {
     var vals = [];
     reps.forEach(function (r) { vals.push(valeurDate(r.a)); if (r.b !== undefined) vals.push(valeurDate(r.b)); });
     periodes.forEach(function (p) { vals.push(valeurDate(p.de)); vals.push(valeurDate(p.a)); });
@@ -3421,7 +3422,7 @@
       else if (x2 + 6 + tw < W) { b.tx = x2 + 6; b.ancre = "start"; b.e1 = x1; b.e2 = x2 + 6 + tw; }
       else { b.tx = x1 - 6; b.ancre = "end"; b.e1 = x1 - 6 - tw; b.e2 = x2; }
       return b;
-    }).sort(function (a, b) { return a.e1 - b.e1; });
+    }).sort(function (a, b) { return parDebut ? a.x1 - b.x1 : a.e1 - b.e1; });
     bandes.forEach(function (b) {
       var l = 0;
       while (lignesP[l] !== undefined && lignesP[l] > b.e1 - 4) l++;
@@ -5308,8 +5309,8 @@
       r.legende = el("div", { class: "jd-legende" }, d.elements.map(function (e, i) { return el("span", {}, [el("i", {}, k.figure(i)), e.nom]); }));
     } else {
       var reps = trierReperes(liste(d, "reperes"));
-      r.el = dessinerFrise(reps, liste(d, "periodes"), large || 360);
-      r.legende = el("div", { class: "jd-legende frise" }, reps.map(function (x, i) { return el("span", {}, [el("b", { text: String(i + 1) }), x.date + (x.txt ? " : " + x.txt : "")]); }));
+      r.el = dessinerFrise(reps, liste(d, "periodes"), large || 360, true);
+      r.legende = el("div", { class: "jd-legende" + (reps.some(function (x) { return x.txt; }) ? " frise" : "") }, reps.map(function (x, i) { return el("span", {}, [el("b", { text: String(i + 1) }), x.date + (x.txt ? " : " + x.txt : "")]); }));
     }
     var vb = r.el.getAttribute("viewBox").split(" ");
     r.ratio = function () { return vb[2] / vb[3]; };
@@ -5981,7 +5982,7 @@
     svg.appendChild(gMer);
     svg.appendChild(gTerre);
     var avecFleuves = cq.elements.some(function (e) { return e.fleuves; });
-    if (f.frontieres) svg.appendChild(svgEl("path", { class: "k-frontiere", d: f.frontieres }));
+    if (f.frontieres && !cq.sansFrontieres) svg.appendChild(svgEl("path", { class: "k-frontiere", d: f.frontieres }));
     if (f.fleuves) svg.appendChild(svgEl("path", { class: "k-fleuve" + (avecFleuves ? " cq-fleuve" : ""), d: f.fleuves }));
     var gHaut = svgEl("g", {});
     svg.appendChild(gHaut);
