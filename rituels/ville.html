@@ -10,10 +10,11 @@
   /* les lettres en pixels de la ville, de la maison et de la boutique : « Jersey », dans le site pour marcher sans connexion
      (licence et réglage : ville/panneaux-licence.txt). Une seule graisse, pour toutes : pas de faux gras. */
   @font-face { font-family: Panneaux; src: url('ville/panneaux.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: Lecture; src: url('ville/lecture.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
   /* Maquette : la ville de l'année, sans sauvegarde. La vraie ville est dans Réviser (reviser.html#/ville/<classe>) ;
      ici, les étoiles sont pour la démonstration et le rituel d'un bâtiment ne garde rien.
      Le moteur (carte, dessin, marche, panneaux, intérieurs) est dans ville.js, commun aux deux. */
-  html, body { height: 100%; margin: 0; overflow: hidden; background: #10122B; color: #fff; font-family: Inter, system-ui, sans-serif; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #10122B; color: #fff; font-family: Lecture, Inter, system-ui, sans-serif; }
   #ville { position: fixed; inset: 0; }
   .haut { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 12px; pointer-events: none; }
   .haut > * { pointer-events: auto; }

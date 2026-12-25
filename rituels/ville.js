@@ -46,7 +46,7 @@ var TUILE = 16, GRAND = 2, CASE = 7, ECART = 3, RUE0 = 9, PAS_RUE = 10;
 var MARCHE = 5.2, COURSE = 8.5;               // tuiles par seconde : à pied ; en courant (Maj, ou en route vers un lieu choisi)
 
 var CSS = [
-  ".vl-racine{position:absolute;inset:0;overflow:hidden;background:#10122B;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;--vl-t:48px;--vl-f:12px;--vl-l:150px}",
+  ".vl-racine{position:absolute;inset:0;overflow:hidden;background:#10122B;color:#fff;font-family:Lecture,Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;--vl-t:48px;--vl-f:12px;--vl-l:150px}",
   ".vl-racine button{font:inherit;color:inherit;cursor:pointer}",
   ".vl-toile{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}",
   ".vl-etiquettes{position:absolute;inset:0;pointer-events:none;overflow:hidden}",
@@ -61,23 +61,26 @@ var CSS = [
   // les marges de l'écran : au moins 12 px, et davantage quand le téléphone couché a une encoche
   ".vl-racine{--vl-g:max(12px,env(safe-area-inset-left));--vl-dr:max(12px,env(safe-area-inset-right));--vl-b:env(safe-area-inset-bottom)}",
   // l'objectif : un geste, et le personnage y va
-  ".vl-objectif{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);border:0;border-radius:12px;padding:8px 13px;background:#FFD34D;color:#1C1F4A;font-weight:800;font-size:14px;",
+  ".vl-objectif{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);border:0;border-radius:12px;padding:8px 13px;background:#FFD34D;color:#1C1F4A;font-weight:800;font-size:15px;",
   "text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 #B88A00;z-index:2}",
   ".vl-racine button.vl-objectif{color:#1C1F4A}",
   ".vl-racine.a-objectif .vl-ou,.vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 54px)}",
   // le passage d'une porte
   ".vl-fondu{position:absolute;inset:0;background:#0B0A14;z-index:30;animation:vl-ferme .26s ease-in both}",
   "@keyframes vl-ferme{from{opacity:0}}",
-  // les panneaux : planche de bois, lettres en pixels, deux poteaux
+  // les panneaux : planche de bois, deux poteaux ; le numéro en pixels, et ce qui se lit dans la police claire
   ".vl-panneau{display:flex;flex-direction:column;align-items:center}",
   ".vl-planche{text-wrap:balance;max-width:var(--vl-l);padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
-  "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.2 Panneaux,Inter,system-ui,sans-serif}",
-  ".vl-planche small{display:block;font-size:max(11.5px,.82em);font-weight:700;opacity:.75;letter-spacing:.02em}",
+  "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.22 Lecture,Inter,system-ui,sans-serif}",
+  ".vl-planche small{display:block;font:600 1.16em/1.15 Panneaux,Inter,system-ui,sans-serif;letter-spacing:.02em}",
   ".vl-planche b{display:-webkit-box;-webkit-line-clamp:var(--vl-n,3);-webkit-box-orient:vertical;overflow:hidden;font-weight:700}",
   ".vl-planche em{display:block;font-style:normal;font-weight:700;margin-top:2px;color:#8A5A12}",
   ".vl-poteaux{position:relative;width:46%;height:calc(var(--vl-t)*.42);border:solid #5A3A1E;border-width:0 4px}",
   ".vl-poteaux::after{content:'';position:absolute;left:-4px;right:-4px;top:100%;height:var(--vl-p,0px);border:solid #5A3A1E;border-width:0 4px}",
-  ".vl-panneau.quartier .vl-planche{max-width:calc(var(--vl-l)*1.45);font-size:calc(var(--vl-f)*1.12);border-top-width:7px;border-top-color:#9C3B2B}",
+  ".vl-panneau.quartier .vl-planche{max-width:calc(var(--vl-l)*1.45);font-size:calc(var(--vl-f)*1.06);border-top-width:7px;border-top-color:#9C3B2B}",
+  // de près, sur un petit écran, il s'élargit : mieux vaut trois lignes longues que six courtes
+  ".vl-panneau.pres .vl-planche{max-width:var(--vl-lp,var(--vl-l))}.vl-panneau.quartier.pres .vl-planche{max-width:calc(var(--vl-lp,calc(var(--vl-l)*1.32))*1.1)}",
+  ".vl-panneau.quartier .vl-planche small{font-size:1.06em}",
   ".vl-panneau.quartier.geo .vl-planche{border-top-color:#22738F}",
   ".vl-panneau.fini .vl-planche{background:#F6E2A6;border-color:#9C6B12}",
   ".vl-panneau.fini .vl-planche em{color:#2E7D4F}",
@@ -85,40 +88,40 @@ var CSS = [
   ".vl-panneau.ici .vl-planche{border-color:#F5B82E;box-shadow:0 0 0 3px rgba(245,184,46,.55),0 3px 0 rgba(0,0,0,.35)}",
   // sur un petit écran, un panneau loin du personnage ne montre que son numéro
   ".vl-panneau.loin .vl-planche b,.vl-panneau.loin .vl-planche em{display:none}",
-  ".vl-panneau.loin .vl-planche small{opacity:1;font-size:1em}.vl-panneau.loin .vl-planche{max-width:calc(var(--vl-t)*6.8)}",
-  ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:600 var(--vl-f)/1.2 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
+  ".vl-panneau.loin .vl-planche{max-width:calc(var(--vl-t)*6.8)}",
+  ".vl-plaque{padding:3px 8px;border-radius:999px;background:rgba(28,31,74,.88);color:#fff;font:700 var(--vl-f)/1.25 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-plaque.du{background:#C2414C}.vl-plaque.neuf{background:#FFD34D;color:#1C1F4A}.vl-plaque.enseigne{background:#FFF3D0;color:#7A1F29}",
   // l'annonce du quartier, la position, la bulle, la liste
   ".vl-annonce{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:min(460px,calc(100% - 24px));background:#EBD3A2;color:#3A2414;border:4px solid #6B4423;border-radius:8px;",
-  "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);font-family:Panneaux,Inter,system-ui,sans-serif;animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
-  ".vl-annonce small{display:block;font-size:13px;font-weight:700;opacity:.75}",
-  ".vl-annonce b{display:block;font-size:20px;line-height:1.15}",
+  "padding:8px 14px 10px;box-shadow:0 5px 0 rgba(0,0,0,.4);animation:vl-glisse 2.9s ease forwards;pointer-events:none;z-index:3}",
+  ".vl-annonce small{display:block;font:600 17px/1.2 Panneaux,Inter,system-ui,sans-serif;margin-bottom:2px}",
+  ".vl-annonce b{display:block;font-size:19px;line-height:1.22}",
   "@keyframes vl-glisse{0%{transform:translateX(-110%)}9%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(-110%);opacity:0}}",
-  ".vl-ou{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);background:rgba(20,23,63,.86);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13px;",
+  ".vl-ou{position:absolute;left:var(--vl-g);top:calc(var(--vl-haut) + 10px);max-width:calc(100% - 150px);background:rgba(20,23,63,.86);border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px;",
   "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
-  ".vl-ou small{color:#B9B6D9;font-weight:700;margin-right:6px}",
-  ".vl-lieux{position:absolute;right:var(--vl-dr);top:calc(var(--vl-haut) + 10px);border:0;background:rgba(20,23,63,.9);border-radius:12px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
+  ".vl-ou small{font-size:14px;color:#B9B6D9;font-weight:700;margin-right:6px}",
+  ".vl-lieux{position:absolute;right:var(--vl-dr);top:calc(var(--vl-haut) + 10px);border:0;background:rgba(20,23,63,.9);border-radius:12px;padding:7px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:2}",
   ".vl-invite{position:absolute;left:50%;bottom:calc(126px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:#FFD34D;color:#1C1F4A;font-weight:800;padding:9px 18px;",
-  "border-radius:999px;box-shadow:0 4px 0 #B88A00;font-size:16px;text-align:center;animation:vl-monte .18s ease-out;cursor:pointer;z-index:2}",
+  "border-radius:999px;box-shadow:0 4px 0 #B88A00;font-size:17px;text-align:center;animation:vl-monte .18s ease-out;cursor:pointer;z-index:2}",
   ".vl-invite.gris{background:#E4DFD3;box-shadow:0 4px 0 #9C968B;cursor:default}",
   "@keyframes vl-monte{from{transform:translate(-50%,8px);opacity:0}}",
-  ".vl-aide{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#B9B6D9;font-weight:700;font-size:13px;background:rgba(20,23,63,.8);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:1}",
+  ".vl-aide{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#B9B6D9;font-weight:700;font-size:15px;background:rgba(20,23,63,.8);padding:6px 14px;border-radius:999px;white-space:nowrap;z-index:1}",
   ".vl-liste{position:absolute;inset:0;background:rgba(10,12,32,.92);z-index:10;overflow:auto;padding:18px;padding-top:calc(var(--vl-haut) + 12px)}",
   ".vl-liste .dedans{max-width:560px;margin:0 auto}",
   ".vl-liste h2{font-size:22px;margin:0 0 4px}",
   ".vl-liste p.sous{color:#B9B6D9;font-weight:600;margin:0 0 14px}",
-  ".vl-liste h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#B9B6D9;margin:16px 0 6px}",
-  ".vl-liste button.lieu{display:block;width:100%;text-align:left;border:2px solid #3E4384;background:#2A2E68;border-radius:14px;padding:10px 14px;margin:0 0 8px;font-weight:700}",
-  ".vl-liste button.lieu b{display:block;font-size:12px;color:#B9B6D9;font-weight:700}",
-  ".vl-liste button.lieu em{display:block;font-style:normal;color:#FFD34D;font-size:13px;margin-top:2px}",
-  ".vl-liste button.lieu.eteint{opacity:.6}",
+  ".vl-liste h3{font-size:16px;line-height:1.3;color:#B9B6D9;margin:16px 0 6px}",
+  ".vl-liste button.lieu{display:block;width:100%;text-align:left;border:2px solid #3E4384;background:#2A2E68;border-radius:14px;padding:10px 14px;margin:0 0 8px;font-weight:700;font-size:17px;line-height:1.35}",
+  ".vl-liste button.lieu b{display:block;font-size:14.5px;color:#B9B6D9;font-weight:700}",
+  ".vl-liste button.lieu em{display:block;font-style:normal;color:#FFD34D;font-size:15px;margin-top:2px}",
+  ".vl-liste button.lieu.eteint{opacity:.8}",
   ".vl-liste .fermer{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4;margin-top:10px}",
   // à plusieurs : les pseudos, les réactions, les élèves dans un bâtiment
-  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:600 11px/1.35 Panneaux,Inter,system-ui,sans-serif;white-space:nowrap}",
+  ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:700 13px/1.35 Lecture,Inter,system-ui,sans-serif;white-space:nowrap}",
   ".vl-nom.gens{background:#F4F2FF;color:#1C1F4A;border-radius:7px}",
   ".vl-nom.prof{background:#FFD34D;color:#1C1F4A}",
-  ".vl-reaction{z-index:1;padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 13px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
-  ".vl-dedans-nb{padding:2px 9px;border-radius:999px;background:#2E9E6A;color:#fff;font:800 12px/1.4 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
+  ".vl-reaction{z-index:1;padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 14.5px/1.3 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
+  ".vl-dedans-nb{padding:2px 9px;border-radius:999px;background:#2E9E6A;color:#fff;font:800 14px/1.4 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-planche u{display:block;text-decoration:none;font-weight:700;margin-top:1px;color:#22738F}",
   ".vl-panneau.loin .vl-planche u{display:none}",
   ".vl-panneau.allume .vl-planche{background:#FFE9A8;border-color:#D89A17}",
@@ -132,19 +135,19 @@ var CSS = [
   ".vl-dial-port{flex:none;width:118px;margin:0 -10px -2px 0;position:relative;z-index:1;pointer-events:none}",
   ".vl-dial-port svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}",
   ".vl-dial-boite{flex:1;min-width:0;position:relative;background:#1C1F4A;border:4px solid #F4F2FF;border-radius:18px;padding:20px 20px 14px;box-shadow:0 7px 0 rgba(0,0,0,.4);min-height:128px;box-sizing:border-box;display:flex;flex-direction:column}",
-  ".vl-dial-nom{position:absolute;left:14px;top:-19px;background:#FFD34D;color:#1C1F4A;border-radius:10px;padding:3px 13px;font:700 17px/1.4 Panneaux,Inter,system-ui,sans-serif;box-shadow:0 3px 0 #B88A00;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-  ".vl-dial-qui{display:block;font-size:12px;font-weight:700;color:#B9B6D9;margin-bottom:3px}",
-  ".vl-dial-texte{margin:0;font-size:18px;line-height:1.45;font-weight:600;flex:1}",
+  ".vl-dial-nom{position:absolute;left:14px;top:-19px;background:#FFD34D;color:#1C1F4A;border-radius:10px;padding:3px 13px;font:700 20.5px/1.3 Panneaux,Inter,system-ui,sans-serif;box-shadow:0 3px 0 #B88A00;max-width:calc(100% - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".vl-dial-qui{display:block;font-size:14.5px;line-height:1.35;font-weight:600;color:#B9B6D9;margin-bottom:3px}",
+  ".vl-dial-texte{margin:0;font-size:19px;line-height:1.5;font-weight:500;flex:1}",
   ".vl-dial-texte i{visibility:hidden;font-style:normal}",
   ".vl-dial.bien .vl-dial-boite{border-color:#58D39A}.vl-dial.mal .vl-dial-boite{border-color:#FF9A7A}",
-  ".vl-dial-suite{align-self:flex-end;font-size:13px;font-weight:800;color:#FFD34D;animation:vl-saute .7s infinite alternate steps(2)}",
+  ".vl-dial-suite{align-self:flex-end;font-size:15px;font-weight:800;color:#FFD34D;animation:vl-saute .7s infinite alternate steps(2)}",
   "@keyframes vl-saute{to{transform:translateY(3px)}}",
   ".vl-dial-choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
-  ".vl-dial-choix button{flex:1 1 170px;min-height:46px;border:0;border-radius:13px;padding:9px 14px;font-weight:800;font-size:16px;background:#343A7D;box-shadow:0 4px 0 #171A40;text-align:center}",
+  ".vl-dial-choix button{flex:1 1 170px;min-height:46px;border:0;border-radius:13px;padding:9px 14px;font-weight:800;font-size:17px;background:#343A7D;box-shadow:0 4px 0 #171A40;text-align:center}",
   ".vl-dial-choix button.principal{background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4}",
   ".vl-dial-choix button:focus-visible{outline:3px solid #FFD34D;outline-offset:2px}",
   ".vl-racine.parle .vl-invite,.vl-racine.parle .vl-aide,.vl-racine.parle .vl-a,.vl-racine.parle .vl-joy,.vl-racine.parle .vl-reagir,.vl-racine.parle .vl-annonce{display:none}",
-  "@media (max-width:560px){.vl-dial-port{position:absolute;right:6px;bottom:calc(100% - 26px);width:92px;margin:0}.vl-dial-boite{padding:18px 15px 12px}.vl-dial-texte{font-size:17px}.vl-dial-nom{max-width:calc(100% - 125px)}.vl-dial-choix button{flex-basis:130px}}",
+  "@media (max-width:560px){.vl-dial-port{position:absolute;right:6px;bottom:calc(100% - 26px);width:92px;margin:0}.vl-dial-boite{padding:18px 15px 12px}.vl-dial-texte{font-size:18px}.vl-dial-nom{max-width:calc(100% - 125px)}.vl-dial-choix button{flex-basis:130px}}",
   // une porte : le regard se ferme et s'ouvre en cercle
   ".vl-iris{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}",
   ".vl-iris i{position:absolute;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;border-radius:50%;box-shadow:0 0 0 200vmax #0B0A14;animation:vl-iris-ferme .42s cubic-bezier(.5,0,.8,.4) both}",
@@ -168,14 +171,14 @@ var CSS = [
   ".vl-dedans.sortie{animation:vl-sort .25s ease-in forwards}",
   "@keyframes vl-entre{from{opacity:0;transform:scale(1.08)}}",
   "@keyframes vl-sort{to{opacity:0}}",
-  ".vl-dedans-titre{position:absolute;left:var(--vl-g);top:calc(12px + env(safe-area-inset-top));max-width:calc(100% - 130px);background:rgba(20,23,63,.92);border-radius:14px;padding:7px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
-  ".vl-dedans-titre small{display:block;font-size:11px;color:#B9B6D9;text-transform:uppercase;letter-spacing:.06em}",
+  ".vl-dedans-titre{position:absolute;left:var(--vl-g);top:calc(12px + env(safe-area-inset-top));max-width:calc(100% - 130px);background:rgba(20,23,63,.92);border-radius:14px;padding:7px 14px;font-weight:800;font-size:16px;line-height:1.3;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
+  ".vl-dedans-titre small{display:block;font-size:14px;color:#B9B6D9}",
   ".vl-dedans-sortir{position:absolute;right:var(--vl-dr);top:calc(12px + env(safe-area-inset-top));min-height:42px;border:0;border-radius:12px;padding:9px 14px;font-weight:800;background:rgba(20,23,63,.92);box-shadow:0 3px 0 rgba(0,0,0,.3);z-index:1}",
   ".vl-dedans-corps{position:relative;width:min(680px,100%);max-height:100%;display:flex;flex-direction:column}",
   ".vl-carte{background:#1C1F4A;border:4px solid #fff;border-radius:18px;padding:14px 18px 16px;box-shadow:0 8px 0 rgba(0,0,0,.4);overflow:auto;max-height:100%}",
-  ".vl-carte small.sur{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#FFD34D}",
+  ".vl-carte small.sur{display:block;font-size:15px;font-weight:700;color:#FFD34D}",
   ".vl-carte h2{margin:4px 0 6px;font-size:22px;line-height:1.2}",
-  ".vl-carte p{margin:4px 0 0;color:#B9B6D9;font-weight:600}",
+  ".vl-carte p{margin:4px 0 0;font-size:16px;line-height:1.45;color:#B9B6D9;font-weight:500}",
   ".vl-carte .rangee{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}",
   ".vl-bouton{flex:1 1 150px;min-height:48px;border:0;border-radius:14px;padding:11px 16px;font-weight:800;font-size:16px;background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4;color:#fff;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}",
   ".vl-bouton.gris{background:#2A2E68;box-shadow:0 4px 0 #141734}",
@@ -185,20 +188,20 @@ var CSS = [
   // au doigt : des boutons d'au moins 44 px ; le bouton A s'éclaircit tant qu'il n'y a rien à ouvrir
   "@media (hover:none){.vl-lieux,.vl-objectif{min-height:44px}.vl-racine:not(.a-ouvrir) .vl-a{opacity:.5}.vl-reagir>button{min-height:44px}.vl-racine.a-objectif .vl-ou,.vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 62px)}}",
   // un téléphone, debout ou couché : tout se serre en haut et en bas, la ville garde le milieu
-  "@media (max-width:480px),(max-height:480px){.vl-ou{display:none}.vl-racine .vl-objectif,.vl-racine .vl-lieux{font-weight:800;font-size:14px;line-height:1.25}",
+  "@media (max-width:480px),(max-height:480px){.vl-ou{display:none}.vl-racine .vl-objectif,.vl-racine .vl-lieux{font-weight:800;font-size:15px;line-height:1.22}",
   ".vl-a{right:calc(var(--vl-dr) + 2px);bottom:calc(18px + var(--vl-b));width:72px;height:72px}",
-  ".vl-invite{font-size:14px;line-height:1.3;padding:7px 14px;text-wrap:balance;bottom:calc(106px + var(--vl-b))}",
-  ".vl-annonce{padding:5px 11px 7px;border-width:3px;box-shadow:0 4px 0 rgba(0,0,0,.4)}.vl-annonce small{font-size:12px}.vl-annonce b{font-size:16px}",
+  ".vl-invite{font-size:15.5px;line-height:1.28;padding:7px 14px;text-wrap:balance;bottom:calc(106px + var(--vl-b))}",
+  ".vl-annonce{padding:5px 11px 7px;border-width:3px;box-shadow:0 4px 0 rgba(0,0,0,.4)}.vl-annonce small{font-size:16px}.vl-annonce b{font-size:16.5px}",
   ".vl-racine .vl-reagir{right:calc(var(--vl-dr) + 2px);bottom:calc(104px + var(--vl-b))}}",
   // debout : l'objectif tient sur deux lignes, à côté de « Les lieux »
   "@media (max-width:480px){.vl-racine .vl-objectif{max-width:calc(100% - 134px);padding:5px 11px;white-space:normal}",
   ".vl-objectif span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
   ".vl-racine.a-objectif .vl-annonce{top:calc(var(--vl-haut) + 62px)}}",
   // l'intérieur : le nom du lieu tient sur deux lignes, sans passer derrière la carte (son chapitre est écrit dessus)
-  "@media (max-width:480px){.vl-dedans-titre{padding:4px 12px 5px;font-size:14px;line-height:1.25}.vl-dedans-titre small{display:none}.vl-dedans-titre span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}",
+  "@media (max-width:480px){.vl-dedans-titre{padding:4px 12px 5px;font-size:15.5px;line-height:1.22}.vl-dedans-titre small{display:none}.vl-dedans-titre span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}",
   // pendant une conversation sur un téléphone, on ne voit plus que ceux qui se parlent
-  "@media (max-width:480px),(max-height:480px){.vl-racine.parle .vl-objectif,.vl-racine.parle .vl-lieux{visibility:hidden}.vl-dial-nom{font-size:16px}}",
-  "@media (max-width:360px){.vl-dial-port{width:78px}.vl-dial-nom{font-size:15px;padding:3px 10px;max-width:calc(100% - 96px)}}",
+  "@media (max-width:480px),(max-height:480px){.vl-racine.parle .vl-objectif,.vl-racine.parle .vl-lieux{visibility:hidden}.vl-dial-nom{font-size:18.5px}}",
+  "@media (max-width:360px){.vl-dial-port{width:78px}.vl-dial-nom{font-size:17px;padding:3px 10px;max-width:calc(100% - 96px)}}",
   "@media (max-width:340px){.vl-lieux span{display:none}.vl-racine .vl-lieux{width:44px;padding:0;font-size:18px}.vl-racine .vl-objectif{max-width:calc(100% - 76px)}}",
   // couché : la phrase de la porte descend entre les deux pouces
   "@media (max-height:480px) and (min-width:481px){.vl-objectif,.vl-lieux,.vl-annonce{top:calc(var(--vl-haut) + 7px)}.vl-objectif{max-width:calc(100% - 290px)}",
@@ -278,10 +281,12 @@ function creer(o) {
   var ETIQ = [];
   function etiquette(noeud, wx, wy) { ETIQ.push({ el: noeud, x: wx, y: wy, ex: 0, ey: 0, panneau: !!noeud && noeud.classList.contains("vl-panneau") }); return noeud; }
   function cliquable(noeud, p) { noeud.classList.add("cliquable"); noeud.addEventListener("click", function () { allerOuvrir(p); }); return noeud; }
+  // « : », « ? », « ! » et les guillemets ne se retrouvent jamais seuls au début ou à la fin d'une ligne
+  function insecable(t) { return String(t || "").replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); }
   function panneauHTML(pl, cls) {
     if (!pl) return null;
     return el("div", { class: "vl-panneau " + (cls || "") + " " + (pl.cls || "") }, [
-      el("div", { class: "vl-planche" }, [pl.sur ? el("small", { text: pl.sur }) : null, el("b", { text: pl.titre || "" }), pl.bas ? el("em", { text: pl.bas }) : null]),
+      el("div", { class: "vl-planche" }, [pl.sur ? el("small", { text: pl.sur }) : null, el("b", { text: insecable(pl.titre) }), pl.bas ? el("em", { text: pl.bas }) : null]),
       el("i", { class: "vl-poteaux" })]);
   }
 
@@ -882,16 +887,17 @@ function creer(o) {
     // la taille des panneaux suit celle d'une tuile à l'écran, dans des bornes lisibles
     var t = TUILE * zoom / dpr;
     racine.style.setProperty("--vl-t", t + "px");
-    racine.style.setProperty("--vl-f", Math.max(10, Math.min(13, t * .5)) + "px");
-    racine.style.setProperty("--vl-l", Math.max(96, Math.min(170, t * 4.2)) + "px");
+    racine.style.setProperty("--vl-f", (w < 340 ? 13 : Math.max(14, Math.min(15.5, t * .36))) + "px");
+    racine.style.setProperty("--vl-l", Math.max(150, Math.min(200, t * 4.4)) + "px");
     // ce que les boutons prennent en haut et en bas : la carte peut glisser d'autant, et rien ne reste coincé dessous
     hautPx = (o.bandeau && o.bandeau.offsetHeight) || o.hautPx || 0;
     o.racine.style.setProperty("--vl-haut", hautPx + "px");
     petit = t < 40;
-    if (petit) racine.style.setProperty("--vl-l", Math.round(Math.max(132, Math.min(160, w * .4))) + "px");
+    if (petit) racine.style.setProperty("--vl-l", (w < 340 ? 138 : Math.round(Math.max(150, Math.min(176, w * .44)))) + "px");
+    if (petit && h > w && w >= 340) racine.style.setProperty("--vl-lp", Math.round(Math.min(230, w * .64)) + "px"); else racine.style.removeProperty("--vl-lp");
     margeH = 0;
     [".vl-objectif", ".vl-lieux"].forEach(function (q) { var n = racine.querySelector(q); if (n) margeH = Math.max(margeH, n.offsetTop + n.offsetHeight + 6); });
-    margeB = h > 480 && boutonA.offsetWidth ? 116 : 60;
+    margeB = h > 480 && boutonA.offsetWidth ? (petit ? 142 : 116) : 60;
     camPrec = null; cadre = null; tailles++;
   }
   // la vue : la caméra suit le personnage, au milieu de ce que les boutons laissent libre
@@ -1047,7 +1053,7 @@ function creer(o) {
     racine.classList.toggle("a-ouvrir", !!proche && !pause && !passage);
     if (pause || passage || !proche) return;
     var l = proche.lieu;
-    invite = el("div", { class: "vl-invite" + (l.entrable ? "" : " gris"), onclick: ouvrir, text: (l.entrable ? "▸ " : "") + l.bulle });
+    invite = el("div", { class: "vl-invite" + (l.entrable ? "" : " gris"), onclick: ouvrir, text: (l.entrable ? "▸ " : "") + insecable(l.bulle) });
     racine.appendChild(invite);
   }
   var ou = el("div", { class: "vl-ou" });
@@ -1060,7 +1066,7 @@ function creer(o) {
     // à l'entrée d'un quartier, son nom s'annonce, comme dans les vieux RPG (la position se cache pendant ce temps)
     if (muet) return;
     var vieille = racine.querySelector(".vl-annonce"); if (vieille) vieille.remove();
-    var a = el("div", { class: "vl-annonce", role: "status" }, [el("small", { text: z.q.sur }), el("b", { text: z.q.nom })]);
+    var a = el("div", { class: "vl-annonce", role: "status" }, [el("small", { text: z.q.sur }), el("b", { text: insecable(z.q.nom) })]);
     racine.appendChild(a);
     ou.style.visibility = "hidden";
     setTimeout(function () { a.remove(); if (!racine.querySelector(".vl-annonce")) ou.style.visibility = ""; }, 3000);

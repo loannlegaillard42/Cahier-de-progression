@@ -108,7 +108,7 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 - **`ranger` donne sa place à chaque étiquette**, à chaque image : les boutons (`BOUTONS`) passent d'abord, puis le panneau devant soi (`et.pres`), les autres panneaux, les bulles, les noms. Une étiquette sans place reçoit la classe `cache`. Un nouveau bouton posé sur la ville doit être ajouté à `BOUTONS` ;
 - `vue` calcule la caméra : elle peut dépasser la carte de la hauteur des boutons (`margeH`, `margeB`), et `lisiere` y prolonge la forêt et la haie ;
 - la hauteur du bandeau est mesurée (`bandeau`), et donnée à la page par la variable `--vl-haut` ;
-- leur police, `Panneaux`, est déclarée par la page hôte (`@font-face` dans `reviser.html` et `ville.html`) ; le fichier `ville/panneaux.woff2` et sa licence sont dans le site ;
+- deux polices, déclarées par la page hôte (`@font-face` dans `reviser.html` et `ville.html`) : `Panneaux` (pixels, titres courts seulement) et `Lecture` (tout le reste) ; les fichiers `ville/*.woff2` et leurs licences sont dans le site, et dans `BASE` de `sw.js` pour marcher hors connexion ;
 - le sol suit l'ordre « dual grid » de SpriteCook (tableau `PIECE`) : chaque tuile dessinée regarde ses quatre cases voisines, avec un décalage d'une demi-tuile.
 
 **L'immersion** (le pourquoi est dans `VILLE.md`, §3 bis) :
