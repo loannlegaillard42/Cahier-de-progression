@@ -42,6 +42,7 @@
 <script src="ville-perso.js"></script>
 <script src="ville-batiments.js"></script>
 <script src="ville-ambiances.js"></script>
+<script src="ville-salles.js"></script>
 <script src="ville.js"></script>
 <script>
 (function () {
@@ -113,6 +114,7 @@ function entrer(lieu) {
     .concat(melanger(ch.notions || []).map(function (n) { return { cat: "Notion du chapitre", consigne: "Que signifie ce mot ?", q: n.mot, r: n.def, mot: true }; })).slice(0, 5);
   var d = { i: 0, vu: false, rep: [] };
   var ctl = ville.interieur({ titre: lieu.nomMonument, sur: (ch.d === "geo" ? "Géographie · " : "Histoire · ") + ch.num, surFermer: function () { document.removeEventListener("keydown", touche); } });
+  ctl.el.style.backgroundImage = "url(" + VilleSalles.pour(ch, innerWidth < 700 && innerWidth < innerHeight).image + ")";
   function montrer() {
     var c = el("div", { class: "vl-carte" }), q;
     if (!qs.length) c.appendChild(el("h2", { text: "Pas encore de questions ici" }));
