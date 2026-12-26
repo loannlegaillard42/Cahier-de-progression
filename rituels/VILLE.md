@@ -2,7 +2,7 @@
 
 Ce fichier n'est pas servi aux élèves. C'est la fiche du projet : à lire avant de reprendre le chantier, et à tenir à jour à chaque étape. La note technique, pour un développeur, est dans `VILLE-TECHNIQUE.md`.
 
-**État au 24 décembre 2026** : la ville est en ligne, en essai (demandes n° 51 et 61). L'immersion (§3 bis) est écrite et essayée. Pour la ville ensemble, il reste à mettre son serveur sur Railway (`serveur/LISEZMOI.md`) et à noter son adresse dans `rituels/serveur-ville.js`.
+**État au 26 décembre 2026** : la ville est en ligne, en essai. Loann l'a essayée à plusieurs avec des collègues, par sa base Firebase. La ville de la classe (§5) est écrite et essayée ; elle reste fermée aux élèves tant que l'établissement n'a pas validé la fiche « sécurité et données » (`VILLE-FICHE-SECURITE.docx`).
 
 ---
 
@@ -66,7 +66,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
 | `rituels/ville-ambiances.js` | **L'ambiance de chaque classe, et le bâtiment prévu pour chaque chapitre pas encore écrit** (§3 quinquies) |
 | `rituels/ville-salles.js` | **La salle de chaque chapitre** : le décor derrière les questions et le panneau du cours (§3 sexies) |
-| `rituels/ville-base.js` | **L'essai entre collègues** : la ville à plusieurs par la base Firebase, sans serveur (§5) |
+| `rituels/ville-base.js` | **La ville de la classe** par la base Firebase, sans serveur : la connexion, les noms tirés au sort, **les règles de sécurité à coller dans Firebase** (§5) |
+| `rituels/VILLE-FICHE-SECURITE.docx` | La fiche à faire valider par le chef d'établissement avant la première séance |
 | `rituels/ville-batiments.js` | Le dessin des monuments de 2de et de 1re, et de ceux des chapitres à venir |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
@@ -261,23 +262,34 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la ville. On construit un véritable univers, toujours autour des cours d'histoire-géographie.
 
-**Ce qui est fait (étape 1).** Un petit serveur (`serveur/`, prévu pour Railway, à Amsterdam) relie les élèves d'une classe.
-- Le professeur touche « Jouer ensemble » dans la ville : un code et un QR code s'affichent. Il peut fermer les entrées, retirer un élève, terminer la séance.
-- L'élève scanne, choisit un pseudo, et voit les autres marcher, avec leur personnage. Au-dessus d'une porte : combien d'élèves révisent dedans.
-- Quatre réactions prévues d'avance, aucun message libre.
-- Les étoiles gagnées par tous s'additionnent et rallument les bâtiments : deux étoiles par élève présent, entre 4 et 40.
-- Si le réseau coupe, l'élève retrouve sa place. À la fin, tout s'efface du serveur ; chacun garde sa progression sur son appareil.
+**La ville de la classe (étape 8 de la charte, 26 décembre).** Elle passe par la base Firebase de Loann, celle du jeu en direct : pas de serveur à payer, pas de compte.
 
-**L'essai entre collègues, sans serveur (26 décembre).** Loann voulait voir la ville à plusieurs avant d'avoir le serveur Railway. La même ville passe alors par sa base Firebase, celle du jeu en direct.
-- Dans la ville, « Jouer ensemble » donne un lien à copier et un QR code. Le lien ouvre toutes les étapes (`?demo`). Les collègues choisissent un pseudo et se voient marcher.
-- Mêmes possibilités que la ville en direct : réactions, étoiles qui rallument les bâtiments, fermer les entrées, retirer quelqu'un, tout effacer à la fin.
-- Mesuré : environ 60 Mo par heure à dix personnes qui marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois.
-- **Entre collègues seulement.** Personne n'arbitre, et la base est ouverte à qui a le lien. Pour une classe, le chemin reste le serveur. Dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
+| | Le professeur | L'élève |
+|---|---|---|
+| Ouvrir, entrer | Dans la ville : « Jouer ensemble », « Ma classe ». Un code et un QR code s'affichent | Il scanne, ou tape le code dans « La ville de ma classe », sur l'accueil de sa classe |
+| Le nom | « Le professeur » | Tiré au sort (« Renard agile ») ; il peut en tirer un autre. Rien à écrire |
+| Pendant | Il ferme les entrées, retire un élève | Il voit les autres marcher, leur nom, combien révisent derrière chaque porte. Quatre réactions, aucun message |
+| Les étoiles | Celles de tous s'additionnent et rallument les bâtiments : deux par élève présent, entre 4 et 40 | Il garde les siennes, comme en jouant seul. Ni monnaie ni score en plus |
+| La fin | « Terminer la séance » efface tout de la base. S'il part, la ville s'arrête en un quart d'heure | Sa progression reste sur son appareil |
+
+**Avant la première séance : quatre points à cocher dans l'Espace professeur**, bloc « La ville de la classe ».
+1. La base est branchée (déjà fait).
+2. **La protection** : coller les nouvelles règles dans Firebase, puis choisir une clé. Le bouton met la base à l'épreuve : elle doit refuser une ouverture sans la clé et une écriture sans preuve.
+3. **Les conditions d'utilisation** : l'établissement a validé la fiche ; les familles ont la page « Ce qu'il faut savoir » (`#/ville-regles`).
+4. Les classes qui peuvent entrer, puis « Publier ». Avant cela, aucun élève n'entre, même avec un code. Décocher le point 3 referme toutes les classes.
+
+**Ce que la base refuse, quoi que fasse un élève sur son appareil** : ouvrir une séance, la fermer, retirer quelqu'un, bouger ou renommer un autre, écrire un nom ou un message à lui, ajouter plus de trois étoiles à la fois. Ce qui reste possible : dire qu'on a réussi une étape sans l'avoir faite. C'est sans enjeu pour rallumer un bâtiment ; ces étoiles ne servent jamais à noter.
+
+**Entre collègues.** Le même bouton, « Des collègues » : un lien à envoyer, toutes les étapes ouvertes (`?demo`), un pseudo libre.
+
+**Mesuré** : vingt-cinq élèves qui entrent en même temps sont tous dans la ville en une seconde. Environ 240 Mo par heure s'ils marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois. Une place est prévue pour 45 élèves au plus.
+
+**Le serveur Railway** (`serveur/`, écrit le 24 décembre) n'est plus nécessaire. Il reste disponible : dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
 
 | Étape | Ce qu'on voit | Comptes ? | Base |
 |---|---|---|---|
-| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : le serveur Railway, en mémoire |
-| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | Le même serveur, avec une petite base de données |
+| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : la base Firebase de Loann (ou le serveur Railway) |
+| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | À décider |
 | 3. Les comptes | Chaque élève retrouve son personnage et sa maison sur tous ses appareils et visite ses camarades | Oui | Seulement avec l'accord de l'établissement |
 
 **Trois points à régler avant d'aller loin :**
@@ -292,7 +304,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | Ordre | Étape | Coût | État |
 |---|---|---|---|
 | 0 | Fusionner la demande n° 51 | 0 | Fait |
-| 1 | Mettre le serveur sur Railway, noter son adresse, puis essayer la ville ensemble avec une classe de 5e, sur le réseau de l'établissement | Offre gratuite de Railway, ou 5 $ par mois | À faire (avec le frère de Loann) |
+| 1 | Faire valider la fiche « sécurité et données », coller les nouvelles règles, puis essayer la ville avec une classe de 5e, sur le réseau de l'établissement | 0 | À faire (Loann) |
 | 2 | Faire compter L'Arène dans les jours de révision et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
@@ -358,3 +370,5 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 26 décembre 2026 | Étape 6 de la charte : une ambiance par classe et un bâtiment reconnaissable par chapitre (§3 quinquies) |
 | 26 décembre 2026 | Étape 7 de la charte : une salle par chapitre, à l'époque ou dans l'espace étudié (§3 sexies) |
 | 26 décembre 2026 | Essai : la ville à plusieurs entre collègues, par la base Firebase, sans serveur (§5) |
+| 26 décembre 2026 | Loann et des collègues se voient dans la ville. Leur remarque : les pseudos. Ils restent maintenant affichés, même dans une foule |
+| 26 décembre 2026 | Étape 8 de la charte : la ville de la classe (§5). Règles de sécurité dans la base, noms tirés au sort, interrupteur après validation de l'établissement |

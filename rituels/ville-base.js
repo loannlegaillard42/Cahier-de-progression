@@ -1,17 +1,23 @@
-/* La ville ensemble sans serveur : par la base Firebase du professeur (celle du jeu en direct).
-   ESSAI ENTRE COLLÈGUES. Le chemin prévu pour les élèves reste le serveur (dossier serveur/) : ici, personne n'arbitre, et la base
-   est ouverte à qui connaît son adresse et le code de la séance.
+/* La ville ensemble sans serveur : par la base Firebase du professeur (celle du jeu en direct). Pour sa classe, ou entre collègues.
 
    VilleBase.ouvrir(hote) rend un objet qui se tient comme un WebSocket (readyState, send, close, onopen, onmessage, onclose) et parle
    la même langue que serveur/serveur.js : reviser.html ne voit pas la différence. Le détail des messages est dans serveur/LISEZMOI.md.
 
-   Dans la base, tout est sous parties/<CODE>/ville — l'endroit que les règles du jeu en direct ouvrent déjà, rien à changer :
-     n, cree, prof, verrou        la classe, l'heure d'ouverture, l'identifiant de qui a ouvert, les entrées fermées
-     j/<id>                       un joueur : p pseudo, a apparence, x « x y sens », b bâtiment, r « réaction:numéro », v dernier signe de vie, s connexion
-     g/<chapitre>/<id>            les étoiles gagnées par chacun ; la somme est celle de la classe
-     al/<chapitre>                true quand le bâtiment est rallumé
-     non/<id>                     true quand le professeur a retiré ce joueur
-   Fermer la séance efface parties/<CODE>. Une séance oubliée est effacée douze heures plus tard, à la visite suivante du professeur. */
+   Personne ne se connecte avec un compte. Ce sont les RÈGLES de la base (REGLES, plus bas) qui arbitrent, pas cette page :
+     cle                          l'empreinte de la clé du professeur : posée une fois, illisible. Sans elle, on n'ouvre pas de séance
+     villes/<CODE>/v              ce que tout le monde voit
+       n, m, cree                 la classe, le mode (« classe » ou « collegues »), l'heure d'ouverture
+       vu                         le dernier signe du professeur : sans lui depuis 15 minutes, la ville d'une classe s'arrête
+       verrou, fin                les entrées fermées ; la séance terminée
+       j/<place>                  un joueur : p pseudo, a apparence, x « x y sens », b bâtiment, r « réaction:numéro », v dernier signe de vie, s connexion
+       g/<chapitre>/<place>       les étoiles gagnées par chacun ; la somme est celle de la classe
+       al/<chapitre>              la place de qui a rallumé le bâtiment
+       non/<place>                true quand le professeur a retiré ce joueur
+     villes/<CODE>/s              ce que personne ne peut lire : la clé d'ouverture, et k/<place> le secret de chaque joueur
+   Une place, c'est « prof » ou « e01 » à « e45 ». Qui prend une place y dépose un secret (c). Tout envoi porte ensuite une preuve
+   nouvelle (m : le secret, puis des lettres au hasard) et l'heure (t) : sans elle, la base refuse. Personne ne peut donc écrire à la
+   place d'un autre, ni fermer la ville, ni retirer quelqu'un. En mode « classe », le pseudo doit venir de la liste ci-dessous.
+   Fermer la séance efface villes/<CODE>. Une séance oubliée est effacée à la visite suivante du professeur. */
 (function () {
   "use strict";
   var LIM = {
@@ -21,15 +27,94 @@
     oubli: 10 * 60 * 1000,           // et sa fiche est effacée au bout de dix minutes
     muet: 75000,                     // la base envoie un signe toutes les 30 s : au-delà, la connexion est morte
     attente: 12000,                  // pour la première réponse
-    duree: 12 * 60 * 60 * 1000
+    duree: 12 * 60 * 60 * 1000,
+    sansProf: 15 * 60 * 1000,        // une classe : sans nouvelles du professeur, la ville s'arrête
+    gain: 8500,                      // entre deux gains d'étoiles d'un même joueur (les règles demandent 8 s)
+    souffle: 130                     // entre deux envois d'une même place (les règles demandent 100 ms)
   };
+  // Les noms proposés aux élèves : un animal et un adjectif, 520 en tout. Rien à écrire, donc rien de personnel et rien de blessant.
+  // Seize lettres au plus. Changer une liste change les règles : il faut alors les recoller dans Firebase.
+  var ANIMAUX = ["Renard", "Loutre", "Faucon", "Hibou", "Lynx", "Panda", "Koala", "Dauphin", "Tortue", "Castor", "Cigogne", "Colibri", "Abeille", "Mésange", "Chamois", "Bison", "Zèbre", "Gecko", "Pélican", "Tigre", "Loup", "Cygne", "Aigle", "Écureuil", "Hérisson", "Marmotte"];
+  var QUALITES = ["agile", "brave", "habile", "rapide", "sage", "calme", "fidèle", "noble", "solide", "tenace", "aimable", "épique", "superbe", "magique", "céleste", "sincère", "antique", "lunaire", "solaire", "modeste"];
+  var PROF = "Le professeur", PLACES = [];
+  for (var iPlace = 1; iPlace <= LIM.joueurs; iPlace++) PLACES.push("e" + (iPlace < 10 ? "0" : "") + iPlace);
+
+  // ---------- les règles de la base, à coller dans Firebase ----------
+  function ecrireRegles() {
+    var V = "root.child('villes/' + $v + '/v')", MOT = "/^[A-Za-z0-9-]{1,40}$/", FERME = { ".validate": false };
+    function haut(n) { return "newData" + new Array(n + 1).join(".parent()"); }
+    // l'envoi porte la preuve de cette place : son heure vient d'être changée, ce que seule sa propre règle (s/k) autorise
+    function preuve(n, place) { return haut(n) + ".child('s/k/' + " + place + " + '/t').val() === now && root.child('villes/' + $v + '/s/k/' + " + place + " + '/t').val() !== now"; }
+    var texte = function (re) { return { ".validate": "newData.isString() && newData.val().matches(" + re + ")" }; };
+    return { rules: {
+      parties: { $code: { ".read": true, ".write": true, ".validate": "$code.matches(/^[A-Z0-9]{6}$/)" } },
+      "regles-ville-1": { ".read": true },
+      cle: { ".write": "!data.exists()", ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)" },
+      villes: { $v: {
+        ".write": "(!data.exists() && $v.matches(/^[A-Z0-9]{6}$/) && root.child('cle').exists() && newData.child('s/cle').val() === root.child('cle').val())" +
+          " || (!newData.exists() && (data.child('v/fin').val() === true || data.child('v/cree').val() < now - " + LIM.duree + "))",
+        ".validate": "newData.hasChildren(['v', 's'])",
+        v: {
+          ".read": true,
+          ".validate": "newData.hasChildren(['n', 'm', 'cree', 'vu'])",
+          n: texte("/^[A-Za-z0-9-]{1,10}$/"),
+          m: texte("/^(classe|collegues)$/"),
+          cree: { ".validate": "newData.val() === now" },
+          vu: { ".write": preuve(2, "'prof'"), ".validate": "newData.val() === now" },
+          verrou: { ".write": preuve(2, "'prof'"), ".validate": "newData.val() === true" },
+          fin: { ".write": preuve(2, "'prof'"), ".validate": "newData.val() === true" },
+          non: { $id: { ".write": preuve(3, "'prof'"), ".validate": "newData.val() === true && $id !== 'prof'" } },
+          j: { $id: {
+            ".write": "(" + preuve(3, "$id") + ") || (!newData.exists() && " + preuve(3, "'prof'") + ")",
+            ".validate": "newData.hasChildren(['p', 'v', 's'])",
+            p: { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16 && (" + haut(3) + ".child('m').val() !== 'classe'" +
+              " || ($id === 'prof' && newData.val() === '" + PROF + "') || newData.val().matches(/^(" + ANIMAUX.join("|") + ") (" + QUALITES.join("|") + ")$/))" },
+            a: { $k: { ".validate": "$k.matches(/^(" + CLES_PERSO.join("|") + ")$/) && newData.isString() && newData.val().matches(/^[#A-Za-z0-9-]{0,20}$/)" } },
+            x: texte("/^[0-9]{1,3}([.][0-9]{1,2})? [0-9]{1,3}([.][0-9]{1,2})? [0-3]$/"),
+            b: texte(MOT),
+            r: texte("/^[0-3]:[0-9]{1,9}$/"),
+            v: { ".validate": "newData.val() === now" },
+            s: texte("/^[a-z0-9]{8}$/"),
+            $autre: FERME
+          } },
+          g: { $ch: { ".validate": "$ch.matches(" + MOT + ")", $id: {
+            ".write": "newData.exists() && " + preuve(4, "$id") + " && " + haut(4) + ".child('s/k/' + $id + '/g').val() === now",
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() <= 99 && ((!data.exists() && newData.val() >= 1 && newData.val() <= 3) || (newData.val() > data.val() && newData.val() <= data.val() + 3))"
+          } } },
+          al: { $ch: {
+            ".write": "newData.exists() && " + preuve(3, "newData.val()") + " && (newData.val() === 'prof' || " + haut(2) + ".child('m').val() !== 'classe')",
+            ".validate": "newData.isString() && " + haut(2) + ".child('g').child($ch).exists()"
+          } },
+          $autre: FERME
+        },
+        s: {
+          cle: { ".validate": "newData.val() === root.child('cle').val()" },
+          k: { $id: {
+            ".write": "newData.child('t').val() === now && newData.child('m').val() !== data.child('m').val() && newData.child('m').val().beginsWith(newData.child('c').val())" +
+              " && " + V + ".child('cree').val() > now - " + LIM.duree + " && " + V + ".child('fin').val() !== true && !" + V + ".child('non').child($id).exists()" +
+              " && ($id === 'prof' || " + V + ".child('m').val() !== 'classe' || " + V + ".child('vu').val() > now - " + LIM.sansProf + ")" +
+              " && ((newData.child('c').val() === data.child('c').val() && now - data.child('t').val() >= 100)" +
+              " || ($id !== 'prof' && " + V + ".child('verrou').val() !== true && (!" + V + ".child('j').child($id).exists() || " + V + ".child('j').child($id).child('v').val() < now - " + LIM.oubli + ")))",
+            ".validate": "$id.matches(/^(prof|e0[1-9]|e[123][0-9]|e4[0-5])$/) && newData.hasChildren(['c', 'm', 't'])",
+            c: texte("/^[a-z0-9]{24}$/"),
+            m: texte("/^[a-z0-9]{32}$/"),
+            t: { ".validate": "newData.isNumber()" },
+            g: { ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 8000)" },
+            $autre: FERME
+          } },
+          $autre: FERME
+        },
+        $autre: FERME
+      } }
+    } };
+  }
   var CLE_SEANCES = "reviser-ville-base-v1";       // (appareil du professeur) les séances ouvertes, pour effacer celles qu'on a oubliées
   var CLES_PERSO = ["peau", "coiffure", "cheveux", "barbe", "tenue", "couleur", "chapeau", "objet", "compagnon"];
   var LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", HEURE = { ".sv": "timestamp" };
 
   function hoteValide(h) { return typeof h === "string" && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(h); }
   function codeValide(c) { return typeof c === "string" && /^[A-Z0-9]{6}$/.test(c); }
-  function idValide(s) { return typeof s === "string" && /^j[a-z0-9]{12}$/.test(s); }
+  function idValide(s) { return typeof s === "string" && /^(prof|e0[1-9]|e[123][0-9]|e4[0-5])$/.test(s); }
   function mot(s) { return typeof s === "string" && /^[A-Za-z0-9-]{1,40}$/.test(s) ? s : null; }
   function texte(s, n) { return (typeof s === "string" ? s : "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n); }
   function a(o, k) { return !!o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k); }
@@ -45,6 +130,9 @@
     for (var i = 0; i < n; i++) s += alphabet.charAt(t[i] % alphabet.length);
     return s;
   }
+  function auSort(l) { return l[Math.floor(Math.random() * l.length)]; }
+  function pseudoConnu(s) { var m = /^(\S+) (\S+)$/.exec(String(s || "")); return !!m && ANIMAUX.indexOf(m[1]) >= 0 && QUALITES.indexOf(m[2]) >= 0; }
+  function pseudoAuSort(sauf) { for (var i = 0, p; i < 60; i++) { p = auSort(ANIMAUX) + " " + auSort(QUALITES); if (!sauf || sauf.indexOf(p.toLowerCase()) < 0) return p; } return p; }
 
   // ---------- la copie locale de la base, tenue à jour par le flux ----------
   function poser(racine, chemin, valeur) {
@@ -58,33 +146,100 @@
     return racine;
   }
 
-  // ---------- les séances ouvertes depuis cet appareil ----------
-  function seances() { try { var l = JSON.parse(localStorage.getItem(CLE_SEANCES) || "[]"); return Array.isArray(l) ? l.filter(function (x) { return x && codeValide(x.c) && hoteValide(x.h); }) : []; } catch (e) { return []; } }
-  function garderSeances(l) { try { if (l.length) localStorage.setItem(CLE_SEANCES, JSON.stringify(l)); else localStorage.removeItem(CLE_SEANCES); } catch (e) {} }
-  function noter(c, h, t) { garderSeances(seances().filter(function (x) { return x.c !== c; }).concat([{ c: c, h: h, t: t }])); }
-  function oublier(c) { garderSeances(seances().filter(function (x) { return x.c !== c; })); }
   // tous les envois sont des POST « simples » : pas de demande préalable du navigateur, et ils partent même quand la page se ferme
   function envoyer(url, methode, valeur, enPartant) {
     return fetch(url + ".json?x-http-method-override=" + methode + (methode === "DELETE" ? "" : "&print=silent"), {
       method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(valeur === undefined ? null : valeur), cache: "no-store", credentials: "omit", keepalive: !!enPartant
     }).then(function (r) { if (!r.ok) { var e = new Error("base " + r.status); e.statut = r.status; throw e; } });
   }
-  function effacer(c, h) { return envoyer("https://" + h + "/parties/" + c, "DELETE").then(function () { oublier(c); }); }
-  function nettoyer() { seances().forEach(function (x) { if (Date.now() - x.t > LIM.duree) effacer(x.c, x.h).catch(function () {}); }); }
+  function villeDe(h, c) { return "https://" + h + "/villes/" + c; }
+  function hasardCode(n) { return hasard(n, "abcdefghijklmnopqrstuvwxyz0123456789"); }
+  function attendre(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  // la preuve que c'est bien cette place qui écrit
+  function prouver(m, id, secret) { m["s/k/" + id + "/m"] = secret + hasardCode(8); m["s/k/" + id + "/t"] = HEURE; return m; }
+  function seul(k, v) { var m = {}; m[k] = v; return m; }
+
+  // ---------- les séances ouvertes depuis cet appareil : pour effacer celles qu'on a oubliées ----------
+  // c code, h base, k secret du professeur, m mode, p son nom, o ouverture, t dernier signe (0 : fermée sans réseau, reste à effacer)
+  function seances() { try { var l = JSON.parse(localStorage.getItem(CLE_SEANCES) || "[]"); return Array.isArray(l) ? l.filter(function (x) { return x && codeValide(x.c) && hoteValide(x.h); }) : []; } catch (e) { return []; } }
+  function garderSeances(l) { try { if (l.length) localStorage.setItem(CLE_SEANCES, JSON.stringify(l)); else localStorage.removeItem(CLE_SEANCES); } catch (e) {} }
+  function noter(x) { garderSeances(seances().filter(function (y) { return y.c !== x.c; }).concat([x])); }
+  function signaler(c, t) { garderSeances(seances().map(function (x) { if (x.c === c) x.t = t; return x; })); }
+  function oublier(c) { garderSeances(seances().filter(function (x) { return x.c !== c; })); }
+  // la séance de cet appareil encore vivante : pour y revenir après avoir fermé l'onglet
+  function enCours(h) {
+    var x = seances().filter(function (y) { return y.h === h && y.k && y.t && Date.now() - y.o < LIM.duree && Date.now() - y.t < LIM.sansProf; }).pop();
+    return x ? { code: x.c, jeton: "prof." + x.k + "." + encodeURIComponent(x.p || PROF) } : null;
+  }
+  function effacer(x) {
+    if (!x.k) return envoyer("https://" + x.h + "/parties/" + x.c, "DELETE").then(function () { oublier(x.c); });      // une séance de la première version
+    var url = villeDe(x.h, x.c), vieille = Date.now() - x.o > LIM.duree;
+    return (vieille ? Promise.resolve() : envoyer(url, "PATCH", prouver({ "v/fin": true }, "prof", x.k))).then(function () { return envoyer(url, "DELETE"); }).then(function () { oublier(x.c); });
+  }
+  // sauf : la séance de cet onglet, qu'on est peut-être en train de retrouver
+  function nettoyer(sauf) {
+    seances().forEach(function (x) {
+      if (x.c === sauf) return;
+      var age = Date.now() - (x.o || x.t);
+      if (!x.t || age > LIM.duree || (x.m === "classe" && Date.now() - x.t > LIM.sansProf + 300000)) effacer(x).catch(function (e) { if (e.statut && age > LIM.duree * 2) oublier(x.c); });
+    });
+  }
 
   // On quitte la page : ma fiche s'efface tout de suite (et revient si la page revient). C'est à part de la connexion, parce que le
   // navigateur coupe d'abord le flux, et n'annonce le départ qu'ensuite.
-  var trace = null;                  // { base, id } : la fiche que j'ai dans une base
-  function seul(k, v) { var m = {}; m[k] = v; return m; }
-  window.addEventListener("pagehide", function () { if (trace) envoyer(trace.base, "PATCH", seul("j/" + trace.id, null), true).catch(function () {}); });
+  var trace = null;                  // { base, id, secret } : la fiche que j'ai dans une base
+  window.addEventListener("pagehide", function () { if (trace) envoyer(trace.base, "PATCH", prouver(seul("v/j/" + trace.id, null), trace.id, trace.secret), true).catch(function () {}); });
+
+  // ---------- les étoiles gagnées, jusqu'à ce que la base les ait comptées ----------
+  // Une étape réussie pendant une coupure n'est pas perdue : elle attend ici, même si la page est rechargée. « vise » est le total que
+  // l'envoi doit laisser dans la base : si on l'y retrouve après une coupure, le gain était bien arrivé, et ne compte pas deux fois.
+  var CLE_GAINS = "reviser-ville-gains-v1", gains = null, active = null;
+  function lireGains(code) {
+    if (!gains) { try { gains = JSON.parse(sessionStorage.getItem(CLE_GAINS) || "null"); } catch (e) {} }
+    if (!gains || gains.code !== code || !Array.isArray(gains.file)) gains = { code: code, file: [], dernier: 0 };
+    return gains;
+  }
+  function garderGains() { try { if (gains && gains.file.length) sessionStorage.setItem(CLE_GAINS, JSON.stringify(gains)); else sessionStorage.removeItem(CLE_GAINS); } catch (e) {} }
+  function gagner(code, chapitre, etoiles) {
+    if (!codeValide(code) || !mot(chapitre) || [1, 2, 3].indexOf(etoiles) < 0) return;
+    lireGains(code).file.push({ c: chapitre, e: etoiles }); garderGains();
+    if (active) active();
+  }
+
+  // ---------- la clé du professeur, et l'examen de la base ----------
+  function empreinte(phrase) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode("reviser-ville:" + String(phrase).trim())).then(function (b) {
+      return [].map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    });
+  }
+  // Essaie pour de bon ce qui doit marcher et ce qui doit être refusé. Rend "ok", "regles", "ouverte", "cle" ou "reseau".
+  function verifier(hote, cle) {
+    var racine = "https://" + hote, c = hasard(6, LETTRES), url = villeDe(hote, c), k = hasardCode(24), ouvert = false;
+    function passe(p) { return p.then(function () { return true; }, function (e) { if (!e.statut) throw e; return false; }); }
+    function seance(c1) { return { v: { n: "essai", m: "classe", cree: HEURE, vu: HEURE }, s: { cle: c1, k: { prof: { c: k, m: k + hasardCode(8), t: 1 } } } }; }
+    function ranger() { return ouvert ? passe(envoyer(url, "PATCH", prouver({ "v/fin": true }, "prof", k))).then(function () { return passe(envoyer(url, "DELETE")); }) : Promise.resolve(); }
+    function dit(x) { return ranger().then(function () { return x; }); }
+    return fetch(racine + "/regles-ville-1.json", { cache: "no-store", credentials: "omit" }).then(function (r) {
+      if (!r.ok) return "regles";
+      return passe(envoyer(racine + "/cle", "PUT", cle)).then(function () { return passe(envoyer(url, "PUT", seance(new Array(65).join("0")))); }).then(function (entre) {
+        if (entre) { ouvert = true; return dit("ouverte"); }
+        return passe(envoyer(url, "PUT", seance(cle))).then(function (ok) {
+          if (!ok) return "cle";
+          ouvert = true;
+          return passe(envoyer(url, "PATCH", { "v/j/e01": { p: PROF, v: HEURE, s: "essai000" } })).then(function (force) { return dit(force ? "ouverte" : "ok"); });
+        });
+      });
+    }).catch(function () { return "reseau"; });
+  }
 
   // ---------- la connexion ----------
   function ouvrir(hote) {
     var ws = { readyState: 0, onopen: null, onmessage: null, onclose: null, send: recevoir, close: function () { finir(false); } };
     var code = null, base = "", source = null, arbre, premier = false, dedans = false, entree = null;
+    var secret = "", essayees = [], prise = null, gainEnVol = null, minuterieGain = null, derniereReaction = 0;
     var moi = null, connexion = hasard(8, "abcdefghijklmnopqrstuvwxyz0123456789"), fiche = null, decalage = 0, refaite = 0;
     var connus = {}, chapitres = {}, verrou = false, estProf = false;
-    var attente = {}, minuterie = null, enVol = null, dernierEnvoi = 0, numero = 0, dernierGain = 0;
+    var attente = {}, minuterie = null, enVol = null, dernierEnvoi = 0, numero = 0;
     var signe = Date.now(), pouls = Date.now(), horloge = null, delai = null;
 
     setTimeout(function () { if (ws.readyState !== 0) return; ws.readyState = 1; if (ws.onopen) ws.onopen(); }, 0);
@@ -92,7 +247,8 @@
     function finir(prevenir) {
       if (ws.readyState === 3) return;
       ws.readyState = 3; dedans = false;
-      clearInterval(horloge); clearTimeout(delai); clearTimeout(minuterie);
+      clearInterval(horloge); clearTimeout(delai); clearTimeout(minuterie); clearTimeout(minuterieGain); clearTimeout(prise);
+      if (active === donner) active = null;
       if (source) source.close();
       window.removeEventListener("pagehide", surDepart); window.removeEventListener("pageshow", surRetour);
       if (prevenir && ws.onclose) ws.onclose();
@@ -104,13 +260,15 @@
     function noterFiche(k, v, vite) {
       if (!fiche) return;
       if (v === null) delete fiche[k]; else fiche[k] = v;
-      if (a(attente, "j/" + moi)) { attente["j/" + moi] = copie(fiche); planifier(vite); }        // la fiche entière attend déjà : la base refuse un chemin et son parent
-      else noterEnvoi("j/" + moi + "/" + k, v, vite);
+      if (a(attente, "v/j/" + moi)) { attente["v/j/" + moi] = copie(fiche); planifier(vite); }        // la fiche entière attend déjà : la base refuse un chemin et son parent
+      else noterEnvoi("v/j/" + moi + "/" + k, v, vite);
     }
     function poserFiche() {
-      Object.keys(attente).forEach(function (k) { if (k.indexOf("j/" + moi + "/") === 0) delete attente[k]; });
-      trace = { base: base, id: moi };
-      noterEnvoi("j/" + moi, copie(fiche), true);
+      Object.keys(attente).forEach(function (k) { if (k.indexOf("v/j/" + moi + "/") === 0) delete attente[k]; });
+      trace = { base: base, id: moi, secret: secret };
+      attente["s/k/" + moi + "/c"] = secret;
+      if (estProf) attente["v/vu"] = HEURE;
+      noterEnvoi("v/j/" + moi, copie(fiche), true);
     }
     function sorti(m) { trace = null; dire(m); finir(false); }
     function copie(o) { return JSON.parse(JSON.stringify(o)); }
@@ -118,22 +276,45 @@
     function planifier(vite) {
       if (enVol || ws.readyState !== 1) return;
       if (minuterie) { if (!vite) return; clearTimeout(minuterie); }
-      minuterie = setTimeout(vider, vite ? 0 : Math.max(0, dernierEnvoi + rythme() - Date.now()));
+      minuterie = setTimeout(vider, Math.max(0, dernierEnvoi + (vite ? LIM.souffle : rythme()) - Date.now()));
     }
     function vider() {
       minuterie = null;
       var m = attente;
       if (enVol || ws.readyState !== 1 || !Object.keys(m).length) return;
-      attente = {}; dernierEnvoi = Date.now();
-      enVol = envoyer(base, "PATCH", m).then(function () { enVol = null; if (Object.keys(attente).length) planifier(); },
-        function () { enVol = null; couper(); });
+      attente = {};
+      enVol = envoyer(base, "PATCH", prouver(m, moi, secret)).then(function () {
+        enVol = null; dernierEnvoi = Date.now();
+        if (gainEnVol && a(m, "s/k/" + moi + "/g")) { gains.file.shift(); gains.dernier = Date.now(); garderGains(); gainEnVol = null; donner(); }
+        if (Object.keys(attente).length) planifier();
+      }, function (e) {
+        enVol = null; dernierEnvoi = Date.now();
+        // la place vient d'être prise par quelqu'un d'autre, ou la porte est fermée : on en essaie une autre
+        if (e.statut === 401 && !dedans && ws.readyState === 1) { attente = {}; trace = null; prise = setTimeout(prendre, LIM.souffle + Math.random() * 350); }
+        else couper();
+      });
     }
+    // les étoiles en attente partent une par une
+    function donner() {
+      if (!dedans || gainEnVol) return;
+      clearTimeout(minuterieGain);
+      var g = lireGains(code), x = g.file[0];
+      if (!x) return;
+      var reste = g.dernier + LIM.gain - Date.now();
+      if (reste > 0) { minuterieGain = setTimeout(donner, reste); return; }
+      var deja = arbre.g && a(arbre.g, x.c) && arbre.g[x.c] && a(arbre.g[x.c], moi) && typeof arbre.g[x.c][moi] === "number" ? arbre.g[x.c][moi] : 0;
+      if ((x.id === connexionDe() && deja >= x.vise) || deja >= 99) { g.file.shift(); g.dernier = Date.now(); garderGains(); donner(); return; }
+      x.id = connexionDe(); x.vise = Math.min(99, deja + x.e); garderGains();
+      gainEnVol = x; attente["s/k/" + moi + "/g"] = HEURE;
+      noterEnvoi("v/g/" + x.c + "/" + moi, x.vise, true);
+    }
+    function connexionDe() { return moi + secret; }
 
     // ----- lire -----
     function ecouter() {
       signe = Date.now();
       delai = setTimeout(function () { if (!dedans) couper(); }, LIM.attente);
-      try { source = new EventSource(base + ".json"); } catch (e) { couper(); return; }
+      try { source = new EventSource(base + "/v.json"); } catch (e) { couper(); return; }
       function surFlux(fusion) {
         return function (e) {
           if (ws.readyState !== 1) return;
@@ -156,9 +337,10 @@
     function battre() {
       if (Date.now() - signe > LIM.muet) { couper(); return; }          // l'appareil s'est endormi, ou le réseau est parti sans rien dire
       if (!dedans) return;
-      if (Date.now() - pouls >= LIM.pouls - 500) { pouls = Date.now(); noterFiche("v", HEURE, true); }
+      if (Date.now() - pouls >= LIM.pouls - 500) { pouls = Date.now(); noterFiche("v", HEURE, true); if (estProf) { noterEnvoi("v/vu", HEURE, true); signaler(code, Date.now()); } }
       comparer();
-      if (estProf) cles(arbre && arbre.j).forEach(function (id) { var v = arbre.j[id] && arbre.j[id].v; if (id !== moi && !(typeof v === "number" && maintenant() - v < LIM.oubli)) noterEnvoi("j/" + id, null); });
+      donner();
+      if (estProf && dedans) cles(arbre && arbre.j).forEach(function (id) { var v = arbre.j[id] && arbre.j[id].v; if (id !== moi && idValide(id) && !(typeof v === "number" && maintenant() - v < LIM.oubli)) noterEnvoi("v/j/" + id, null); });
     }
     // page mise de côté par le navigateur (retour en arrière) : on lâche la connexion, on la reprend si la page revient
     function surDepart() { dedans = false; if (source) source.close(); clearInterval(horloge); }
@@ -168,10 +350,13 @@
     function maintenant() { return Date.now() + decalage; }
     function present(j) { return !!j && typeof j === "object" && typeof j.p === "string" && typeof j.v === "number" && maintenant() - j.v < LIM.absent; }
     function presents() { return cles(arbre && arbre.j).filter(function (id) { return id !== moi && idValide(id) && present(arbre.j[id]); }).slice(0, LIM.joueurs + 15); }
-    function ouverte() { return !!arbre && typeof arbre === "object" && !!mot(arbre.n); }
+    function ouverte() { return !!arbre && typeof arbre === "object" && !!mot(arbre.n) && arbre.fin !== true; }
+    function classe() { return !!arbre && arbre.m === "classe"; }
+    function sansProf() { return classe() && !estProf && !(typeof arbre.vu === "number" && maintenant() - arbre.vu < LIM.sansProf); }
     function refuser(c) { dire({ t: "refus", code: c }); }
     function pseudoLibre(voulu) {
       var pris = presents().map(function (id) { return texte(arbre.j[id].p, 16).toLowerCase(); }), p = voulu, k = 2;
+      if (classe()) return estProf ? PROF : pseudoConnu(p) && pris.indexOf(p.toLowerCase()) < 0 ? p : pseudoAuSort(pris);
       while (pris.indexOf(p.toLowerCase()) >= 0) p = voulu.slice(0, 13) + " " + k++;
       return p;
     }
@@ -179,43 +364,66 @@
     function seance() {
       if (!ouverte() || (typeof arbre.cree === "number" && Date.now() - arbre.cree > LIM.duree + 3600000)) { refuser("introuvable"); return; }
       // l'heure de la base, au plus près : la plus récente qu'on y lise (la bonne arrive avec ma fiche)
-      decalage = cles(arbre.j).reduce(function (h, id) { var v = arbre.j[id] && arbre.j[id].v; return typeof v === "number" && v > h ? v : h; }, typeof arbre.cree === "number" ? arbre.cree : 0) - Date.now();
-      // le jeton d'un joueur qui revient : son identifiant et son pseudo
-      var j = /^(j[a-z0-9]{12})\.(.+)$/.exec(entree.jeton || ""), pseudo;
-      if (j) {
-        moi = j[1];
-        if (a(arbre.non, moi)) { dire({ t: "ecarte" }); return; }
-        try { pseudo = texte(decodeURIComponent(j[2]), 16); } catch (e) { pseudo = ""; }
-      } else {
-        pseudo = texte(entree.pseudo, 16);
-        if (!pseudo && !entree.moi) { refuser("pseudo"); return; }
-        if (!entree.moi) {
-          if (arbre.verrou === true) { refuser("verrou"); return; }
-          if (presents().length >= LIM.joueurs) { refuser("complet"); return; }
-        }
-        moi = entree.moi || nouvelId();
-        pseudo = pseudoLibre(pseudo || "Le professeur");
+      decalage = cles(arbre.j).reduce(function (h, id) { var v = arbre.j[id] && arbre.j[id].v; return typeof v === "number" && v > h ? v : h; }, Math.max(+arbre.cree || 0, +arbre.vu || 0)) - Date.now();
+      // le jeton d'un joueur qui revient : sa place, son secret et son pseudo
+      var j = /^([a-z0-9]{3,4})\.([a-z0-9]{24})\.(.*)$/.exec(entree.jeton || "");
+      if (j && idValide(j[1])) {
+        entree.place = j[1]; secret = j[2]; entree.retour = true;
+        if (a(arbre.non, entree.place)) { dire({ t: "ecarte" }); return; }
+        try { entree.pseudo = decodeURIComponent(j[3]); } catch (e) {}
+      } else if (!entree.place) secret = hasardCode(24);
+      entree.pseudo = texte(entree.pseudo, 16);
+      if (!entree.pseudo && !entree.place && !classe()) { refuser("pseudo"); return; }
+      if (!entree.place) {
+        if (arbre.verrou === true) { refuser("verrou"); return; }
+        if (presents().filter(function (id) { return id !== "prof"; }).length >= LIM.joueurs) { refuser("complet"); return; }
       }
-      estProf = arbre.prof === moi;
-      fiche = { p: pseudo || "Anonyme", a: apparence(entree.perso), v: HEURE, s: connexion };
+      prendre();
+    }
+    // Prendre une place : la mienne si je reviens, sinon une place libre au hasard. Si la base refuse (trente élèves scannent en même
+    // temps), on en essaie une autre.
+    function prendre() {
+      if (ws.readyState !== 1 || dedans) return;
+      if (!ouverte()) { refuser("introuvable"); return; }
+      var place = entree.place;
+      if (place && essayees.indexOf(place) >= 0) {
+        if (a(arbre.non, place)) { dire({ t: "ecarte" }); return; }
+        if (place === "prof") { refuser("introuvable"); return; }
+        if (arbre.verrou === true) { refuser("verrou"); return; }
+        place = entree.place = null;
+      }
+      if (!place) {
+        if (arbre.verrou === true) { refuser("verrou"); return; }
+        var libres = PLACES.filter(function (id) {
+          var f = a(arbre.j, id) ? arbre.j[id] : null;
+          return essayees.indexOf(id) < 0 && !a(arbre.non, id) && !(f && typeof f.v === "number" && maintenant() - f.v < LIM.oubli);
+        });
+        if (essayees.length > 11) { refuser("introuvable"); return; }                // douze refus : la ville ne prend plus personne (le professeur est parti)
+        if (!libres.length) { refuser("complet"); return; }
+        place = auSort(libres);
+      }
+      essayees.push(place); moi = place; estProf = moi === "prof";
+      var avant = entree.retour && a(arbre.j, moi) ? arbre.j[moi] : null;
+      fiche = { p: pseudoLibre(entree.pseudo || PROF) || "Anonyme", a: apparence(entree.perso), v: HEURE, s: connexion };
       // après une coupure, je suis encore là où j'étais
-      if (j && a(arbre.j, moi) && arbre.j[moi]) ["x", "b"].forEach(function (k) { if (typeof arbre.j[moi][k] === "string") fiche[k] = arbre.j[moi][k]; });
+      if (avant) ["x", "b"].forEach(function (k) { if (typeof avant[k] === "string") fiche[k] = avant[k]; });
       poserFiche();
     }
     // ma fiche est revenue par le flux : je suis dans la ville, et je connais l'heure de la base
     function confirmer() {
       var f = arbre && arbre.j && arbre.j[moi];
       if (!f || f.s !== connexion || typeof f.v !== "number") return;
-      decalage = f.v - Date.now(); pouls = Date.now(); clearTimeout(delai); dedans = true;
+      decalage = f.v - Date.now(); pouls = Date.now(); clearTimeout(delai); dedans = true; active = donner;
       verrou = arbre.verrou === true;
       connus = {}; presents().forEach(function (id) { connus[id] = lireJoueur(id); });
       chapitres = lireChapitres();
       // deux personnes entrées au même instant avec le même pseudo : la seconde arrivée dans la base change le sien
       var libre = pseudoLibre(fiche.p); if (libre !== fiche.p) noterFiche("p", libre, true);
-      dire({ t: "entre", code: code, n: arbre.n, id: moi, jeton: moi + "." + encodeURIComponent(fiche.p), pseudo: fiche.p, prof: estProf, verrou: verrou,
+      dire({ t: "entre", code: code, n: arbre.n, id: moi, m: classe() ? "classe" : "collegues", jeton: moi + "." + secret + "." + encodeURIComponent(fiche.p), pseudo: fiche.p, prof: estProf, verrou: verrou,
         joueurs: cles(connus).map(function (id) { return montrer(id); }), ville: { objectif: objectif(), chapitres: copie(chapitres) } });
+      cles(chapitres).forEach(function (c) { rallumer(c, chapitres[c], objectif()); });
+      donner();
     }
-    function nouvelId() { return "j" + hasard(12, "abcdefghijklmnopqrstuvwxyz0123456789"); }
 
     // ----- ce qui a changé devient des messages -----
     // tout ce qui vient de la base est vérifié et borné, comme le ferait le serveur
@@ -223,22 +431,25 @@
       var j = arbre.j[id], p = /^(\d{1,3}(?:\.\d{1,2})?) (\d{1,3}(?:\.\d{1,2})?) ([0-3])$/.exec(typeof j.x === "string" ? j.x : ""), ap = apparence(j.a);
       return { p: texte(j.p, 16) || "Anonyme", a: ap, cleA: JSON.stringify(ap), x: p ? p[0] : "", pos: p && +p[1] <= 400 && +p[2] <= 400 ? [+p[1], +p[2], +p[3]] : null, b: mot(j.b), r: /^[0-3]:\d{1,9}$/.test(j.r) ? j.r : "" };
     }
-    function montrer(id) { var j = connus[id]; return { id: id, pseudo: j.p, perso: j.a, x: j.pos ? j.pos[0] : null, y: j.pos ? j.pos[1] : null, d: j.pos ? j.pos[2] : 0, b: j.b, prof: arbre.prof === id }; }
+    function montrer(id) { var j = connus[id]; return { id: id, pseudo: j.p, perso: j.a, x: j.pos ? j.pos[0] : null, y: j.pos ? j.pos[1] : null, d: j.pos ? j.pos[2] : 0, b: j.b, prof: id === "prof" }; }
     // comme le serveur : deux étoiles par joueur présent (hors professeur), entre 4 et 40
-    function objectif() { var n = presents().filter(function (id) { return id !== arbre.prof; }).length + (estProf ? 0 : 1); return Math.min(40, Math.max(4, n * 2)); }
+    function objectif() { var n = presents().filter(function (id) { return id !== "prof"; }).length + (estProf ? 0 : 1); return Math.min(40, Math.max(4, n * 2)); }
     function lireChapitres() {
       var r = {};
       cles(arbre.g).filter(mot).slice(0, 60).forEach(function (c) {
         var e = 0;
         cles(arbre.g[c]).forEach(function (id) { var v = arbre.g[c][id]; if (idValide(id) && typeof v === "number" && v > 0) e += Math.min(99, Math.floor(v)); });
-        r[c] = { e: e, allume: !!arbre.al && a(arbre.al, c) && arbre.al[c] === true };
+        r[c] = { e: e, allume: !!arbre.al && a(arbre.al, c) && idValide(arbre.al[c]) };
       });
       return r;
     }
+    // assez d'étoiles : le bâtiment se rallume pour de bon, même si d'autres arrivent ensuite. Dans une classe, seul l'appareil du professeur le décide
+    function rallumer(c, x, o) { if (!x.allume && x.e >= o && (estProf || !classe())) noterEnvoi("v/al/" + c, moi, true); }
     function comparer() {
       if (!dedans) return;
       if (!ouverte()) { oublier(code); sorti({ t: "fermee", raison: "professeur" }); return; }
       if (a(arbre.non, moi)) { sorti({ t: "ecarte" }); return; }
+      if (sansProf()) { sorti({ t: "fermee", raison: "absent" }); return; }
       var f = a(arbre.j, moi) ? arbre.j[moi] : null;
       if (f && typeof f.s === "string" && f.s !== connexion) { sorti({ t: "ailleurs" }); return; }
       // ma fiche a disparu alors que je suis là (l'ancienne page, en se fermant, l'a effacée après mon retour) : je la remets
@@ -265,8 +476,7 @@
         var x = ch[c], v = chapitres[c] || { e: 0, allume: false };
         if (x.e === v.e && x.allume === v.allume) return;
         chapitres[c] = x;
-        // assez d'étoiles : le bâtiment se rallume pour de bon, même si d'autres arrivent ensuite
-        if (!x.allume && x.e >= o) noterEnvoi("al/" + c, true, true);
+        rallumer(c, x, o);
         dire({ t: "chapitre", c: c, e: x.e, allume: x.allume, premier: x.allume && !v.allume, objectif: o });
       });
     }
@@ -274,40 +484,40 @@
     // ----- les messages de la page, les mêmes que pour le serveur -----
     var ACTIONS = {
       ouvrir: function (m) {
-        if (!mot(m.n)) { refuser("message"); return; }
-        var id = nouvelId();
-        code = hasard(6, LETTRES); base = "https://" + hote + "/parties/" + code + "/ville";
-        entree = { pseudo: m.pseudo, perso: m.perso, moi: id };
-        noter(code, hote, Date.now());
-        envoyer(base, "PUT", { n: m.n, cree: HEURE, prof: id }).then(function () { if (ws.readyState === 1) ecouter(); },
+        if (!mot(m.n) || !/^[0-9a-f]{64}$/.test(m.cle)) { refuser(mot(m.n) ? "base" : "message"); return; }
+        var mode = m.m === "classe" ? "classe" : "collegues", t = Date.now();
+        code = hasard(6, LETTRES); base = villeDe(hote, code); secret = hasardCode(24);
+        entree = { pseudo: m.pseudo, perso: m.perso, place: "prof" };
+        noter({ c: code, h: hote, k: secret, m: mode, p: texte(m.pseudo, 16), o: t, t: t });
+        envoyer(base, "PUT", { v: { n: m.n, m: mode, cree: HEURE, vu: HEURE }, s: { cle: m.cle, k: { prof: { c: secret, m: secret + hasardCode(8), t: 1 } } } }).then(function () { if (ws.readyState === 1) ecouter(); },
           function (e) { oublier(code); if (e.statut) refuser("base"); else couper(); });
       },
       entrer: function (m) {
         code = String(m.code || "").toUpperCase();
         if (!codeValide(code)) { refuser("introuvable"); return; }
-        base = "https://" + hote + "/parties/" + code + "/ville";
+        base = villeDe(hote, code);
         entree = { pseudo: m.pseudo, perso: m.perso, jeton: typeof m.jeton === "string" ? m.jeton : "" };
         ecouter();
       },
       partir: function () {
         if (!dedans) return;
         dedans = false; trace = null; attente = {}; clearTimeout(minuterie);
-        var url = base, m = seul("j/" + moi, null);
-        (enVol || Promise.resolve()).then(function () { return envoyer(url, "PATCH", m, true); }).catch(function () {});
+        var url = base, m = seul("v/j/" + moi, null), id = moi, k = secret;
+        (enVol || Promise.resolve()).then(function () { return attendre(LIM.souffle); }).then(function () { return envoyer(url, "PATCH", prouver(m, id, k), true); }).catch(function () {});
       },
       fermer: function () {
         if (!dedans || !estProf) return;
-        var c = code, h = hote;
+        var c = code;
         attente = {}; clearTimeout(minuterie);
-        // une seconde fois un peu après : un pas parti au même instant a pu réécrire un morceau de fiche
-        (enVol || Promise.resolve()).then(function () { return effacer(c, h); }).then(function () { setTimeout(function () { effacer(c, h).catch(function () {}); }, 2500); },
-          function () { noter(c, h, 0); });                              // pas de réseau : la séance sera effacée à la prochaine visite
+        // la marque de fin d'abord : tout le monde sort, et la base ne laisse effacer qu'une séance terminée
+        (enVol || Promise.resolve()).then(function () { return attendre(LIM.souffle); }).then(function () { return effacer(seances().filter(function (x) { return x.c === c; })[0] || { c: c, h: hote, k: secret, o: Date.now() }); })
+          .catch(function () { signaler(c, 0); });                       // pas de réseau : la séance sera effacée à la prochaine visite
         sorti({ t: "fermee", raison: "professeur" });
       },
-      verrou: function (m) { if (dedans && estProf) noterEnvoi("verrou", m.v === true ? true : null, true); },
+      verrou: function (m) { if (dedans && estProf) noterEnvoi("v/verrou", m.v === true ? true : null, true); },
       ecarter: function (m) {
         if (!dedans || !estProf || !idValide(m.id) || m.id === moi) return;
-        attente["non/" + m.id] = true; noterEnvoi("j/" + m.id, null, true);
+        attente["v/non/" + m.id] = true; noterEnvoi("v/j/" + m.id, null, true);
       },
       perso: function (m) { var ap = apparence(m.perso); if (dedans && JSON.stringify(ap) !== JSON.stringify(fiche.a)) noterFiche("a", ap, true); },
       pos: function (m) {
@@ -315,18 +525,15 @@
         noterFiche("x", +(+m.x).toFixed(2) + " " + +(+m.y).toFixed(2) + " " + ([0, 1, 2, 3].indexOf(m.d) < 0 ? 0 : m.d));
       },
       dedans: function (m) { var b = mot(m.b); if (dedans && (fiche.b || null) !== b) noterFiche("b", b, true); },
-      reaction: function (m) { if (dedans && [0, 1, 2, 3].indexOf(m.k) >= 0) noterFiche("r", m.k + ":" + (Date.now() % 1e8 + numero++), true); },
-      reussi: function (m) {
-        var c = mot(m.c), t = Date.now();
-        if (!dedans || !c || [1, 2, 3].indexOf(m.e) < 0 || t - dernierGain < 1000) return;
-        dernierGain = t;
-        var ch = "g/" + c + "/" + moi, deja = a(attente, ch) ? attente[ch] : arbre.g && arbre.g[c] && a(arbre.g[c], moi) && typeof arbre.g[c][moi] === "number" ? arbre.g[c][moi] : 0;
-        noterEnvoi(ch, deja + m.e, true);
+      reaction: function (m) {
+        if (!dedans || [0, 1, 2, 3].indexOf(m.k) < 0 || Date.now() - derniereReaction < 700) return;
+        derniereReaction = Date.now(); noterFiche("r", m.k + ":" + (Date.now() % 1e8 + numero++), true);
       }
     };
     function recevoir(t) { var m; try { m = JSON.parse(t); } catch (e) { return; } if (ws.readyState === 1 && m && a(ACTIONS, m.t)) ACTIONS[m.t](m); }
     return ws;
   }
 
-  window.VilleBase = { ouvrir: ouvrir, hoteValide: hoteValide, nettoyer: nettoyer };
+  window.VilleBase = { ouvrir: ouvrir, hoteValide: hoteValide, nettoyer: nettoyer, enCours: enCours, gagner: gagner, empreinte: empreinte, verifier: verifier,
+    pseudo: pseudoAuSort, pseudoConnu: pseudoConnu, PROF: PROF, REGLES: JSON.stringify(ecrireRegles(), null, 2) };
 })();

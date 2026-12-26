@@ -214,6 +214,21 @@
   .barre-publier .btns { margin: 0; }
   .etapes { margin: 10px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); }
   .etapes li { margin: 5px 0; }
+  .ville-prets { list-style: none; margin: 12px 0 0; padding: 0; }
+  .ville-prets > li { display: grid; grid-template-columns: 30px 1fr; gap: 4px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .ville-prets > li::before { content: attr(data-n); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--line); color: var(--sub); font-weight: 800; font-size: 14px; }
+  .ville-prets > li.fait::before { content: "✓"; background: var(--ok); color: #fff; }
+  .ville-prets strong { align-self: center; }
+  .ville-prets .corps { grid-column: 2; min-width: 0; }
+  .ville-prets .petit { margin: 0 0 8px; }
+  .ville-prets label.coche { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; cursor: pointer; }
+  .ville-prets label.coche input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; }
+  .ville-prets .ligne-prof { box-shadow: none; border: 1px solid var(--line); }
+  .ville-prets .ligne-prof .lp-txt { flex: 1; }
+  .regles-ville td:first-child { font-weight: 700; }
+  .regles-ville-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; margin: 10px 0 0; }
+  .regles-ville-cartes > div { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .regles-ville-cartes b { display: block; font-size: 28px; line-height: 1.2; }
   .ligne-champ { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .champ {
     flex: 1; min-width: 200px; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
@@ -1617,6 +1632,8 @@
   .ens-boite .dx-joueur { animation: none; }
   .ens-boite .jeu-saisie { width: min(380px, 100%); margin: 6px auto; display: block; }
   .ens-boite .jeu-fin-btns { max-width: 380px; margin: 14px auto 0; }
+  .ens-boite .jeu-fin-btns.ens-prof { max-width: none; flex-flow: row wrap; margin: 4px 0 16px; }
+  .ens-boite .ens-prof > button { flex: 1 1 190px; width: auto; margin: 0; }
   .ens-boite .dx-joueur, .ens-boite .dx-perso { flex: none; }
   .ens-adresse { font-weight: 700; overflow-wrap: anywhere; }
   .ens-collegues .dx-consignes { flex: 1 1 250px; }
@@ -1624,6 +1641,17 @@
   .ens-boite .ens-lien { font-weight: 600; font-size: 14px; line-height: 1.4; margin: 16px 0 0; user-select: all; -webkit-user-select: all; }
   .ens-code { text-transform: uppercase; letter-spacing: .12em; text-align: center; margin-bottom: 10px; }
   .ens-code::placeholder { text-transform: none; letter-spacing: 0; }
+  .ens-pour { display: flex; gap: 10px; justify-content: center; margin: 4px 0 12px; }
+  .ens-pour button { flex: 1 1 0; max-width: 220px; min-height: 48px; border: 3px solid #3E4384; border-radius: 14px; background: #2A2E72; color: #F4F2FF; font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; }
+  .ens-pour button[aria-pressed="true"] { background: #6C4CF1; border-color: #FFD34D; }
+  .ens-nom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin: 0 0 14px; }
+  .ens-nom strong { font-size: 25px; color: #FFD34D; }
+  .ens-nom .jeu-secondaire { width: auto; margin: 0; padding: 10px 16px; }
+  .ens-regles { list-style: none; margin: 16px 0 0; padding: 12px 16px; border-radius: 16px; background: #2A2E72; color: #F4F2FF; font-weight: 600; font-size: 16px; line-height: 1.4; }
+  .ens-regles li { display: flex; gap: 10px; margin: 6px 0; }
+  .ens-regles a { color: #FFD34D; font-weight: 700; }
+  .ens-code-geant { font-size: 20px; margin: 10px 0 4px; }
+  .ens-code-geant strong { display: block; font-size: clamp(40px, 9vw, 60px); line-height: 1.1; letter-spacing: .1em; color: #FFD34D; }
   .ens-alerte { background: #F9E0B0; color: #4A3208 !important; border-radius: 12px; padding: 9px 13px; font-weight: 700; font-size: 15.5px; }
   /* un niveau joué dans un bâtiment : la salle en décor, les questions sur un panneau bien lisible */
   .av.bat { background: #1A1410 url(ville/interieur.png) center / cover no-repeat; image-rendering: pixelated; animation: bat-ouvre .35s ease-out; }
@@ -2364,6 +2392,13 @@
   // tant que la liste n'a jamais pu être lue, tous les chapitres restent visibles.
   var visibles = lire(CLE_VISIBLES, null);
   var classesAventure = lire(CLE_AV_CLASSES, []);
+  // la ville de la classe : les classes à qui le professeur l'a ouverte, et l'adresse de sa base (activation.json, « ville »)
+  var CLE_VILLE_CLASSES = "reviser-ville-classes-v1", villeEleves = lireVilleEleves(lire(CLE_VILLE_CLASSES, null));
+  function lireVilleEleves(v) {
+    var ok = v && typeof v === "object" && Array.isArray(v.classes) && typeof VilleBase !== "undefined" && VilleBase.hoteValide(v.hote);
+    return ok ? { classes: v.classes.filter(function (n) { return typeof n === "string"; }), hote: v.hote, conditions: typeof v.conditions === "string" ? v.conditions : "" } : { classes: [], hote: "", conditions: "" };
+  }
+  function villeOuverte(n) { return villeEleves.classes.indexOf(n) >= 0; }
   function estVisible(ch) { return !Array.isArray(visibles) || visibles.indexOf(ch.id) >= 0; }
   function chapitresNiveau(n) { return CHAPITRES.filter(function (c) { return c.n === n && estVisible(c); }); }
   function tousChapitresNiveau(n) { return CHAPITRES.filter(function (c) { return c.n === n; }); }
@@ -2629,7 +2664,8 @@
     if (p[0] === "defi") return { vue: "defi", niveau: p[1], sous: p[2] };
     if (p[0] === "carte") return { vue: "carte", niveau: p[1] };
     if (p[0] === "monde") return { vue: "monde", niveau: p[1] };
-    if (p[0] === "ensemble") return { vue: "ensemble", code: p[1], hote: p[2] };
+    if (p[0] === "ensemble") return { vue: "ensemble", code: p[1], hote: p[2], sorte: p[3] };
+    if (p[0] === "ville-regles") return { vue: "ville-regles" };
     if (p[0] === "ville") return { vue: "ville", niveau: p[1], ch: p[2], outil: p[3] };
     if (p[0] === "maison" || p[0] === "boutique") return { vue: p[0], niveau: p[1] };
     if (p[0] === "verifier") return { vue: "verifier", code: p[1] };
@@ -2678,7 +2714,7 @@
       if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && carteActive()) vueMonde(r.niveau); else vueAccueil();
       return;
     }
-    if (r.vue === "ensemble") { vueEnsemble(r.code, r.hote); return; }
+    if (r.vue === "ensemble") { vueEnsemble(r.code, r.hote, r.sorte); return; }
     if (r.vue === "ville") {
       if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau) && villeActive()) vueVille(r.niveau, r.ch, r.outil); else vueAccueil();
       return;
@@ -2699,6 +2735,7 @@
     if ((r.vue === "chapitre" || r.vue === "outil") && !ch) { vueAccueil(); return; }
     if ((r.vue === "chapitre" || r.vue === "outil") && !estVisible(ch) && !estProf()) { vueFermee(ch); return; }
     if (r.vue === "prof") vueProf();
+    else if (r.vue === "ville-regles") vueReglesVille();
     else if (r.vue === "chapitre") vueChapitre(ch);
     else if (r.vue === "outil") {
       var outil = OUTILS.filter(function (o) { return o.id === r.outil; })[0];
@@ -2788,6 +2825,7 @@
         chaps.length ? { href: "#/express/" + niveau, icone: "eclair", nom: "Révision express", info: aRev ? pluriel(aRev, "carte") + " à revoir aujourd'hui" : "Des cartes de tous tes chapitres" } : null,
         chaps.length ? { href: "#/duo/" + niveau, icone: "duo", nom: "Réviser à deux", info: "Chacun son tour sur le même téléphone" } : null,
         nbAteliers(atel) ? { href: "#/methode/" + niveau, icone: "document", nom: titreMethode(), info: pluriel(nbFiches, "fiche") + " et " + pluriel(nbAteliers(atel), "atelier") } : null,
+        villeOuverte(niveau) && typeof VilleMoteur !== "undefined" ? { href: "#/ensemble", icone: "duo", nom: "La ville de ma classe", info: "Pendant une séance, avec le code du professeur" } : null,
         { href: "#/controle/" + niveau, icone: "point", nom: "Je prépare mon contrôle",
           info: planC && planC.date >= aujC ? "Contrôle le " + dateLongue(planC.date) + (planC.date > aujC ? " · J-" + joursEntre(aujC, planC.date) : " · c'est aujourd'hui") : "Une petite séance par jour jusqu'au jour J" },
         av.perso ? { href: "#/carte/" + niveau, icone: "bouclier", nom: "Ma carte d'aventurier", info: "À montrer à ton professeur" } : null,
@@ -10933,13 +10971,14 @@
   // appareil. Partent au serveur : le pseudo, l'apparence, la place dans la ville, le bâtiment où l'on révise, les étoiles gagnées
   // pendant la séance. Aucun message libre : quatre réactions prévues d'avance.
   // La classe rallume les bâtiments : les étoiles gagnées par tous s'additionnent.
-  // Sans serveur, la même ville peut passer par la base Firebase du professeur (ville-base.js) : un essai entre collègues.
+  // Sans serveur, la même ville passe par la base Firebase du professeur (ville-base.js), dont les règles arbitrent. Deux sortes de séance :
+  // « classe » (noms tirés au sort, s'arrête sans le professeur) et « collegues » (pseudo libre, démonstration).
   var CLE_ENS = "reviser-ensemble-v1";    // (onglet) la séance en cours, pour la retrouver après un rechargement
   var CLE_SERVEUR = "reviser-serveur-v1"; // la clé du professeur et le dernier pseudo, sur cet appareil seulement
   var REACTIONS_VILLE = [{ icone: "👋", texte: "Salut !" }, { icone: "👏", texte: "Bravo !" }, { icone: "🧭", texte: "On y va ?" }, { icone: "💡", texte: "J'ai trouvé !" }];
   var REFUS_VILLE = {
     introuvable: "Cette ville n'est pas ouverte : vérifie le code au tableau.", pseudo: "Choisis un pseudo.", verrou: "Les entrées sont fermées : demande à ton professeur.",
-    complet: "La ville est pleine.", base: "Votre base Firebase a refusé : vérifiez son adresse et ses règles dans l'Espace professeur.", cle: "Ce n'est pas la bonne clé.", "sans-cle": "Le serveur n'a pas de clé : ajoutez CLE_PROF dans ses variables, sur Railway.", message: "Le serveur n'a pas compris : rechargez la page."
+    complet: "La ville est pleine.", base: "Votre base a refusé. Dans l'Espace professeur, bloc « La ville de la classe », refaites la vérification.", cle: "Ce n'est pas la bonne clé.", "sans-cle": "Le serveur n'a pas de clé : ajoutez CLE_PROF dans ses variables, sur Railway.", message: "Le serveur n'a pas compris : rechargez la page."
   };
   var ens = null;
   function adresseServeur() {
@@ -10954,18 +10993,23 @@
   // la base du professeur : la sienne (enregistrée sur son appareil), ou celle que donne le lien
   function baseValide(h) { return typeof VilleBase !== "undefined" && VilleBase.hoteValide(h) ? h : null; }
   function lireEns() { try { var x = JSON.parse(sessionStorage.getItem(CLE_ENS) || "null"); return x && x.code && x.jeton && (x.hote ? baseValide(x.hote) : adresseServeur()) ? x : null; } catch (e) { return null; } }
-  function garderEns() { try { if (ens && ens.jeton) sessionStorage.setItem(CLE_ENS, JSON.stringify({ code: ens.code, jeton: ens.jeton, n: ens.n, prof: ens.prof, hote: ens.hote || undefined })); else sessionStorage.removeItem(CLE_ENS); } catch (e) {} }
+  function garderEns() { try { if (ens && ens.jeton) sessionStorage.setItem(CLE_ENS, JSON.stringify({ code: ens.code, jeton: ens.jeton, n: ens.n, prof: ens.prof, hote: ens.hote || undefined, m: ens.m })); else sessionStorage.removeItem(CLE_ENS); } catch (e) {} }
   function reglagesServeur() { var r = lire(CLE_SERVEUR, {}); return r && typeof r === "object" ? r : {}; }
   function dire(m) { if (ens && ens.ws && ens.ws.readyState === 1 && ens.dedans) ens.ws.send(JSON.stringify(m)); }
+  function entreCollegues(e) { return !!e.hote && e.m !== "classe"; }
   function monPerso() { return av.perso ? persoSur(av.perso) : {}; }
-  // par la base, le lien est pour des collègues : toutes les étapes ouvertes (?demo)
-  function lienEnsemble(code, hote) { return location.href.split("#")[0].split("?")[0] + (hote ? "?demo" : "") + "#/ensemble/" + code + (hote ? "/" + hote : ""); }
+  // des collègues, ou un essai avant d'ouvrir la ville à la classe : toutes les étapes ouvertes (?demo)
+  function lienEnsemble(e) {
+    // la ville est ouverte à la classe : l'adresse de la base est déjà publiée, le code suffit, et le QR code est plus facile à scanner de loin
+    if (e.hote && e.m === "classe" && villeOuverte(e.n) && villeEleves.hote === e.hote) return location.href.split("#")[0].split("?")[0] + "#/ensemble/" + e.code;
+    return location.href.split("#")[0].split("?")[0] + (e.hote && (entreCollegues(e) || !villeOuverte(e.n)) ? "?demo" : "") + "#/ensemble/" + e.code + (e.hote ? "/" + e.hote + (entreCollegues(e) ? "" : "/classe") : "");
+  }
 
   // premier : le message d'entrée ; ok, ko(texte) : la réponse. Une fois entré, une coupure se répare toute seule
   // hote : la base Firebase, s'il n'y a pas de serveur
   function connecterVille(premier, ok, ko, hote) {
     if (ens) quitterEnsemble(true);
-    var e = ens = { premier: premier, ok: ok, ko: ko, hote: hote || null, joueurs: {}, chapitres: {}, objectif: 0, essais: 0, dedans: false, b: null, pos: null };
+    var e = ens = { premier: premier, ok: ok, ko: ko, hote: hote || null, m: premier.m || "", joueurs: {}, chapitres: {}, objectif: 0, essais: 0, dedans: false, b: null, pos: null };
     ouvrirSocket(e);
   }
   function ouvrirSocket(e) {
@@ -11008,7 +11052,7 @@
     var v = e.vue, j = e.joueurs[d.id];
     if (d.t === "entre") {
       var retour = !!e.jeton;
-      e.code = d.code; e.jeton = d.jeton; e.id = d.id; e.n = d.n; e.prof = d.prof === true; e.pseudo = d.pseudo; e.verrou = d.verrou === true; e.essais = 0; e.dedans = true;
+      e.code = d.code; e.jeton = d.jeton; e.id = d.id; e.n = d.n; e.prof = d.prof === true; e.pseudo = d.pseudo; if (d.m) e.m = d.m; e.verrou = d.verrou === true; e.essais = 0; e.dedans = true;
       e.joueurs = {}; (d.joueurs || []).forEach(function (x) { e.joueurs[x.id] = ficheSure(x); });
       e.chapitres = (d.ville && d.ville.chapitres) || {}; e.objectif = (d.ville && d.ville.objectif) || 0;
       garderEns();
@@ -11017,11 +11061,12 @@
       if (v) { v.autres().forEach(function (a) { v.oter(a.id); }); peuplerVille(e); }
       if (!retour && e.ok) e.ok();
     } else if (d.t === "refus") {
-      if (d.code === "introuvable" && e.jeton) { finEnsemble(e, (e.hote ? "La ville partagée" : "La ville de la classe") + " est fermée. Ta progression est bien gardée."); return; }
-      if (!e.jeton) finEnsemble(e, REFUS_VILLE[d.code] || "Le serveur a refusé.");
+      if (d.code === "introuvable" && e.jeton) { finEnsemble(e, (entreCollegues(e) ? "La ville partagée" : "La ville de la classe") + " est fermée. " + (e.prof ? "" : "Ta progression est bien gardée.")); return; }
+      if (!e.jeton || e.hote) finEnsemble(e, REFUS_VILLE[d.code] || "Le serveur a refusé.");
       return;
-    } else if (d.t === "fermee") { finEnsemble(e, e.hote ? "La ville partagée est fermée. La progression de chacun est bien gardée." : "Le professeur a fermé la ville de la classe. Ta progression est bien gardée."); return; }
-    else if (d.t === "ecarte") { finEnsemble(e, "Tu as été retiré de la ville. Reviens avec un pseudo correct."); return; }
+    } else if (d.t === "fermee") {
+      finEnsemble(e, e.prof || entreCollegues(e) ? "La ville est fermée. La progression de chacun est bien gardée." : (d.raison === "absent" ? "Le professeur est parti : la ville s'arrête." : "Le professeur a fermé la ville de la classe.") + " Ta progression est bien gardée."); return;
+    } else if (d.t === "ecarte") { finEnsemble(e, e.m === "classe" ? "Ton professeur t'a retiré de la ville. Va lui parler." : "Tu as été retiré de la ville. Reviens avec un pseudo correct."); return; }
     else if (d.t === "ailleurs") { finEnsemble(e, "Tu as ouvert la ville dans un autre onglet."); return; }
     else if (d.t === "arrive" && d.joueur) {
       e.joueurs[d.joueur.id] = ficheSure(d.joueur); if (d.objectif) e.objectif = d.objectif;
@@ -11036,7 +11081,7 @@
       e.chapitres[d.c] = { e: d.e, allume: d.allume === true }; e.objectif = d.objectif;
       if (v) peuplerClasse(e);
       var ch = d.premier && chapitre(d.c);
-      if (ch) notifier((e.hote ? "Ensemble, vous avez" : "La classe a") + " rallumé un bâtiment : " + (monumentDe(ch).nom || ch.titre), "etoile");
+      if (ch) notifier((entreCollegues(e) ? "Ensemble, vous avez" : "La classe a") + " rallumé un bâtiment : " + (monumentDe(ch).nom || ch.titre), "etoile");
     }
     if (d.t !== "pos") majEnsemble();
   }
@@ -11047,15 +11092,19 @@
       if (l.etat !== "ouvert") return;
       var c = e.chapitres[l.id] || { e: 0, allume: false };
       e.vue.allumer(l.id, c.allume);
-      e.vue.classe(l.id, c.allume ? "✨ Rallumé !" : (e.hote ? "Ensemble : " : "La classe : ") + c.e + " / " + e.objectif + " ★");
+      e.vue.classe(l.id, c.allume ? "✨ Rallumé !" : (entreCollegues(e) ? "Ensemble : " : "La classe : ") + c.e + " / " + e.objectif + " ★");
     });
   }
-  function reussiEnsemble(ch, etoiles) { if (ens && ens.n === ch.n) dire({ t: "reussi", c: ch.id, e: etoiles }); }
+  // par la base, les étoiles attendent la fin d'une coupure au lieu de se perdre
+  function reussiEnsemble(ch, etoiles) {
+    if (!ens || ens.n !== ch.n) return;
+    if (ens.hote) VilleBase.gagner(ens.code, ch.id, etoiles); else dire({ t: "reussi", c: ch.id, e: etoiles });
+  }
   // ce que la ville a besoin de savoir pour se jouer à plusieurs
   function optionsEnsemble(n) {
     if (!ens || ens.n !== n) return null;
     var e = ens;
-    return { reactions: REACTIONS_VILLE,
+    return { reactions: REACTIONS_VILLE, pseudo: e.pseudo, prof: e.prof,
       surBouge: function (x, y, d) { e.pos = { t: "pos", x: x, y: y, d: d }; dire(e.pos); },
       surReaction: function (k) { dire({ t: "reaction", k: k }); } };
   }
@@ -11083,113 +11132,173 @@
     var precedent = document.activeElement, boite = el("div", { class: "av-modal-boite ens-boite" });
     var fond = el("div", { class: "av-modal", role: "dialog", "aria-modal": "true", "aria-label": titre }, [boite]);
     function dessiner() { var h = boite.scrollTop; boite.innerHTML = ""; remplir(boite, fermer); boite.scrollTop = h; }
-    function fermer() { document.removeEventListener("keydown", touche, true); fond.remove(); if (surFermer) surFermer(); if (precedent && precedent.isConnected) precedent.focus(); }
+    function fermer() { document.removeEventListener("keydown", touche, true); window.removeEventListener("hashchange", fermer); fond.remove(); if (surFermer) surFermer(); if (precedent && precedent.isConnected) precedent.focus(); }
     function touche(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fermer(); } }
     document.addEventListener("keydown", touche, true);
+    window.addEventListener("hashchange", fermer);        // le bouton « retour » du téléphone : la fenêtre ne reste pas sur la page suivante
     fond.addEventListener("click", function (e) { if (e.target === fond) fermer(); });
     document.body.appendChild(fond); dessiner();
     return { fermer: fermer, dessiner: dessiner };
   }
-  // le professeur ouvre la ville à sa classe
+  // le professeur ouvre la ville : à sa classe, ou à des collègues
   function ouvrirEnsemble(n) {
-    var r = reglagesServeur(), erreur = "", attente = false, hote = adresseServeur() ? null : baseValide(hoteDirect());
+    var r = reglagesServeur(), erreur = "", attente = false, hote = adresseServeur() ? null : baseValide(hoteDirect()), cleBase = hote && reglagesDirect().cle;
+    var pour = hote && !villeOuverte(n) ? "collegues" : "classe", laissee = hote ? VilleBase.enCours(hote) : null;
     var f = fenetreVille("Jouer ensemble", function (b, fermer) {
-      var cle = hote ? null : el("input", { class: "jeu-saisie", type: "password", autocomplete: "off", "aria-label": "Clé du professeur", placeholder: "Votre clé", value: r.cle || "" });
-      var nom = el("input", { class: "jeu-saisie", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Votre nom dans la ville", placeholder: "Votre nom dans la ville", value: r.nom || "Le professeur" });
+      if (hote && !cleBase) {
+        ajouter(b, [el("h2", { text: "Jouer ensemble" }), el("p", { text: "Avant la première séance, il faut protéger votre base : de nouvelles règles à coller, puis une clé à choisir. Cinq minutes, une seule fois." }),
+          el("div", { class: "jeu-fin-btns" }, [el("a", { class: "jeu-valider", href: "#/prof", text: "Protéger ma base", onclick: fermer }), el("button", { class: "jeu-secondaire", type: "button", text: "Annuler", onclick: fermer })])]);
+        return;
+      }
+      var classe = pour === "classe", cle = hote ? null : el("input", { class: "jeu-saisie", type: "password", autocomplete: "off", "aria-label": "Clé du professeur", placeholder: "Votre clé", value: r.cle || "" });
+      var nom = hote && classe ? null : el("input", { class: "jeu-saisie", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Votre nom dans la ville", placeholder: "Votre nom dans la ville", value: r.nom || "Le professeur" });
       var go = el("button", { class: "jeu-valider", type: "button", text: attente ? "Ouverture…" : "Ouvrir la ville", disabled: attente });
       go.addEventListener("click", function () {
         if (cle) r.cle = cle.value.trim();
-        r.nom = pseudoSur(nom.value) || "Le professeur"; erreur = ""; attente = true; f.dessiner();
-        connecterVille({ t: "ouvrir", cle: r.cle, n: n, pseudo: r.nom, perso: monPerso() }, function () {
+        if (nom) r.nom = pseudoSur(nom.value) || "Le professeur";
+        erreur = ""; attente = true; f.dessiner();
+        connecterVille({ t: "ouvrir", cle: hote ? cleBase : r.cle, n: n, m: pour, pseudo: nom ? r.nom : "Le professeur", perso: monPerso() }, function () {
           ecrire(CLE_SERVEUR, r); fermer(); rendre(); panneauEnsemble();
         }, function (m) { attente = false; erreur = m; f.dessiner(); }, hote);
       });
-      (cle || nom).addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
-      if (hote) ajouter(b, [el("h2", { text: "Ouvrir la ville à des collègues" }), el("p", { text: "Vous obtenez un lien à leur envoyer. Un pseudo suffit : vous vous voyez marcher dans la même ville, et vos étoiles rallument les bâtiments." }),
-        el("p", { class: "jeu-aide", text: "Essai par votre base du jeu en direct, sans serveur. À garder entre collègues : qui a le lien peut entrer." })]);
-      else ajouter(b, [el("h2", { text: "Ouvrir la ville à la classe" }), el("p", { text: "Les élèves rejoignent avec un QR code et un pseudo, sans compte. Ils se voient dans la ville ; leurs étoiles rallument les bâtiments." }),
-        Array.isArray(classesAventure) && classesAventure.indexOf(n) < 0 ? el("p", { class: "ens-alerte", text: "Le mode aventure n'est pas encore ouvert à cette classe : ouvrez-le dans l'Espace professeur, sinon les élèves ne pourront pas entrer." }) : null]);
+      if (cle || nom) (cle || nom).addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+      b.appendChild(el("h2", { text: hote ? "Ouvrir la ville" : "Ouvrir la ville à la classe" }));
+      if (hote) b.appendChild(el("div", { class: "ens-pour", role: "group", "aria-label": "Pour qui ?" }, [["classe", "Ma classe"], ["collegues", "Des collègues"]].map(function (x) {
+        return el("button", { type: "button", text: x[1], "aria-pressed": String(pour === x[0]), onclick: function () { pour = x[0]; erreur = ""; f.dessiner(); } });
+      })));
+      if (classe) ajouter(b, [el("p", { text: hote ? "Vos élèves scannent un QR code ou tapent un code. Ils reçoivent un nom tiré au sort, comme «\u00a0Renard agile\u00a0», et se voient marcher. Leurs étoiles rallument les bâtiments."
+          : "Les élèves rejoignent avec un QR code et un pseudo, sans compte. Ils se voient dans la ville ; leurs étoiles rallument les bâtiments." }),
+        Array.isArray(classesAventure) && classesAventure.indexOf(n) < 0 ? el("p", { class: "ens-alerte", text: "Le mode aventure n'est pas encore ouvert à cette classe : ouvrez-le dans l'Espace professeur, sinon les élèves ne pourront pas entrer." })
+          : hote && !villeOuverte(n) ? el("p", { class: "ens-alerte", text: "Essai pour vous : la ville n'est pas encore ouverte à cette classe. Finissez les réglages dans l'Espace professeur avant une vraie séance." }) : null]);
+      else b.appendChild(el("p", { text: "Vous obtenez un lien à envoyer. Chacun choisit un pseudo ; toutes les étapes sont ouvertes, comme dans la démonstration." }));
+      // l'onglet a été fermé par mégarde : la séance tourne encore, on y revient avec la main
+      var reprendre = laissee && !attente ? el("button", { class: "jeu-secondaire", type: "button", text: "Reprendre la séance " + laissee.code, onclick: function () {
+        erreur = ""; attente = true; f.dessiner();
+        connecterVille({ t: "entrer", code: laissee.code, jeton: laissee.jeton, perso: monPerso() }, function () { fermer(); if (ens.n !== n) { location.hash = lienVille(ens.n); setTimeout(panneauEnsemble, 80); } else { rendre(); panneauEnsemble(); } },
+          function (m) { attente = false; laissee = null; erreur = m === REFUS_VILLE.introuvable ? "Cette séance est terminée." : m; f.dessiner(); }, hote);
+      } }) : null;
       ajouter(b, [cle, nom, erreur ? el("p", { class: "ens-alerte", role: "alert", text: erreur }) : null,
-        el("div", { class: "jeu-fin-btns" }, [go, el("button", { class: "jeu-secondaire", type: "button", text: "Annuler", onclick: fermer })])]);
+        el("div", { class: "jeu-fin-btns" }, [go, reprendre, el("button", { class: "jeu-secondaire", type: "button", text: "Annuler", onclick: fermer })])]);
     });
   }
   // qui est là ; pour le professeur : le code, les entrées, retirer quelqu'un, fermer
   function panneauEnsemble() {
     var e = ens;
     if (!e || e.panneau) return;
-    var titre = e.hote ? "La ville partagée" : "La ville de la classe";
+    var col = entreCollegues(e), titre = col ? "La ville partagée" : "La ville de la classe";
     e.panneau = fenetreVille(titre, function (b, fermer) {
       var ids = Object.keys(e.joueurs), eleves = ids.filter(function (id) { return !e.joueurs[id].prof; });
       b.appendChild(el("h2", { text: titre }));
       if (e.prof) {
-        var qr = el("div", { class: "dx-qr" }), adresse = lienEnsemble(e.code, e.hote);
+        var qr = el("div", { class: "dx-qr" }), adresse = lienEnsemble(e);
         try { var q = qrcode(0, "M"); q.addData(adresse); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (x) { qr.textContent = adresse; }
-        if (e.hote) b.appendChild(el("div", { class: "dx-accueil ens-collegues" }, [qr, el("div", { class: "dx-consignes" }, [el("p", { text: "Envoyez ce lien à vos collègues, ou faites scanner le QR code." }), copierLien(adresse)])]));
+        if (e.hote && !col && !villeOuverte(e.n)) b.appendChild(el("p", { class: "ens-alerte", text: "Essai pour vous : la ville n'est pas encore ouverte à cette classe. Le QR code mène à la démonstration." }));
+        if (col) b.appendChild(el("div", { class: "dx-accueil ens-collegues" }, [qr, el("div", { class: "dx-consignes" }, [el("p", { text: "Envoyez ce lien à vos collègues, ou faites scanner le QR code." }), copierLien(adresse)])]));
+        else if (e.hote) b.appendChild(el("div", { class: "dx-accueil ens-collegues" }, [qr, el("div", { class: "dx-consignes" }, [el("p", { text: "Scannez, ou ouvrez Réviser, votre classe, puis «\u00a0La ville de ma classe\u00a0»." }),
+          el("p", { class: "ens-code-geant" }, ["Code ", el("strong", { text: e.code })]), copierLien(adresse, true)])]));
         else b.appendChild(el("div", { class: "dx-accueil" }, [qr, el("div", { class: "dx-consignes" }, [el("p", { text: "Scannez, ou ouvrez Réviser à l'adresse " }), el("p", { class: "ens-adresse", text: adresse.replace(/^https?:\/\//, "").replace(/\/[A-Z0-9]{6}$/, "") }),
           el("p", { class: "dx-code" }, ["Code : ", el("strong", { text: e.code })])])]));
       }
-      b.appendChild(el("p", { class: "dx-nb", text: eleves.length ? pluriel(eleves.length + (e.prof ? 0 : 1), e.hote ? "joueur" : "élève") + (e.verrou && e.prof ? " · entrées fermées" : "") : e.prof ? (e.hote ? "En attente de vos collègues…" : "En attente des élèves…") : e.hote ? "Personne d'autre pour l'instant." : "Tu es le premier !" }));
+      if (!e.prof && e.pseudo) b.appendChild(el("p", { class: "ens-nom" }, ["Ton nom dans la ville : ", el("strong", { text: e.pseudo })]));
+      b.appendChild(el("p", { class: "dx-nb", text: eleves.length ? pluriel(eleves.length + (e.prof ? 0 : 1), col ? "joueur" : "élève") + (e.verrou && e.prof ? " · entrées fermées" : "") : e.prof ? (col ? "En attente de vos collègues…" : "En attente des élèves…") : col ? "Personne d'autre pour l'instant." : "Tu es le premier !" }));
+      var bs = [el("button", { class: "jeu-valider", type: "button", text: "Retour à la ville", onclick: fermer })];
+      if (e.prof) bs.push(el("button", { class: "jeu-secondaire", type: "button", text: e.verrou ? "Rouvrir les entrées" : "Fermer les entrées", onclick: function () { dire({ t: "verrou", v: !e.verrou }); } }),
+        el("button", { class: "jeu-secondaire", type: "button", text: "Terminer la séance", onclick: function () { confirmer("Terminer la séance ?", "La ville partagée se ferme" + (e.hote ? " et s'efface de votre base. Chacun garde sa" : ". Chaque élève garde sa") + " progression sur son appareil.", "Terminer", function () { dire({ t: "fermer" }); }); } }));
+      else bs.push(el("button", { class: "jeu-secondaire", type: "button", text: col ? "Quitter la ville partagée" : "Quitter la ville de la classe", onclick: function () { quitterEnsemble(); } }));
+      // pour le professeur, les boutons passent avant la liste : trente élèves la rendent longue
+      if (e.prof) b.appendChild(el("div", { class: "jeu-fin-btns ens-prof" }, bs));
       var salle = el("div", { class: "dx-salle" });
       ids.forEach(function (id) {
         var j = e.joueurs[id], retirable = e.prof && !j.prof;
         var x = el(retirable ? "button" : "span", { class: "dx-joueur", type: retirable ? "button" : null, title: retirable ? "Retirer " + j.pseudo : null }, [figurePerso(j.avatar), el("span", { text: j.pseudo + (j.b ? " 📖" : "") })]);
-        if (retirable) x.addEventListener("click", function () { confirmer("Retirer " + j.pseudo + " ?", (e.hote ? "Cette personne quitte la ville. Elle pourra revenir" : "L'élève quitte la ville. Il pourra revenir") + " avec un autre pseudo, sauf si vous fermez les entrées.", "Retirer", function () { dire({ t: "ecarter", id: id }); }); });
+        if (retirable) x.addEventListener("click", function () { confirmer("Retirer " + j.pseudo + " ?", (col ? "Cette personne quitte la ville. Elle pourra revenir" : "L'élève quitte la ville. Il pourra revenir") + (e.m === "classe" ? "" : " avec un autre pseudo") + ", sauf si vous fermez les entrées.", "Retirer", function () { dire({ t: "ecarter", id: id }); }); });
         salle.appendChild(x);
       });
       b.appendChild(salle);
-      if (e.prof && eleves.length) b.appendChild(el("p", { class: "jeu-aide", text: "Touchez un pseudo pour retirer " + (e.hote ? "quelqu'un." : "un élève.") }));
-      var bs = [el("button", { class: "jeu-valider", type: "button", text: "Retour à la ville", onclick: fermer })];
-      if (e.prof) bs.push(el("button", { class: "jeu-secondaire", type: "button", text: e.verrou ? "Rouvrir les entrées" : "Fermer les entrées", onclick: function () { dire({ t: "verrou", v: !e.verrou }); } }),
-        el("button", { class: "jeu-secondaire", type: "button", text: "Terminer pour tout le monde", onclick: function () { confirmer("Terminer la séance ?", "La ville partagée se ferme" + (e.hote ? " et s'efface de votre base. Chacun garde sa" : ". Chaque élève garde sa") + " progression sur son appareil.", "Terminer", function () { dire({ t: "fermer" }); }); } }));
-      else bs.push(el("button", { class: "jeu-secondaire", type: "button", text: e.hote ? "Quitter la ville partagée" : "Quitter la ville de la classe", onclick: function () { quitterEnsemble(); } }));
-      b.appendChild(el("div", { class: "jeu-fin-btns" }, bs));
+      if (e.prof && eleves.length) b.appendChild(el("p", { class: "jeu-aide", text: "Touchez un pseudo pour retirer " + (col ? "quelqu'un." : "un élève.") }));
+      if (e.prof && e.m === "classe") b.appendChild(el("p", { class: "jeu-aide", text: "Gardez cette page ouverte : sans vous, la ville s'arrête au bout d'un quart d'heure." }));
+      if (!e.prof) b.appendChild(el("div", { class: "jeu-fin-btns" }, bs));
     }, function () { e.panneau = null; });
   }
   // un bouton qui copie le lien ; s'il ne peut pas, l'adresse reste écrite dessous, à sélectionner
-  function copierLien(adresse) {
-    var b = el("button", { class: "jeu-valider", type: "button", text: "Copier le lien" });
+  function copierLien(adresse, discret) {
+    var b = el("button", { class: discret ? "jeu-secondaire" : "jeu-valider", type: "button", text: "Copier le lien" });
     b.addEventListener("click", function () {
-      function dit(ok) { b.textContent = ok ? "Lien copié !" : "Copiez l'adresse écrite dessous"; }
+      function dit(ok) { b.textContent = ok ? "Lien copié !" : "Copiez l'adresse écrite dessous"; if (!ok) ecrit.hidden = false; }
       try { navigator.clipboard.writeText(adresse).then(function () { dit(true); }, function () { dit(false); }); } catch (x) { dit(false); }
     });
-    return el("div", null, [b, el("p", { class: "ens-adresse ens-lien", text: adresse })]);
+    var ecrit = el("p", { class: "ens-adresse ens-lien", text: adresse }); ecrit.hidden = !!discret;
+    return el("div", null, [b, ecrit]);
   }
-  // l'élève : #/ensemble/<code> ; un collègue, par la base du professeur : #/ensemble/<code>/<hôte>
-  function vueEnsemble(code, hote) {
-    var titre = hote ? "La ville partagée" : "La ville de la classe";
+  // l'élève : #/ensemble/<code> (ou sans code), #/ensemble/<code>/<hôte>/classe ; un collègue : #/ensemble/<code>/<hôte>
+  function vueEnsemble(code, hote, sorte) {
+    if (!hote && !adresseServeur() && villeEleves.classes.length) { hote = villeEleves.hote; sorte = "classe"; }       // le code du tableau suffit
+    var classe = !hote || sorte === "classe", parBase = !!hote, titre = classe ? "La ville de la classe" : "La ville partagée";
     document.title = titre + " — Réviser";
     code = String(code || "").toUpperCase();
-    var ecran = ecranAventure("av-nuit dx-tel"), corps = el("div", { class: "av-page dx-corps" });
-    ajouter(ecran, [el("div", { class: "av-haut" }, [el("a", { class: "av-btn-rond", href: "#/", "aria-label": "Quitter", icone: "fermer" }), el("strong", { class: "av-haut-titre", text: titre }), hote ? el("span", { style: "width:40px" }) : el("span", { class: "dx-code-tel", text: code })]), corps]);
-    if (hote ? !baseValide(hote) || !/^[A-Z0-9]{6}$/.test(code) : !adresseServeur()) { corps.appendChild(el("p", { class: "av-note", text: hote ? "Ce lien est incomplet : demande à la personne qui te l'a envoyé de le copier à nouveau." : "La ville partagée n'est pas encore en service." })); return; }
+    var ecran = ecranAventure("av-nuit dx-tel"), corps = el("div", { class: "av-page dx-corps" }), valable = /^[A-Z0-9]{6}$/.test(code);
+    ajouter(ecran, [el("div", { class: "av-haut" }, [el("a", { class: "av-btn-rond", href: "#/", "aria-label": "Quitter", icone: "fermer" }), el("strong", { class: "av-haut-titre", text: titre }), classe && valable ? el("span", { class: "dx-code-tel", text: code }) : el("span", { style: "width:40px" })]), corps]);
+    if (hote ? !baseValide(hote) || (!classe && !valable) : !adresseServeur()) { corps.appendChild(el("p", { class: "av-note", text: hote ? "Ce lien est incomplet : demande à la personne qui te l'a envoyé de le copier à nouveau." : "La ville de la classe n'est pas encore ouverte. Ton professeur te dira quand." })); return; }
     if (ens && ens.dedans && (!code || ens.code === code)) { location.replace(lienVille(ens.n)); return; }
-    var valable = /^[A-Z0-9]{6}$/.test(code), r = reglagesServeur();
+    var r = reglagesServeur(), nomTire = parBase && classe ? (VilleBase.pseudoConnu(r.pseudo) ? r.pseudo : VilleBase.pseudo()) : null;
     var champCode = valable ? null : el("input", { class: "jeu-saisie ens-code", type: "text", maxlength: "6", autocomplete: "off", autocapitalize: "characters", "aria-label": "Le code affiché au tableau", placeholder: "Le code du tableau" });
-    var champ = el("input", { class: "jeu-saisie", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Ton pseudo", placeholder: "Ton pseudo", value: r.pseudo || "" });
+    // dans une classe, le nom est tiré au sort : rien à écrire, donc rien de personnel et rien de blessant
+    var champ = nomTire ? null : el("input", { class: "jeu-saisie", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Ton pseudo", placeholder: "Ton pseudo", value: r.pseudo || "" });
+    var montre = el("strong", { text: nomTire || "", "aria-live": "polite" });
+    var tirage = nomTire ? el("div", { class: "ens-nom" }, [montre, el("button", { class: "jeu-secondaire", type: "button", text: "🎲 Un autre nom", onclick: function () { nomTire = VilleBase.pseudo([nomTire.toLowerCase()]); montre.textContent = nomTire; } })]) : null;
     var erreur = el("p", { class: "ens-alerte", role: "alert" }), go = el("button", { class: "jeu-valider", type: "button", text: "Entrer dans la ville" });
     erreur.hidden = true;
-    function maj() { go.disabled = !pseudoSur(champ.value) || !(valable || /^[A-Za-z0-9]{6}$/.test(champCode.value.trim())); }
+    function pseudo() { return nomTire || pseudoSur(champ.value); }
+    function maj() { go.disabled = !pseudo() || !(valable || /^[A-Za-z0-9]{6}$/.test(champCode.value.trim())); }
+    function rate(m) { erreur.textContent = m; erreur.hidden = false; go.textContent = "Entrer dans la ville"; maj(); }
     [champ, champCode].forEach(function (c) { if (c) { c.addEventListener("input", maj); c.addEventListener("keydown", function (x) { if (x.key === "Enter" && !go.disabled) go.click(); }); } });
     go.addEventListener("click", function () {
-      var p = pseudoSur(champ.value);
+      var p = pseudo();
       go.disabled = true; go.textContent = "Entrée…"; erreur.hidden = true;
       connecterVille({ t: "entrer", code: valable ? code : champCode.value.trim().toUpperCase(), pseudo: p, perso: monPerso() }, function () {
-        var x = reglagesServeur(); x.pseudo = p; ecrire(CLE_SERVEUR, x);
-        if (!aventureDispo(ens.n)) { quitterEnsemble(true); erreur.textContent = "Le mode aventure n'est pas encore ouvert pour ta classe : demande à ton professeur."; erreur.hidden = false; go.textContent = "Entrer dans la ville"; maj(); return; }
-        location.hash = lienVille(ens.n);
-      }, function (m) { erreur.textContent = !hote ? m : m === REFUS_VILLE.introuvable ? "Cette ville est fermée : demande un nouveau lien." : m === REFUS_VILLE.verrou ? "Les entrées sont fermées pour l'instant." : m; erreur.hidden = false; go.textContent = "Entrer dans la ville"; maj(); }, hote);
+        var x = reglagesServeur(); x.pseudo = ens.m === "classe" ? ens.pseudo : p; ecrire(CLE_SERVEUR, x);
+        function fermee() {
+          return !aventureDispo(ens.n) ? "Le mode aventure n'est pas encore ouvert pour ta classe : demande à ton professeur."
+            : ens.m === "classe" && !villeOuverte(ens.n) && !estProf() && !DEMO ? "La ville n'est pas encore ouverte à ta classe : demande à ton professeur." : "";
+        }
+        function suite() { if (!ens) return; var non = fermee(); if (non) { quitterEnsemble(true); rate(non); } else location.hash = lienVille(ens.n); }
+        if (fermee()) chargerVisibles().then(suite, suite); else suite();       // un premier passage très rapide : la liste des classes arrive peut-être à peine
+      }, function (m) { rate(classe ? m : m === REFUS_VILLE.introuvable ? "Cette ville est fermée : demande un nouveau lien." : m === REFUS_VILLE.verrou ? "Les entrées sont fermées pour l'instant." : m); }, hote);
     });
-    ajouter(corps, [el("div", { class: "dx-attente" }, [figurePerso(av.perso || {}, "grand"), el("h2", { text: hote ? "Entre dans la ville" : "Rejoins ta classe" }),
-      el("p", { text: "Tu verras les autres " + (hote ? "joueurs" : "élèves") + " dans la ville. Pas de compte : un pseudo suffit, et ta progression reste sur ton appareil." })]),
-      champCode, champ, el("p", { class: "jeu-aide", text: hote ? "Tout le monde voit ton pseudo." : "Un pseudo correct : tout le monde le voit. Pas ton nom de famille." }), erreur, go]);
-    maj(); (champCode || champ).focus();
+    ajouter(corps, [el("div", { class: "dx-attente" }, [figurePerso(av.perso || {}, "grand"), el("h2", { text: classe ? "Rejoins ta classe" : "Entre dans la ville" }),
+      el("p", { text: nomTire ? "Voici ton nom dans la ville. Tu peux en tirer un autre." : "Tu verras les autres " + (classe ? "élèves" : "joueurs") + " dans la ville. Pas de compte : un pseudo suffit, et ta progression reste sur ton appareil." })]),
+      champCode, tirage, champ, nomTire ? null : el("p", { class: "jeu-aide", text: classe ? "Un pseudo correct : tout le monde le voit. Pas ton nom de famille." : "Tout le monde voit ton pseudo." }), erreur, go,
+      nomTire ? el("ul", { class: "ens-regles" }, [["👀", "Les autres voient ce nom, ton personnage et où tu es dans la ville. Rien d'autre."], ["💬", "Pas de messages : seulement quatre réactions."], ["🧹", "À la fin, la ville s'efface. Ta progression reste sur ton appareil."]].map(function (x) { return el("li", null, [el("span", { "aria-hidden": "true", text: x[0] }), el("span", { text: x[1] })]); })
+        .concat([el("li", null, [el("span", { "aria-hidden": "true", text: "📄" }), el("a", { href: "#/ville-regles", text: "Tout savoir, avec ta famille" })])])) : null]);
+    maj(); if (champCode || champ) (champCode || champ).focus();
+  }
+  // pour les élèves et les familles : ce que la ville de la classe voit, garde, et ce qu'on y fait
+  function vueReglesVille() {
+    document.title = "La ville de la classe : ce qu'il faut savoir — Réviser";
+    app.appendChild(lienRetour("#/", "Retour à la boîte à outils"));
+    app.appendChild(el("div", { class: "chap-entete" }, [el("h1", { text: "La ville de la classe : ce qu'il faut savoir" }),
+      el("p", { class: "consigne-outil", text: "Pendant une séance ouverte par le professeur, les élèves révisent dans la même ville et voient les personnages des autres. Ce n'est jamais obligatoire : on peut réviser seul, sans connexion." })]));
+    app.appendChild(el("div", { class: "etiq", text: "Les règles" }));
+    app.appendChild(el("div", { class: "regles-ville-cartes" }, [["📖", "On vient réviser", "Chaque étape réussie donne des étoiles à toute la classe."], ["💬", "Pas de messages", "Quatre réactions prévues : Salut ! Bravo ! On y va ? J'ai trouvé !"], ["🦊", "Un nom tiré au sort", "«\u00a0Renard agile\u00a0», «\u00a0Loutre sage\u00a0»… Personne n'écrit son nom."], ["🧑‍🏫", "Le professeur décide", "Il ouvre, ferme, et peut retirer quelqu'un. S'il part, la ville s'arrête en un quart d'heure."]]
+      .map(function (x) { return el("div", null, [el("b", { "aria-hidden": "true", text: x[0] }), el("strong", { text: x[1] }), el("p", { class: "petit", style: "margin:4px 0 0", text: x[2] })]); })));
+    app.appendChild(el("div", { class: "etiq", text: "Ce qui passe par internet" }));
+    function ligne(t, l) { return el("tr", null, l.map(function (x) { return el(t, { text: x }); })); }
+    app.appendChild(el("div", { class: "carte-panneau", style: "overflow-x:auto" }, el("table", { class: "regimes regles-ville" }, [el("thead", null, ligne("th", ["Quoi", "Qui le voit", "Jusqu'à quand"])), el("tbody", null, [
+      ["Le nom tiré au sort et le personnage dessiné", "La classe", "La fin de la séance"],
+      ["Sa place dans la ville, le bâtiment où il révise, sa réaction", "La classe", "La fin de la séance"],
+      ["Les étoiles gagnées pendant la séance", "La classe, additionnées", "La fin de la séance"],
+      ["L'adresse internet (IP) et le type d'appareil", "Google, qui héberge la base en Belgique", "Quelques jours, selon Google"]
+    ].map(function (l) { return ligne("td", l); }))])));
+    app.appendChild(el("div", { class: "etiq", text: "Ce qui n'y passe jamais" }));
+    app.appendChild(el("div", { class: "carte-panneau" }, [el("p", { style: "margin:0", text: "Le nom, le prénom, l'adresse électronique, une photo, une note, les réponses et les erreurs. La progression reste sur l'appareil de l'élève. Ni publicité, ni compte à créer." }),
+      el("p", { class: "petit", style: "margin:10px 0 0", text: "Si le professeur oublie de terminer une séance, elle est effacée à sa visite suivante. Une question, ou un refus ? Il faut en parler au professeur ou à l'établissement." })]));
   }
   // après un rechargement de la page, on retrouve la séance de cet onglet
   (function () {
-    if (typeof VilleBase !== "undefined") VilleBase.nettoyer();        // une séance oubliée depuis plus de douze heures : effacée
+    if (typeof VilleBase !== "undefined") VilleBase.nettoyer((lireEns() || {}).code);        // une séance oubliée : effacée
     var x = lireEns();
     if (!x) return;
-    ens = { code: x.code, jeton: x.jeton, n: x.n, prof: x.prof, hote: x.hote || null, joueurs: {}, chapitres: {}, objectif: 0, essais: 0, dedans: false, b: null, pos: null };
+    ens = { code: x.code, jeton: x.jeton, n: x.n, prof: x.prof, hote: x.hote || null, m: x.m || "", joueurs: {}, chapitres: {}, objectif: 0, essais: 0, dedans: false, b: null, pos: null };
     ouvrirSocket(ens);
   })();
 
@@ -13081,7 +13190,7 @@
   // effacée quand le professeur la ferme. Les échanges passent par une base Firebase Realtime Database du professeur
   // (simple adresse, sans clé), ou par « local » pour un essai à plusieurs onglets d'un même navigateur.
   var CLE_DIRECT = "reviser-direct-v1";
-  var REGLES_DIRECT = '{\n  "rules": {\n    "parties": {\n      "$code": {\n        ".read": true,\n        ".write": true,\n        ".validate": "$code.matches(/^[A-Z0-9]{6}$/)"\n      }\n    }\n  }\n}';
+  var REGLES_DIRECT = typeof VilleBase !== "undefined" ? VilleBase.REGLES : "";       // le jeu en direct et la ville de la classe : les mêmes règles, écrites dans ville-base.js
   var COULEURS_DIRECT = ["#E21B3C", "#1368CE", "#D89E00", "#26890C", "#864CBF", "#0AA3A3"];
   function hoteDirectValide(h) { return h === "local" || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(String(h || "")); }
   function reglagesDirect() { var r = lire(CLE_DIRECT, {}); return r && typeof r === "object" ? r : {}; }
@@ -13489,7 +13598,7 @@
     var bloc = el("div", { class: "carte-panneau dx-config", style: "margin-top:14px" });
     bloc.appendChild(el("h2", { text: "Jeu en direct sur les téléphones" }));
     bloc.appendChild(el("p", { class: "petit", style: "margin:6px 0 0", text: "Comme Kahoot : vous projetez, les élèves scannent un QR code et répondent avec leur personnage et un pseudo. Il faut une base gratuite, à créer une seule fois (10 minutes). Seuls les pseudos et les réponses y passent, et chaque partie est effacée quand vous la fermez." }));
-    bloc.appendChild(el("p", { class: "petit", style: "margin:6px 0 0", text: "Essai : la même base permet aussi de se promener à plusieurs dans la ville, entre collègues. Ouvrez la ville d'une classe, puis « Jouer ensemble »." }));
+    bloc.appendChild(el("p", { class: "petit", style: "margin:6px 0 0", text: "La même base sert à la ville de la classe : ses réglages sont dans le bloc suivant." }));
     var lien = el("a", { href: "https://console.firebase.google.com/", target: "_blank", rel: "noopener", text: "console.firebase.google.com" });
     var etapes = el("ol", { class: "etapes" });
     [["Ouvrez ", lien, " avec votre compte Google, puis « Créer un projet » (nom : jeu-hg ; Google Analytics inutile)."],
@@ -13511,12 +13620,77 @@
       retour.textContent = "Test de la base…";
       var canal = canalDirect(h, "ESSAI0");
       canal.ecrire("", { t: Date.now() }).then(function () { return canal.effacer(""); }).then(function () {
-        var x = reglagesDirect(); x.hote = h; ecrire(CLE_DIRECT, x);
+        var x = reglagesDirect(), autre = x.hote !== h; if (autre) { delete x.cle; delete x.sur; } x.hote = h; ecrire(CLE_DIRECT, x);
+        if (autre && majVilleProf) majVilleProf();
         retour.textContent = "C'est prêt : la base répond. Lancez une partie depuis le Défi de classe, mode « En direct ».";
         btn.disabled = false;
       }, function (er) { retour.textContent = er.message || "La base ne répond pas : vérifiez l'adresse et les règles."; btn.disabled = false; });
     });
     ajouter(bloc, [etapes, regles, el("div", { class: "btns" }, copier), el("div", { class: "ligne-champ" }, [champ, btn]), retour]);
+    return bloc;
+  }
+
+  // La ville de la classe : quatre choses à régler avant que les élèves puissent y entrer
+  var brouillonVille = null, majVilleProf = null;
+  function villeAPublier() {
+    var h = baseValide(hoteDirect()) || villeEleves.hote, c = brouillonVille || villeEleves;
+    return c.classes.length && baseValide(h) ? { classes: NIVEAUX.map(function (n) { return n.id; }).filter(function (n) { return c.classes.indexOf(n) >= 0; }), hote: h, conditions: c.conditions } : null;
+  }
+  function villeChangee() {
+    var a = villeAPublier(), b = villeEleves.classes.length ? villeEleves : null;
+    return JSON.stringify(a) !== JSON.stringify(b && { classes: b.classes, hote: b.hote, conditions: b.conditions });
+  }
+  var DITS_BASE = {
+    ok: "Votre base est protégée : elle a refusé une ouverture sans votre clé et une écriture sans preuve.",
+    regles: "Votre base a encore les anciennes règles. Touchez « Copier les règles » dans le bloc précédent, remplacez tout dans l'onglet « Règles » de Firebase, puis « Publier ». Attendez dix secondes et recommencez.",
+    ouverte: "Attention : votre base accepte tout. Collez les règles du bloc précédent dans l'onglet « Règles » de Firebase, puis « Publier ».",
+    cle: "Ce n'est pas la clé choisie la première fois. Oubliée ? Dans Firebase, onglet « Données », supprimez la ligne « cle », puis choisissez-en une nouvelle ici.",
+    reseau: "La base ne répond pas : vérifiez la connexion, puis recommencez."
+  };
+  function blocVilleProf() {
+    var bloc = el("div", { class: "carte-panneau", id: "ville-classe", style: "margin-top:14px" }), message = null;
+    if (!brouillonVille) brouillonVille = { classes: villeEleves.classes.slice(), conditions: villeEleves.conditions };
+    function dessiner() {
+      bloc.innerHTML = "";
+      var r = reglagesDirect(), base = !!baseValide(hoteDirect()), sure = base && !!r.cle && !!r.sur, valide = !!brouillonVille.conditions, pret = sure && valide;
+      function point(n, fait, titre, corps) { return el("li", { class: fait ? "fait" : null, "data-n": String(n) }, [el("strong", { text: titre }), el("div", { class: "corps" }, corps)]); }
+      var champ = el("input", { class: "champ", type: "password", autocomplete: "off", placeholder: r.cle ? "Clé enregistrée sur cet appareil" : "Votre clé, 10 caractères au moins", "aria-label": "Clé de la ville" });
+      var btn = el("button", { class: "btn plein", type: "button", text: "Vérifier la protection", disabled: !base });
+      var dit = el("p", { class: "petit", role: "status", style: "margin:8px 0 0", text: message ? DITS_BASE[message] || message : sure ? "Protection vérifiée le " + dateLongue(r.sur) + "." : "" });
+      btn.addEventListener("click", function () {
+        var phrase = champ.value.trim();
+        if (phrase ? phrase.length < 10 : !r.cle) { dit.textContent = "Choisissez une clé de 10 caractères au moins."; champ.focus(); return; }
+        btn.disabled = true; dit.textContent = "La base est mise à l'épreuve…";
+        (phrase ? VilleBase.empreinte(phrase) : Promise.resolve(r.cle)).then(function (k) {
+          return VilleBase.verifier(hoteDirect(), k).then(function (x) {
+            var g = reglagesDirect();
+            if (x === "ok") { g.cle = k; g.sur = isoJour(Date.now()); } else if (x !== "reseau") delete g.sur;
+            ecrire(CLE_DIRECT, g); message = x; dessiner();
+          });
+        }, function () { message = "Ce navigateur est trop ancien pour cette protection."; dessiner(); });
+      });
+      champ.addEventListener("keydown", function (e) { if (e.key === "Enter") btn.click(); });
+      var coche = el("input", { type: "checkbox" }); coche.checked = valide;
+      coche.addEventListener("change", function () { brouillonVille.conditions = coche.checked ? isoJour(Date.now()) : ""; if (!coche.checked) brouillonVille.classes = []; rendreSurPlace(); });
+      var lignes = NIVEAUX.map(function (n) {
+        var ouvert = brouillonVille.classes.indexOf(n.id) >= 0, aventure = brouillonAventure.indexOf(n.id) >= 0;
+        var inter = el("button", { class: "interrupteur", type: "button", role: "switch", "aria-checked": String(ouvert), "aria-label": "Ville de la classe ouverte aux élèves de " + n.nom, "data-id": "ville-" + n.id, disabled: !ouvert && (!pret || !aventure) },
+          [el("span", { class: "piste" }, el("span", { class: "curseur" })), el("span", { class: "etat", text: ouvert ? "Ouverte" : "Fermée" })]);
+        inter.addEventListener("click", function () { brouillonVille.classes = ouvert ? brouillonVille.classes.filter(function (x) { return x !== n.id; }) : brouillonVille.classes.concat([n.id]); rendreSurPlace("ville-" + n.id); });
+        return el("div", { class: "ligne-prof" + (ouvert ? "" : " masquee") }, [el("div", { class: "lp-txt" }, [el("span", { class: "lp-titre", text: n.nom }), aventure ? null : el("span", { class: "chap-num", text: "Ouvrez d'abord le mode aventure" })]), inter]);
+      });
+      ajouter(bloc, [el("h2", { text: "La ville de la classe" }),
+        el("p", { class: "petit", style: "margin:6px 0 0", text: "Vous ouvrez une séance depuis la ville, « Jouer ensemble ». Les élèves scannent le QR code, ou tapent le code, et révisent dans la même ville. Chacun garde sa progression ; les étoiles de tous rallument les bâtiments." }),
+        el("ul", { class: "ville-prets" }, [
+          point(1, base, "Votre base", [el("p", { class: "petit", text: base ? "Branchée sur cet appareil." : "À brancher dans le bloc précédent, « Jeu en direct sur les téléphones »." })]),
+          point(2, sure, "La protection", [el("p", { class: "petit", text: "Choisissez une clé : sans elle, personne ne peut ouvrir de séance dans votre base. Prenez une phrase que vous n'utilisez nulle part ailleurs, et la même sur tous vos appareils." }), el("div", { class: "ligne-champ" }, [champ, btn]), dit]),
+          point(3, valide, "Les conditions d'utilisation", [el("p", { class: "petit" }, ["Faites valider la fiche «\u00a0sécurité et données\u00a0» par votre chef d'établissement, et donnez aux familles la page ", el("a", { href: "#/ville-regles", text: "Ce qu'il faut savoir" }), "."]), el("label", { class: "coche" }, [coche, el("span", { text: "C'est validé par mon établissement" + (valide ? " (noté le " + dateLongue(brouillonVille.conditions) + ")" : "") })])]),
+          point(4, villeEleves.classes.length > 0 && !villeChangee(), "Les classes qui peuvent entrer", lignes.concat([el("p", { class: "petit", style: "margin:8px 0 0", text: "Puis « Publier », en bas de la page. L'adresse de votre base est publiée avec ce réglage : le code du tableau suffit alors pour entrer." })]))
+        ])]);
+    }
+    function rendreSurPlace(id) { messageProf = null; var y = window.scrollY; rendre(); window.scrollTo(0, y); var m = id && app.querySelector('.interrupteur[data-id="' + id + '"]'); if (m) m.focus(); }
+    majVilleProf = dessiner;
+    dessiner();
     return bloc;
   }
 
@@ -13603,14 +13777,14 @@
       throw e;
     });
   }
-  function publierVisibles(t, ids, aventure, parties) {
+  function publierVisibles(t, ids, aventure, parties, ville) {
     var url = urlDepot() + "/contents/" + FICHIER_VISIBLES;
     var h = enTetesGitHub(t);
     return appelGitHub(url + "?ref=main", { headers: h, cache: "no-store" }).catch(function (e) {
       if (e.statut === 404) return null; // le fichier n'existe pas encore : on le crée
       throw e;
     }).then(function (actuel) {
-      var contenu = JSON.stringify({ visibles: ids, aventure: aventure, parties: parties, modifie: new Date().toISOString() }, null, 2) + "\n";
+      var contenu = JSON.stringify({ visibles: ids, aventure: aventure, parties: parties, ville: ville || undefined, modifie: new Date().toISOString() }, null, 2) + "\n";
       var corps = {
         message: "Espace professeur : chapitres visibles et mode aventure",
         content: btoa(unescape(encodeURIComponent(contenu))),
@@ -13655,6 +13829,7 @@
     app.appendChild(el("a", { class: "lien-defi", href: "#/defi/" + classeProf }, [el("strong", { text: "Défi de classe à projeter" }), " : questions des chapitres, par équipes, avec minuteur et classement"]));
     app.appendChild(blocCartesProf());
     app.appendChild(blocDirectProf());
+    if (typeof VilleBase !== "undefined") app.appendChild(blocVilleProf());
     app.appendChild(el("div", { class: "etiq", text: "Classe" }));
     var choix = el("div", { class: "choix", role: "group", "aria-label": "Classe" });
     NIVEAUX.forEach(function (n) {
@@ -13691,7 +13866,7 @@
 
     var changements = CHAPITRES.filter(function (c) { return (brouillon.indexOf(c.id) >= 0) !== estPublie(c.id); }).length +
       NIVEAUX.filter(function (n) { return (brouillonAventure.indexOf(n.id) >= 0) !== aventureOuvertePour(n.id); }).length +
-      COURS.filter(function (c) { return seRegleParPartie(c) && limiteBrouillon(c) !== limitePubliee(c); }).length;
+      COURS.filter(function (c) { return seRegleParPartie(c) && limiteBrouillon(c) !== limitePubliee(c); }).length + (villeChangee() ? 1 : 0);
     var btnPublier = el("button", { class: "btn plein", type: "button", text: "Publier", disabled: !changements || !estProf() });
     btnPublier.addEventListener("click", function () {
       btnPublier.disabled = true;
@@ -13700,7 +13875,11 @@
       var classes = NIVEAUX.map(function (n) { return n.id; }).filter(function (id) { return brouillonAventure.indexOf(id) >= 0; });
       var parties = {};
       COURS.forEach(function (c) { var nb = limiteBrouillon(c); if (seRegleParPartie(c) && nb) parties[c.id] = nb; });
-      publierVisibles(jeton(), ids, classes, parties).then(function () {
+      // le mode aventure refermé à une classe : sa ville aussi
+      if (brouillonVille) brouillonVille.classes = brouillonVille.classes.filter(function (n) { return classes.indexOf(n) >= 0; });
+      var ville = villeAPublier();
+      publierVisibles(jeton(), ids, classes, parties, ville).then(function () {
+        villeEleves = lireVilleEleves(ville); ecrire(CLE_VILLE_CLASSES, ville);
         visibles = ids.slice();
         classesAventure = classes.slice();
         partiesOuvertes = parties;
@@ -13710,7 +13889,7 @@
         appliquerParties();
         brouillon = null;
         brouillonAventure = null;
-        brouillonParties = null;
+        brouillonParties = null; brouillonVille = null;
         var h = new Date();
         messageProf = { ok: true, texte: "Publié à " + h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0") + ". Les élèves verront le changement d'ici une à deux minutes, en rechargeant la page." };
         rendre();
@@ -13725,7 +13904,7 @@
     app.appendChild(el("div", { class: "barre-publier" }, [
       el("span", { text: !estProf() ? "Connectez GitHub pour publier" : changements ? pluriel(changements, "changement") + " à publier" : "Tout est publié" }),
       el("div", { class: "btns" }, [
-        changements ? el("button", { class: "btn", type: "button", text: "Annuler", onclick: function () { brouillon = null; brouillonAventure = null; brouillonParties = null; messageProf = null; rendre(); } }) : null,
+        changements ? el("button", { class: "btn", type: "button", text: "Annuler", onclick: function () { brouillon = null; brouillonAventure = null; brouillonParties = null; brouillonVille = null; messageProf = null; rendre(); } }) : null,
         btnPublier
       ])
     ]));
@@ -13891,7 +14070,9 @@
       if (!j || !Array.isArray(j.visibles)) return false;
       var classes = Array.isArray(j.aventure) ? j.aventure : [];
       var parties = j.parties && typeof j.parties === "object" ? j.parties : {};
-      var change = JSON.stringify(j.visibles) !== JSON.stringify(visibles) || JSON.stringify(classes) !== JSON.stringify(classesAventure) ||
+      var ville = lireVilleEleves(j.ville), changeVille = JSON.stringify(ville) !== JSON.stringify(villeEleves);
+      villeEleves = ville; ecrire(CLE_VILLE_CLASSES, ville.classes.length ? ville : null);
+      var change = changeVille || JSON.stringify(j.visibles) !== JSON.stringify(visibles) || JSON.stringify(classes) !== JSON.stringify(classesAventure) ||
         JSON.stringify(parties) !== JSON.stringify(partiesOuvertes);
       visibles = j.visibles;
       classesAventure = classes;
@@ -13906,6 +14087,8 @@
   // la liste a changé depuis le dernier passage : on rafraîchit, sans interrompre un exercice en cours
   function rafraichirApresChargement() {
     var r = routeActuelle();
+    // réglages publiés depuis un autre appareil : repartir d'eux, pour ne pas les défaire en publiant
+    if (r.vue === "prof" && estProf()) { brouillon = brouillonAventure = brouillonParties = brouillonVille = null; rendre(); return; }
     if (["prof", "express", "aventure", "sauvegarde", "controle", "defi"].indexOf(r.vue) >= 0) return;
     if (r.vue === "outil") {
       var ch = chapitre(r.ch);

@@ -20,7 +20,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `rituels/ville-salles.js` | La salle de chaque chapitre, dessinée par le code (`VilleSalles`), à charger après `ville-batiments.js` |
 | `rituels/ville-habitants.js` | Les textes des hôtes, des passants et d'Hérodote (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
 | `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
-| `rituels/ville-base.js` | La ville ensemble sans serveur, par la base Firebase du professeur (`VilleBase`) : un essai entre collègues (voir §6) |
+| `rituels/ville-base.js` | La ville ensemble par la base Firebase du professeur (`VilleBase`), ses règles de sécurité (`VilleBase.REGLES`) et les noms proposés aux élèves (voir §6) |
 | `serveur/` | Ce serveur (Node, pour Railway) |
 | `rituels/ville.html` | La maquette de la ville, sans sauvegarde |
 | `rituels/arene.html` | L'Arène : un tournoi de révision en classe, sur la même base en direct |
@@ -58,6 +58,8 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `#/aventure/<chapitre>/porte` | Ce qu'il y a derrière la porte maintenant : redirige vers la bonne étape (`vuePorte`) |
 | `#/ville/<classe>[/<chapitre>[/<outil>]]` | La ville (essai : professeur, `?demo` ou `?ville`) ; avec un chapitre, elle s'ouvre sur son cours |
 | `#/maison/<classe>`, `#/boutique/<classe>` | La maison de l'élève et la boutique (mêmes conditions que la ville) |
+| `#/ensemble[/<code>[/<hôte>[/classe]]]` | Entrer dans la ville à plusieurs : la classe (sans hôte, celui d'`activation.json`), ou des collègues (avec l'hôte) |
+| `#/ville-regles` | Pour les élèves et les familles : les règles de la ville de la classe et ce qui passe par internet |
 | `#/defi/<classe>`, `#/direct/<code>/<hôte>` | Défi de classe ; un élève qui rejoint une partie en direct |
 | `#/sauvegarde/<code>` | Retrouver sa progression avec un code |
 
@@ -70,8 +72,10 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `reviser-aventure-v1`, `maison` | `a` { objet : nombre acheté }, `s` [chapitres dont on a le souvenir], `neufs` [souvenirs pas encore vus], `p` { pièce : { `m` mur, `s` sol, `o` [[objet, colonne, rangée, 1 si retourné]] } }. Un objet : son nom dans `MAISON_RAYONS`, `s:<chapitre>` ou `m:<chapitre>|<document>` |
 | `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
-| `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
-| `reviser-ville-base-v1` | (appareil du professeur) Les villes ouvertes par Firebase, pour effacer celles qu'on a oubliées (voir §6) |
+| `reviser-direct-v1` | L'adresse de la base en direct (voir §5) ; sur l'appareil du professeur, `cle` : l'empreinte de sa clé, et `sur` : la date de la dernière vérification |
+| `reviser-ville-base-v1` | (appareil du professeur) Les séances ouvertes par Firebase et leur secret, pour les reprendre ou les effacer (voir §6) |
+| `reviser-ville-classes-v1` | La copie de `ville` dans `activation.json` : `{ classes, hote, conditions }` |
+| `reviser-ville-gains-v1` (dans `sessionStorage`) | Les étoiles de la classe pas encore comptées par la base |
 | `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, `b` : le chapitre dont on a franchi la porte, `ev` : son éveil à ce moment-là |
 
 Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges, les jours de révision et la maison (`h`, vérifiée par `nettoyerMaison` ; un ancien code sans `h` laisse la maison de l'appareil). Il sert à changer d'appareil sans compte.
@@ -174,7 +178,7 @@ C'est la base qu'utilisent le Défi de classe (mode « En direct ») et L'Arène
 - **Une partie** a un code de 6 caractères (`codePartie()`), qu'on rejoint par QR code. Elle contient `/joueurs/<id>` (pseudo et personnage), `/q` (la question), `/rep/<id>` (les réponses) et `/res` (les résultats). Elle est effacée quand le professeur la ferme.
 - **Un mode `local`** (`localStorage` et `BroadcastChannel`) permet d'essayer à plusieurs onglets d'un même navigateur, sans base.
 - **Ce qui vient des téléphones est nettoyé** : `pseudoSur` (16 caractères, sans balises), `persoSur` (seulement des valeurs connues, puisque le personnage passe dans du SVG).
-- **Les règles actuelles sont ouvertes** : quiconque connaît l'adresse de la base peut lire et écrire n'importe quelle partie (`parties/$code` avec `.read` et `.write` à `true`, code de 6 caractères). C'est acceptable pour un quiz éphémère, sans donnée personnelle. **Ce n'est pas acceptable pour une ville qui dure.**
+- **Les règles actuelles sont ouvertes** : quiconque connaît l'adresse de la base peut lire et écrire n'importe quelle partie (`parties/$code` avec `.read` et `.write` à `true`, code de 6 caractères). C'est acceptable pour un quiz éphémère, sans donnée personnelle. La ville a ses propres règles, strictes (§6).
 
 ---
 
@@ -190,15 +194,28 @@ Trois étapes, de la moins risquée à la plus engageante. Le détail des choix 
 - **Pour essayer sur son ordinateur** : lancer le serveur (`CLE_PROF=une-cle-assez-longue ORIGINES=http://localhost:8000 npm start`) et le site (`python3 -m http.server 8000`), puis dans la console du navigateur : `localStorage.setItem("reviser-serveur-essai", "localhost:8080")`.
 - **Une limite à connaître** : les étoiles envoyées viennent du navigateur de l'élève. C'est sans enjeu pour rallumer un bâtiment ; ce ne le serait pas pour noter.
 
-**L'essai entre collègues, par Firebase** (`ville-base.js`), quand `SERVEUR_VILLE` est vide et qu'une base est enregistrée sur l'appareil du professeur :
-- **Le principe** : `VilleBase.ouvrir(hote)` rend un objet qui se tient comme un `WebSocket` et parle la langue de `serveur/serveur.js`. Le reste de `reviser.html` ne voit pas la différence ; `ens.hote` dit seulement quel chemin on a pris, et adapte les textes.
-- **Les données** : `parties/<CODE>/ville`, décrites dans l'en-tête du fichier. Les règles du jeu en direct suffisent, rien à changer dans la console.
-- **Lire** : un seul flux (`EventSource`), une copie locale de la base, et `comparer()` qui transforme les différences en messages. Tout ce qui arrive est vérifié et borné.
-- **Écrire** : un seul envoi à la fois, qui emporte tout ce qui a changé. Les pas sont groupés, d'autant plus qu'on est nombreux (260 ms + 18 ms par personne). Ce sont des `POST` avec `x-http-method-override`, pour éviter la demande préalable du navigateur et partir même quand la page se ferme.
-- **Les départs** : pas de `onDisconnect` en REST. Un signe de vie toutes les 25 s ; sans nouvelles depuis 90 s, on n'est plus montré. Le navigateur coupe le flux avant d'annoncer que la page se ferme : l'au revoir est donc envoyé à part (`trace`).
-- **L'effacement** : « Terminer » efface `parties/<CODE>`. Une séance oubliée est effacée à la visite suivante du professeur, au bout de douze heures (`reviser-ville-base-v1`, sur son appareil).
-- **Les limites** : personne n'arbitre. Qui a le lien peut écrire n'importe quoi dans la séance ; la page l'ignore ou le nettoie, mais ne l'empêche pas. C'est acceptable entre collègues pour une séance courte, pas pour une classe.
-- **Pour essayer sans toucher à la vraie base** : l'émulateur de Firebase (`firebase emulators:start --only database`, avec les règles `REGLES_DIRECT` de `reviser.html`), derrière un relais https au nom d'une fausse base (`essai.europe-west1.firebasedatabase.app`).
+**Par Firebase** (`ville-base.js`), quand `SERVEUR_VILLE` est vide et qu'une base est enregistrée sur l'appareil du professeur. Deux modes : `classe` et `collegues` (`ens.m`).
+- **Le principe** : `VilleBase.ouvrir(hote)` rend un objet qui se tient comme un `WebSocket` et parle la langue de `serveur/serveur.js`. Le reste de `reviser.html` ne voit presque pas la différence ; `entreCollegues(e)` adapte les textes.
+- **Les données** : `villes/<CODE>`, avec une partie lisible (`v`) et une partie que personne ne peut lire (`s`). Le détail est dans l'en-tête du fichier.
+- **Les règles** (`ecrireRegles()`, une seule source, affichée dans l'Espace professeur) :
+
+| Ce qu'elles garantissent | Comment |
+|---|---|
+| Seul le professeur ouvre une séance | `s/cle` doit être égale à `/cle`, l'empreinte SHA-256 de sa phrase. Posée une fois, illisible. Oubliée : supprimer la ligne `cle` dans la console |
+| Chacun n'écrit que sa fiche | Une place (`prof`, `e01` à `e45`) appartient à qui y dépose un secret (`s/k/<place>/c`). Chaque envoi porte une valeur nouvelle qui commence par ce secret (`m`) et l'heure (`t = now`) ; les autres règles vérifient que cette heure vient de changer |
+| Pas de texte libre | Tous les champs sont bornés. En mode `classe`, le nom doit venir de `ANIMAUX` et `QUALITES` |
+| Pas de fausses étoiles en masse | De 1 à 3 à la fois, 8 s entre deux gains, 99 au plus par élève et par chapitre |
+| Pas de ville sans adulte | En mode `classe`, plus aucune écriture d'élève si `v/vu` a plus de 15 minutes. Toute séance s'arrête après 12 h |
+
+- **Changer une règle ou une liste de noms** oblige à recoller les règles dans Firebase, et à le dire à Loann. Changer alors aussi le repère `regles-ville-1`, que `verifier()` lit pour reconnaître les anciennes règles.
+- **Lire** : un seul flux (`EventSource`) sur `v`, une copie locale, et `comparer()` qui transforme les différences en messages. Tout ce qui arrive est encore vérifié et borné.
+- **Écrire** : un seul envoi à la fois, qui emporte tout ce qui a changé. Les pas sont groupés, d'autant plus qu'on est nombreux. Ce sont des `POST` avec `x-http-method-override`, pour éviter la demande préalable du navigateur et partir même quand la page se ferme.
+- **Les étoiles** : `VilleBase.gagner` les met en file (`reviser-ville-gains-v1`). `vise` est le total attendu dans la base : après une coupure, on sait si l'envoi était arrivé, et il ne compte pas deux fois.
+- **Les départs** : pas de `onDisconnect` en REST. Un signe de vie toutes les 25 s ; sans nouvelles depuis 90 s, on n'est plus montré. L'au revoir est envoyé à part (`trace`), parce que le navigateur coupe le flux avant d'annoncer que la page se ferme.
+- **L'effacement** : « Terminer » pose `v/fin`, puis efface la séance. Une séance oubliée est effacée à la visite suivante du professeur (20 minutes pour une classe, 12 heures entre collègues). `enCours()` permet de reprendre une séance après avoir fermé l'onglet.
+- **L'ouverture aux élèves** : `activation.json` porte `ville: { classes, hote, conditions }`. Sans la classe dans cette liste, un élève n'entre pas.
+- **La limite à connaître** : les étoiles viennent du navigateur de l'élève. Sans enjeu pour rallumer un bâtiment ; jamais pour noter. Et le jeu en direct (`parties`) garde ses règles ouvertes.
+- **Pour essayer sans toucher à la vraie base** : l'émulateur de Firebase (`firebase emulators:start --only database`, avec `VilleBase.REGLES`), derrière un relais https au nom d'une fausse base (`essai.europe-west1.firebasedatabase.app`).
 
 **Étape 2 · La ville de la classe**, qui dure, toujours sans nom réel.
 - La ville d'une classe garde son état d'une séance à l'autre : monuments restaurés, quêtes collectives.
