@@ -64,6 +64,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `rituels/ville-perso.js` | Le dessin des personnages et de leurs compagnons, en pixels |
 | `rituels/ville-decors.js` | **La boutique et la maison : noms, prix, textes des objets, souvenirs des chapitres.** À relire et à corriger comme une fiche de cours |
 | `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
+| `rituels/ville-ambiances.js` | **L'ambiance de chaque classe, et le bâtiment prévu pour chaque chapitre pas encore écrit** (§3 quinquies) |
+| `rituels/ville-batiments.js` | Le dessin des monuments de 2de et de 1re, et de ceux des chapitres à venir |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
 | `rituels/ville/spritecook-assets.json` | Les identifiants SpriteCook des images d'origine |
@@ -71,7 +73,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 
 **Ce que fait la ville**
 - Un quartier par thème du plan de l'année (`CLASSES`), avec un grand panneau à l'entrée de la rue. Le nom du quartier s'annonce quand on y entre.
-- Un bâtiment par chapitre, avec son panneau (numéro, titre, étoiles). Un bâtiment est soit ouvert, soit fermé et estompé tant que le professeur ne l'a pas ouvert, soit « Bientôt » si le chapitre n'a pas encore de fiche. Une flèche marque le chapitre du moment.
+- Un bâtiment par chapitre, avec son panneau (numéro, titre, étoiles). Un bâtiment est soit ouvert, soit fermé et estompé tant que le professeur ne l'a pas ouvert, soit « Bientôt », derrière un échafaudage, si le chapitre n'a pas encore de fiche. Une flèche marque le chapitre du moment.
 - **La porte = les questions.** On entre, et la première question de l'étape du moment s'affiche dans la salle du bâtiment, avec les cœurs, les étoiles et les ducats du jeu. Seules exceptions : le coffre, et un temps d'arrêt avant le bilan. Un chapitre fini fait revoir l'étape la moins bien sue.
 - **Des questions sur documents** (étape 3 de la charte) : carte, photographie, tableau, frise, graphique, croquis ou texte. Le document reste à l'écran pendant toute la question et pendant la correction ; une loupe permet de le regarder de près, la question toujours écrite dessous. Elles occupent un peu moins de la moitié d'une étape, et se jouent avec les formats déjà connus. Une question ratée revient avec son document. Le nombre d'étapes, les étoiles et les cœurs ne changent pas.
 - **La compétence et la raison de l'erreur** (étape 4 de la charte) : une étiquette dit ce que la question fait travailler, **J'observe**, **Je prélève** ou **J'interprète**. Si l'élève se trompe, la correction donne la bonne réponse, dit pourquoi *sa* réponse ne va pas, puis explique. Sur un même document, les questions vont de l'observation à l'interprétation.
@@ -88,7 +90,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 
 | Image | Contenu |
 |---|---|
-| `batiments.png` | Les 12 bâtiments de 5e : la maison, Sainte-Sophie (sans minarets, comme au VIᵉ siècle), la Grande Mosquée de Damas, le château fort, le beffroi, la cathédrale de Reims, la caravelle, le dôme de Florence, Chambord, New Delhi, la ville contrastée, un bâtiment générique |
+| `batiments.png` | Les 12 premiers bâtiments, surtout pour la 5e : la maison, Sainte-Sophie (sans minarets, comme au VIᵉ siècle), la Grande Mosquée de Damas, le château fort, le beffroi, la cathédrale de Reims, la caravelle, le dôme de Florence, Chambord, New Delhi, la ville contrastée, un bâtiment générique |
 | `decor.png` | Arbre, sapin, buisson, fontaine, panneau, lampadaire, fleurs, banc, puits |
 | `sol.png` | Pavés sur herbe, 15 pièces de 16 px qui se raccordent toutes seules |
 | `personnage.png` | Le chevalier : de face, de profil et de dos, avec deux pas. Réduit de moitié sur place |
@@ -181,6 +183,32 @@ Une seule monnaie, les ducats. Deux principes : **rien de gagné ne se perd**, e
 
 ---
 
+## 3 quinquies. Trois villes, une ambiance chacune
+
+Le plan, les rues, les panneaux, les personnages et le trait des dessins sont les mêmes partout. Seul le décor change.
+
+| | 5e · bourg médiéval | 2de · Méditerranée et Europe moderne | 1re · grande ville, du XIXᵉ siècle à aujourd'hui |
+|---|---|---|---|
+| **Sol** | Herbe vive, terre battue | Herbe sèche, dalles claires | Herbe sombre, petits pavés gris |
+| **Arbres** | Chênes et sapins | Oliviers, pins, cyprès, lavande | Platanes, marronniers, buis taillé |
+| **Rues** | Torches, charrettes de foin, tonneaux, bannières | Lanternes de pierre, colonne et amphore, sphère armillaire, buste | Réverbères, colonnes d'affiches, kiosques à journaux, horloges de rue |
+| **Maison de l'élève** | À colombages | Tuiles, volets bleus, treille | Brique et toit de zinc |
+
+**Les bâtiments des chapitres écrits** viennent du `monument` de leur fiche, dans `cours.js`. **Ceux des chapitres à venir** sont une proposition, à corriger dans `A_VENIR` (`ville-ambiances.js`) :
+
+| Classe | Histoire | Géographie |
+|---|---|---|
+| **5e** | (tous les chapitres ont leur fiche) | Énergie et eau : un barrage · Alimentation : une ferme · Changement global : des maisons sur pilotis · Risques industriels : un site industriel |
+| **2de** | Lumières et sciences : un observatoire · Société d'ordres : le moulin du seigneur | Démographie : la ville dense · Développement et inégalités : la ville contrastée · Population française : un quartier d'immeubles et de pavillons · Migrations : un aéroport · Tourisme : une station balnéaire · Transports en France : une gare · Afrique australe : une mine |
+| **1re** | Industrialisation : une usine · Nouveaux États : la porte de Brandebourg · Projet républicain : une école · Société jusqu'en 1914 : la tour Eiffel · Métropole et colonies : un vapeur · 1914-1918 : un abri de tranchée, une usine d'armement, un monument aux morts | Espaces de production : un site industriel · Littoralisation : un port de commerce · Systèmes productifs français : un hall d'avions · Espaces ruraux : une ferme, des éoliennes, un village · Chine : Shanghai |
+
+- **Ajouter un chapitre** ne demande aucun dessin : sans monument, il reçoit une maison du pays (en pierre en 5e, ocre en 2de, un immeuble en 1re). Pour lui en donner un, écrire dans sa fiche `monument: { type: "usine", nom: "Une filature du Nord" }`.
+- **Dessins originaux**, faits dans le code : ni image à charger, ni crédit SpriteCook. Aucun élément repris d'un jeu.
+- **L'Antiquité** est en 2de (chapitre 1) : le programme d'histoire de 5e commence au VIᵉ siècle.
+- Pas encore fait : l'intérieur des bâtiments est la même salle d'étude dans les trois classes.
+
+---
+
 ## 4. Pour essayer
 
 - Dans Réviser : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.
@@ -223,7 +251,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 2 | Faire compter L'Arène dans les jours de révision et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
-| B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, identité de chaque quartier (port, marché) | 12 à 60 crédits pour les images | Si l'essai est concluant |
+| B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, une ambiance par classe (**fait**, §3 quinquies) ; un intérieur par époque | 0 | En partie fait |
 | 4 | La ville de la classe, qui dure (§5, étape 2) | 0 | Si la ville en direct plaît |
 | D | Une planche de sprites par tenue de Réviser, puis la façade et le toit de la maison (l'intérieur est **fait**, §3 ter) | 150 crédits et plus | Plus tard |
 | 5 | Les comptes (§5, étape 3) | — | Seulement avec l'accord de l'établissement |
@@ -255,7 +283,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 - Le moteur ne connaît ni les cours ni la sauvegarde. L'hôte lui donne les quartiers et les lieux, déjà décrits (textes, états), et reçoit `surEntrer(lieu)`. L'en-tête de `ville.js` décrit cette interface.
 - `window.__ville` donne des points d'appui pour les essais automatiques : `points`, `poser`, `aller`, `enChemin`, `proche`, `plan`.
 - Le sol suit l'ordre « dual grid » de SpriteCook : chaque tuile dessinée regarde les quatre cases qui l'entourent, décalée d'une demi-tuile (tableau `PIECE`).
-- Chaque changement de `ville.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
+- Chaque changement de `ville.js`, `ville-batiments.js`, `ville-ambiances.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
 - Pour générer de nouvelles images, l'environnement doit autoriser `api.spritecook.ai`. Partir des planches existantes comme références de style : leurs identifiants sont dans `ville/spritecook-assets.json`.
 - Le personnage a été réduit de moitié avec la « couleur majoritaire » de chaque bloc de 2 × 2 pixels, ce qui garde le contour. La réduction au plus proche abîme le dessin.
 
@@ -282,3 +310,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 25 décembre 2026 | Étape 3 de la charte : questions sur documents. Le document reste affiché pendant la question et la correction, avec une loupe. Trois chapitres pilotes, relus par Loann |
 | 25 décembre 2026 | Étape 4 de la charte : premier lot de documents et de questions pour les neuf autres chapitres ouverts, compétence affichée, correction qui explique l'erreur |
 | 26 décembre 2026 | Étape 5 de la charte : les récompenses (§3 quater). Un jour manqué ne fait rien perdre, la récompense entière d'une étape ne se donne qu'une fois, tout se voit au même endroit |
+| 26 décembre 2026 | Étape 6 de la charte : une ambiance par classe et un bâtiment reconnaissable par chapitre (§3 quinquies) |

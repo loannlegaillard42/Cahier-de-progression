@@ -2121,6 +2121,8 @@
 <script src="cartes.js"></script>
 <script src="ville-perso.js"></script>
 <script src="ville-habitants.js"></script>
+<script src="ville-batiments.js"></script>
+<script src="ville-ambiances.js"></script>
 <script src="ville.js"></script>
 <script src="ville-decors.js"></script>
 <script src="ville-maison.js"></script>
@@ -10323,7 +10325,7 @@
   // Le moteur (dessin, marche, panneaux) est dans ville.js. D'abord en essai : professeur, ?demo, ou ?ville dans l'adresse.
   var APERCU_VILLE = /[?&]ville(=|&|$)/.test(location.search);
   var CLE_VILLE = "reviser-ville-v1"; // (onglet) la classe, la place du personnage, b : le chapitre dont on a franchi la porte, ev : son éveil à ce moment-là
-  function villeActive() { return typeof VilleMoteur !== "undefined" && (APERCU_VILLE || estProf() || DEMO || !!lireEns()); }
+  function villeActive() { return typeof VilleMoteur !== "undefined" && typeof VilleAmbiances !== "undefined" && (APERCU_VILLE || estProf() || DEMO || !!lireEns()); }
   function lienVille(n) { return "#/ville/" + encodeURIComponent(n); }
   function lireVille() { try { return JSON.parse(sessionStorage.getItem(CLE_VILLE) || "null"); } catch (e) { return null; } }
   function noterVille(n, pos, b, ev) { try { sessionStorage.setItem(CLE_VILLE, JSON.stringify({ n: n, x: pos.x, y: pos.y, b: b || null, ev: ev })); } catch (e) {} }
@@ -10502,9 +10504,10 @@
   function etoilesTexte(e) { return "★ " + e.etoiles + " / " + e.max; }
   // les quartiers de la ville, tirés du modèle de la carte
   function quartiersVille(m, ici) {
-    var qs = [], q = null;
+    var qs = [], q = null, theme = "", rang = 0;
     m.lieux.forEach(function (l) {
       if (l.type === "theme") {
+        theme = l.nom || "";
         var mt = /^(Thème \d+|Introduction)\s*·?\s*(.*)$/.exec(l.nom || ""), nom = mt && mt[2] ? mt[2] : l.nom;
         q = { nom: nom, d: l.d, lieux: [], haltes: [] };
         q.sur = "Quartier " + (qs.length + 1) + " · " + (DISC[l.d] || "") + (mt && mt[2] ? " · " + mt[1] : "");
@@ -10519,7 +10522,7 @@
         var bas = etat === "chantier" ? "🚧 Bientôt" : etat === "ferme" ? "🔒 Pas encore ouvert" : e.fini ? "✓ Terminé · " + etoilesTexte(e) : etoilesTexte(e);
         if (l.ferme) bas += " · fermé aux élèves";
         q.lieux.push({
-          id: ch ? ch.id : m.n + "|" + l.num, ref: l, monument: mo && VilleMoteur.BATIMENTS.indexOf(mo.type) >= 0 ? mo.type : "generique",
+          id: ch ? ch.id : m.n + "|" + l.num, ref: l, monument: VilleAmbiances.batiment({ classe: m.n, monument: ch && ch.monument, fiche: !!ch, d: l.d, theme: theme, num: l.num, rang: rang++ }),
           etat: etat, ici: l === ici, entrable: etat === "ouvert", eveil: e ? eveilDe(e) : undefined, gens: etat === "ouvert" ? gensDe(ch, e, l === ici) : [],
           plaque: { sur: l.num, titre: l.titre, bas: bas, cls: etat !== "ouvert" ? etat : e.fini ? "fini" : l === ici ? "ici" : "" },
           cours: etat === "ouvert" ? { id: ch.id + "|cours", ref: l, cours: true, entrable: true, bulle: "Lire le cours · " + l.num } : null,
@@ -10803,7 +10806,7 @@
     ecran.appendChild(haut);
     var quartiers = quartiersVille(m, ici);
     var ville = VilleMoteur.creer({
-      racine: scene, base: "ville/", quartiers: quartiers, place: placeVille(m), perso: persoVille(av.perso), bandeau: haut, hautPx: 62,
+      racine: scene, base: "ville/", ambiance: VilleAmbiances.pour(n), quartiers: quartiers, place: placeVille(m), perso: persoVille(av.perso), bandeau: haut, hautPx: 62,
       depart: v && v.n === n ? { x: v.x, y: v.y } : lieuCours ? { lieu: chId } : null,
       objectif: suite ? { lieu: ici.ch.id, texte: ici.num + " · " + (suite.noeud.court || suite.noeud.nom) } : null,
       ensemble: optionsEnsemble(n), passants: passantsVille(n, m), ouverture: true, retour: !!(v && v.n === n && v.b), bruit: bruitVille,

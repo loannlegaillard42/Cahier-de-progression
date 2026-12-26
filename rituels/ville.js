@@ -4,6 +4,7 @@
    L'hôte décrit la ville, déjà prête à afficher ; le moteur ne connaît ni les cours, ni la sauvegarde :
      VilleMoteur.creer({
        racine: un élément plein écran, base: "ville/",
+       ambiance: VilleAmbiances.pour(classe),                             // facultatif : le sol, les arbres, le mobilier et la maison de la classe
        quartiers: [{ nom, sur, d: "histoire" | "geo",                    // un quartier par thème du programme
                      panneau: { bulle },                                  // le panneau à l'entrée de la rue
                      lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable,
@@ -24,7 +25,7 @@
    À plusieurs, l'hôte annonce ce que font les autres : autre(id, { pseudo, perso, x, y, d, b, prof }), oter(id), reagir(id, k),
    allumer(lieu, oui) et classe(lieu, texte). Le moteur ne connaît pas le réseau.
    Il offre aussi dialogue({ nom, qui, portrait, pages, choix: [{ texte, action }] }), entrer(lieu), reveiller(lieu, de, vers).
-   Les personnages sont dessinés par ville-perso.js, à charger avant.
+   Les personnages sont dessinés par ville-perso.js, les bâtiments absents de batiments.png par ville-batiments.js : à charger avant.
    Images (ville/*.png) dessinées avec SpriteCook : voir ville/spritecook-assets.json. */
 (function () {
 "use strict";
@@ -227,6 +228,8 @@ function el(t, a, enfants) {
   (enfants || []).forEach(function (e) { if (e) n.appendChild(typeof e === "string" ? document.createTextNode(e) : e); });
   return n;
 }
+// un bâtiment de ville-batiments.js ; « immeuble:2 » : la variante 2
+function dessinBatiment(type) { var t = String(type || "").split(":"); return window.VilleBatiments ? window.VilleBatiments.image(t[0], Number(t[1]) || 0) : null; }
 function alea(x, y, n) { var h = (x * 73856093) ^ (y * 19349663); h = (h ^ (h >> 13)) >>> 0; return h % n; }
 
 function creer(o) {
@@ -265,9 +268,22 @@ function creer(o) {
     e = e || 1;
     OBJETS.push({ img: img, r: r, w: r[2] * e, h: r[3] * e, x: Math.round(cx - r[2] * e / 2), y: base_ - r[3] * e, base: base_, alpha: alpha || 1, lieu: lieu || null });
   }
+  // l'ambiance de la classe (ville-ambiances.js) : d'autres dessins pour les mêmes objets, aux mêmes endroits
+  var AMB = o.ambiance || {}, DECO = {}, curieux = 0;
+  Object.keys(DEC).concat("bord", "haie").forEach(function (k) {
+    var c = (AMB.decor || {})[k];
+    DECO[k] = c ? { img: c, r: [0, 0, c.width, c.height] } : { img: "decor", r: DEC[k === "bord" ? "sapin" : k === "haie" ? "buisson" : k] };
+  });
+  function deco(sorte, cx, base_) { objet(DECO[sorte].img, DECO[sorte].r, cx, base_); OBJETS[OBJETS.length - 1].sorte = sorte; }
+  // un objet de l'époque, à la place d'un arbre
+  function curiosite(x, y) {
+    var c = AMB.curiosites[curieux++ % AMB.curiosites.length];
+    mettre(x, y, "T");
+    objet(c, [0, 0, c.width, c.height], (x + .5) * TUILE, (y + 1) * TUILE);
+  }
   function poser(sorte, x, y, l, h) {
     for (var j = 0; j < h; j++) for (var i = 0; i < l; i++) mettre(x + i, y + j, "T");
-    objet("decor", DEC[sorte], (x + l / 2) * TUILE, (y + h) * TUILE);
+    deco(sorte, (x + l / 2) * TUILE, (y + h) * TUILE);
   }
   // les points d'intérêt : ce qu'on peut lire ou ouvrir ; on s'y arrête devant (la tuile du dessous)
   var POI = [];
@@ -301,12 +317,12 @@ function creer(o) {
     GENS.push(g);
     return g;
   }
-  // la lisière : sapins en haut et sur les côtés, une haie en bas
+  // la lisière : des arbres en haut et sur les côtés, une haie en bas
   for (var x1 = 0; x1 < LARG; x1++) { mettre(x1, 0, "m"); mettre(x1, 1, "m"); mettre(x1, HAUT - 1, "m"); }
   for (var y1 = 0; y1 < HAUT; y1++) { mettre(0, y1, "m"); mettre(1, y1, "m"); mettre(LARG - 2, y1, "m"); mettre(LARG - 1, y1, "m"); }
-  for (var x2 = 0; x2 < LARG; x2 += 2) { objet("decor", DEC.sapin, (x2 + 1.5) * TUILE, TUILE); objet("decor", DEC.sapin, (x2 + .5) * TUILE, 2 * TUILE); }
-  for (var y2 = 3; y2 < HAUT - 1; y2 += 2) { objet("decor", DEC.sapin, .5 * TUILE, (y2 + 1) * TUILE); objet("decor", DEC.sapin, (LARG - .5) * TUILE, (y2 + 1) * TUILE); }
-  for (var x3 = 0; x3 < LARG; x3++) objet("decor", DEC.buisson, (x3 + .5) * TUILE, HAUT * TUILE + 3);
+  for (var x2 = 0; x2 < LARG; x2 += 2) { deco("bord", (x2 + 1.5) * TUILE, TUILE); deco("bord", (x2 + .5) * TUILE, 2 * TUILE); }
+  for (var y2 = 3; y2 < HAUT - 1; y2 += 2) { deco("bord", .5 * TUILE, (y2 + 1) * TUILE); deco("bord", (LARG - .5) * TUILE, (y2 + 1) * TUILE); }
+  for (var x3 = 0; x3 < LARG; x3++) deco("haie", (x3 + .5) * TUILE, HAUT * TUILE + 3);
   // deux boulevards relient toutes les rues
   for (var y3 = 2; y3 < HAUT - 2; y3++) { mettre(2, y3, "d"); mettre(3, y3, "d"); mettre(LARG - 4, y3, "d"); mettre(LARG - 3, y3, "d"); }
   function rueHorizontale(ry) { for (var x = 2; x < LARG - 2; x++) { mettre(x, ry, "d"); mettre(x, ry + 1, "d"); } }
@@ -315,13 +331,16 @@ function creer(o) {
   // il ne bloque que ce que son dessin couvre
   var BATIMENTS = [];
   function poserBatiment(px, rue, lieu, type, e) {
-    var r = BAT[type] || BAT.generique, w = r[2] * e, h = r[3] * e, cx = (px + .5) * TUILE, g = cx - w / 2, d = cx + w / 2;
-    var zone = { x0: Math.floor(g / TUILE), x1: Math.floor((d - 1) / TUILE), y0: rue - Math.ceil((h - 6) / TUILE), y1: rue - 1 };
+    // dessiné par le code (ville-batiments.js), ou découpé dans batiments.png
+    var dc = BAT[type] ? null : dessinBatiment(type), r = dc ? [0, 0, dc.width, dc.height] : BAT[type] || BAT.generique, w = r[2] * e, h = r[3] * e, cx = (px + .5) * TUILE, g = cx - w / 2, d = cx + w / 2;
+    // un dessin très haut dépasse sur la rue de derrière sans la barrer
+    var zone = { x0: Math.floor(g / TUILE), x1: Math.floor((d - 1) / TUILE), y0: Math.max(rue - PAS_RUE + 2, rue - Math.ceil((h - 6) / TUILE)), y1: rue - 1 };
     for (var y = zone.y0; y <= zone.y1; y++) for (var x = zone.x0; x <= zone.x1; x++)
       if (Math.min((x + 1) * TUILE, d - 4) - Math.max(x * TUILE, g + 4) >= 6) mettre(x, y, "b");
-    var eteint = lieu.etat === "ferme" || lieu.etat === "chantier";
-    objet("bat", r, cx, rue * TUILE, e, eteint ? .5 : 1, lieu);
+    var echafaude = lieu.etat === "chantier" && !!window.VilleBatiments, eteint = lieu.etat === "ferme" || (lieu.etat === "chantier" && !echafaude);
+    objet(dc || "bat", r, cx, rue * TUILE, e, eteint ? .5 : 1, lieu);
     var ob = OBJETS[OBJETS.length - 1];
+    ob.type = type; ob.echafaude = echafaude;
     var p = ob.b = pointInteret(lieu, "batiment", [[px, rue - 1]], { x: px, y: rue }, zone);
     p.haut = rue * TUILE - h; p.cx = cx;
     p.eveil = lieu.etat === "ouvert" && typeof lieu.eveil === "number" ? Math.max(0, Math.min(1, lieu.eveil)) : 1;
@@ -333,7 +352,7 @@ function creer(o) {
   // ----- la place : la maison au centre ; à gauche le puits, à droite la fontaine ; le défi au bout -----
   rueHorizontale(RUE0);
   var hx = Math.floor(LARG / 2) - 1;
-  var MAISON = poserBatiment(hx, RUE0, place.maison || { bulle: "Ta maison", entrable: false }, "maison", GRAND);
+  var MAISON = poserBatiment(hx, RUE0, place.maison || { bulle: "Ta maison", entrable: false }, AMB.maison || "maison", GRAND);
   if (MAISON.lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (MAISON.lieu.plaque.cls || ""), text: MAISON.lieu.plaque.titre }), MAISON), MAISON.cx, MAISON.haut - 2);
   for (var y4 = RUE0 - 3; y4 < RUE0; y4++) for (var x4 = hx - 10; x4 < hx + 11; x4++) if (tuile(x4, y4) === "h") mettre(x4, y4, "d");
   poser("banc", hx + 4, RUE0 - 2, 2, 1);
@@ -349,7 +368,7 @@ function creer(o) {
     poser(sorte, x, y, l, h);
     var tu = []; for (var i = 0; i < l; i++) tu.push([x + i, y + h - 1]);
     var po = pointInteret(lieu, sorte, tu, { x: x + (l > 1 ? 1 : 0), y: y + h }, { x0: x, y0: y - 1, x1: x + l - 1, y1: y + h - 1 });
-    if (lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (lieu.plaque.cls || ""), text: lieu.plaque.titre }), po), (x + l / 2) * TUILE, (y + h) * TUILE - DEC[sorte][3] - 2);
+    if (lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (lieu.plaque.cls || ""), text: lieu.plaque.titre }), po), (x + l / 2) * TUILE, (y + h) * TUILE - DECO[sorte].r[3] - 2);
   }
   (place.gens || []).slice(0, 1).forEach(function (f) { habitant(f, hx + 2, RUE0, null); });
   if (place.droite) objetPlace(place.droite, "fontaine", hx + 8, RUE0 - 3, 2, 2); else poser("fontaine", hx + 8, RUE0 - 3, 2, 2);
@@ -398,7 +417,7 @@ function creer(o) {
       var gx = bx + i * (CASE + ECART) + CASE + 1, sorte = alea(gx, ry, 3) ? "arbre" : "sapin";
       var h = haltes.filter(function (x) { return x.apres === i; })[0];
       if (h) objetPlace(h, "puits", gx, ry - 1, 1, 1); else poser(sorte, gx, ry - 1, 1, 1);
-      poser(sorte === "arbre" ? "sapin" : "arbre", gx, ry - 5, 1, 1);
+      if (AMB.curiosites && AMB.curiosites.length && (i + k) % 2 === 0) curiosite(gx, ry - 5); else poser(sorte === "arbre" ? "sapin" : "arbre", gx, ry - 5, 1, 1);
     }
     // une halte après le dernier lieu du quartier : au bout de la rue
     haltes.filter(function (x) { return x.apres >= n - 1; }).forEach(function (h, j) { objetPlace(h, "puits", Math.min(bx + large + 2 + j, LARG - 5), ry - 1, 1, 1); });
@@ -413,7 +432,7 @@ function creer(o) {
   var monde = document.createElement("canvas"), mc = monde.getContext("2d");
   monde.width = LARG * TUILE; monde.height = HAUT * TUILE;
   function dessinerSol() {
-    var s = IMG.sol;
+    var s = AMB.peindreSol && IMG.sol.ok ? AMB.peindreSol(IMG.sol) : IMG.sol;
     mc.clearRect(0, 0, monde.width, monde.height);
     for (var y = 0; y < HAUT; y++) for (var x = 0; x < LARG; x++) {
       if (s.ok) mc.drawImage(s, 0, 48, TUILE, TUILE, x * TUILE, y * TUILE, TUILE, TUILE);
@@ -425,18 +444,18 @@ function creer(o) {
     }
     if (IMG.decor.ok) for (var y3 = 3; y3 < HAUT - 2; y3++) for (var x3 = 4; x3 < LARG - 4; x3++) {
       if (alea(x3, y3, 19) || tuile(x3, y3) !== "h" || tuile(x3 + 1, y3) !== "h" || tuile(x3, y3 + 1) !== "h" || tuile(x3, y3 - 1) !== "h") continue;
-      var r = DEC.fleurs;
-      mc.drawImage(IMG.decor, r[0], r[1], r[2], r[3], x3 * TUILE + 2, y3 * TUILE - 4, r[2], r[3]);
+      var F = DECO.fleurs, r = F.r;
+      mc.drawImage(F.img === "decor" ? IMG.decor : F.img, r[0], r[1], r[2], r[3], x3 * TUILE + 2, y3 * TUILE - 4, r[2], r[3]);
     }
   }
   // un bâtiment qui dort : le même dessin, ses couleurs retirées (k de 0, tout gris, à 12, tout en couleurs)
   var TERNES = {};
-  function terne(r, k) {
-    var cle = r[0] + "," + r[1] + "|" + k;
+  function terne(im, r, type, k) {
+    var cle = type + "|" + k;
     if (TERNES[cle]) return TERNES[cle];
     var c = document.createElement("canvas"), g = c.getContext("2d"), f = 1 - k / 12;
     c.width = r[2]; c.height = r[3];
-    function image() { g.drawImage(IMG.batiments, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); }
+    function image() { g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); }
     image();
     g.globalCompositeOperation = "saturation"; g.globalAlpha = f * .92; g.fillStyle = "#808080"; g.fillRect(0, 0, r[2], r[3]);
     g.globalCompositeOperation = "multiply"; g.globalAlpha = f * .8; g.fillStyle = "#8F9AC4"; g.fillRect(0, 0, r[2], r[3]);
@@ -445,13 +464,17 @@ function creer(o) {
   }
   function imageDe(ob) { return ob.img === "bat" ? IMG.batiments : ob.img === "decor" ? IMG.decor : ob.img; }
   function dessinerObjet(ob, ox, oy, vw, vh) {
-    var r = ob.r, im = imageDe(ob);
     if (ob.x > ox + vw || ob.x + ob.w < ox || ob.y > oy + vh || ob.base < oy) return;
-    if (ob.alpha < 1) ctx.globalAlpha = ob.alpha;
-    if (im.ok && ob.b && ob.b.eveil < 1) ctx.drawImage(terne(r, Math.floor(ob.b.eveil * 12)), ob.x, ob.y, ob.w, ob.h);
-    else if (im.ok) ctx.drawImage(im, r[0], r[1], r[2], r[3], ob.x, ob.y, ob.w, ob.h);
-    else { ctx.fillStyle = ob.img === "bat" ? "#B9A88A" : "#3E8A4A"; ctx.fillRect(ob.x, ob.y, ob.w, ob.h); }
-    ctx.globalAlpha = 1;
+    tracer(ctx, ob);
+  }
+  function tracer(x, ob) {
+    var r = ob.r, im = imageDe(ob);
+    if (ob.alpha < 1) x.globalAlpha = ob.alpha;
+    if (im.ok && ob.echafaude) x.drawImage(window.VilleBatiments.chantier(im, r, ob.type), ob.x, ob.y, ob.w, ob.h);
+    else if (im.ok && ob.b && ob.b.eveil < 1) x.drawImage(terne(im, r, ob.type, Math.floor(ob.b.eveil * 12)), ob.x, ob.y, ob.w, ob.h);
+    else if (im.ok) x.drawImage(im, r[0], r[1], r[2], r[3], ob.x, ob.y, ob.w, ob.h);
+    else { x.fillStyle = ob.img === "bat" ? "#B9A88A" : "#3E8A4A"; x.fillRect(ob.x, ob.y, ob.w, ob.h); }
+    x.globalAlpha = 1;
   }
   // la flèche au-dessus du bâtiment du moment, qui sautille
   function fleche(cx, haut, t) {
@@ -495,7 +518,8 @@ function creer(o) {
     var dl = POI.filter(function (p) { return p.lieu && p.lieu.id === o.depart.lieu; })[0];
     if (dl) { moi.x = dl.devant.x + .5; moi.y = dl.devant.y + .5; moi.dir = 3; }
   }
-  if (solide(Math.floor(moi.x), Math.floor(moi.y))) { moi.x = MAISON.devant.x + .5; moi.y = MAISON.devant.y + 1.5; }
+  // la ville a pu changer depuis la dernière visite : dans un mur, ou au ras d'un mur, on repart de la maison
+  if (bloque(moi.x, moi.y)) { moi.x = MAISON.devant.x + .5; moi.y = MAISON.devant.y + 1.5; }
   var cam = { x: moi.x, y: moi.y }, zoom = 3, dpr = 1;
   var touches = {}, joy = { x: 0, y: 0 }, chemin = null, proche = null, pause = false, vivant = true, zoneIci = -1;
   var arrivee = null, poussee = 0, passage = false;   // le lieu à ouvrir en arrivant ; le temps passé à pousser une porte ; une porte se franchit
@@ -707,7 +731,7 @@ function creer(o) {
   }
   var TROU = rondLumiere([[0, "rgba(0,0,0,1)"], [.35, "rgba(0,0,0,.75)"], [1, "rgba(0,0,0,0)"]]), LUEUR = rondLumiere([[0, "rgba(255,196,96,.55)"], [.4, "rgba(255,170,70,.22)"], [1, "rgba(255,160,60,0)"]]);
   var LUMIERES = [];
-  OBJETS.forEach(function (ob) { if (ob.r === DEC.lampadaire) LUMIERES.push({ x: ob.x + ob.w / 2, y: ob.y + 9, r: 66 }); });
+  OBJETS.forEach(function (ob) { if (ob.sorte === "lampadaire") LUMIERES.push({ x: ob.x + ob.w / 2, y: ob.y + 9, r: 66 }); });
   var ombre = document.createElement("canvas"), oc = ombre.getContext("2d");
   function eclairer(ox, oy, vw, vh, t) {
     if (aurore > .02 && nuit < 1) { ctx.fillStyle = "rgba(255,140,60," + (.17 * aurore * (1 - nuit)).toFixed(3) + ")"; ctx.fillRect(ox, oy, vw, vh); }
@@ -909,9 +933,10 @@ function creer(o) {
     return { ox: Math.round(ox), oy: Math.round(oy), vw: vw, vh: vh, e: e };
   }
   // au-delà de la carte : la forêt continue en haut, la haie en bas
-  function lisiere(r, y, fin, pas, ox, vw) {
-    if (IMG.decor.ok) for (var k = 0; y < fin; y += pas, k++) for (var x = k % 2 ? 0 : -16; x < monde.width; x += r === DEC.sapin ? 32 : 16)
-      if (x + r[2] > ox && x < ox + vw) ctx.drawImage(IMG.decor, r[0], r[1], r[2], r[3], x, y - r[3], r[2], r[3]);
+  function lisiere(sorte, y, fin, pas, ox, vw) {
+    var r = DECO[sorte].r, im = DECO[sorte].img === "decor" ? IMG.decor : DECO[sorte].img;
+    if (im.ok) for (var k = 0; y < fin; y += pas, k++) for (var x = k % 2 ? 0 : -16; x < monde.width; x += sorte === "bord" ? 32 : 16)
+      if (x + r[2] > ox && x < ox + vw) ctx.drawImage(im, r[0], r[1], r[2], r[3], x, y - r[3], r[2], r[3]);
   }
   var dernier = 0, camPrec = null, dernierePos = 0, prochainCri = 0, dernierPas = 0, dernierDt = 0, leveLesYeux = 0;
   function boucle(t) {
@@ -997,7 +1022,7 @@ function creer(o) {
     ctx.fillStyle = "#10122B"; ctx.fillRect(0, 0, toile.width, toile.height);
     ctx.setTransform(zoom, 0, 0, zoom, -ox * zoom, -oy * zoom);
     ctx.drawImage(monde, 0, 0);
-    if (oy < 0) lisiere(DEC.sapin, 16 * Math.floor(oy / 16), 17, 16, ox, vw);
+    if (oy < 0) lisiere("bord", 16 * Math.floor(oy / 16), 17, 16, ox, vw);
     BATIMENTS.forEach(function (b) { if (b.allume || (b.fete && t < b.fete)) halo(b, t); });
     oiseaux(t, dernierDt);
     // tout le monde, du plus au fond au plus devant
@@ -1013,7 +1038,7 @@ function creer(o) {
       else personnage(ctx, g.A, g.x * TUILE, g.y * TUILE + 6, g.d, g.pas);
     });
     for (; k < OBJETS.length; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
-    if (oy + vh > monde.height) lisiere(DEC.buisson, monde.height + 13, oy + vh + 27, 10, ox, vw);
+    if (oy + vh > monde.height) lisiere("haie", monde.height + 13, oy + vh + 27, 10, ox, vw);
     fumee(MAISON.cx + 13, MAISON.haut + 12, t);
     BATIMENTS.forEach(function (b) { sommeil(b, t); });
     saison(ox, oy, vw, vh, t);
@@ -1327,10 +1352,10 @@ function creer(o) {
     lieux: BATIMENTS.map(function (b) { return { id: b.lieu.id, etat: b.lieu.etat, devant: b.devant, zone: b.zone, bulle: b.lieu.bulle }; }),
     points: POI.map(function (p) { return { sorte: p.sorte, id: p.lieu.id, devant: p.devant, zone: p.zone, bulle: p.lieu.bulle, entrable: !!p.lieu.entrable }; }),
     dedans: function () { return !!interieurOuvert; },
-    plan: function () {
+    plan: function (eveille) {                         // eveille : tous les bâtiments en couleurs
       var c = document.createElement("canvas"), x = c.getContext("2d");
-      c.width = monde.width; c.height = monde.height; x.drawImage(monde, 0, 0);
-      OBJETS.forEach(function (ob) { var im = imageDe(ob); if (im.ok) { x.globalAlpha = ob.alpha; x.drawImage(im, ob.r[0], ob.r[1], ob.r[2], ob.r[3], ob.x, ob.y, ob.w, ob.h); x.globalAlpha = 1; } });
+      c.width = monde.width; c.height = monde.height; x.imageSmoothingEnabled = false; x.drawImage(monde, 0, 0);
+      OBJETS.forEach(function (ob) { var e = ob.b && ob.b.eveil; if (e < 1 && eveille) ob.b.eveil = 1; tracer(x, ob); if (e < 1) ob.b.eveil = e; });
       return c.toDataURL();
     }
   };
@@ -1344,5 +1369,5 @@ function creer(o) {
   return api;
 }
 
-window.VilleMoteur = { creer: creer, BATIMENTS: Object.keys(BAT) };
+window.VilleMoteur = { creer: creer, BATIMENTS: Object.keys(BAT).concat(window.VilleBatiments ? window.VilleBatiments.TYPES : []) };
 })();
