@@ -49,6 +49,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | **25 décembre : l'élève a sa maison, à décorer, et une boutique dans la ville** | Demande de Loann. Dessinées par le code, sans dépenser de crédit |
 | Une seule monnaie : les ducats déjà gagnés en révisant. Jamais d'argent réel, aucun avantage pour les questions | Le travail paie ; acheter ne remplace pas réviser |
 | **Un souvenir de chapitre se gagne, il ne s'achète pas** | La maison montre ce que l'élève a appris, pas seulement ce qu'il a dépensé |
+| **26 décembre : l'histoire suit les révisions, jamais l'inverse** | Demande de Loann : donner une âme à la ville, sans en faire un jeu d'aventure. Elle ne donne rien, n'ouvre rien, ne ferme rien, et se coupe d'un bouton |
+| **Un personnage historique ne raconte jamais l'intrigue** | Hérodote ne dit que des choses vraies, avec ses mots. L'intrigue est racontée par un guide marqué « Personnage imaginaire » |
 
 ---
 
@@ -60,7 +62,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 |---|---|
 | `rituels/ville.js` | Le moteur : la carte, le dessin, la marche, les collisions, les panneaux, la liste des lieux, les intérieurs |
 | `rituels/reviser.html` | La ville dans Réviser. Fonctions `vueVille`, `quartiersVille`, `placeVille`, `persoVille`, `interieurChapitre`, `entreeVille`, `lienCarte` |
-| `rituels/ville-habitants.js` | **Ce que disent les personnages.** À relire et à corriger comme une fiche de cours : un hôte par chapitre, les passants, l'accueil d'Hérodote |
+| `rituels/ville-habitants.js` | **Ce que disent les personnages.** À relire et à corriger comme une fiche de cours : un hôte par chapitre, les passants |
+| `rituels/ville-recit.js` | **L'histoire de l'année, dans les trois villes.** À relire et à corriger comme une fiche de cours (§3 septies) |
 | `rituels/ville-perso.js` | Le dessin des personnages et de leurs compagnons, en pixels |
 | `rituels/ville-decors.js` | **La boutique et la maison : noms, prix, textes des objets, souvenirs des chapitres.** À relire et à corriger comme une fiche de cours |
 | `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
@@ -122,13 +125,13 @@ Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche
 | « ! » au-dessus d'un personnage | C'est le chapitre du moment |
 | « ? » au-dessus d'un passant | Il a une question à poser |
 
-- **Hérodote**, sur la place, présente la ville à la première visite, puis dit où aller.
+- **Hérodote**, sur la place, dit où aller. Si on lui parle encore, il explique ce qu'est une enquête. L'histoire de l'année est racontée par un autre personnage (§3 septies).
 - **Un hôte devant chaque bâtiment** (Justinien et Charlemagne, Jeanne d'Arc, Louis XIV, Olympe de Gouges…). La première fois, il se présente ; ensuite, une anecdote du cours à chaque visite. On peut toujours entrer sans lui parler.
 - **À l'intérieur, c'est lui qui interroge.** Il est debout d'un côté de la question, l'élève de l'autre. Il s'écarte pour « Qui suis-je ? », car il donnerait la réponse.
 - **Des passants** font réviser ce qu'on a déjà vu : d'abord une question ratée, sinon une question d'une étape réussie, **toujours de la classe de l'élève**. Bonne réponse : 5 XP. Mauvaise : l'explication, et la question va à la fontaine des erreurs. Aucun cœur perdu. Chacun attend dix minutes avant d'en poser une autre.
 - **Le jour et la nuit** suivent l'heure réelle, le soleil de France et la saison (neige, pétales, lucioles, feuilles). La nuit, les bâtiments réveillés éclairent la rue.
 - **Les bruits** (pas, porte, voix, réveil, oiseaux) suivent le réglage du son de Réviser. Ils se taisent quand toute la classe joue ensemble.
-- **Rien de nouveau n'est enregistré** : l'éveil se déduit des étapes faites. Seule nouveauté : la mémoire que l'accueil a été vu.
+- **Presque rien n'est enregistré** : l'éveil et l'histoire se déduisent des étapes faites. On garde seulement ce qui a déjà été entendu.
 
 Pour voir la ville la nuit ou en hiver : ajouter `&heure=22&mois=12` après `?demo` dans l'adresse.
 
@@ -246,6 +249,39 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 - **Vitesse** : aucune image à charger. La salle se dessine une seule fois, après l'affichage de la question.
 - **Respect** : la bibliothèque de Bagdad montre le savoir, sans mise en scène religieuse ; ni Mahomet ni ses compagnons ne sont représentés. Les villes d'aujourd'hui sont montrées sans misérabilisme.
 - **Téléphone tenu droit** : chaque salle a une version en hauteur.
+
+---
+
+## 3 septies. L'histoire de l'année
+
+La mémoire de la ville s'est effacée. Un grand livre a perdu ses pages, une par quartier. En révisant, l'élève les fait revenir, et découvre qui les effaçait.
+
+| | 5e | 2de | 1re |
+|---|---|---|---|
+| **Le livre** | Un manuscrit, sur un lutrin | Un livre, sous la presse | Un journal, en pile |
+| **Le guide** (imaginaire) | Le copiste | L'apprentie imprimeuse | La crieuse de journaux |
+| **L'enquête** | Qui efface l'encre ? | Pourquoi les pages sortent-elles blanches ? | Qui efface les unes ? |
+| **La réponse** | L'oubli : relire, c'est retenir | Une seule voix y parlait : il faut plusieurs témoins | Personne : on avait cessé de le lire |
+
+| Ce que fait l'élève | Ce que raconte la ville |
+|---|---|
+| Il arrive pour la première fois | Trois écrans : le guide, puis Hérodote. « Passer » ferme tout |
+| Il finit un chapitre | Une phrase du cours s'écrit dans le livre, avec une anecdote de l'hôte |
+| Il avance dans un quartier | Les lampes éclairent mieux, un habitant revient |
+| Il finit un quartier | Fanions, fleurs, oiseaux, deux habitants ; « ! » au-dessus du guide : la page, et un indice |
+| Il finit tout ce qui est ouvert, en juin ou en juillet | La fin de l'histoire |
+
+- **Pour l'ignorer** : ne pas parler au guide, « Passer », ou « Couper l'histoire » en bas du livre. Rien ne s'ouvre tout seul, sauf la première visite.
+- **L'ordre des chapitres est libre** : les indices suivent l'ordre dans lequel l'élève termine les quartiers.
+- **Un chapitre fermé ou pas encore écrit** laisse la page incomplète : « à venir dans l'année ».
+- **À plusieurs**, le guide n'appelle personne et les habitants ne sont pas dans les rues.
+- **Pour tout relire** : ouvrir le livre en professeur, puis « Professeur : tout lire ».
+- **Pour corriger une phrase** : `ville-recit.js`. Pas plus de 150 signes, pas plus de trois écrans à la suite.
+- **Quand une nouvelle fiche de cours est écrite** : ajouter sa phrase dans `VILLE_TRACES`. Sans elle, le livre écrit le titre du chapitre.
+
+Pour voir la fin sans attendre : `?demo&mois=6` dans l'adresse, avec les chapitres ouverts terminés.
+
+Sources d'Hérodote : *Histoires*, I, prologue, et VII, 152, traduction de Larcher (1850) ; « historia », enquête, en grec (TLFi).
 
 ---
 
@@ -372,3 +408,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 26 décembre 2026 | Essai : la ville à plusieurs entre collègues, par la base Firebase, sans serveur (§5) |
 | 26 décembre 2026 | Loann et des collègues se voient dans la ville. Leur remarque : les pseudos. Ils restent maintenant affichés, même dans une foule |
 | 26 décembre 2026 | Étape 8 de la charte : la ville de la classe (§5). Règles de sécurité dans la base, noms tirés au sort, interrupteur après validation de l'établissement |
+| 26 décembre 2026 | Étape 9 de la charte : l'histoire de l'année (§3 septies). Un livre à retrouver, un guide imaginaire par ville, des rues qui reprennent vie. Textes proposés, à relire par Loann |

@@ -72,7 +72,7 @@ var MAISON_RAYONS = {
 
 // La boutique : on y paie avec les ducats gagnés en répondant aux questions, jamais avec de l'argent.
 var BOUTIQUE = {
-  nom: "Le colporteur", qui: "Marchand ambulant : il va de ville en ville, sa marchandise sur le dos",
+  nom: "Le colporteur", qui: "Personnage imaginaire, marchand ambulant : il va de ville en ville, sa marchandise sur le dos",
   perso: { peau: "#C98E62", coiffure: "court", cheveux: "#6B4226", barbe: "courte", tenue: "marchand", chapeau: "toque" },
   accueil: ["Entre ! Ici, on paie en ducats : ils se gagnent en répondant aux questions.", "Regarde tout, touche à tout. Chaque objet a une histoire.", "Te revoilà ! Qu'est-ce qui manque chez toi ?"],
   merci: ["Bon choix ! Prends-en soin.", "Marché conclu !", "Il ira très bien chez toi."],

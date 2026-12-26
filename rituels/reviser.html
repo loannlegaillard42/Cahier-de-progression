@@ -1613,6 +1613,33 @@
   .vl-outil strong { display: block; font-size: 16.5px; }
   .vl-outil span { display: block; font-size: 14.5px; color: #B9B6D9; font-weight: 600; margin-top: 2px; }
   .vl-outil:hover, .vl-outil:focus-visible { border-color: #FFD34D; }
+  /* le livre de l'année : une page de papier par quartier, dans les couleurs de chaque ville */
+  .vl-carte.rc { --encre: #3A2414; --papier: #F6EBCB; --trait: #C9B68A; --vif: #9C2F2F; background: #5B3A24; border-color: #F6EBCB; padding: 14px 14px 16px; }
+  .vl-carte.rc-2nde { --papier: #F7F3E8; --trait: #CFC4A8; --vif: #2B5A94; background: #33465E; border-color: #F7F3E8; }
+  .vl-carte.rc-1ere { --papier: #F4F2EC; --trait: #C6C2B6; --vif: #A8323A; background: #2A2E3E; border-color: #F4F2EC; }
+  .rc:focus { outline: none; }
+  .rc-frise { display: flex; margin: 0 4px 14px; }
+  .rc-frise i { flex: 1; position: relative; font: 800 15px/28px Lecture, Inter, system-ui, sans-serif; text-align: center; color: #fff; }
+  .rc-frise i::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; background: rgba(255, 255, 255, .28); z-index: 0; }
+  .rc-frise i:first-child::before { left: 50%; } .rc-frise i:last-child::before { right: 50%; }
+  .rc-frise i::after { content: ""; position: absolute; left: 50%; top: 0; width: 28px; height: 28px; margin-left: -14px; box-sizing: border-box; border: 3px solid rgba(255, 255, 255, .5); border-radius: 50%; background: #1C1F2E; z-index: 0; }
+  .rc-frise i.encours::after { border-color: #FFD34D; } .rc-frise i.pleine { color: #1C1F2E; } .rc-frise i.pleine::after { background: #FFD34D; border-color: #FFD34D; }
+  .rc-frise i b { position: relative; z-index: 1; }
+  .rc-page { background: var(--papier); color: var(--encre); border-radius: 6px; padding: 11px 15px 14px; margin-top: 10px; box-shadow: inset 0 0 0 2px var(--trait); }
+  .rc-page small { display: block; font-size: 14.5px; font-weight: 700; color: #6B5636; }
+  .rc-2nde .rc-page small, .rc-1ere .rc-page small { color: #57544A; }
+  .rc-page h3 { margin: 1px 0 7px; font-size: 18.5px; line-height: 1.3; color: var(--encre); }
+  .rc-page p { color: var(--encre) !important; margin: 7px 0 0 !important; font-size: 16.5px !important; line-height: 1.45 !important; }
+  .rc-page .rc-trace { padding-left: 13px; border-left: 4px solid var(--vif); font-weight: 600; }
+  .rc-page .rc-anecdote { padding-left: 17px; font-size: 15.5px !important; } .rc-anecdote b { color: var(--vif); }
+  .rc-blanc { margin-top: 9px; } .rc-blanc span { display: block; height: 9px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--trait) 0 34px, transparent 34px 42px); opacity: .6; }
+  .rc-blanc em { display: block; margin-top: 3px; font-style: normal; font-size: 15px; font-weight: 600; color: #6B5636; }
+  .rc-page .rc-venir { font-size: 15.5px !important; font-style: italic; color: #5E5038 !important; }
+  .rc-page .rc-dit { display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 2px dashed var(--trait); }
+  .rc-dit svg { flex: none; width: 46px; height: auto; }
+  .av .rc-page .vl-bouton { color: #fff; margin-top: 11px; width: 100%; box-sizing: border-box; }
+  .rc-enquete ol { margin: 6px 0 0; padding-left: 24px; font-size: 16.5px; line-height: 1.45; } .rc-enquete li + li { margin-top: 5px; }
+  .rc .rangee .vl-bouton { flex: 1 1 170px; }
   /* la ville ensemble */
   .vl-ensemble { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(var(--vl-haut, 62px) + 56px); z-index: 2; border: 0; border-radius: 12px; padding: 7px 12px; background: #2E9E6A; color: #fff; font: 800 14px Lecture, Inter, system-ui, sans-serif; box-shadow: 0 3px 0 #1D6B47; cursor: pointer; }
   .vl-son { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(var(--vl-haut, 62px) + 56px); z-index: 2; width: 40px; height: 36px; padding: 7px 9px; border: 0; border-radius: 12px; background: rgba(20, 23, 63, .9); color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; }
@@ -2153,6 +2180,7 @@
 <script src="cartes.js"></script>
 <script src="ville-perso.js"></script>
 <script src="ville-habitants.js"></script>
+<script src="ville-recit.js"></script>
 <script src="ville-batiments.js"></script>
 <script src="ville-ambiances.js"></script>
 <script src="ville-salles.js"></script>
@@ -6322,6 +6350,8 @@
     if (!av.maison || typeof av.maison !== "object") av.maison = {};
     ["a", "p"].forEach(function (k) { if (!av.maison[k] || typeof av.maison[k] !== "object") av.maison[k] = {}; });
     ["s", "neufs"].forEach(function (k) { if (!Array.isArray(av.maison[k])) av.maison[k] = []; });
+    if (!av.recit || typeof av.recit !== "object" || Array.isArray(av.recit)) av.recit = {};       // l'histoire de la ville : v, ce qu'on a déjà entendu ; non, on n'en veut pas
+    if (!av.recit.v || typeof av.recit.v !== "object" || Array.isArray(av.recit.v)) av.recit.v = {};
     if (typeof av.son !== "boolean") av.son = true;
     if (!av.perso || typeof av.perso !== "object") av.perso = null;
     if (!av.coeurs || typeof av.coeurs !== "object" || typeof av.coeurs.n !== "number") av.coeurs = { n: COEURS_MAX, t: Date.now() };
@@ -10489,13 +10519,128 @@
       { texte: e.fini ? "Revoir les questions" : e.faits ? "Continuer" : "Entrer", principal: true, action: function () { ville.entrer(ch.id); } },
       { texte: "Plus tard" }] });
   }
-  // Hérodote, sur la place : il présente la ville la première fois, puis dit où aller
-  function parlerAccueil(ville, ici, premiere) {
-    var h = GUIDES.histoire, hote = ici && hotesDe(ici.ch)[0], nom = ici && (monumentDe(ici.ch).nom || ici.ch.titre), pages, fini = !ici || ici.etat.fini;
-    if (premiere && typeof VILLE_PAROLES !== "undefined") pages = VILLE_PAROLES.accueil.slice();
-    else pages = [fini ? "Tous les bâtiments ouverts sont réveillés. Passe voir ceux qui les gardent : ils ont des choses à raconter." : (hote ? hote.nom + " t'attend devant son bâtiment" : "On t'attend") + " : " + nom + "."];
-    ville.dialogue({ nom: h.nom, qui: "Le « père de l'histoire »", portrait: portraitVille(h.perso), pages: pages, choix: fini ? [{ texte: "Je me promène", principal: true }]
-      : [{ texte: hote ? "Aller voir " + hote.nom.replace(/^Une? /, function (x) { return x.toLowerCase(); }) : "Y aller", principal: true, action: function () { if (hote) ville.parler(hote.nom); else ville.entrer(ici.ch.id); } }, { texte: "Je me promène" }] });
+  // Hérodote, sur la place : il dit où aller ; si on lui parle encore, un mot sur son enquête
+  var QUI_HERODOTE = "Le « père de l'histoire »", mots = 0;
+  function parlerAccueil(ville, ici) {
+    var h = GUIDES.histoire, hote = ici && hotesDe(ici.ch)[0], nom = ici && (monumentDe(ici.ch).nom || ici.ch.titre), fini = !ici || ici.etat.fini;
+    var pages = [fini ? "Tous les bâtiments ouverts sont réveillés. Passe voir ceux qui les gardent : ils ont des choses à raconter." : (hote ? hote.nom + " t'attend devant son bâtiment" : "On t'attend") + " : " + nom + "."];
+    if (mots++ && typeof VILLE_HERODOTE !== "undefined") pages.unshift(VILLE_HERODOTE[(mots - 2) % VILLE_HERODOTE.length]);
+    ville.dialogue({ nom: h.nom, qui: QUI_HERODOTE, portrait: portraitVille(h.perso), pages: pages, choix: choixSuite(ville, ici) });
+  }
+  function choixSuite(ville, ici) {
+    var hote = ici && hotesDe(ici.ch)[0];
+    return !ici || ici.etat.fini ? [{ texte: "Je me promène", principal: true }]
+      : [{ texte: hote ? "Aller voir " + hote.nom.replace(/^Une? /, function (x) { return x.toLowerCase(); }) : "Y aller", principal: true, action: function () { if (hote) ville.parler(hote.nom); else ville.entrer(ici.ch.id); } }, { texte: "Je me promène" }];
+  }
+
+  // ----- le fil de l'année (textes : ville-recit.js) -----
+  // L'histoire suit les chapitres finis : elle ne donne rien, n'ouvre rien, ne ferme rien. On ne garde que ce qui a été entendu.
+  // Un quartier a retrouvé sa page quand tous ses chapitres sont finis ; un chapitre fermé ou pas encore écrit la laisse incomplète.
+  function etatRecit(m) {
+    var R = typeof VILLE_RECIT !== "undefined" && VILLE_RECIT[m.n];
+    if (!R) return null;
+    if (!av.recit.v[m.n] || typeof av.recit.v[m.n] !== "object") av.recit.v[m.n] = {};
+    var vu = av.recit.v[m.n], qs = [], q = null, mois = /[?&]mois=(\d+)/.exec(location.search);
+    m.lieux.forEach(function (l) {
+      if (l.type === "theme") {
+        var x = /^Thème (\d+)/.exec(l.nom || ""), cle = l.d + " " + (x ? x[1] : /^Introduction/.test(l.nom || "") ? "0" : "");
+        q = R.quartiers[cle] ? { cle: cle, theme: l, txt: R.quartiers[cle], lieux: [] } : null;
+        if (q) qs.push(q);
+      } else if (l.type === "chapitre" && q) q.lieux.push(l);
+    });
+    qs.forEach(function (x, i) {
+      var o = x.lieux.filter(function (l) { return l.ouvert; });
+      x.rang = i + 1;
+      x.fini = x.lieux.length > 0 && x.lieux.every(function (l) { return l.ouvert && l.etat.fini; });
+      x.vie = x.fini ? 1 : o.length ? .9 * o.reduce(function (s, l) { return s + eveilDe(l.etat); }, 0) / x.lieux.length : 0;
+      x.su = x.fini || !!vu[x.cle];                              // un chapitre de plus, ouvert ensuite, n'efface pas ce qu'on a compris
+    });
+    var S = { R: R, vu: vu, qs: qs, n: qs.filter(function (x) { return x.su; }).length, neufs: qs.filter(function (x) { return x.fini && !vu[x.cle]; }) };
+    mois = mois ? (Number(mois[1]) + 11) % 12 : new Date().getMonth();
+    var rang = -1; S.rangs = []; m.lieux.forEach(function (l) { if (l.type !== "theme") return; rang++; if (S.rangs.length < qs.length && qs[S.rangs.length].theme === l) S.rangs.push(rang); });      // sa rue dans la ville
+    S.complet = qs.every(function (x) { return x.fini; });
+    S.fin = S.complet || ((mois === 5 || mois === 6) && m.ouverts.length > 0 && m.ouverts.every(function (l) { return l.etat.fini; }));
+    S.nouveau = !vu.debut ? "debut" : S.neufs.length ? "quartier" : S.fin && !vu.fin ? "fin" : null;
+    return S;
+  }
+  // l'indice du moment : l'enquête avance dans l'ordre où l'élève termine les quartiers
+  function indiceRecit(S) { return S.n && S.n === S.qs.length - 1 ? S.R.presque : S.R.indices[S.n - 1] || null; }
+  function pagesRecit(R, l) {
+    var h = GUIDES.histoire;
+    return l.filter(Boolean).map(function (p) { return p.h ? { t: p.h, nom: h.nom, qui: QUI_HERODOTE, portrait: portraitVille(h.perso) } : { t: p, nom: R.guide.nom, qui: R.guide.qui, portrait: portraitVille(R.guide.perso) }; });
+  }
+  // le guide de l'histoire, près du livre. premiere : la toute première visite, il vient de lui-même ; ensuite, on va le voir si l'on veut
+  function parlerGuide(ville, m, ici) {
+    var S = etatRecit(m), R = S.R, quoi = av.recit.non ? "non" : S.nouveau, pages, reste = S.qs.length - S.qs.filter(function (x) { return x.fini; }).length;
+    var livre = { texte: "Ouvrir " + R.objet, action: function () { ouvrirLivre(ville, m); } }, choix = [livre, { texte: "Je me promène", principal: true }];
+    if (quoi === "non") { pages = ["L'histoire est coupée. Je reste ici, si tu changes d'avis."]; choix.unshift({ texte: "Reprendre l'histoire", action: function () { couperRecit(false); parlerGuide(ville, m, ici); } }); }
+    else if (quoi === "debut") { pages = R.debut; S.vu.debut = 1; choix = choixSuite(ville, ici); }
+    else if (quoi === "quartier") {
+      pages = S.neufs.length > 1 ? ["Tu as retrouvé " + S.neufs.length + " " + R.pages + " d'un coup ! Viens les lire.", indiceRecit(S)] : [S.neufs[0].txt.apport, indiceRecit(S)];
+      S.neufs.forEach(function (x) { S.vu[x.cle] = 1; });
+    } else if (quoi === "fin") { pages = R.fin; S.vu.fin = 1; }
+    else {
+      var q = S.qs.filter(function (x) { return !x.fini && x.lieux.some(function (l) { return l === ici && !l.etat.fini; }); })[0];
+      pages = [!reste ? "Tout est retrouvé. Tu peux relire " + R.objet + " quand tu veux." : q ? "Il nous manque " + (reste > 1 ? "encore " + reste + " " + R.pages : "une dernière " + R.page) + ". Voici la question du moment : " + q.txt.question
+        : "Tout ce qui est ouvert est retrouvé. La suite viendra avec les prochains chapitres."];
+    }
+    sauverAventure();
+    ville.dialogue({ passer: "fermer", pages: pagesRecit(R, pages), choix: choix, surFin: function () { marquerGuide(ville, m); } });
+  }
+  function marquerGuide(ville, m) { var S = etatRecit(m); ville.gens().forEach(function (g) { if (S && g.nom === S.R.guide.nom) ville.marquer(g.f, !ens && !av.recit.non && S.nouveau ? "!" : null); }); }
+  function recitDispo(m) { return !ens && !av.recit.non && !!etatRecit(m); }
+  function quartierDe(m, l) { var q = etatRecit(m).qs.filter(function (x) { return x.lieux.some(function (y) { return y.ch === l.ch; }); })[0]; return q ? q.cle : null; }
+  function couperRecit(oui) { av.recit.non = !!oui; sauverAventure(); }
+  // le livre : une page par quartier, une ligne par chapitre fini, et l'enquête. cle : le quartier à montrer ; tout : l'aperçu du professeur
+  function ouvrirLivre(ville, m, cle, tout) {
+    var S = etatRecit(m), R = S.R, ici = chapitreDuMoment(m), faites = S.qs.filter(function (q) { return tout || q.fini; }).length, visee = null;
+    if (!av.recit.non) { S.vu.debut = 1; S.neufs.forEach(function (x) { S.vu[x.cle] = 1; }); sauverAventure(); }
+    var ctl = ville.interieur({ titre: R.livre, sur: "L'histoire de l'année", surFermer: function () { marquerGuide(ville, m); } });
+    var c = el("div", { class: "vl-carte rc rc-" + m.n, tabindex: "-1", role: "document", "aria-label": R.livre });
+    c.appendChild(el("div", { class: "rc-frise", role: "img", "aria-label": pluriel(faites, R.page + " retrouvée", R.pages + " retrouvées") + " sur " + S.qs.length },
+      S.qs.map(function (q) { return el("i", { class: tout || q.fini ? "pleine" : q.vie ? "encours" : "" }, [el("b", { text: String(q.rang) })]); })));
+    S.qs.forEach(function (q) {
+      var fini = tout || q.fini, p = el("section", { class: "rc-page" + (fini ? " pleine" : "") }, [el("small", { text: "Quartier " + q.rang }), el("h3", { text: insecableTexte(q.txt.question) })]), venir = 0;
+      q.lieux.forEach(function (l) {
+        var trace = l.ch && VILLE_TRACES[l.ch.id], hote = l.ch && hotesDe(l.ch)[0], mot = hote && hote.faits[VILLE_ANECDOTES[l.ch.id] || 0];
+        if (!l.ch || !(l.ouvert || tout)) { venir++; return; }
+        if (!(tout || l.etat.fini)) { p.appendChild(el("div", { class: "rc-blanc" }, [el("span", { "aria-hidden": "true" }), el("em", { text: l.num + " : " + (l.etat.faits ? "étape " + (l.etat.faits + 1) + " sur " + l.etat.total : "à découvrir") })])); return; }
+        p.appendChild(el("p", { class: "rc-trace", text: insecableTexte(trace || l.titre) }));
+        if (mot) p.appendChild(el("p", { class: "rc-anecdote" }, [el("b", { text: hote.nom + (/imaginaire/.test(hote.qui) ? " (personnage imaginaire)" : "") + "\u00a0: " }), insecableTexte(mot)]));
+      });
+      if (venir) p.appendChild(el("p", { class: "rc-venir", text: venir === q.lieux.length ? "À venir dans l'année" : "La suite de cette " + R.page + " viendra dans l'année" }));
+      if (fini) p.appendChild(el("p", { class: "rc-dit" }, [portraitVille(R.guide.perso), el("span", { text: insecableTexte(q.txt.apport) })]));
+      if (tout) p.appendChild(el("p", { class: "rc-venir", text: "Dans la rue, un habitant : " + q.txt.vie }));
+      if (!tout && ici && !ici.etat.fini && q.lieux.indexOf(ici) >= 0) p.appendChild(el("button", { class: "vl-bouton", type: "button", text: "Continuer : " + ici.num, onclick: function () { ctl.fermer(); ville.entrer(ici.ch.id); } }));
+      if (q.cle === cle) visee = p;
+      c.appendChild(p);
+    });
+    var indices = tout ? R.indices.concat(R.presque) : R.indices.slice(0, S.n).concat(S.n === S.qs.length - 1 ? [R.presque] : []);
+    c.appendChild(el("section", { class: "rc-page rc-enquete" }, [el("small", { text: "L'enquête" }), el("h3", { text: "Qui a effacé " + (m.n === "1ere" ? "les unes" : "les pages") + "\u00a0?" }),
+      indices.length ? el("ol", {}, indices.map(function (t) { return el("li", { text: insecableTexte(t) }); })) : el("p", { class: "rc-venir", text: "Aucun indice pour l'instant : termine un quartier." })]
+      .concat(tout || S.vu.fin ? R.fin.map(function (p) { return el("p", { class: "rc-trace", text: insecableTexte(p.h ? "Hérodote : " + p.h : p) }); }) : [])));
+    var bas = el("div", { class: "rangee" });
+    bas.appendChild(el("button", { class: "vl-bouton gris", type: "button", text: "Réécouter le début", onclick: function () { ctl.fermer(true); ville.dialogue({ passer: "fermer", pages: pagesRecit(R, R.debut) }); } }));
+    var b = el("button", { class: "vl-bouton gris", type: "button", "aria-pressed": String(!!av.recit.non), text: av.recit.non ? "Reprendre l'histoire" : "Couper l'histoire", onclick: function () { couperRecit(!av.recit.non); b.textContent = av.recit.non ? "Reprendre l'histoire" : "Couper l'histoire"; b.setAttribute("aria-pressed", String(!!av.recit.non)); } });
+    bas.appendChild(b);
+    if (estProf()) bas.appendChild(el("button", { class: "vl-bouton gris", type: "button", text: tout ? "Professeur : revenir" : "Professeur : tout lire", onclick: function () { ctl.fermer(true); ouvrirLivre(ville, m, cle, !tout); } }));
+    c.appendChild(bas);
+    ctl.remplacer(c); c.focus({ preventScroll: true });
+    if (visee) c.scrollTop = Math.max(0, visee.offsetTop - c.offsetTop - 60);
+  }
+  function insecableTexte(t) { return String(t || "").replace(/ ([:;?!»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); }
+  // les habitants reviennent dans les rues qui se réveillent : un dès la première étape, deux quand le quartier est fini
+  function habitantsVille(n, m) {
+    var S = !ens && etatRecit(m), l = [], tenues = typeof VILLE_PASSANTS !== "undefined" && VILLE_PASSANTS[n] || [];
+    if (!S || !tenues.length) return l;
+    S.qs.forEach(function (q, i) {
+      for (var k = 0; k < (q.vie === 1 ? 2 : q.vie > 0 ? 1 : 0); k++) {
+        var j = i * 2 + k, t = tenues[(j + 1) % tenues.length].perso, femme = (i + k) % 2 === 0;
+        var perso = { peau: AV_PEAUX[(j * 3 + 1) % AV_PEAUX.length], cheveux: AV_CHEVEUX[(j * 2 + 1) % AV_CHEVEUX.length], coiffure: femme ? ["long", "tresses", "chignon"][j % 3] : ["court", "boucles", "rase"][j % 3], barbe: !femme && j % 2 ? "courte" : "", tenue: t.tenue, chapeau: k ? "" : t.chapeau };
+        l.push({ nom: femme ? "Une habitante" : "Un habitant", habitant: k ? null : q.txt.vie, q: S.rangs[i], perso: persoVille(perso) });
+      }
+    });
+    return l;
   }
   // un passant fait réviser ce qu'on a déjà vu : d'abord une question ratée qui est due, sinon une question d'une étape réussie
   function questionPassant(m) {
@@ -10528,15 +10673,15 @@
     return { juste: juste, texte: (juste || String(P.expl || "").indexOf(P.bonne) === 0 ? "" : "La réponse : " + P.bonne + ". ") + (P.expl || "") };
   }
   function parlerPassant(ville, g, m) {
-    var p = g.passant, V = VILLE_PAROLES, tete = portraitVille(p.perso), P = g.marque ? questionPassant(m) : null;
+    var p = g.passant, V = VILLE_PAROLES, tete = portraitVille(p.perso), P = g.marque ? questionPassant(m) : null, qui = "Personnage imaginaire";
     function au(l) { return l[Math.floor(Math.random() * l.length)]; }
-    if (!P) { ville.dialogue({ nom: p.nom, portrait: tete, pages: [au(V.bavardage)] }); return; }
+    if (!P) { ville.dialogue({ nom: p.nom, qui: qui, portrait: tete, pages: [au(V.bavardage)] }); return; }
     function repondre(o) {
       g.marque = null; passantsVus[p.nom] = Date.now(); ville.marquer(g, null);
       var r = repondreAuPassant(P, o, m.n);
-      ville.dialogue({ nom: p.nom, portrait: portraitVille(p.perso), ton: r.juste ? "bien" : "mal", pages: [(r.juste ? "Mais oui, c'est ça ! " : "Pas tout à fait. ") + r.texte] });
+      ville.dialogue({ nom: p.nom, qui: qui, portrait: portraitVille(p.perso), ton: r.juste ? "bien" : "mal", pages: [(r.juste ? "Mais oui, c'est ça ! " : "Pas tout à fait. ") + r.texte] });
     }
-    ville.dialogue({ nom: p.nom, portrait: tete, pages: [au(V.question), P.consigne + (P.texte ? " " + P.texte : "")],
+    ville.dialogue({ nom: p.nom, qui: qui, portrait: tete, pages: [au(V.question), P.consigne + (P.texte ? " " + P.texte : "")],
       choix: P.options.map(function (o) { return { texte: o, action: function () { repondre(o); } }; }) });
   }
   // les bruits de la ville, fabriqués par l'appareil : des pas, une porte, une voix, un réveil. Muets si le son du jeu est coupé,
@@ -10564,7 +10709,7 @@
   function etoilesTexte(e) { return "★ " + e.etoiles + " / " + e.max; }
   // les quartiers de la ville, tirés du modèle de la carte
   function quartiersVille(m, ici) {
-    var qs = [], q = null, theme = "", rang = 0;
+    var qs = [], q = null, theme = "", rang = 0, S = etatRecit(m);
     m.lieux.forEach(function (l) {
       if (l.type === "theme") {
         theme = l.nom || "";
@@ -10572,6 +10717,7 @@
         q = { nom: nom, d: l.d, lieux: [], haltes: [] };
         q.sur = "Quartier " + (qs.length + 1) + " · " + (DISC[l.d] || "") + (mt && mt[2] ? " · " + mt[1] : "");
         q.panneau = { bulle: q.sur + " : " + nom };
+        var x9 = S && S.qs.filter(function (y) { return y.theme === l; })[0]; if (x9) q.vie = x9.vie;
         qs.push(q);
         return;
       }
@@ -10598,8 +10744,14 @@
     return qs;
   }
   function placeVille(m) {
-    var n = m.n, place = {};
+    var n = m.n, place = {}, S = etatRecit(m);
     place.gens = [{ nom: GUIDES.histoire.nom, accueil: true, perso: persoVille(GUIDES.histoire.perso) }];
+    if (S) {
+      place.gens.push({ nom: S.R.guide.nom, guide: true, perso: persoVille(S.R.guide.perso), marque: !ens && !av.recit.non && S.nouveau ? "!" : null });
+      var pages = S.qs.filter(function (q) { return q.fini; }).length;
+      place.livre = { id: "livre", livre: true, entrable: true, image: VilleAmbiances.livre(n, S.qs.reduce(function (s, q) { return s + q.vie; }, 0) / S.qs.length), plaque: { titre: S.R.objet.replace(/^l/, "L"), cls: "enseigne" },
+        bulle: S.R.livre + " · " + pluriel(pages, S.R.page) + " sur " + S.qs.length };
+    }
     var neufs = maisonDispo() ? (noterSouvenirs(n), av.maison.neufs.filter(function (x) { return pourClasse(x, n); }).length) : 0;
     place.maison = maisonDispo() ? { id: "maison", entrable: true, href: lienMaison(n), plaque: { titre: "Ta maison" + (neufs ? " · " + pluriel(neufs, "nouveau souvenir", "nouveaux souvenirs") : ""), cls: neufs ? "neuf" : "" },
       bulle: "Ta maison : ta chambre à décorer, ton armoire, ton bureau" }
@@ -10869,12 +11021,19 @@
       racine: scene, base: "ville/", ambiance: VilleAmbiances.pour(n), quartiers: quartiers, place: placeVille(m), perso: persoVille(av.perso), bandeau: haut, hautPx: 62,
       depart: v && v.n === n ? { x: v.x, y: v.y } : lieuCours ? { lieu: chId } : null,
       objectif: suite ? { lieu: ici.ch.id, texte: ici.num + " · " + (suite.noeud.court || suite.noeud.nom) } : null,
-      ensemble: optionsEnsemble(n), passants: passantsVille(n, m), ouverture: true, retour: !!(v && v.n === n && v.b), bruit: bruitVille,
+      ensemble: optionsEnsemble(n), passants: passantsVille(n, m).concat(habitantsVille(n, m)), ouverture: true, retour: !!(v && v.n === n && v.b), bruit: bruitVille,
       heure: heure ? Math.min(24, Number(heure[1])) : undefined, mois: mois ? (Number(mois[1]) + 11) % 12 : undefined,      // pour voir la ville la nuit : ?heure=22
       surPosition: function (pos) { if (!parti) noterVille(n, pos); },
       surEntrer: function (lieu) {
         if (lieu.cours === true) { interieurChapitre(ville, lieu.ref, partir); return; }
-        if (lieu.parler) { var g = lieu.parler; if (g.hote) parlerHote(ville, g); else if (g.passant) parlerPassant(ville, g, m); else parlerAccueil(ville, ici); return; }
+        if (lieu.livre) { son("clic"); ouvrirLivre(ville, m); return; }
+        if (lieu.parler) {
+          var g = lieu.parler;
+          if (g.hote) parlerHote(ville, g); else if (g.passant) parlerPassant(ville, g, m); else if (g.guide) parlerGuide(ville, m, ici);
+          else if (g.q >= 0) ville.dialogue({ nom: g.nom, qui: "Personnage imaginaire", portrait: portraitVille(g.perso), pages: [g.habitant || VILLE_PAROLES.bavardage[g.q % VILLE_PAROLES.bavardage.length]] });
+          else parlerAccueil(ville, ici);
+          return;
+        }
         son("clic");
         ville.franchir(function () { partir(lieu.ref ? lieu.ref.ch.id : null); location.hash = lieu.ref ? lienPorte(lieu.ref.ch) : lieu.href; });
       }
@@ -10891,11 +11050,11 @@
     if (sorti && eveilDe(sorti.etat) > v.ev) {
       ville.reveiller(sorti.ch.id, v.ev, eveilDe(sorti.etat));
       var hote = hotesDe(sorti.ch)[0], q = quartiers.reduce(function (r, x) { return r || x.lieux.filter(function (y) { return y.id === sorti.ch.id; })[0]; }, null);
-      if (hote && sorti.etat.fini) setTimeout(function () { if (scene.isConnected && !document.querySelector(".av-modal")) ville.dialogue({ nom: hote.nom, qui: hote.qui, portrait: portraitVille(hote.perso), pages: [hote.merci] }); }, 3000);
+      if (hote && sorti.etat.fini) setTimeout(function () { if (scene.isConnected && !document.querySelector(".av-modal")) ville.dialogue({ nom: hote.nom, qui: hote.qui, portrait: portraitVille(hote.perso), pages: [hote.merci], choix: recitDispo(m) ? [{ texte: "Continuer", principal: true }, { texte: "Ouvrir " + VILLE_RECIT[n].objet, action: function () { ouvrirLivre(ville, m, quartierDe(m, sorti)); } }] : null }); }, 3000);
       else if (q && q.gens[0]) ville.dire(q.gens[0], ["Regarde, ça se réveille !", "Les couleurs reviennent !", "Bravo, continue !"][sorti.etat.faits % 3]);
     } else if (!av.villeVue && !ens) {
       av.villeVue = true; sauverAventure();
-      setTimeout(function () { if (scene.isConnected) parlerAccueil(ville, ici, true); }, 700);
+      setTimeout(function () { if (scene.isConnected) { if (recitDispo(m)) parlerGuide(ville, m, ici); else parlerAccueil(ville, ici); } }, 700);
     }
   }
 
