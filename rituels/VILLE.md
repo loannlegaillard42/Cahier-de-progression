@@ -66,6 +66,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
 | `rituels/ville-ambiances.js` | **L'ambiance de chaque classe, et le bâtiment prévu pour chaque chapitre pas encore écrit** (§3 quinquies) |
 | `rituels/ville-salles.js` | **La salle de chaque chapitre** : le décor derrière les questions et le panneau du cours (§3 sexies) |
+| `rituels/ville-base.js` | **L'essai entre collègues** : la ville à plusieurs par la base Firebase, sans serveur (§5) |
 | `rituels/ville-batiments.js` | Le dessin des monuments de 2de et de 1re, et de ceux des chapitres à venir |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
@@ -267,6 +268,12 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 - Les étoiles gagnées par tous s'additionnent et rallument les bâtiments : deux étoiles par élève présent, entre 4 et 40.
 - Si le réseau coupe, l'élève retrouve sa place. À la fin, tout s'efface du serveur ; chacun garde sa progression sur son appareil.
 
+**L'essai entre collègues, sans serveur (26 décembre).** Loann voulait voir la ville à plusieurs avant d'avoir le serveur Railway. La même ville passe alors par sa base Firebase, celle du jeu en direct.
+- Dans la ville, « Jouer ensemble » donne un lien à copier et un QR code. Le lien ouvre toutes les étapes (`?demo`). Les collègues choisissent un pseudo et se voient marcher.
+- Mêmes possibilités que la ville en direct : réactions, étoiles qui rallument les bâtiments, fermer les entrées, retirer quelqu'un, tout effacer à la fin.
+- Mesuré : environ 60 Mo par heure à dix personnes qui marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois.
+- **Entre collègues seulement.** Personne n'arbitre, et la base est ouverte à qui a le lien. Pour une classe, le chemin reste le serveur. Dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
+
 | Étape | Ce qu'on voit | Comptes ? | Base |
 |---|---|---|---|
 | 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : le serveur Railway, en mémoire |
@@ -321,7 +328,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 - Le moteur ne connaît ni les cours ni la sauvegarde. L'hôte lui donne les quartiers et les lieux, déjà décrits (textes, états), et reçoit `surEntrer(lieu)`. L'en-tête de `ville.js` décrit cette interface.
 - `window.__ville` donne des points d'appui pour les essais automatiques : `points`, `poser`, `aller`, `enChemin`, `proche`, `plan`.
 - Le sol suit l'ordre « dual grid » de SpriteCook : chaque tuile dessinée regarde les quatre cases qui l'entourent, décalée d'une demi-tuile (tableau `PIECE`).
-- Chaque changement de `ville.js`, `ville-batiments.js`, `ville-ambiances.js`, `ville-salles.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
+- Chaque changement de `ville.js`, `ville-batiments.js`, `ville-ambiances.js`, `ville-salles.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js`, `ville-base.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
 - Pour générer de nouvelles images, l'environnement doit autoriser `api.spritecook.ai`. Partir des planches existantes comme références de style : leurs identifiants sont dans `ville/spritecook-assets.json`.
 - Le personnage a été réduit de moitié avec la « couleur majoritaire » de chaque bloc de 2 × 2 pixels, ce qui garde le contour. La réduction au plus proche abîme le dessin.
 
@@ -350,3 +357,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 26 décembre 2026 | Étape 5 de la charte : les récompenses (§3 quater). Un jour manqué ne fait rien perdre, la récompense entière d'une étape ne se donne qu'une fois, tout se voit au même endroit |
 | 26 décembre 2026 | Étape 6 de la charte : une ambiance par classe et un bâtiment reconnaissable par chapitre (§3 quinquies) |
 | 26 décembre 2026 | Étape 7 de la charte : une salle par chapitre, à l'époque ou dans l'espace étudié (§3 sexies) |
+| 26 décembre 2026 | Essai : la ville à plusieurs entre collègues, par la base Firebase, sans serveur (§5) |
