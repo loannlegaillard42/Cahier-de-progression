@@ -81,7 +81,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 - Le bouton jaune en haut à gauche mène droit au chapitre du moment et y entre : un seul geste pour réviser.
 - Au retour d'un niveau, on retrouve la ville devant la porte. Après un passage par la carte de l'année, les retours mènent à la carte.
 - La place réunit la maison de l'élève, la boutique du colporteur (§3 ter), le puits des repères, la fontaine des erreurs et le grand défi. Une halte de révision est un puits dans la rue.
-- Le bandeau du haut reprend les cœurs, la série, les ducats, les étoiles, les quêtes et l'avatar du jeu.
+- Le bandeau du haut reprend les cœurs, les jours de révision (la flamme), les ducats, les étoiles, les quêtes et l'avatar du jeu. Le bouton des quêtes ouvre aussi « Ce que j'ai gagné » (§3 quater).
 - Commandes : flèches ou ZQSD (Maj pour courir). On entre en avançant vers une porte, en cliquant un bâtiment, ou avec Entrée. Sur tablette et téléphone : manette au pouce gauche, bouton A, ou un simple toucher sur un bâtiment. Une liste des lieux amène directement devant une porte.
 
 **Les images SpriteCook** (projet SpriteCook « Cahier de progression — La ville »)
@@ -153,8 +153,31 @@ Seul l'affichage change : la carte, les déplacements et les révisions sont les
 - **Les souvenirs** : un par chapitre (la couronne impériale pour Byzance et les Carolingiens, l'amphore pour la Méditerranée antique…). Il arrive quand le défi du chapitre est gagné. Un chapitre sans texte dans `ville-decors.js` donne un trophée.
 - **Le musée** : les documents trouvés dans les coffres s'accrochent au mur.
 - **Chaque classe chez elle** : dans la maison de 5e, on ne voit ni souvenir, ni document, ni question d'une classe supérieure. Ils restent gardés.
-- **Prix** : de 10 à 80 ducats. Une étape réussie en rapporte 8 à 21, une quête du jour 10 à 20. Les tenues gardent leur prix (30 à 80).
+- **Prix** : de 10 à 80 ducats. Ce qui en rapporte : §3 quater. Les tenues gardent leur prix (30 à 80).
 - **Pour essayer en professeur** : tous les souvenirs des chapitres ouverts sont disponibles, et la boutique a un bouton « + 500 ducats ».
+
+## 3 quater. Les récompenses
+
+Une seule monnaie, les ducats. Deux principes : **rien de gagné ne se perd**, et **la grosse récompense ne se donne qu'une fois**.
+
+| Ce que fait l'élève | Ducats |
+|---|---|
+| Réussir une étape, la première fois | 8 à 21 (un défi : 30 à 40 ; le passage : 10 à 16) |
+| La refaire avec une étoile de plus | Seulement la différence, plus la part ci-dessous |
+| La revoir **un autre jour** | 6 |
+| La rejouer **le même jour** | 3 |
+| Corriger une ancienne erreur | 3 |
+| Une quête, un coffre, un badge | 10 à 20, 15, 20 |
+
+| Si l'élève manque un jour, ou trois semaines | |
+|---|---|
+| **La flamme** | Elle compte tous les jours de révision, même espacés. Elle ne redescend jamais |
+| **Les quêtes** | Une quête commencée garde son avancée. De nouvelles arrivent le jour où il revient |
+| **Le plan du contrôle** | Une séance manquée est « à rattraper », jusqu'à la veille |
+| **Ducats, étoiles, badges, souvenirs, bâtiments réveillés** | Rien ne bouge |
+
+- **Le panneau « Mes quêtes »** réunit les quêtes, les jours de révision, les badges, les souvenirs, les étapes de la ville et la règle des ducats. Les mêmes règles s'affichent à la boutique.
+- **Ce qu'on ne fait pas** : ni classement, ni cadeau de connexion, ni récompense limitée dans le temps, ni message pour faire revenir.
 
 ---
 
@@ -197,7 +220,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 |---|---|---|---|
 | 0 | Fusionner la demande n° 51 | 0 | Fait |
 | 1 | Mettre le serveur sur Railway, noter son adresse, puis essayer la ville ensemble avec une classe de 5e, sur le réseau de l'établissement | Offre gratuite de Railway, ou 5 $ par mois | À faire (avec le frère de Loann) |
-| 2 | Faire compter L'Arène dans la série et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
+| 2 | Faire compter L'Arène dans les jours de révision et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
 | B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, identité de chaque quartier (port, marché) | 12 à 60 crédits pour les images | Si l'essai est concluant |
@@ -258,3 +281,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 25 décembre 2026 | Étape 2 de la charte : la typographie. Une police de lecture pour tout ce qui se lit, les lettres en pixels gardées pour les titres décoratifs, textes plus grands |
 | 25 décembre 2026 | Étape 3 de la charte : questions sur documents. Le document reste affiché pendant la question et la correction, avec une loupe. Trois chapitres pilotes, relus par Loann |
 | 25 décembre 2026 | Étape 4 de la charte : premier lot de documents et de questions pour les neuf autres chapitres ouverts, compétence affichée, correction qui explique l'erreur |
+| 26 décembre 2026 | Étape 5 de la charte : les récompenses (§3 quater). Un jour manqué ne fait rien perdre, la récompense entière d'une étape ne se donne qu'une fois, tout se voit au même endroit |

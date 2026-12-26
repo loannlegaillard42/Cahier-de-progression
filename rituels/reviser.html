@@ -1203,6 +1203,25 @@
   .av-quete-txt strong { display: block; font-size: 15.5px; line-height: 1.3; margin-bottom: 6px; }
   .av-quete-txt .av-barre { height: 9px; margin-bottom: 3px; }
   .av-quete-txt small { color: #B9B6D9; font-size: 13.5px; font-weight: 600; }
+  /* le titre et le bouton restent en place, le milieu défile */
+  .av-modal-boite.av-recompenses { display: flex; flex-direction: column; overflow: hidden; width: min(460px, 100%); padding: 16px 0 16px; }
+  .av-recompenses-haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px 10px; }
+  .av-recompenses-haut h2 { margin: 0; font-size: 22px; white-space: nowrap; } .av-recompenses-haut .av-compteur { flex: none; white-space: nowrap; }
+  .av-recompenses-corps { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 18px 4px; }
+  .av-recompenses > .jeu-valider { flex: none; width: auto; margin: 10px 18px 4px; }
+  .av-recompenses .av-quetes { gap: 8px; margin: 0 0 14px; }
+  .av-recompenses .av-sous-titre { margin: 4px 0 8px; text-align: left; }
+  .av-acquis-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .av-acquis { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: 9px; padding: 9px 11px; border-radius: 14px; background: #2A2E64; border: 2px solid #3E4384; color: #F4F2FF; text-align: left; text-decoration: none; }
+  .av-acquis .av-sym { width: 28px; height: 28px; grid-row: span 2; }
+  .av-acquis strong { font-size: 17px; line-height: 1.2; }
+  .av-acquis span { color: #C9C6EA; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+  a.av-acquis { border-color: #6A70C8; }
+  a.av-acquis span { text-decoration: underline; text-decoration-color: #6A70C8; text-underline-offset: 3px; }
+  .av-recompenses .av-garde { margin: 10px 0; color: #C9C6EA; font-size: 14.5px; }
+  .av-recompenses .bq-gains { margin: 0 0 4px; padding: 9px 13px; text-align: left; }
+  @media (min-width: 640px) and (max-height: 480px) { .av-modal-boite.av-recompenses { width: min(680px, 100%); } .av-acquis-grille { grid-template-columns: repeat(4, 1fr); } }
+  .jeu-fin .jeu-detail-gain { margin: 10px auto 0; font-size: 14.5px; font-weight: 600; }
   .av-compteur.grand { margin: 0 auto 14px; font-size: 17px; padding: 7px 14px 7px 9px; }
   .av-prix { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; border-radius: 999px; background: #1C1F48; color: #C9C6EA; font-size: 13.5px; font-weight: 800; }
   .av-prix .av-sym { width: 15px; height: 15px; }
@@ -1263,12 +1282,13 @@
   .av-jour-etat { min-height: 15px; font-size: 11px; font-weight: 800; color: #FFD34D; line-height: 1.3; }
   .av-jour.fait { background: #173B33; border-color: #22C55E; }
   .av-jour.aujourdhui { border-color: #FFD34D; box-shadow: 0 0 0 3px rgba(255, 211, 77, .25); }
-  .av-jour.manque { opacity: .6; }
-  .av-jour.manque .av-jour-etat { color: #F87171; }
+  .av-jour.manque .av-jour-etat { color: #C9C6EA; }
   .av-jour.bilan:not(.fait) { border-style: dashed; }
   .av-jour.jj { background: #C93F75; border-color: #E0457B; color: #fff; }
   .av-jour.jj .av-jour-etat { color: #fff; }
   .av-seance { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 14px; padding: 14px 16px 16px; border-radius: 18px; background: #2E3270; border: 2px solid #4A50A0; }
+  .av-seance.rattrapage { background: transparent; border-style: dashed; }
+  .av-seance.rattrapage strong { margin-bottom: 8px; }
   .av-seance small { color: #FFD34D; font-weight: 800; font-size: 13.5px; text-transform: uppercase; letter-spacing: .05em; }
   .av-seance strong { font-size: 17px; line-height: 1.3; }
   .av-seance > span { color: #C9C6EA; font-size: 13.5px; margin-bottom: 8px; }
@@ -1568,8 +1588,8 @@
   @media (max-height: 480px) { .bq-grande { height: 88px; } .bq-grande .mz-fig { zoom: 1; } .bq-grande .bq-habit { width: 80px; height: 86px; } .bq-boite { padding: 12px 18px; width: min(520px, 100%); } .bq-boite h2 { margin: 2px 0; font-size: 20px; } .bq-boite .jeu-fin-btns { display: flex; flex-direction: row; gap: 10px; margin-top: 10px; } .bq-boite .jeu-fin-btns > * { flex: 1; } }
   .bq-lien { display: block; text-decoration: none; text-align: center; }
   .bq-gains { margin: 20px auto 0; max-width: 520px; border: 2px solid #3E4384; border-radius: 16px; padding: 11px 16px; font-weight: 700; } .bq-gains summary { cursor: pointer; }
-  .bq-gains-liste { display: grid; gap: 8px; margin-top: 10px; } .bq-gains-liste > div { display: flex; justify-content: space-between; align-items: center; }
-  .bq-gain { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; } .bq-gain .av-sym { width: 22px; height: 22px; }
+  .bq-gains-liste { display: grid; gap: 8px; margin-top: 10px; } .bq-gains-liste > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .bq-gain { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; } .bq-gain .av-sym { flex: none; width: 22px; height: 22px; }
   .bq-prof { display: block; margin: 16px auto 0; }
   .bq-bourse { font-size: 17px !important; }
   .vl-sous-titre { margin: 14px 0 6px !important; font-size: 15px; font-weight: 700 !important; color: #FFD34D !important; }
@@ -1705,6 +1725,24 @@
   .avec-retenir h2 { margin-top: 2px; }
   .jeu-retenir ul { margin: 6px 0 0; padding-left: 18px; }
   .jeu-retenir li + li { margin-top: 5px; }
+  /* l'écran de fin : ce que l'on vient de gagner se voit sans faire défiler, même sur un petit téléphone */
+  @media (max-height: 720px) {
+    .jeu-fin { padding-top: 12px; }
+    .jeu-fin-etoiles .av-sym { width: 44px; height: 44px; } .jeu-fin-etoiles span:nth-child(2) .av-sym { width: 56px; height: 56px; }
+    .jeu-fin-perso { width: 84px; }
+    .av.bat .jeu-fin-perso { display: none; } /* il est déjà debout dans la salle */
+    .jeu-fin h2 { margin: 2px 0 4px; font-size: 23px; }
+    .jeu-fin .jeu-stats { gap: 6px; margin-top: 8px; } .jeu-fin .jeu-stat { padding: 4px 9px 4px 6px; }
+  }
+  @media (max-height: 600px) {
+    .jeu-fin-perso { width: 52px; }
+    .jeu-fin-btns { gap: 7px; } .jeu-pied > .jeu-fin-btns .jeu-continuer, .jeu-pied > .jeu-fin-btns .jeu-secondaire { padding: 10px 12px; }
+  }
+  @media (min-width: 560px) and (max-height: 480px) {
+    .jeu-fin-etoiles .av-sym, .jeu-fin-etoiles span:nth-child(2) .av-sym { width: 34px; height: 34px; }
+    .jeu-fin-perso { display: none; }
+    .jeu-pied > .jeu-fin-btns { flex-flow: row wrap; align-items: stretch; } .jeu-pied > .jeu-fin-btns > * { flex: 1 1 0; width: auto; margin: 0; } .jeu-pied > .jeu-fin-btns > .jeu-lien { flex: 1 0 100%; padding: 2px; }
+  }
   @media (prefers-reduced-motion: reduce) { .av.bat { animation: none; } }
   /* un outil du chapitre, ouvert dans le bâtiment : une page de la boîte à outils, posée sur la table */
   .vl-page { background: var(--bg); color: var(--ink); border: 4px solid #fff; border-radius: 18px; box-shadow: 0 8px 0 rgba(0,0,0,.4);
@@ -2279,7 +2317,7 @@
     return a;
   }
   function normaliser(s) {
-    s = String(s).toLowerCase().trim();
+    s = String(s).replace(/[\u00a0\u202f]/g, " ").toLowerCase().trim();
     return s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
   }
   // un guillemet, un « : » ou un « ? » ne se retrouvent jamais seuls au bout ou au début d'une ligne
@@ -2579,7 +2617,7 @@
     if (p[0] === "prof") return { vue: "prof" };
     if (p[0] === "aventure") return { vue: "aventure", ch: p[1], sous: p[2], x: p[3] };
     if (p[0] === "sauvegarde") return { vue: "sauvegarde", code: p[1] };
-    if (p[0] === "controle") return { vue: "controle", niveau: p[1], sous: p[2] };
+    if (p[0] === "controle") return { vue: "controle", niveau: p[1], sous: p[2], x: p[3] };
     if (p[0] === "defi") return { vue: "defi", niveau: p[1], sous: p[2] };
     if (p[0] === "carte") return { vue: "carte", niveau: p[1] };
     if (p[0] === "monde") return { vue: "monde", niveau: p[1] };
@@ -2616,7 +2654,7 @@
     if (r.vue === "sauvegarde") { vueSauvegarde(r.code); return; }
     if (r.vue === "direct") { vueDirectEleve(r.code, r.hote); return; }
     if (r.vue === "controle") {
-      if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau)) vueControle(r.niveau, r.sous); else vueAccueil();
+      if (rangNiveau(r.niveau) >= 0 && aventureDispo(r.niveau)) vueControle(r.niveau, r.sous, r.x); else vueAccueil();
       return;
     }
     if (r.vue === "defi") {
@@ -6149,7 +6187,7 @@
     if (!court) return g;
     regle = regle || document.createElement("canvas").getContext("2d");
     regle.font = "800 17px Lecture, Inter, sans-serif";
-    var large = Math.max.apply(null, options.join(" ").split(/\s+/).map(function (m) { return regle.measureText(m).width; }));
+    var large = Math.max.apply(null, options.map(insecable).join(" ").split(/ +/).map(function (m) { return regle.measureText(m).width; }));
     g.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, " + Math.max(96, Math.ceil(large) + 24) + "px), 1fr))";
     return g;
   }
@@ -6158,7 +6196,7 @@
     var court = options.every(function (o) { return String(o).length <= 14; });
     var g = grilleReponses(options, court), boutons = [], fait = false;
     options.forEach(function (o) {
-      var b = el("button", { class: "jeu-option" + (court ? "" : " long"), type: "button", text: o });
+      var b = el("button", { class: "jeu-option" + (court ? "" : " long"), type: "button", text: insecable(o) });
       b.addEventListener("click", function () {
         if (fait) return;
         fait = true;
@@ -6233,6 +6271,7 @@
     if (typeof av.ducats !== "number") av.ducats = 0;
     if (typeof av.titre !== "string") av.titre = "";
     if (!av.serie || typeof av.serie !== "object") av.serie = { n: 0, jour: "" };
+    retrouverJours();
     if (!av.jour || typeof av.jour !== "object") av.jour = { date: "" };
     if (!av.maison || typeof av.maison !== "object") av.maison = {};
     ["a", "p"].forEach(function (k) { if (!av.maison[k] || typeof av.maison[k] !== "object") av.maison[k] = {}; });
@@ -6332,7 +6371,7 @@
     { id: "plume", nom: "Plume d'or", txt: "Écrire 10 bonnes réponses", stat: "saisie", cible: 10, titre: "Plume d'or", c: "#C9971B" },
     { id: "lion", nom: "Cœur de lion", txt: "Enchaîner 10 bonnes réponses d'affilée", stat: "comboMax", cible: 10, titre: "Cœur de lion", c: "#E0457B" },
     { id: "sansfaute", nom: "Sans-faute", txt: "Réussir 5 niveaux sans faute", stat: "sansFaute", cible: 5, titre: "Sans-faute", c: "#4ADE80" },
-    { id: "flamme", nom: "Flamme éternelle", txt: "Réviser 5 jours de suite", stat: "serieMax", cible: 5, titre: "Flamme éternelle", c: "#FF8A3D" },
+    { id: "flamme", nom: "Flamme éternelle", txt: "Réviser 5 jours, même espacés", stat: "serieMax", cible: 5, titre: "Flamme éternelle", c: "#FF8A3D" },
     { id: "elephant", nom: "Mémoire d'éléphant", txt: "Corriger 20 erreurs sur l'île des erreurs", stat: "revues", cible: 20, titre: "Mémoire d'éléphant", c: "#7D8CA3" },
     { id: "sesame", nom: "Sésame", txt: "Ouvrir 5 coffres", stat: "coffres", cible: 5, titre: "Sésame", c: "#C27A2C" },
     { id: "legende", nom: "Légende", txt: "Gagner un défi final", stat: "defis", cible: 1, titre: "Légende", c: "#D9437A" },
@@ -7012,18 +7051,28 @@
     setTimeout(function () { boite.remove(); }, 2800);
   }
 
-  // ----- Série de jours -----
+  // ----- Les jours de révision : la flamme les additionne, elle ne redescend jamais (un jour manqué ne fait rien perdre) -----
   function jourLocal(t) { var d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function majSerie() {
-    var auj = jourLocal(Date.now()), hier = jourLocal(Date.now() - JOUR);
+    var auj = jourLocal(Date.now());
     if (av.serie.jour === auj) return;
-    av.serie.n = av.serie.jour === hier ? av.serie.n + 1 : 1;
+    av.serie.n++;
     av.serie.jour = auj;
-    if (av.serie.n > (av.stats.serieMax || 0)) { av.stats.serieMax = av.serie.n; verifierRecompenses(); }
+    av.stats.serieMax = av.serie.n;
+    verifierRecompenses();
   }
-  function serieActuelle() {
-    var auj = jourLocal(Date.now()), hier = jourLocal(Date.now() - JOUR);
-    return av.serie.jour === auj || av.serie.jour === hier ? av.serie.n : 0;
+  function joursRevision() { return av.serie.n; }
+  // les sauvegardes d'avant comptaient des jours de suite, remis à zéro au premier jour manqué : on rend à l'élève le plus
+  // grand nombre qu'elles contiennent (le compte en cours, le record, ou les jours différents où une étape a été jouée)
+  function retrouverJours() {
+    var vus = {};
+    Object.keys(av.niveaux).forEach(function (k) { var x = av.niveaux[k]; if (x && x.t > 0) vus[jourLocal(x.t)] = 1; });
+    av.serie.n = av.stats.serieMax = Math.max(Math.floor(Number(av.serie.n)) || 0, Math.floor(Number(av.stats.serieMax)) || 0, Object.keys(vus).length);
+  }
+  function compteurJours(texte, cls) {
+    var c = avecSymbole("flamme", texte || String(joursRevision()), cls), t = pluriel(joursRevision(), "jour") + " de révision";
+    c.setAttribute("title", t); c.setAttribute("aria-label", t);
+    return c;
   }
 
   // ----- Les questions, tirées des champs du chapitre -----
@@ -7727,7 +7776,7 @@
     } else { e.b = 0; e.t = debutJour(Date.now()) + DELAIS_ERREURS[0] * JOUR; }
   }
 
-  // ----- Quêtes du jour, badges et surnoms, ducats -----
+  // ----- Quêtes, badges et surnoms, ducats -----
   var AV_QUETES = [
     { id: "niveaux", txt: "Réussis 2 niveaux", stat: "niveaux", cible: 2, gain: 15 },
     { id: "bonnes", txt: "Donne 15 bonnes réponses", stat: "bonnes", cible: 15, gain: 10 },
@@ -7739,16 +7788,43 @@
     { id: "parfait", txt: "Réussis un niveau sans faute", stat: "sansFaute", cible: 1, gain: 20 }
   ];
   function graine(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
-  // trois quêtes par jour, les mêmes toute la journée
+  // trois quêtes à la fois, les mêmes toute la journée. Le jour où l'élève revient, de nouvelles remplacent celles qui sont
+  // accomplies ou pas encore commencées ; une quête commencée garde son avancée, même après plusieurs jours sans jouer
   function journee() {
     var auj = jourLocal(Date.now());
     if (av.jour.date !== auj) {
-      var dispo = AV_QUETES.filter(function (q) { return !q.siErreurs || av.erreurs.length; });
-      var g = graine(auj), choix = [];
+      var avant = av.jour, compte = {}, choix = (Array.isArray(avant.quetes) ? avant.quetes : []).filter(function (id) {
+        var q = AV_QUETES.filter(function (x) { return x.id === id; })[0], n = q && avant.compte ? avant.compte[q.stat] : 0;
+        if (!(n > 0) || (avant.recues || []).indexOf(id) >= 0) return false;
+        compte[q.stat] = n;
+        return true;
+      });
+      var dispo = AV_QUETES.filter(function (q) { return choix.indexOf(q.id) < 0 && (!q.siErreurs || av.erreurs.some(function (e) { return e.t <= Date.now(); })); });
+      var g = graine(auj);
       while (choix.length < 3 && dispo.length) { var k = g % dispo.length; choix.push(dispo[k].id); dispo.splice(k, 1); g = Math.floor(g / 3) + 17; }
-      av.jour = { date: auj, compte: {}, quetes: choix, recues: [] };
+      av.jour = { date: auj, compte: compte, quetes: choix, recues: [] };
     }
     return av.jour;
+  }
+  // ----- Ce que rapporte une étape, en ducats -----
+  // La première fois, la récompense entière. Ensuite, seulement ce qui progresse (une étoile de plus), et une part de révision :
+  // elle est plus grande quand on y revient un autre jour, le lendemain comme trois semaines après.
+  // valeur(e) : la récompense entière pour e étoiles ; ancien : le meilleur résultat gardé, { e, t }
+  var GAIN_REVISION = 6, GAIN_REJOUER = 3;
+  function gainEtape(valeur, etoiles, ancien) {
+    if (!ancien) return { total: valeur(etoiles) };
+    var plus = Math.max(0, valeur(etoiles) - valeur(ancien.e || 0)), autreJour = jourLocal(ancien.t || 0) !== jourLocal(Date.now());
+    var revision = autreJour ? GAIN_REVISION : GAIN_REJOUER;
+    return { total: plus + revision, detail: [plus ? "Étoiles en plus : " + plus + " ducats" : "", autreJour ? "Révision : " + revision + " ducats" : "Étape rejouée : " + revision + " ducats (" + GAIN_REVISION + " un autre jour)"].filter(Boolean).join(" · ") };
+  }
+  // les règles, écrites une seule fois : au panneau des quêtes et à la boutique
+  function reglesDucats() {
+    return el("details", { class: "bq-gains" }, [el("summary", { text: "Comment gagner des ducats ?" }), el("div", { class: "bq-gains-liste" }, [
+      ["etoile", "Une étape réussie, la première fois", "8 à 21"], ["etoile", "Une étoile de plus dans cette étape", "4 à 11"],
+      ["eclair", "Une étape revue un autre jour", String(GAIN_REVISION)], ["eclair", "Une étape rejouée le même jour", String(GAIN_REJOUER)],
+      ["cible", "Un défi gagné, la première fois", "30 à 40"], ["coche", "Une erreur corrigée", "3"], ["parchemin", "Une quête", "10 à 20"],
+      ["ducat", "Un coffre ouvert", "15"], ["medaille", "Un badge", "20"]
+    ].map(function (x) { return el("div", {}, [avecSymbole(x[0], x[1], "bq-gain"), avecSymbole("ducat", "+" + x[2], "bq-prix")]); }))]);
   }
   var annonces = []; // récompenses gagnées pendant un niveau, rappelées sur l'écran de fin
   function compter(stat, n) {
@@ -7783,7 +7859,7 @@
     if (!zone) { zone = el("div", { class: "av-toasts", "aria-live": "polite" }); document.body.appendChild(zone); }
     var t = el("div", { class: "av-toast" });
     t.innerHTML = symbole(sym);
-    t.appendChild(el("span", { text: texte }));
+    t.appendChild(el("span", { text: insecable(texte) }));
     if (gain) t.appendChild(avecSymbole("ducat", "+" + gain, "av-toast-gain"));
     zone.appendChild(t);
     while (zone.childNodes.length > 2) zone.removeChild(zone.firstChild);
@@ -7792,10 +7868,11 @@
     setTimeout(function () { t.remove(); }, 3900);
   }
   function quetesRestantes() { var j = journee(); return j.quetes.filter(function (id) { return j.recues.indexOf(id) < 0; }).length; }
-  function modalQuetes() {
+  // ch : le chapitre ou le parcours d'où l'on vient ; les quêtes, puis ce que l'élève a déjà gagné, avec un lien vers chaque endroit
+  function modalQuetes(ch) {
     var precedent = document.activeElement;
     var j = journee();
-    var fond = el("div", { class: "av-modal", role: "dialog", "aria-modal": "true", "aria-label": "Quêtes du jour" });
+    var fond = el("div", { class: "av-modal", role: "dialog", "aria-modal": "true", "aria-label": "Mes quêtes et mes récompenses" });
     var liste_ = el("div", { class: "av-quetes" });
     j.quetes.forEach(function (id) {
       var q = AV_QUETES.filter(function (x) { return x.id === id; })[0];
@@ -7809,10 +7886,29 @@
       liste_.appendChild(ligne);
     });
     var fermerB = el("button", { class: "jeu-valider", type: "button", text: "C'est parti !" });
-    fond.appendChild(el("div", { class: "av-modal-boite" }, [
-      el("h2", { text: "Quêtes du jour" }),
-      el("p", { text: "De nouvelles quêtes chaque jour. Les ducats gagnés s'échangent à la boutique de ton personnage." }),
-      liste_, avecSymbole("ducat", av.ducats + " ducats", "av-compteur grand"), fermerB
+    var bilan = { faits: 0, total: 0, finis: 0, chapitres: 0 };
+    chapitresNiveau(ch.n).forEach(function (c) { var e = etatChapitre(c); if (!e.total) return; bilan.faits += e.faits; bilan.total += e.total; bilan.chapitres++; if (e.fini) bilan.finis++; });
+    function acquis(sym, nombre, texte, href, avant) {
+      var t = el(href ? "a" : "div", { class: "av-acquis", href: href || null });
+      t.innerHTML = symbole(sym);
+      ajouter(t, [el("strong", { text: nombre }), el("span", { text: texte })]);
+      if (href) t.addEventListener("click", function () { if (avant) avant(); fermer(); });
+      return t;
+    }
+    var acquis_ = el("div", { class: "av-acquis-grille" }, [
+      acquis("flamme", String(joursRevision()), joursRevision() > 1 ? "jours de révision" : "jour de révision"),
+      acquis("medaille", av.badges.length + " / " + AV_BADGES.length, "badges", lienAventure(ch, "perso"), function () { ongletVestiaire = "badges"; }),
+      bilan.chapitres && maisonDispo() ? acquis("etoile", bilan.finis + " / " + bilan.chapitres, "souvenirs", lienMaison(ch.n)) : null,
+      bilan.total ? acquis("coche", bilan.faits + " / " + bilan.total, villeActive() ? "étapes dans la ville" : "étapes réussies", villeActive() ? lienVille(ch.n) : lienMonde(ch.n)) : null
+    ]);
+    fond.appendChild(el("div", { class: "av-modal-boite av-recompenses" }, [
+      el("div", { class: "av-recompenses-haut" }, [el("h2", { text: "Mes quêtes" }), avecSymbole("ducat", pluriel(av.ducats, "ducat"))]),
+      el("div", { class: "av-recompenses-corps" }, [
+        liste_,
+        el("h3", { class: "av-sous-titre", text: "Ce que j'ai gagné" }), acquis_,
+        el("p", { class: "av-garde", text: "Tu manques un jour, ou trois semaines ? Tout reste à toi, même une quête commencée." }),
+        reglesDucats()
+      ]), fermerB
     ]));
     document.body.appendChild(fond);
     function fermer() { document.removeEventListener("keydown", touche, true); fond.remove(); if (precedent && precedent.isConnected) precedent.focus(); }
@@ -7820,7 +7916,7 @@
     document.addEventListener("keydown", touche, true);
     fermerB.addEventListener("click", fermer);
     fond.addEventListener("click", function (e) { if (e.target === fond) fermer(); });
-    fermerB.focus();
+    fermerB.focus({ preventScroll: true });
   }
 
   // ----- Les vues -----
@@ -7865,12 +7961,12 @@
     maj();
     return b;
   }
-  function boutonQuetes() {
-    var b = el("button", { class: "av-btn-rond av-btn-quetes", type: "button", "aria-label": "Quêtes du jour" });
+  function boutonQuetes(ch) {
+    var b = el("button", { class: "av-btn-rond av-btn-quetes", type: "button", "aria-label": "Mes quêtes et mes récompenses" });
     b.innerHTML = symbole("parchemin");
     var r = quetesRestantes();
     if (r) b.appendChild(el("span", { class: "av-pastille-num", text: String(r) }));
-    b.addEventListener("click", function () { son("clic"); modalQuetes(); });
+    b.addEventListener("click", function () { son("clic"); modalQuetes(ch); });
     return b;
   }
   function surnomActuel() { return av.titre ? "« " + av.titre + " »" : ""; }
@@ -7889,11 +7985,11 @@
       lien,
       el("div", { class: "av-compteurs" }, [
         compteurCoeurs(),
-        avecSymbole("flamme", String(serieActuelle())),
+        compteurJours(),
         avecSymbole("ducat", String(av.ducats)),
         avecSymbole("etoile", String(etoilesRoute(route)))
       ]),
-      boutonQuetes(),
+      boutonQuetes(ch),
       moi
     ]));
     var faits = noeuds.filter(noeudFait).length;
@@ -8333,13 +8429,16 @@
       var etoiles = defi ? Math.min(3, Math.max(1, vies + (viesMax < 3 ? 1 : 0))) : erreurs === 0 ? 3 : erreurs <= erreursPermises(ch) ? 2 : 1;
       var reussi = defi || seance || etoiles >= ETOILES_POUR_PASSER;
       if (erreurs === 0) xp += 15;
+      var ancien = seance ? n.ancien : av.niveaux[n.cle];
       if (seance) n.enregistrer(etoiles, Math.round(premiersEssais / qs.length * 100));
       else {
-        var ancien = av.niveaux[n.cle];
         av.niveaux[n.cle] = { e: Math.max(etoiles, ancien ? ancien.e : 0), t: Date.now() };
       }
-      var gain = defi ? 25 + vies * 5 : seance ? etoiles * 3 + 5 : etoiles * (n.type === "revision" ? 5 : 4) + (erreurs === 0 ? 6 : 0);
-      av.ducats += gain;
+      // la récompense entière pour e étoiles (défi : les étoiles disent les vies gardées ; ailleurs, 3 étoiles = sans faute)
+      var gain = gainEtape(function (e) {
+        return defi ? 25 + (e - (viesMax < 3 ? 1 : 0)) * 5 : seance ? e * 3 + 5 : e * (n.type === "revision" ? 5 : 4) + (e >= 3 ? 6 : 0);
+      }, etoiles, ancien);
+      av.ducats += gain.total;
       av.xp += xp;
       majSerie();
       if (reussi && !defi && !seance) compter("niveaux");
@@ -8353,14 +8452,14 @@
       if (bat && reussi) reussiEnsemble(ch, etoiles);
       son("fin");
       var titre = etoiles === 3 ? (defi ? "Défi relevé haut la main !" : "Parfait !") : etoiles === 2 ? "Bien joué !" : defi ? "Défi relevé !" : seance ? "Séance faite !" : "Encore un effort !";
-      var message = seance ? (n.derniere ? "Dernière séance faite : le jour du contrôle, relis simplement l'essentiel de chaque chapitre." : "Rendez-vous demain pour la séance suivante.")
+      var message = seance ? (n.derniere ? "Dernière séance faite : le jour du contrôle, relis simplement l'essentiel de chaque chapitre." : "La séance suivante t'attend : demain, ou dès que tu peux.")
         : reussi ? null : "Il faut au moins " + ETOILES_POUR_PASSER + " étoiles, soit " + pluriel(erreursPermises(ch), "erreur") + " au plus, pour débloquer l'étape suivante. Rejoue le niveau\u00a0: les questions changent à chaque fois.";
       finEcran(titre, etoiles, [
-        avecSymbole("ducat", "+" + gain, "jeu-stat"),
+        avecSymbole("ducat", "+" + gain.total, "jeu-stat"),
         avecSymbole("eclair", "+" + xp, "jeu-stat"),
         avecSymbole("cible", Math.round(premiersEssais / qs.length * 100) + " %", "jeu-stat"),
-        avecSymbole("flamme", pluriel(serieActuelle(), "jour"), "jeu-stat")
-      ], true, message, reussi);
+        compteurJours(pluriel(joursRevision(), "jour"), "jeu-stat")
+      ], true, message, reussi, false, gain.detail);
     }
     function perdu() {
       av.xp += xp;
@@ -8372,7 +8471,7 @@
         "Un cœur revient dans " + dureeCoeur(avantProchainCoeur()) + ". En attendant, relis l'essentiel du chapitre, ou regagne un cœur en réussissant une petite révision.", false, true);
     }
     // gagne : le niveau est allé au bout (on montre les étoiles) ; reussi : il débloque la suite
-    function finEcran(titre, etoiles, stats, gagne, message, reussi, relire) {
+    function finEcran(titre, etoiles, stats, gagne, message, reussi, relire, detail) {
       continuer = null;
       poserDocument(ecran, corps, {});
       haut.style.visibility = "hidden";
@@ -8388,7 +8487,7 @@
         annonces.forEach(function (a) {
           var g = el("div", { class: "jeu-gain" });
           g.innerHTML = symbole(a.sym);
-          g.appendChild(el("span", { text: a.texte }));
+          g.appendChild(el("span", { text: insecable(a.texte) }));
           if (a.gain) g.appendChild(avecSymbole("ducat", "+" + a.gain, "av-toast-gain"));
           gains.appendChild(g);
         });
@@ -8397,6 +8496,7 @@
         gagne ? et : null, perso, av.titre ? el("div", { class: "av-surnom", text: surnomActuel() }) : null, el("h2", { text: titre }),
         message ? el("p", { text: message }) : null,
         el("div", { class: "jeu-stats" }, stats),
+        detail ? el("p", { class: "jeu-detail-gain", text: insecable(detail) }) : null,
         bat && reussi && !recharge ? jaugeEveil(ch) : null,
         // en sortant d'un bâtiment, on emporte ce qu'on ne savait pas encore
         bat && ratees.length ? el("div", { class: "jeu-retenir" }, [el("strong", { text: "À retenir" }), el("ul", null, ratees.slice(0, 4).map(function (t) { return el("li", { text: t }); }))]) : null,
@@ -8708,8 +8808,8 @@
     function gagne() {
       var ancien = av.niveaux[n.cle];
       av.niveaux[n.cle] = { e: 0, t: Date.now(), ok: 1 };
-      var gain = ancien ? 3 : 10 + Math.max(0, 6 - chutes * 2);
-      av.ducats += gain;
+      var gain = gainEtape(function () { return 10 + Math.max(0, 6 - chutes * 2); }, 0, ancien);
+      av.ducats += gain.total;
       av.xp += 40;
       majSerie();
       verifierRecompenses();
@@ -8721,7 +8821,8 @@
       var apres = route.noeuds[n.i + 1];
       corps.appendChild(el("div", { class: "jeu-fin pt-fin" }, [el("h2", { text: "Passage réussi !" }),
         el("p", { text: chutes ? "Six sauts réussis, avec " + pluriel(chutes, "chute") + "." : "Six sauts sans tomber : bravo !" }),
-        el("div", { class: "jeu-stats" }, [avecSymbole("ducat", "+" + gain, "jeu-stat"), avecSymbole("eclair", "+40", "jeu-stat")])]));
+        el("div", { class: "jeu-stats" }, [avecSymbole("ducat", "+" + gain.total, "jeu-stat"), avecSymbole("eclair", "+40", "jeu-stat")]),
+        gain.detail ? el("p", { class: "jeu-detail-gain", text: insecable(gain.detail) }) : null]));
       var suite = apres && noeudOuvert(route, apres) && apres.type !== "coffre"
         ? el("a", { class: "jeu-continuer", href: lienAventure(ch, "jeu/" + apres.i), text: "Étape suivante : " + (apres.court || apres.nom) })
         : el("a", { class: "jeu-continuer", href: retour, text: bat ? "Sortir du bâtiment" : "Revenir au chemin" });
@@ -8838,7 +8939,7 @@
       var g = grilleReponses(q.options, court);
       var boutons = [], fait = false;
       q.options.forEach(function (o) {
-        var b = el("button", { class: "jeu-option" + (court ? "" : " long"), type: "button", text: o });
+        var b = el("button", { class: "jeu-option" + (court ? "" : " long"), type: "button", text: insecable(o) });
         b.addEventListener("click", function () {
           if (fait) return;
           fait = true;
@@ -9203,7 +9304,7 @@
         var court = q.options.every(function (o) { return String(o).length <= 14; });
         var g = grilleReponses(q.options, court), boutons = [], fini = false;
         q.options.forEach(function (o) {
-          var b = el("button", { class: "jeu-option" + (court ? "" : " long"), type: "button", text: o });
+          var b = el("button", { class: "jeu-option" + (court ? "" : " long"), type: "button", text: insecable(o) });
           b.addEventListener("click", function () {
             if (fini) return;
             fini = true;
@@ -9486,7 +9587,7 @@
 
   // ----- Le code de sauvegarde : retrouver sa progression sur un autre appareil, sans compte ni serveur -----
   // Le code (préfixe « A1 » compressé, « A0 » sinon) contient le personnage, les possessions, les étoiles, les coffres,
-  // les ducats, les badges et la série ; pas l'île des erreurs ni les quêtes du jour, propres à chaque appareil.
+  // les ducats, les badges et les jours de révision ; pas l'île des erreurs ni les quêtes, propres à chaque appareil.
   function enBase64(octets) {
     var s = "";
     for (var i = 0; i < octets.length; i += 4096) s += String.fromCharCode.apply(null, octets.subarray(i, i + 4096));
@@ -9681,7 +9782,7 @@
     var compteurs = el("div", { class: "av-compteurs centre" });
     function majCompteurs() {
       compteurs.innerHTML = "";
-      ajouter(compteurs, [avecSymbole("ducat", av.ducats + " ducats"), avecSymbole("flamme", pluriel(serieActuelle(), "jour")), avecSymbole("eclair", av.xp + " XP"), avecSymbole("medaille", av.badges.length + " / " + AV_BADGES.length)]);
+      ajouter(compteurs, [avecSymbole("ducat", av.ducats + " ducats"), compteurJours(pluriel(joursRevision(), "jour")), avecSymbole("eclair", av.xp + " XP"), avecSymbole("medaille", av.badges.length + " / " + AV_BADGES.length)]);
     }
     majCompteurs();
     corps.appendChild(compteurs);
@@ -9988,11 +10089,11 @@
     // le bilan : où j'en suis dans l'année (les mêmes compteurs, en haut, que dans un chapitre)
     var etoiles = 0, max = 0, finis = 0;
     m.ouverts.forEach(function (l) { etoiles += l.etat.etoiles; max += l.etat.max; if (l.etat.fini) finis++; });
-    var serie = serieActuelle();
-    var compteurs = el("div", { class: "av-compteurs", role: "group", "aria-label": (serie ? pluriel(serie, "jour") + " de suite, " : "") + pluriel(av.ducats, "ducat") + ", " + pluriel(etoiles, "étoile") }, [
-      compteurCoeurs(), avecSymbole("flamme", String(serie)), avecSymbole("ducat", String(av.ducats)), avecSymbole("etoile", String(etoiles))
+    var jours = joursRevision();
+    var compteurs = el("div", { class: "av-compteurs", role: "group", "aria-label": (jours ? pluriel(jours, "jour") + " de révision, " : "") + pluriel(av.ducats, "ducat") + ", " + pluriel(etoiles, "étoile") }, [
+      compteurCoeurs(), compteurJours(), avecSymbole("ducat", String(av.ducats)), avecSymbole("etoile", String(etoiles))
     ]);
-    ecran.appendChild(el("div", { class: "av-haut" }, [lien, compteurs, boutonQuetes(), moi]));
+    ecran.appendChild(el("div", { class: "av-haut" }, [lien, compteurs, boutonQuetes(pseudo), moi]));
     ecran.appendChild(el("div", { class: "av-route md-bilan" }, [
       el("small", { text: "La carte de l'année · " + nomNiveau(n) }),
       el("strong", { text: finis ? pluriel(finis, "chapitre terminé", "chapitres terminés") + " sur " + m.ouverts.length : m.ouverts.length ? "Ton voyage à travers l'année" : "Les chapitres ouvrent au fil de l'année" }),
@@ -10668,7 +10769,7 @@
       var premier = boite.querySelector(".jeu-valider"); if (premier) premier.focus();
     }
     // d'où viennent les ducats : le travail, et rien d'autre
-    var gains = el("details", { class: "bq-gains" }, [el("summary", { text: "Comment gagner des ducats ?" }), el("div", { class: "bq-gains-liste" }, [["etoile", "Une étape réussie", "8 à 21"], ["flamme", "Un défi gagné", "30 à 40"], ["parchemin", "Une quête du jour", "10 à 20"], ["ducat", "Un coffre ouvert", "15"], ["medaille", "Un badge", "20"], ["coche", "Une erreur corrigée", "3"]].map(function (x) { return el("div", {}, [avecSymbole(x[0], x[1], "bq-gain"), avecSymbole("ducat", "+" + x[2], "bq-prix")]); }))]);
+    var gains = reglesDucats();
     ajouter(corps, [zone, gains]);
     // le professeur peut remplir sa bourse, pour essayer
     if (estProf()) corps.appendChild(el("button", { class: "av-mini-btn bq-prof", type: "button", text: "Professeur : + 500 ducats pour essayer", onclick: function () { av.ducats += 500; sauverAventure(); majBourse(); son("clic"); montrer(rayonBoutique); } }));
@@ -10695,8 +10796,8 @@
     var moi = el("a", { class: "av-moi", href: lienAventure(m.pseudo, "perso"), "aria-label": "Mon personnage, la boutique, mes badges et mon musée" });
     moi.innerHTML = dessinPerso(av.perso, true);
     var haut = el("div", { class: "av-haut" }, [lien,
-      el("div", { class: "av-compteurs" }, [compteurCoeurs(), avecSymbole("flamme", String(serieActuelle())), avecSymbole("ducat", String(av.ducats)), avecSymbole("etoile", String(etoiles))]),
-      boutonQuetes(), moi]);
+      el("div", { class: "av-compteurs" }, [compteurCoeurs(), compteurJours(), avecSymbole("ducat", String(av.ducats)), avecSymbole("etoile", String(etoiles))]),
+      boutonQuetes(m.pseudo), moi]);
     var scene = el("div", { class: "av-ville-scene" }), heure = /[?&]heure=(\d+(?:\.\d+)?)/.exec(location.search), mois = /[?&]mois=(\d+)/.exec(location.search);
     ecran.appendChild(scene);
     ecran.appendChild(haut);
@@ -11120,7 +11221,7 @@
     var b = bilanClasse(n);
     return { v: 1, n: n, p: String(av.prenom || "").slice(0, 20), t: av.titre || "", a: av.perso, d: Math.floor(Date.now() / 60000),
       e: b.etoiles, m: b.max, r: b.reussis, f: b.finis, j: b.jours.length, j0: b.jours[0] || "", j1: b.jours[b.jours.length - 1] || "",
-      x: av.xp, sr: av.stats.serieMax || 0, sa: serieActuelle(), q: av.stats.bonnes || 0, c: av.stats.revues || 0,
+      x: av.xp, sr: av.stats.serieMax || 0, sa: joursRevision(), q: av.stats.bonnes || 0, c: av.stats.revues || 0,
       nv: av.stats.niveaux || 0, k: av.stats.coffres || 0, bg: av.badges.slice(),
       ch: b.chapitres.map(function (c) { return [c.id, c.e, c.m, c.fini ? 1 : 0]; }) };
   }
@@ -11166,7 +11267,7 @@
   function chiffresCarte(c) {
     var t = [
       ["etoile", c.e + " / " + c.m, "étoiles"], ["coche", String(c.r), "niveaux réussis"], ["bouclier", String(c.f), pluriel(c.f, "chapitre terminé", "chapitres terminés").replace(/^\d+ /, "")],
-      ["flamme", String(c.sr), "jours de suite (record)"], ["medaille", c.bg.length + " / " + AV_BADGES.length, "badges"], ["cible", String(c.q), "bonnes réponses"]
+      ["flamme", String(c.sr), pluriel(c.sr, "jour de révision", "jours de révision").replace(/^\d+ /, "")], ["medaille", c.bg.length + " / " + AV_BADGES.length, "badges"], ["cible", String(c.q), "bonnes réponses"]
     ];
     var g = el("div", { class: "cv-chiffres" });
     t.forEach(function (x) {
@@ -11294,7 +11395,7 @@
       if (c.e > c.m || c.ch.some(function (x) { return x[1] > x[2]; }) || etoilesCh !== c.e) alertes.push("Les étoiles ne correspondent pas aux niveaux : la progression a peut-être été modifiée.");
       if (c.r > 0 && c.q < c.r * 4) alertes.push(pluriel(c.r, "niveau réussi", "niveaux réussis") + " pour seulement " + pluriel(c.q, "bonne réponse enregistrée", "bonnes réponses enregistrées") + " : la progression a peut-être été modifiée.");
       if (c.x > c.q * 12 + c.nv * 25 + c.k * 20 + 100) alertes.push("Plus de points d'expérience que de réponses justes ne le permettent : la progression a peut-être été modifiée.");
-      if (c.sa > c.sr) alertes.push("La série de jours en cours dépasse le record : chiffre incohérent.");
+      if (c.sa > c.sr) alertes.push("Le nombre de jours de révision est incohérent.");
       zone.appendChild(el("div", { class: "alerte" + (alertes.length ? " attention" : " ok"), role: "status" }, [
         el("strong", { text: alertes.length ? "Carte authentique, avec des points à vérifier" : "Carte authentique" }),
         " — créée le " + dateHeure(c.d * 60000) + " (" + ilYa(Math.max(0, age)) + ")."
@@ -12424,7 +12525,8 @@
     }
     return revoir.concat(melanger(qs));
   }
-  function vueControle(n, sous) {
+  // x : le rang d'une séance manquée, à rattraper
+  function vueControle(n, sous, x) {
     var ch = pseudoControle(n);
     document.title = "Je prépare mon contrôle — " + nomNiveau(n);
     journee();
@@ -12432,15 +12534,23 @@
     var plan = av.controles[n] || null;
     if (sous === "seance" && plan) {
       var jours = joursDuPlan(plan), k = jours.indexOf(isoJour(Date.now()));
-      if (k >= 0) { lancerSeance(ch, plan, jours, k); return; }
+      var i = x ? Number(x) - 1 : k;
+      if (k >= 0 && (i === k || seancesManquees(plan).indexOf(i) >= 0)) { lancerSeance(ch, plan, jours, i); return; }
     }
     if (!plan || sous === "nouveau") { vueNouveauPlan(ch, plan); return; }
     vuePlan(ch, plan);
   }
+  // les séances passées qui n'ont pas été faites (leur rang) : on peut les rattraper jusqu'à la veille du contrôle
+  function seancesManquees(plan) {
+    var auj = isoJour(Date.now()), res = [];
+    if (plan.date > auj) joursDuPlan(plan).forEach(function (j, i) { if (j < auj && !plan.faits[j]) res.push(i); });
+    return res;
+  }
   function lancerSeance(ch, plan, jours, k) {
-    var auj = jours[k];
+    var auj = jours[k], deja = plan.faits[auj];
     vueNiveau(ch, null, {
-      type: "controle", cle: "controle|" + ch.n + "|" + auj, nom: "Séance du jour", derniere: k === jours.length - 1,
+      type: "controle", cle: "controle|" + ch.n + "|" + auj, nom: auj === isoJour(Date.now()) ? "Séance du jour" : "Séance du " + dateLongue(auj), derniere: k === jours.length - 1,
+      ancien: deja ? { e: deja.e, t: Date.now() } : null,
       questions: questionsSeance(ch.n, plan, k, jours.length), retour: "#/controle/" + ch.n,
       enregistrer: function (e, pct) {
         var avant = plan.faits[auj];
@@ -12463,7 +12573,7 @@
     ecran.appendChild(corps);
     corps.appendChild(guideBulle(ch, [
       el("p", { text: "Ton contrôle approche ? Dis-moi quand il a lieu et sur quels chapitres." }),
-      el("p", { text: "Je te prépare une petite séance par jour (5 minutes), une séance bilan la veille, et le jour J tu n'auras plus qu'à relire l'essentiel." })
+      el("p", { text: "Je te prépare une petite séance par jour (5 minutes), une séance bilan la veille, et le jour J tu n'auras plus qu'à relire l'essentiel. Un jour manqué se rattrape." })
     ]));
     var chaps = chapitresDansLOrdre(n);
     var choisis = enCours ? ancien.chapitres.filter(function (id) { return chaps.some(function (c) { return c.id === id; }); }) : [];
@@ -12549,9 +12659,9 @@
     jours.forEach(function (j, i) {
       var f = plan.faits[j], etat = f ? "fait" : j === auj ? "aujourdhui" : j < auj ? "manque" : "avenir";
       var d = dateDe(j);
-      var marque = f ? "★".repeat(f.e) : etat === "aujourdhui" ? "à faire" : etat === "manque" ? "manquée" : i === jours.length - 1 ? "bilan" : "";
+      var marque = f ? "★".repeat(f.e) : etat === "aujourdhui" ? "à faire" : etat === "manque" ? "à rattraper" : i === jours.length - 1 ? "bilan" : "";
       cal.appendChild(el("div", { class: "av-jour " + etat + (i === jours.length - 1 ? " bilan" : ""), role: "listitem",
-        "aria-label": dateLongue(j) + " : " + (f ? "séance faite, " + f.e + " étoile" + (f.e > 1 ? "s" : "") : etat === "manque" ? "séance manquée" : etat === "aujourdhui" ? "séance du jour" : "séance à venir") },
+        "aria-label": dateLongue(j) + " : " + (f ? "séance faite, " + f.e + " étoile" + (f.e > 1 ? "s" : "") : etat === "manque" ? "séance à rattraper" : etat === "aujourdhui" ? "séance du jour" : "séance à venir") },
         [el("small", { text: JOURS_SEM[d.getDay()].slice(0, 3) }), el("strong", { text: String(d.getDate()) }), el("span", { class: "av-jour-etat", text: marque })]));
     });
     var dj = dateDe(plan.date);
@@ -12577,6 +12687,12 @@
         el("strong", { text: derniere ? "Tout le programme du contrôle" : focus ? (chaps.length > 1 ? "À l'honneur : " : "") + focus.titre : "" }),
         el("span", { text: (derniere ? "10" : "6") + " questions · 5 minutes" + (fait ? " · faite (" + fait.e + " étoile" + (fait.e > 1 ? "s" : "") + ")" : "") }),
         el("a", { class: fait ? "jeu-secondaire" : "jeu-valider", href: "#/controle/" + n + "/seance", text: fait ? "Refaire la séance" : "Commencer la séance" })
+      ]));
+      var manquees = seancesManquees(plan);
+      if (manquees.length) corps.appendChild(el("div", { class: "av-seance rattrapage" }, [
+        el("small", { text: "Si tu as le temps" }),
+        el("strong", { text: pluriel(manquees.length, "séance") + " à rattraper" }),
+        el("a", { class: fait ? "jeu-valider" : "jeu-secondaire", href: "#/controle/" + n + "/seance/" + (manquees[0] + 1), text: "Rattraper la séance du " + dateLongue(jours[manquees[0]]) })
       ]));
     }
     if (reste > 0) {
