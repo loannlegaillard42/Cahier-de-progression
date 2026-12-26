@@ -309,6 +309,86 @@ var DESSINS = {
     d(function (o) { o.e(12.5, 20, 7, 5.5, "#C9C2B4").r(5, 20, 15, 1, "#6B6676").r(12, 15, 1, 11, "#6B6676").p("#FFFFFF", 7, 20, 10, 20, 15, 20, 18, 20); });
     b(function (o) { o.r(8, 6, 4, 9, "#5B8FC0").r(13, 9, 4, 6, "#7FB2DC"); }); d(function (o) { o.p("#FFF0A8", 9, 8, 9, 10, 10, 12, 14, 11, 15, 13); });
     [[3, 16], [18, 13], [16, 22], [6, 23]].forEach(function (z) { b(function (o) { o.r(z[0], z[1], 3, 2, "#FFF3DC").r(z[0], z[1] - 1, 3, 1, "#D8553A"); }); });
+  },
+  // ---------- les évolutions : le même animal, avec la suite du chapitre ----------
+  elephant2: function (b, d, oeil, fond) {
+    // les trois bannières des petits-fils de Charlemagne
+    [[4, "#C0392B"], [8, "#E8C547"], [12, "#2F74C0"]].forEach(function (z) {
+      b(function (o) { o.r(z[0], 2, 1, 11, "#8A5A3A").r(z[0] - 3 + 1, 3, 2, 5, z[1]); });
+      d(function (o) { o.r(z[0] - 2, 3, 2, 1, teinte(z[1], 1.4)); });
+    });
+    DESSINS.elephant(b, d, oeil, fond);
+    b(function (o) { o.r(3, 11, 4, 12, "#C0392B").r(7, 11, 4, 12, "#E8C547").r(11, 11, 4, 12, "#2F74C0"); });
+    d(function (o) { o.r(3, 22, 12, 1, "#FFF7DD").r(3, 11, 12, 1, "#FFF7DD").r(6, 12, 1, 10, N).r(10, 12, 1, 10, N).p("#FFF7DD", 4, 16, 5, 17, 8, 16, 9, 17, 12, 16, 13, 17); });
+    b(function (o) { o.f([[22, 18], [30, 17], [25, 21]], "#FFF7DD"); });
+    b(function (o) { o.r(18, 4, 8, 2, "#E8C547").r(18, 2, 1, 2, "#E8C547").r(21, 1, 2, 3, "#E8C547").r(25, 2, 1, 2, "#E8C547"); });
+    d(function (o) { o.p("#C0392B", 20, 5).p("#2F7FD0", 24, 5).p("#FFF7DD", 22, 4); });
+  },
+  chouette2: function (b, d, oeil, fond) {
+    // les ailes ouvertes, puis la trière devant
+    b(function (o) { o.f([[9, 20], [0, 8], [1, 18], [6, 24]], "#8F98B3"); }); b(function (o) { o.f([[23, 20], [31, 8], [31, 18], [26, 24]], "#8F98B3"); });
+    d(function (o) { o.p("#DDE2EE", 2, 13, 3, 15, 4, 17, 29, 13, 28, 15, 27, 17); });
+    DESSINS.chouette(b, d, oeil, fond);
+    d(function (o) { for (var y = 27; y < 32; y++) for (var x = 0; x < T; x++) fond[y * T + x] = null; });
+    b(function (o) { o.f([[2, 22], [4, 24], [27, 24], [31, 27], [26, 29], [5, 29], [1, 25]], "#9A5B32").r(1, 17, 2, 7, "#9A5B32").r(2, 16, 3, 2, "#9A5B32"); });
+    d(function (o) { o.r(4, 24, 23, 1, "#D9A441").r(28, 27, 3, 1, "#D9A441").r(23, 25, 3, 2, "#FFFFFF").r(24, 25, 1, 2, N); });
+    [6, 10, 14, 18].forEach(function (x) { d(function (o) { o.p("#F0D9B0", x + 1, 26, x, 27, x, 28, x - 1, 29, x - 1, 30); }); });
+    d(function (o) { o.r(0, 30, 32, 2, "#3F8FC4").p("#A8DDF0", 3, 30, 4, 30, 12, 31, 13, 31, 20, 30, 21, 30, 28, 31, 29, 31); });
+  },
+  coq2: function (b, d, oeil, fond) {
+    // la queue en éventail tricolore
+    [[[9, 21], [2, 1], [8, 3], [13, 18], "#C0392B"], [[9, 22], [0, 7], [4, 4], [12, 19], "#F4F1E8"], [[9, 24], [0, 16], [0, 9], [12, 20], "#2F5DA8"]].forEach(function (z) { b(function (o) { o.f(z.slice(0, 4), z[4]); }); });
+    b(function (o) { o.r(12, 27, 2, 3, "#E8A32E").r(18, 27, 2, 3, "#E8A32E").r(20, 29, 2, 1, "#E8A32E").r(14, 29, 2, 1, "#E8A32E"); });
+    b(function (o) { o.e(15, 21, 8.5, 6.5, "#C9702E").e(20, 16, 5.5, 7.5, "#E8A948"); });
+    b(function (o) { o.e(11, 20, 5.5, 4, "#8A3F22"); }); d(function (o) { o.r(7, 21, 7, 1, "#C9702E").r(8, 23, 5, 1, "#C9702E"); });
+    // l'écharpe tricolore
+    d(function (o) { for (var i = 0; i < 5; i++) o.p("#2F5DA8", 15 + i, 17 + i).p("#2F5DA8", 16 + i, 17 + i).p("#FFFFFF", 17 + i, 17 + i, 18 + i, 17 + i).p("#D0342C", 19 + i, 17 + i, 20 + i, 17 + i); });
+    b(function (o) { o.e(20.5, 11, 5.5, 5, "#F0BC5E"); }); b(function (o) { o.f([[26, 10], [31, 12], [26, 14]], "#E8842E"); }); b(function (o) { o.e(25, 16.5, 1.7, 2.7, "#D8433A"); });
+    b(function (o) { o.f([[14, 9], [15, 4], [19, 1], [24, 1], [28, 4], [27, 7], [24, 5], [26, 9]], "#D0342C"); });
+    d(function (o) { o.r(14, 8, 12, 1, "#8F1F1C").r(17, 4, 3, 1, "#EE6A5C"); });
+    b(function (o) { o.e(17, 7, 2, 2, "#2F5DA8"); }); d(function (o) { o.r(16, 6, 2, 2, "#FFFFFF"); }); oeil(21, 10);
+  },
+  tortue2: function (b, d, oeil, fond, retourne) {
+    var v = "#6BA05C", H = ["#3E86D0", "#7DB6EE"], F = ["#E8843A", "#F6B27A"], G = retourne ? F : H, R = retourne ? H : F;
+    b(function (o) { o.r(4, 26, 4, 4, v).r(17, 26, 4, 4, v).f([[0, 27], [4, 24], [4, 28]], v); });
+    b(function (o) { o.r(3, 24, 20, 3, v); });
+    b(function (o) { o.e(27, 18, 4.5, 4.5, v).f([[20, 27], [23, 18], [28, 21], [24, 27]], v); });
+    // le bas de la pyramide rétrécit, le haut s'élargit
+    [5, 6, 8, 10, 9, 7, 4].forEach(function (l, i) {
+      var y = 23 - i * 3;
+      b(function (o) { o.r(12 - l, y, l, 2, G[0]).r(12, y, l, 2, R[0]); });
+      d(function (o) { o.r(12 - l, y, l, 1, G[1]).r(12, y, l, 1, R[1]).r(12, y, 1, 2, N); });
+    });
+    oeil(28, 16);
+    d(function (o) { o.r(26, 15, 5, 1, "#F2D16B").r(26, 15, 1, 5, "#F2D16B").r(30, 15, 1, 5, "#F2D16B").r(26, 19, 5, 1, "#F2D16B").r(24, 16, 2, 1, "#F2D16B").p(N, 29, 21, 30, 21).r(26, 14, 4, 1, "#FFFFFF"); });
+  },
+  jaguar2: function (b, d, oeil, fond) {
+    DESSINS.jaguar(b, d, oeil, fond);
+    // la forêt a repris : un grand arbre et un ara
+    b(function (o) { o.r(4, 13, 3, 6, "#7A4B28").r(10, 12, 3, 7, "#7A4B28"); });
+    [[4, 11, 4.5, "#2F7D3B"], [14, 9, 4, "#2F7D3B"], [9, 6, 6, "#4FA64A"]].forEach(function (z) { b(function (o) { o.e(z[0], z[1], z[2], z[2] * .9, z[3]); }); });
+    d(function (o) { o.p("#A8DC8A", 6, 4, 8, 3, 10, 5, 7, 7, 12, 7, 3, 10, 14, 7).p("#F2C230", 5, 6, 11, 9, 2, 12); });
+    b(function (o) { o.f([[17, 1], [21, 1], [21, 5], [16, 8]], "#D8433A"); }); d(function (o) { o.p("#2F74C0", 18, 5, 18, 4, 17, 6, 19, 4).p("#FFF3DC", 21, 2).p(N, 20, 2).p("#F2C230", 17, 5, 16, 7); });
+    // sept feuilles autour du cou : les sept pays du pacte de Leticia
+    b(function (o) { o.r(15, 21, 15, 2, "#25704A"); }); d(function (o) { for (var i = 0; i < 7; i++) o.r(16 + i * 2, 21, 1, 2, "#A8E07A"); });
+  },
+  poulpe2: function (b, d) {
+    var c = "#8E5BB5", m = teinte(c, .82);
+    // les liens entre les métropoles
+    d(function (o) { o.p("#F2A62E", 6, 6, 8, 4, 10, 3, 12, 2, 20, 2, 22, 3, 24, 4, 26, 6, 1, 14, 1, 16, 1, 18, 30, 14, 30, 16, 30, 18); });
+    // les bras portent chacun une ville
+    [[[9, 24], [2, 20], [2, 14], [5, 14], [5, 18], [11, 20]], [[23, 24], [30, 20], [30, 14], [27, 14], [27, 18], [21, 20]]].forEach(function (z) { b(function (o) { o.f(z, c); }); });
+    [[1, 28], [23, 28]].forEach(function (z) { b(function (o) { o.r(z[0], 25, 8, 3, c); }); });
+    [[1, 7, "#5B8FC0"], [25, 7, "#4A9A8C"], [1, 20, "#D98A3A"], [25, 20, "#C8586E"]].forEach(function (z) {
+      b(function (o) { o.r(z[0], z[1] + 2, 2, 4, z[2]).r(z[0] + 2, z[1] - 1, 2, 7, teinte(z[2], 1.25)).r(z[0] + 4, z[1] + 1, 2, 5, z[2]); });
+      d(function (o) { o.p("#FFF0A8", z[0] + 2, z[1] + 1, z[0] + 3, z[1] + 3, z[0], z[1] + 4, z[0] + 5, z[1] + 3); });
+    });
+    [[8, 25], [13, 27], [18, 25]].forEach(function (z) { b(function (o) { o.e(z[0] + 2.5, z[1] + 1.5, 2.8, 3, m); }); });
+    b(function (o) { o.r(11, 6, 3, 9, "#5B8FC0").r(18, 5, 3, 10, "#4A78A8").r(14, 1, 4, 13, "#7FB2DC"); });
+    d(function (o) { [3, 5, 7, 9].forEach(function (y) { o.p("#FFF0A8", 15, y, 16, y); }); [8, 10].forEach(function (y) { o.p("#FFF0A8", 12, y, 19, y); }); });
+    b(function (o) { o.e(16, 19.5, 7.5, 7.5, c); });
+    b(function (o) { o.e(13, 19, 2.4, 3, "#FFFFFF"); }); b(function (o) { o.e(19, 19, 2.4, 3, "#FFFFFF"); });
+    d(function (o) { o.r(13, 18, 2, 3, N).r(18, 18, 2, 3, N).p("#FFFFFF", 13, 18, 18, 18).r(15, 24, 3, 1, N).p(N, 14, 23, 18, 23); });
   }
 };
 var CREATURES = {
@@ -343,5 +423,14 @@ var CREATURES = {
     { id: "escargot", nom: "Escargopole", quoi: "Escargot étalé", txt: "Étalement urbain : la ville s'étend à sa périphérie, au détriment des espaces agricoles et naturels." }
   ]
 };
-window.VilleCreatures = { CREATURES: CREATURES, image: image, T: T };
+// Les évolutions proposées (six dessinées sur dix-huit, à valider). La force ne change pas : seul le dessin change.
+var EVOLUTIONS = {
+  elephant: { id: "elephant2", nom: "Verdunor", txt: "843 : le traité de Verdun partage l'Empire entre les trois petits-fils de Charlemagne." },
+  chouette: { id: "chouette2", nom: "Thalassouette", txt: "454 av. J.-C. : le trésor de la ligue passe à Athènes. L'alliance devient un empire maritime." },
+  coq: { id: "coq2", nom: "Républicoq", txt: "21 septembre 1792 : la royauté est abolie, la République est proclamée." },
+  tortue: { id: "tortue2", nom: "Tortetraite", txt: "Il naît moins d'enfants et l'on vit plus longtemps : le bas de la pyramide rétrécit." },
+  jaguar: { id: "jaguar2", nom: "Jaguardien", txt: "2019, pacte de Leticia : 7 des 9 pays amazoniens s'engagent contre la déforestation." },
+  poulpe: { id: "poulpe2", nom: "Archipoulpe", txt: "Les métropoles mondiales forment un réseau : l'archipel mégalopolitain mondial." }
+};
+window.VilleCreatures = { CREATURES: CREATURES, EVOLUTIONS: EVOLUTIONS, image: image, T: T };
 })();
