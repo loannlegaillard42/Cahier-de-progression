@@ -16,6 +16,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `rituels/reviser.html` | Réviser, l'application des élèves (environ 12 400 lignes) : boîte à outils, mode aventure, carte de l'année, ville, défi de classe, direct |
 | `rituels/ville.js` | Le moteur de la ville (voir §4) |
 | `rituels/ville-perso.js` | Le dessin des personnages et des compagnons, en pixels (`VillePerso`), à charger avant `ville.js` |
+| `rituels/ville-batiments.js`, `rituels/ville-ambiances.js` | Les bâtiments dessinés par le code (`VilleBatiments`) et l'ambiance de chaque classe (`VilleAmbiances`), à charger avant `ville.js`, dans cet ordre |
 | `rituels/ville-habitants.js` | Les textes des hôtes, des passants et d'Hérodote (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
 | `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
 | `serveur/` | Ce serveur (Node, pour Railway) |
@@ -89,6 +90,7 @@ Fonctions du jeu que la ville réutilise : `modeleMonde(n)` (les lieux de l'ann�
 ```
 VilleMoteur.creer({
   racine, base: "ville/", bandeau, hautPx,
+  ambiance: VilleAmbiances.pour(classe),
   quartiers: [{ nom, sur, d, panneau: { bulle },
                 lieux: [{ id, monument, etat: "ouvert" | "ferme" | "chantier", ici, bulle, entrable, plaque: { sur, titre, bas, cls }, ref, eveil: 0 à 1, gens: [{ nom, perso, marque }] }],
                 haltes: [{ apres, id, bulle, entrable, plaque, href }] }],
@@ -110,6 +112,15 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 - les bâtiments sont dessinés au double (`GRAND = 2`) ; un bâtiment ne bloque que les tuiles que son dessin couvre ;
 - grille `carte[y][x]` : `h` herbe, `d` pavé, `b` bâtiment, `T` obstacle, `m` lisière. Une grille `paves` à part garde le sol pavé sous les objets ;
 - points d'intérêt (`POI`) : ce qu'on ouvre ou lit, avec la tuile où l'on se tient devant.
+
+**L'ambiance et les bâtiments** (le pourquoi est dans `VILLE.md`, §3 quinquies) :
+- `ville-batiments.js` (`VilleBatiments`), puis `ville-ambiances.js` (`VilleAmbiances`), sont chargés **avant** `ville.js`. Tout y est dessiné par le code, une seule fois par dessin, puis gardé dans un canevas ;
+- **ajouter un bâtiment** : une ligne dans `DESSINS` de `ville-batiments.js` (`{ l, h, d: function (c, v) }`, la porte au milieu du bas). Le contour, le grain et le ton commun sont posés par `contourer`. Le nom de la ligne devient un `type` valable dans `cours.js` ; `"immeuble:2"` désigne la variante 2 ;
+- **changer une ambiance** : `AMBIANCES` de `ville-ambiances.js`. Un `decor` remplace un dessin de `decor.png` au même endroit (`DECO` dans le moteur) ; les `curiosites` prennent la place d'un arbre sur deux au fond des rues ; `sol` recolore `sol.png` et y pose un motif de 16 px qui se raccorde ;
+- **choisir le bâtiment d'un chapitre** : `VilleAmbiances.batiment(…)`, appelée par `quartiersVille` et par `ville.html`. Dans l'ordre : le `monument` de la fiche, `A_VENIR` (seulement sans fiche), une maison du pays ;
+- un chapitre `chantier` est dessiné par `VilleBatiments.chantier` (l'échafaudage) ; un chapitre `ferme` reste estompé ;
+- un dessin très haut dépasse sur la rue de derrière sans la barrer (`zone.y0` est borné). Les cases des rues et des portes ne dépendent jamais du dessin ;
+- une position gardée peut tomber dans un nouveau mur : `creer` fait alors repartir l'élève de sa maison.
 
 **Le dessin** se fait dans un canevas, avec un agrandissement entier selon l'écran :
 - le sol est dessiné une fois dans un canevas hors écran ;
@@ -138,7 +149,7 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 
 **Les commandes** : clavier, clic (recherche de chemin case par case), manette tactile, bouton A, liste des lieux.
 
-**Pour les essais automatiques**, `window.__ville` expose `points`, `poser(x, y)`, `aller(x, y)`, `enChemin()`, `proche()`, `dedans()`, `gens()`, `parler(nom)`, `eveil(id)`, `lumiere()`, `plan()` (toute la ville en image).
+**Pour les essais automatiques**, `window.__ville` expose `points`, `poser(x, y)`, `aller(x, y)`, `enChemin()`, `proche()`, `dedans()`, `gens()`, `parler(nom)`, `eveil(id)`, `lumiere()`, `plan(eveille)` (toute la ville en image ; `true` : tous les bâtiments réveillés).
 
 **Pour essayer** : `python3 -m http.server` à la racine du dépôt, puis ouvrir `/rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). Une partie `?demo` a toutes les étapes ouvertes et des cœurs illimités, mais il faut d'abord créer un personnage. Chromium et Playwright suffisent pour tout vérifier : entrée dans un bâtiment, rituel enregistré dans `reviser-v1`, retour devant la porte, tous les lieux atteignables.
 
