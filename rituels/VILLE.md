@@ -252,50 +252,26 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 ---
 
-## 3 septies. L'histoire de l'année
-
-La mémoire de la ville s'est effacée. Un grand livre a perdu ses pages, une par quartier. En révisant, l'élève les fait revenir, et découvre qui les effaçait.
-
-| | 5e | 2de | 1re |
-|---|---|---|---|
-| **Le livre** | Un manuscrit, sur un lutrin | Un livre, sous la presse | Un journal, en pile |
-| **Le guide** (imaginaire) | Le copiste | L'apprentie imprimeuse | La crieuse de journaux |
-| **L'enquête** | Qui efface l'encre ? | Pourquoi les pages sortent-elles blanches ? | Qui efface les unes ? |
-| **La réponse** | L'oubli : relire, c'est retenir | Une seule voix y parlait : il faut plusieurs témoins | Personne : on avait cessé de le lire |
-
-| Ce que fait l'élève | Ce que raconte la ville |
-|---|---|
-| Il arrive pour la première fois | Trois écrans : le guide, puis Hérodote. « Passer » ferme tout |
-| Il finit un chapitre | Une phrase du cours s'écrit dans le livre, avec une anecdote de l'hôte |
-| Il avance dans un quartier | Les lampes éclairent mieux, un habitant revient |
-| Il finit un quartier | Fanions, fleurs, oiseaux, deux habitants ; « ! » au-dessus du guide : la page, et un indice |
-| Il finit tout ce qui est ouvert, en juin ou en juillet | La fin de l'histoire |
-
-- **Pour l'ignorer** : ne pas parler au guide, « Passer », ou « Couper l'histoire » en bas du livre. Rien ne s'ouvre tout seul, sauf la première visite.
-- **L'ordre des chapitres est libre** : les indices suivent l'ordre dans lequel l'élève termine les quartiers.
-- **Un chapitre fermé ou pas encore écrit** laisse la page incomplète : « à venir dans l'année ».
-- **À plusieurs**, le guide n'appelle personne et les habitants ne sont pas dans les rues.
-- **Pour tout relire** : ouvrir le livre en professeur, puis « Professeur : tout lire ».
-- **Pour corriger une phrase** : `ville-recit.js`. Pas plus de 150 signes, pas plus de trois écrans à la suite.
-- **Quand une nouvelle fiche de cours est écrite** : ajouter sa phrase dans `VILLE_TRACES`. Sans elle, le livre écrit le titre du chapitre.
-
-Pour voir la fin sans attendre : `?demo&mois=6` dans l'adresse, avec les chapitres ouverts terminés.
-
-Sources d'Hérodote : *Histoires*, I, prologue, et VII, 152, traduction de Larcher (1850) ; « historia », enquête, en grec (TLFi).
-
----
-
 ## 3 septies. Les créatures et le duel (maquette, pas branché au jeu)
 
 | Fichier | Rôle |
 |---|---|
-| `rituels/ville-creatures.js` | Neuf créatures originales, trois par chapitre d'essai (5e, 2de, 1re), validées par Loann. Leurs noms et leurs phrases se relisent comme une fiche de cours |
-| `rituels/duel.html` | Le duel entre deux élèves sur un seul écran, chapitre 1 de 5e. Ni sauvegarde, ni réseau |
+| `rituels/ville-creatures.js` | Dix-huit créatures originales, trois par chapitre : un chapitre d'histoire et un de géographie en 5e, 2de et 1re. Il en reste 54 à dessiner pour les 18 autres chapitres écrits. Leurs noms et leurs phrases se relisent comme une fiche de cours |
+| `rituels/duel.html` | Le duel entre deux élèves sur un seul écran, en 5e : Byzance ou la croissance démographique. Ni sauvegarde, ni réseau |
 
-- **La même question pour les deux, en même temps.** La vitesse ne compte pas : les deux attaques partent ensemble.
-- **Une erreur corrigée vaut autant qu'une bonne réponse** : la question revient aussitôt, et la réussir donne un bouclier. Un bouclier gardé vaut une vie à la fin.
-- **Toutes les créatures ont la même force**, et les réponses des deux élèves comptent pour leur équipe.
-- Les questions sur carte n'y sont pas encore : les cartes sont dessinées par Réviser.
+**Les créatures** (demande de Loann) : trois par chapitre ; l'élève n'en choisit une qu'une fois le chapitre validé ; seul le dessin change, toutes ont la même force.
+
+**Le duel** : six tours, trois attaques chacun. L'attaquant envoie une question (un document, un repère ou un mot du cours), dont il voit le sujet. Chaque sorte d'attaque sert une fois. Les deux élèves répondent, sans voir le choix de l'autre.
+
+| Attaquant | Défenseur | Dégâts |
+|---|---|---|
+| Juste | Faux | 2 vies |
+| Juste | Juste | 1 vie |
+| Faux | Juste ou faux | L'attaque rate |
+
+- **La vitesse ne compte pas.** Huit vies : personne n'est éliminé avant la fin.
+- **Une erreur corrigée donne un bouclier**, qui retire un dégât, ou vaut une vie s'il reste à la fin.
+- Les graphiques sont dessinés à partir des chiffres de `cours.js`. Les questions sur carte n'y sont pas encore.
 
 ---
 

@@ -1,8 +1,10 @@
 /* La ville de l'année : les créatures à collectionner (essai, pas encore branché au jeu).
-   Trois par chapitre : l'élève en choisit une quand il a trois étoiles à toutes les étapes. Des créatures originales, tirées du cours.
+   Trois par chapitre : l'élève en choisit une quand il a validé le chapitre.
+   Elles ont toutes la même force : seul le dessin change. Des créatures originales, tirées du cours.
    Ce fichier se relit et se corrige comme une fiche de cours.
      nom, quoi : le nom et l'animal ; txt : la phrase à retenir
-     VilleCreatures.image(id)   // un canvas de 32 × 32, tourné vers la droite, les pieds à la ligne 30 */
+     VilleCreatures.image(id, retourne)   // un canvas de 32 × 32, tourné vers la droite, les pieds à la ligne 30
+     retourne : vrai si on va l'afficher en miroir (la pyramide des âges garde alors les hommes à gauche) */
 (function () {
 "use strict";
 var T = 32, N = "#241C2C", CACHE = {};
@@ -42,8 +44,9 @@ function crayon(g) {
   return o;
 }
 // b(fn) : un morceau cerné de sombre ; d(fn) : un détail sans contour
-function image(id) {
-  if (CACHE[id]) return CACHE[id];
+function image(id, retourne) {
+  var cle = id + (retourne ? "|r" : "");
+  if (CACHE[cle]) return CACHE[cle];
   var fond = new Array(T * T).fill(null);
   function d(fn) { fn(crayon(fond)); }
   function b(fn) {
@@ -54,11 +57,11 @@ function image(id) {
     g.forEach(function (c, i) { if (c) fond[i] = c; });
   }
   function oeil(x, y) { d(function (o) { o.r(x, y, 2, 3, N).p("#FFFFFF", x, y); }); }
-  DESSINS[id](b, d, oeil, fond);
+  DESSINS[id](b, d, oeil, fond, retourne);
   var t = document.createElement("canvas"); t.width = t.height = T;
   var c = t.getContext("2d");
   fond.forEach(function (v, i) { if (v) { c.fillStyle = v; c.fillRect(i % T, Math.floor(i / T), 1, 1); } });
-  return CACHE[id] = t;
+  return CACHE[cle] = t;
 }
 function chouette(b, d, c, ventre, aile) {
   b(function (o) { o.r(11, 28, 3, 2, "#E8A32E").r(18, 28, 3, 2, "#E8A32E"); });
@@ -193,6 +196,119 @@ var DESSINS = {
     b(function (o) { o.e(27.5, 24, 2, 2, "#EBC9A2"); });
     b(function (o) { o.e(13, 13, 3.6, 3.6, "#D0342C"); });
     d(function (o) { o.r(12, 11, 2, 4, "#F4F1E8").r(11, 12, 4, 2, "#F4F1E8").r(12, 12, 2, 2, "#2F5DA8"); });
+  },
+  // ---------- la géographie ----------
+  tigre: function (b, d, oeil) {
+    var c = "#EE8E32", n = "#3A2430";
+    b(function (o) { o.r(3, 12, 3, 9, c).r(4, 10, 4, 3, c).r(5, 19, 4, 3, c); });
+    d(function (o) { o.r(3, 14, 3, 1, n).r(3, 17, 3, 1, n).r(6, 10, 2, 3, n); });
+    b(function (o) { o.r(8, 25, 3, 5, teinte(c, .76)).r(17, 25, 3, 5, teinte(c, .76)); });
+    b(function (o) { o.e(14, 21.5, 8, 5.5, c).r(10, 24, 4, 6, c).r(18, 24, 4, 6, c); });
+    d(function (o) { o.r(9, 16, 1, 4, n).r(12, 16, 1, 5, n).r(15, 16, 1, 4, n).r(10, 27, 4, 1, n).r(18, 27, 4, 1, n).r(10, 29, 4, 1, "#FFF3DC").r(18, 29, 4, 1, "#FFF3DC"); });
+    b(function (o) { o.e(15, 5, 2.7, 2.7, c).e(26, 5, 2.7, 2.7, c); }); d(function (o) { o.r(14, 4, 2, 2, "#F6C3A0").r(25, 4, 2, 2, "#F6C3A0"); });
+    b(function (o) { o.e(20.5, 12, 8.5, 7.5, c); });
+    d(function (o) { o.e(21.5, 16, 5, 3, "#FFF3DC").r(20, 5, 2, 3, n).r(17, 6, 1, 2, n).r(24, 6, 1, 2, n).r(12, 11, 3, 1, n).r(12, 14, 3, 1, n).r(27, 11, 2, 1, n).r(27, 14, 2, 1, n).r(21, 14, 2, 1, "#D8577A").p(n, 20, 16, 21, 17, 22, 17, 23, 16); });
+    oeil(17, 11); oeil(24, 11);
+    // la foule : une guirlande de petites têtes autour du cou
+    b(function (o) { o.r(13, 20, 15, 2, "#2E9E7B"); }); d(function (o) { [14, 17, 20, 23, 26].forEach(function (x, i) { o.r(x, 20, 1, 1, i % 2 ? "#C98E62" : "#F7D7BC").r(x, 21, 1, 1, "#FFC83D"); }); });
+  },
+  tortue: function (b, d, oeil, fond, retourne) {
+    var v = "#7DB56A", H = ["#3E86D0", "#7DB6EE"], F = ["#E8843A", "#F6B27A"], G = retourne ? F : H, R = retourne ? H : F;
+    b(function (o) { o.r(4, 26, 4, 4, v).r(18, 26, 4, 4, v).f([[0, 27], [4, 24], [4, 28]], v); });
+    b(function (o) { o.e(27, 21, 4.5, 4.5, v).r(22, 22, 4, 5, v); }); oeil(28, 19); d(function (o) { o.p("#F08A7E", 26, 23).p(N, 29, 23, 30, 23); });
+    // la carapace : une pyramide des âges, les hommes à gauche, les femmes à droite
+    [[1, 11], [1, 10], [1, 8], [1, 6], [1, 4], [1, 2]].forEach(function (z, i) {
+      var y = 24 - i * 4, l = z[1];
+      b(function (o) { o.r(13 - l, y, l, 3, G[0]).r(13, y, l, 3, R[0]); });
+      d(function (o) { o.r(13 - l, y, l, 1, G[1]).r(13, y, l, 1, R[1]).r(13, y, 1, 3, N); });
+    });
+  },
+  grue: function (b, d, oeil) {
+    b(function (o) { o.r(12, 24, 1, 6, "#4A3F52").r(16, 24, 1, 6, "#4A3F52").r(13, 29, 1, 1, "#4A3F52").r(17, 29, 2, 1, "#4A3F52"); });
+    b(function (o) { o.e(5, 21, 4, 4, "#3A3344"); });
+    b(function (o) { o.e(13, 19, 8, 5.5, "#F8F6F2"); }); b(function (o) { o.e(11, 19, 5, 3.3, "#E4E0EA"); }); d(function (o) { o.r(5, 20, 4, 1, "#3A3344").r(6, 22, 4, 1, "#3A3344"); });
+    b(function (o) { o.r(18, 8, 3, 11, "#3A3344").e(21, 7, 4, 4, "#F8F6F2"); });
+    b(function (o) { o.f([[25, 6], [31, 8], [25, 9]], "#C9A25A"); });
+    b(function (o) { o.r(19, 2, 5, 2, "#D8342C"); }); oeil(22, 6);
+    // une canne et des lunettes : la population vieillit
+    d(function (o) { o.r(21, 5, 4, 1, "#C9971B").r(20, 5, 1, 5, "#C9971B").r(21, 9, 4, 1, "#C9971B").r(25, 5, 1, 5, "#C9971B"); });
+    b(function (o) { o.r(26, 17, 1, 13, "#A8703F").r(23, 16, 4, 1, "#A8703F").r(23, 17, 1, 1, "#A8703F"); }); b(function (o) { o.e(21, 20, 3, 1.6, "#F8F6F2"); });
+  },
+  jaguar: function (b, d, oeil) {
+    var c = "#E0A93C", n = "#4A2E1C";
+    b(function (o) { o.r(2, 13, 3, 9, c).r(3, 20, 5, 3, c); }); d(function (o) { o.r(2, 13, 3, 2, n).r(2, 17, 3, 1, n); });
+    b(function (o) { o.r(7, 25, 3, 5, teinte(c, .76)).r(17, 25, 3, 5, teinte(c, .76)); });
+    b(function (o) { o.e(13, 21.5, 8.5, 5.5, c).r(9, 24, 4, 6, c).r(18, 24, 4, 6, c); });
+    d(function (o) { [[9, 21], [13, 22], [17, 21], [11, 24], [16, 25], [10, 27], [19, 27]].forEach(function (z) { o.r(z[0], z[1], 2, 2, n).p("#F3CF7E", z[0] + 1, z[1] + 1); }); });
+    // la forêt sur son dos
+    [[5, 15, 3.5, "#2F7D3B"], [15, 14, 3.5, "#2F7D3B"], [10, 12, 4.5, "#4FA64A"]].forEach(function (z) { b(function (o) { o.r(z[0] - 1, z[1], 2, 6, "#7A4B28").e(z[0], z[1] - 1, z[2], z[2], z[3]); }); });
+    b(function (o) { o.e(19, 8, 2.5, 2.5, c).e(27.5, 8, 2.5, 2.5, c); });
+    b(function (o) { o.e(23, 14, 7, 6.5, c); });
+    d(function (o) { o.e(24, 17.5, 4, 2.5, "#FFF3DC").r(20, 9, 2, 1, n).r(24, 9, 2, 1, n).r(17, 13, 1, 2, n).r(28, 12, 1, 2, n).r(23, 16, 2, 1, "#8A3F4A").p(n, 22, 18, 23, 19, 24, 19, 25, 18); });
+    oeil(20, 12); oeil(26, 12);
+  },
+  silure: function (b, d, oeil) {
+    var c = "#5E7FA8";
+    b(function (o) { o.f([[0, 12], [6, 17], [6, 22], [0, 27], [2, 19]], c); });
+    b(function (o) { o.f([[9, 14], [13, 7], [18, 12]], "#43608A"); });
+    b(function (o) { o.e(16, 19, 13, 8, c); });
+    d(function (o) { o.e(18, 23, 9, 3.3, "#DCE6F0"); });
+    b(function (o) { o.e(13, 24, 3.5, 2, "#43608A"); });
+    // la faille : le séisme
+    d(function (o) { o.p("#FFC83D", 8, 14, 9, 15, 8, 16, 9, 17, 10, 18, 9, 19, 8, 20, 9, 21).p("#E8622C", 9, 14, 10, 15, 9, 16, 10, 17, 11, 18, 10, 19, 9, 20, 10, 21); });
+    d(function (o) { o.r(20, 23, 7, 1, N).p(N, 19, 22, 27, 22).p("#F08A9A", 18, 20, 19, 20); });
+    oeil(23, 16);
+    b(function (o) { o.r(28, 20, 2, 1, "#2F4567").r(30, 21, 1, 4, "#2F4567"); }); b(function (o) { o.r(17, 25, 1, 3, "#2F4567").r(18, 28, 2, 1, "#2F4567"); });
+    // le casque des exercices d'alerte
+    b(function (o) { o.e(20, 10, 6, 4, "#F6F3EC").r(13, 11, 14, 2, "#E8622C"); }); d(function (o) { o.r(19, 7, 2, 4, "#E8622C").r(21, 15, 4, 5, "#FFFFFF"); }); oeil(23, 16);
+  },
+  boto: function (b, d, oeil) {
+    var c = "#EE9DB4";
+    b(function (o) { o.f([[0, 9], [6, 13], [8, 18], [3, 17], [0, 20], [2, 14]], c); });
+    b(function (o) { o.f([[11, 13], [14, 6], [18, 12]], teinte(c, .82)); });
+    b(function (o) { o.e(13, 18, 8.5, 6, c).e(20, 15.5, 6.5, 6, c); });
+    b(function (o) { o.r(25, 17, 6, 2, c); }); d(function (o) { o.r(25, 19, 5, 1, N).e(15, 21.5, 6, 2, "#FBDDE4").p("#D8577A", 19, 18, 20, 18); });
+    b(function (o) { o.f([[13, 21], [18, 21], [12, 27]], teinte(c, .82)); });
+    oeil(22, 14);
+    // la batée du chercheur d'or, et l'eau souillée
+    b(function (o) { o.f([[17, 23], [30, 23], [27, 28], [20, 28]], "#8C5A34"); }); d(function (o) { o.r(18, 23, 11, 2, "#5C7F8C").p("#FFC83D", 20, 23, 22, 24, 24, 23, 26, 24, 28, 23).p("#FFF0A8", 23, 23, 27, 23); });
+    b(function (o) { o.r(1, 28, 16, 2, "#4E9CC4"); }); d(function (o) { o.r(3, 28, 4, 1, "#A8DDF0").r(11, 28, 3, 1, "#A8DDF0"); });
+  },
+  poulpe: function (b, d) {
+    var c = "#8E5BB5";
+    [[3, 24, 3, 4], [9, 26, 3, 3], [20, 26, 3, 3], [26, 24, 3, 4]].forEach(function (z) { b(function (o) { o.e(z[0] + 1.5, z[1] + 1, z[2], z[3], c); }); });
+    b(function (o) { o.e(15.5, 26, 3, 3.5, c); });
+    b(function (o) { o.e(16, 19, 10, 8, c); });
+    d(function (o) { o.p("#D9B8EE", 4, 26, 5, 28, 10, 28, 16, 28, 21, 28, 27, 26, 26, 28); });
+    // les tours du quartier des affaires
+    b(function (o) { o.r(8, 7, 5, 7, "#5B8FC0").r(19, 6, 5, 8, "#4A78A8").r(13, 2, 6, 12, "#7FB2DC"); });
+    d(function (o) { [4, 6, 8, 10].forEach(function (y) { o.p("#FFF0A8", 14, y, 17, y); }); [9, 11].forEach(function (y) { o.p("#FFF0A8", 9, y, 11, y, 20, y, 22, y); }); o.r(15, 0, 1, 2, "#D8433A"); });
+    b(function (o) { o.e(11.5, 19, 2.8, 3.3, "#FFFFFF"); }); b(function (o) { o.e(20.5, 19, 2.8, 3.3, "#FFFFFF"); });
+    d(function (o) { o.r(11, 18, 2, 3, N).r(20, 18, 2, 3, N).p("#FFFFFF", 11, 18, 20, 18).r(15, 23, 3, 1, N).p("#F0A8C8", 8, 22, 9, 22, 23, 22, 24, 22); });
+  },
+  girafe: function (b, d, oeil) {
+    var c = "#F0C04A", n = "#A8652C";
+    b(function (o) { o.r(3, 19, 1, 5, n); });
+    b(function (o) { o.r(7, 25, 3, 5, teinte(c, .76)).r(15, 25, 3, 5, teinte(c, .76)); });
+    b(function (o) { o.e(11, 21.5, 7.5, 5, c).r(5, 24, 3, 6, c).r(13, 24, 3, 6, c); });
+    d(function (o) { o.r(6, 20, 3, 2, n).r(10, 22, 3, 2, n).r(8, 18, 2, 1, n).r(5, 29, 3, 1, n).r(13, 29, 3, 1, n); });
+    // le cou est un gratte-ciel
+    b(function (o) { o.r(14, 7, 7, 16, "#6FA3CC"); });
+    d(function (o) { [9, 12, 15, 18, 21].forEach(function (y, i) { o.r(15, y, 2, 2, i % 2 ? "#FFF0A8" : "#DDF0FA").r(18, y, 2, 2, i % 3 ? "#DDF0FA" : "#FFF0A8"); }); });
+    b(function (o) { o.r(16, 0, 1, 4, n).r(20, 0, 1, 4, n); });
+    b(function (o) { o.f([[15, 4], [10, 3], [14, 7]], c).e(20, 6.5, 5.5, 4.2, c).e(25, 8.5, 3.5, 2.8, "#F8DFA0"); });
+    d(function (o) { o.p(n, 27, 7).r(25, 10, 3, 1, n).p("#F08A6E", 19, 9, 20, 9).r(17, 4, 2, 1, n); }); oeil(21, 5);
+  },
+  escargot: function (b, d, oeil) {
+    var c = "#E3B98A";
+    b(function (o) { o.r(25, 10, 1, 8, c).r(29, 11, 1, 7, c).e(25.5, 9.5, 1.6, 1.6, c).e(29.5, 10.5, 1.6, 1.6, c); });
+    b(function (o) { o.r(2, 27, 25, 3, c).e(26, 21.5, 4.5, 5.5, c).r(22, 24, 7, 6, c); });
+    d(function (o) { o.r(3, 29, 24, 1, teinte(c, .76)).p("#F08A7E", 24, 23, 25, 23).p(N, 28, 24, 29, 24); }); oeil(27, 19);
+    b(function (o) { o.e(12.5, 19.5, 10.5, 8.5, "#79A860"); });
+    // la ville s'étale sur la coquille : le centre, puis les pavillons
+    d(function (o) { o.e(12.5, 20, 7, 5.5, "#C9C2B4").r(5, 20, 15, 1, "#6B6676").r(12, 15, 1, 11, "#6B6676").p("#FFFFFF", 7, 20, 10, 20, 15, 20, 18, 20); });
+    b(function (o) { o.r(8, 6, 4, 9, "#5B8FC0").r(13, 9, 4, 6, "#7FB2DC"); }); d(function (o) { o.p("#FFF0A8", 9, 8, 9, 10, 10, 12, 14, 11, 15, 13); });
+    [[3, 16], [18, 13], [16, 22], [6, 23]].forEach(function (z) { b(function (o) { o.r(z[0], z[1], 3, 2, "#FFF3DC").r(z[0], z[1] - 1, 3, 1, "#D8553A"); }); });
   }
 };
 var CREATURES = {
@@ -210,6 +326,21 @@ var CREATURES = {
     { id: "coq", nom: "Cocorion", quoi: "Coq au bonnet phrygien", txt: "Sous la Révolution, le coq et le bonnet phrygien symbolisent la nation et la liberté." },
     { id: "abeille", nom: "Impérabeille", quoi: "Abeille au bicorne", txt: "Napoléon choisit l'abeille comme emblème. Il est sacré empereur le 2 décembre 1804." },
     { id: "herisson", nom: "Piquarde", quoi: "Hérisson sans‑culotte", txt: "Les sans-culottes, militants populaires parisiens, réclament le suffrage universel et la taxation des grains." }
+  ],
+  "5e-g1-c1": [
+    { id: "tigre", nom: "Tigrandir", quoi: "Tigre de l'Inde", txt: "Depuis 2023, l'Inde est le pays le plus peuplé du monde : plus de 1,4 milliard d'habitants." },
+    { id: "tortue", nom: "Tortâge", quoi: "Tortue-pyramide des âges", txt: "La pyramide des âges montre la répartition de la population par âge et par sexe." },
+    { id: "grue", nom: "Gruancienne", quoi: "Grue du Japon", txt: "Au Japon, il naît peu d'enfants et l'on vit longtemps : la population vieillit." }
+  ],
+  "2de-g1-c12": [
+    { id: "jaguar", nom: "Jaguarbre", quoi: "Jaguar d'Amazonie", txt: "La forêt amazonienne est un puits de carbone : environ 20 % a disparu en 50 ans." },
+    { id: "silure", nom: "Sismochat", quoi: "Poisson-chat des séismes", txt: "Tokyo est très exposée aux séismes, mais peu vulnérable : le Japon est riche et bien préparé." },
+    { id: "boto", nom: "Dauphinor", quoi: "Dauphin rose de l'Amazone", txt: "L'orpaillage, souvent illégal, pollue les rivières d'Amazonie avec du mercure." }
+  ],
+  "1re-g1-c12": [
+    { id: "poulpe", nom: "Métropoulpe", quoi: "Poulpe métropole", txt: "Une métropole concentre des fonctions de commandement et rayonne sur un territoire plus ou moins vaste." },
+    { id: "girafe", nom: "Girabuilding", quoi: "Girafe gratte-ciel", txt: "Verticalisation : on construit en hauteur là où l'espace est rare et cher." },
+    { id: "escargot", nom: "Escargopole", quoi: "Escargot étalé", txt: "Étalement urbain : la ville s'étend à sa périphérie, au détriment des espaces agricoles et naturels." }
   ]
 };
 window.VilleCreatures = { CREATURES: CREATURES, image: image, T: T };
