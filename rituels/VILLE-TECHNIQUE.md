@@ -20,6 +20,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `rituels/ville-salles.js` | La salle de chaque chapitre, dessinée par le code (`VilleSalles`), à charger après `ville-batiments.js` |
 | `rituels/ville-habitants.js` | Les textes des hôtes, des passants et d'Hérodote (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
 | `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
+| `rituels/ville-base.js` | La ville ensemble sans serveur, par la base Firebase du professeur (`VilleBase`) : un essai entre collègues (voir §6) |
 | `serveur/` | Ce serveur (Node, pour Railway) |
 | `rituels/ville.html` | La maquette de la ville, sans sauvegarde |
 | `rituels/arene.html` | L'Arène : un tournoi de révision en classe, sur la même base en direct |
@@ -70,6 +71,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
+| `reviser-ville-base-v1` | (appareil du professeur) Les villes ouvertes par Firebase, pour effacer celles qu'on a oubliées (voir §6) |
 | `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, `b` : le chapitre dont on a franchi la porte, `ev` : son éveil à ce moment-là |
 
 Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges, les jours de révision et la maison (`h`, vérifiée par `nettoyerMaison` ; un ancien code sans `h` laisse la maison de l'appareil). Il sert à changer d'appareil sans compte.
@@ -187,6 +189,16 @@ Trois étapes, de la moins risquée à la plus engageante. Le détail des choix 
 - **Le moteur** : `autre`, `oter`, `reagir`, `allumer`, `classe` (voir l'en-tête de `ville.js`). Il ne connaît pas le réseau.
 - **Pour essayer sur son ordinateur** : lancer le serveur (`CLE_PROF=une-cle-assez-longue ORIGINES=http://localhost:8000 npm start`) et le site (`python3 -m http.server 8000`), puis dans la console du navigateur : `localStorage.setItem("reviser-serveur-essai", "localhost:8080")`.
 - **Une limite à connaître** : les étoiles envoyées viennent du navigateur de l'élève. C'est sans enjeu pour rallumer un bâtiment ; ce ne le serait pas pour noter.
+
+**L'essai entre collègues, par Firebase** (`ville-base.js`), quand `SERVEUR_VILLE` est vide et qu'une base est enregistrée sur l'appareil du professeur :
+- **Le principe** : `VilleBase.ouvrir(hote)` rend un objet qui se tient comme un `WebSocket` et parle la langue de `serveur/serveur.js`. Le reste de `reviser.html` ne voit pas la différence ; `ens.hote` dit seulement quel chemin on a pris, et adapte les textes.
+- **Les données** : `parties/<CODE>/ville`, décrites dans l'en-tête du fichier. Les règles du jeu en direct suffisent, rien à changer dans la console.
+- **Lire** : un seul flux (`EventSource`), une copie locale de la base, et `comparer()` qui transforme les différences en messages. Tout ce qui arrive est vérifié et borné.
+- **Écrire** : un seul envoi à la fois, qui emporte tout ce qui a changé. Les pas sont groupés, d'autant plus qu'on est nombreux (260 ms + 18 ms par personne). Ce sont des `POST` avec `x-http-method-override`, pour éviter la demande préalable du navigateur et partir même quand la page se ferme.
+- **Les départs** : pas de `onDisconnect` en REST. Un signe de vie toutes les 25 s ; sans nouvelles depuis 90 s, on n'est plus montré. Le navigateur coupe le flux avant d'annoncer que la page se ferme : l'au revoir est donc envoyé à part (`trace`).
+- **L'effacement** : « Terminer » efface `parties/<CODE>`. Une séance oubliée est effacée à la visite suivante du professeur, au bout de douze heures (`reviser-ville-base-v1`, sur son appareil).
+- **Les limites** : personne n'arbitre. Qui a le lien peut écrire n'importe quoi dans la séance ; la page l'ignore ou le nettoie, mais ne l'empêche pas. C'est acceptable entre collègues pour une séance courte, pas pour une classe.
+- **Pour essayer sans toucher à la vraie base** : l'émulateur de Firebase (`firebase emulators:start --only database`, avec les règles `REGLES_DIRECT` de `reviser.html`), derrière un relais https au nom d'une fausse base (`essai.europe-west1.firebasedatabase.app`).
 
 **Étape 2 · La ville de la classe**, qui dure, toujours sans nom réel.
 - La ville d'une classe garde son état d'une séance à l'autre : monuments restaurés, quêtes collectives.
