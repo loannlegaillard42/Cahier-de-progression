@@ -6334,12 +6334,20 @@
     c.setAttribute("aria-label", coeursIllimites() ? "Cœurs illimités" : pluriel(n, "cœur") + (n < COEURS_MAX ? ", prochain dans " + dureeCoeur(reste) : ""));
     return c;
   }
+  // les questions ratées sont gardées en entier sur l'appareil : quand une fiche est corrigée, l'ancienne version ne doit pas
+  // revenir. On note ici le texte faux qui la reconnaît (absent des fiches d'aujourd'hui) ; elle est oubliée, le reste demeure.
+  var TEXTES_CORRIGES = ["pacte de Leticia (2023)", "août 2023", "trafic de drogue"];
+  function questionCorrigee(e) {
+    var t = JSON.stringify((e && e.q) || "").replace(/[\u00a0\u202f]/g, " ");
+    return TEXTES_CORRIGES.some(function (x) { return t.indexOf(x) >= 0; });
+  }
   function chargerAventure() {
     av = lire(CLE_AV, null);
     if (!av || typeof av !== "object") av = {};
     if (!av.possede || typeof av.possede !== "object") av.possede = {};
     ["tenue", "chapeau", "objet", "compagnon"].forEach(function (k) { if (!Array.isArray(av.possede[k])) av.possede[k] = []; });
     ["musee", "badges", "erreurs"].forEach(function (k) { if (!Array.isArray(av[k])) av[k] = []; });
+    av.erreurs = av.erreurs.filter(function (e) { return !questionCorrigee(e); });
     ["niveaux", "coffres", "stats", "controles"].forEach(function (k) { if (!av[k] || typeof av[k] !== "object") av[k] = {}; });
     if (typeof av.xp !== "number") av.xp = 0;
     if (typeof av.ducats !== "number") av.ducats = 0;

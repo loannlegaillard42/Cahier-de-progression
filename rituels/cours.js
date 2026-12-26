@@ -4522,7 +4522,7 @@ const COURS = [
       "Tâche finale : le croquis de l'Amazonie"
     ],
     parties: [
-      { notions: ["Aléa", "Enjeux", "Vulnérabilité", "Risque", "Exposition", "Delta", "Mégapole"], reperes: ["2005, 2010, 2015", "2023", "août 2023"], lieux: ["Ceinture de feu du Pacifique", "Dhaka", "Tokyo", "Manille", "Mexico", "Leticia"], trous: ["Aléa, vulnérabilité, risque"], croquis: ["risques-monde"] },
+      { notions: ["Aléa", "Enjeux", "Vulnérabilité", "Risque", "Exposition", "Delta", "Mégapole"], reperes: ["2005, 2010, 2015", "septembre 2019", "2023"], lieux: ["Ceinture de feu du Pacifique", "Dhaka", "Tokyo", "Manille", "Mexico", "Leticia"], trous: ["Aléa, vulnérabilité, risque"], croquis: ["risques-monde"] },
       { notions: ["Ressource", "Front pionnier", "Orpaillage", "Déforestation", "Puits de carbone"], lieux: ["Amazone", "Manaus", "Belém", "Arc de déforestation", "Iquitos", "Belo Monte", "Tucuruí", "Jirau", "Carajás", "Trombetas", "Transamazonienne"], trous: ["Une forêt sous pression"], documents: ["rondonia-2016"] },
       { notions: ["Croquis", "Figuré"], croquis: ["amazonie"], intrus: true }
     ],
@@ -4537,8 +4537,8 @@ const COURS = [
     periodes: [],
     reperes: [
       {"a": 2005, "date": "2005, 2010, 2015", "txt": "Grandes sécheresses au centre et au sud de l'Amazonie."},
-      {"a": 2023, "date": "2023", "txt": "Sécheresse historique en Amazonie : le niveau des fleuves baisse de 90 % par endroits, 7 400 personnes sont isolées."},
-      {"a": 2023.6, "date": "août 2023", "txt": "Pacte de Leticia : 7 des 9 pays amazoniens s'engagent contre l'orpaillage illégal, le trafic de drogue et la déforestation."}
+      {"a": 2019.7, "date": "septembre 2019", "txt": "Pacte de Leticia : 7 des 9 pays amazoniens s'engagent contre l'orpaillage illégal et la déforestation."},
+      {"a": 2023, "date": "2023", "txt": "Sécheresse historique en Amazonie : le niveau des fleuves baisse de 90 % par endroits, 7 400 personnes sont isolées."}
     ],
     notions: [
       { mot: "Aléa", def: "Phénomène naturel ou lié aux activités humaines qui peut se produire et causer des dégâts (sécheresse, crue, séisme…)." },
@@ -4675,7 +4675,7 @@ const COURS = [
     questions: [
       {"p": 1, "q": "Quel aléa frappe l'Amazonie en 2023 ?", "r": "Une sécheresse historique", "faux": ["Un séisme", "Un cyclone", "Un tsunami"], "expl": "Le niveau du fleuve baisse de 90 % par endroits : berges à découvert, bateaux échoués."},
       {"p": 1, "q": "Pourquoi les communautés indigènes sont-elles vulnérables à la sécheresse de 2023 ?", "r": "Elles se déplacent et se ravitaillent surtout par bateau", "faux": ["Elles vivent dans des grandes villes", "Elles n'ont pas besoin du fleuve", "Elles vivent en montagne"], "expl": "Leur dépendance au fleuve les isole : 7 400 personnes ont vu leur approvisionnement en nourriture coupé."},
-      {"p": 1, "q": "Contre quoi le pacte de Leticia (2023) veut-il lutter ?", "r": "L'orpaillage illégal, le trafic de drogue, la déforestation", "faux": ["Les séismes et les volcans", "Le tourisme de masse", "Les barrages hydroélectriques"], "expl": "Limite : 7 pays sur 9 seulement (ni le Venezuela, ni la France pour la Guyane), et pas de mesures contraignantes."},
+      {"p": 1, "q": "Contre quoi le pacte de Leticia (2019) veut-il lutter ?", "r": "L'orpaillage illégal et la déforestation", "faux": ["Les séismes et les volcans", "Le tourisme de masse", "Les barrages hydroélectriques"], "expl": "Limite : 7 pays sur 9 seulement (ni le Venezuela, ni la France pour la Guyane), et pas de mesures contraignantes."},
       {"p": 1, "q": "Quels risques sont plus fréquents en Amazonie depuis les années 1990 ?", "r": "Les sécheresses et les inondations extrêmes", "faux": ["Les séismes", "Les tempêtes de neige", "Les éruptions volcaniques"], "expl": "Sécheresses en 2005, 2010 et 2015, crues extrêmes au nord-ouest : la déforestation et les barrages ont pu jouer un rôle."},
       {"p": 1, "q": "Où se trouvent les principales zones de séismes et de volcans dans le monde ?", "r": "La ceinture de feu du Pacifique et l'axe Méditerranée-Himalaya", "faux": ["Le centre de l'Afrique et l'Australie", "L'Europe du Nord", "Le Sahara"], "expl": "Japon, Philippines, Indonésie, Andes, ouest des États-Unis… et de la Méditerranée à l'Himalaya."},
       {"p": 1, "q": "Pourquoi les deltas sont-ils très exposés aux risques ?", "r": "Ils sont bas, très peuplés, exposés aux cyclones et à la montée de la mer", "faux": ["Ils sont en altitude", "Ils sont déserts", "Ils sont loin des côtes"], "expl": "Comme à Dhaka, dans le delta du Gange et du Brahmapoutre, menacé par les inondations et les cyclones."},
