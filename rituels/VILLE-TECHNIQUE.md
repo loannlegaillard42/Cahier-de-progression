@@ -17,6 +17,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `rituels/ville.js` | Le moteur de la ville (voir §4) |
 | `rituels/ville-perso.js` | Le dessin des personnages et des compagnons, en pixels (`VillePerso`), à charger avant `ville.js` |
 | `rituels/ville-batiments.js`, `rituels/ville-ambiances.js` | Les bâtiments dessinés par le code (`VilleBatiments`) et l'ambiance de chaque classe (`VilleAmbiances`), à charger avant `ville.js`, dans cet ordre |
+| `rituels/ville-salles.js` | La salle de chaque chapitre, dessinée par le code (`VilleSalles`), à charger après `ville-batiments.js` |
 | `rituels/ville-habitants.js` | Les textes des hôtes, des passants et d'Hérodote (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
 | `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
 | `serveur/` | Ce serveur (Node, pour Railway) |
@@ -121,6 +122,13 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 - un chapitre `chantier` est dessiné par `VilleBatiments.chantier` (l'échafaudage) ; un chapitre `ferme` reste estompé ;
 - un dessin très haut dépasse sur la rue de derrière sans la barrer (`zone.y0` est borné). Les cases des rues et des portes ne dépendent jamais du dessin ;
 - une position gardée peut tomber dans un nouveau mur : `creer` fait alors repartir l'élève de sa maison.
+
+**Les salles** (`ville-salles.js`, le pourquoi est dans `VILLE.md`, §3 sexies) :
+- `VilleSalles.pour(ch, debout)` rend `{ nom, image }` ; `image` est une adresse `data:` à donner à `background-image`. Une salle se dessine une fois, puis reste en mémoire (`faite(ch, debout)` dit si c'est déjà le cas) ;
+- **choisir la salle d'un chapitre** : une ligne dans `CHAPITRES`, ou un champ `salle` dans la fiche, qui passe avant. Un nom inconnu ou absent retombe sur `PAR_DEFAUT` (classe et discipline) ;
+- **ajouter une salle** : une ligne dans `SALLES` (matières du mur, du sol et du plafond, puis `fond`, `gauche`, `droite`, `devant`). L'en-tête du fichier décrit les matières, et les meubles prêts à poser suivent. `"bureau:defense"` est la salle `bureau` avec la variante `defense`. Le haut au milieu et les côtés se voient ; le milieu est caché par la question ;
+- la version en hauteur (téléphone tenu droit) est tirée de la même description : rien à dessiner en plus ;
+- dans `reviser.html`, `habillerSalle(ecran, ch)` habille les trois écrans « .av.bat » (question, plus de cœurs, porte) et le panneau du cours. Une salle nouvelle attend que la question soit affichée. Le voile est `.av.bat::before` : ne pas l'éclaircir sans mesurer à nouveau le contraste de `.jeu-lieu`.
 
 **Le dessin** se fait dans un canevas, avec un agrandissement entier selon l'écran :
 - le sol est dessiné une fois dans un canevas hors écran ;

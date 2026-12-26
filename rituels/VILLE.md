@@ -65,6 +65,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `rituels/ville-decors.js` | **La boutique et la maison : noms, prix, textes des objets, souvenirs des chapitres.** À relire et à corriger comme une fiche de cours |
 | `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
 | `rituels/ville-ambiances.js` | **L'ambiance de chaque classe, et le bâtiment prévu pour chaque chapitre pas encore écrit** (§3 quinquies) |
+| `rituels/ville-salles.js` | **La salle de chaque chapitre** : le décor derrière les questions et le panneau du cours (§3 sexies) |
 | `rituels/ville-batiments.js` | Le dessin des monuments de 2de et de 1re, et de ceux des chapitres à venir |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
@@ -94,7 +95,7 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | `decor.png` | Arbre, sapin, buisson, fontaine, panneau, lampadaire, fleurs, banc, puits |
 | `sol.png` | Pavés sur herbe, 15 pièces de 16 px qui se raccordent toutes seules |
 | `personnage.png` | Le chevalier : de face, de profil et de dos, avec deux pas. Réduit de moitié sur place |
-| `interieur.png` | La salle d'étude médiévale, fond des intérieurs |
+| `interieur.png` | La salle d'étude médiévale : le fond des futurs chapitres d'histoire de 5e, et le secours si `ville-salles.js` manque |
 
 **Deux polices, deux rôles** (étape 2 de la charte). Les deux sont libres et gardées dans le site.
 
@@ -205,7 +206,44 @@ Le plan, les rues, les panneaux, les personnages et le trait des dessins sont le
 - **Ajouter un chapitre** ne demande aucun dessin : sans monument, il reçoit une maison du pays (en pierre en 5e, ocre en 2de, un immeuble en 1re). Pour lui en donner un, écrire dans sa fiche `monument: { type: "usine", nom: "Une filature du Nord" }`.
 - **Dessins originaux**, faits dans le code : ni image à charger, ni crédit SpriteCook. Aucun élément repris d'un jeu.
 - **L'Antiquité** est en 2de (chapitre 1) : le programme d'histoire de 5e commence au VIᵉ siècle.
-- Pas encore fait : l'intérieur des bâtiments est la même salle d'étude dans les trois classes.
+
+---
+
+## 3 sexies. Une salle par chapitre
+
+Quand l'élève franchit une porte, le décor derrière les questions (et derrière le panneau du cours) est une salle de l'époque ou de l'espace étudié. **Première proposition, à corriger par Loann.** La salle reste un décor : sous un voile sombre, derrière la question, jamais dessus.
+
+| Classe | Chapitre | Salle | Ce qui la fait reconnaître |
+|---|---|---|---|
+| **5e** | Histoire 1 | Palais à Constantinople | Mosaïque dorée, colonnes, rideaux pourpres, la mer |
+| | Histoire 2 | Bibliothèque de savants à Bagdad | Livres posés à plat, rouleaux, astrolabe, tapis |
+| | Histoire 3 | Grande salle d'un château | Cheminée, écus, fenêtres étroites, table à tréteaux |
+| | Histoire 4 | Boutique d'un drapier | Étoffes, balance, volets sur la rue |
+| | Histoire 5 | Nef d'une cathédrale, jour de sacre | Vitraux, fleurs de lys, siège royal |
+| | Histoire 6 | Cabine de capitaine | Carte marine, fenêtres sur la mer, sablier |
+| | Histoire 7 | Atelier d'artiste à Florence | Chevalet, maquette de coupole, pigments |
+| | Histoire 8 | Salle du château de Chambord | Grande cheminée, plafond à caissons, lys |
+| | Géographie 1 et 2 | Maison de quartier d'aujourd'hui | Planisphère, graphique, la ville dense ou contrastée |
+| **2de** | Introduction | La tour du temps | Grand cadran, engrenages, archives en quatre couleurs |
+| | Histoire 1 | Portique à Athènes | Colonnes doriques, amphores, rouleaux |
+| | Histoire 2 | Comptoir de marchands à Venise | Ballots, épices, balance, carte de la Méditerranée |
+| | Histoire 3 | Cabine de capitaine (la même qu'en 5e) | |
+| | Histoire 4 | Atelier d'un imprimeur | Presse, casses de caractères, feuilles qui sèchent |
+| | Histoire 5 | Galerie de Versailles | Miroirs, lustres, parquet |
+| | Histoire 6 | Chambre des communes à Londres | Bancs verts, fauteuil du président, masse |
+| | Géographie, milieux | Station scientifique en Amazonie | Forêt, microscope, carte du bassin |
+| | Géographie, France | Maison d'un parc national | Montagne, relief en maquette, jumelles |
+| **1re** | Histoire 1 | Assemblée de la Révolution | Tribune, gradins, drapeaux, deux tables de texte |
+| | Histoire 2 | Salon du congrès de Vienne | Carte de l'Europe, tapis vert, lustres |
+| | Histoire 3 | Bureau de vote en 1848 | Urne, registre, buste, trois couleurs |
+| | Géographie, métropoles et La Défense | Bureau d'urbanistes dans une tour | Gratte-ciel ou Grande Arche, maquette de ville |
+
+- **Changer la salle d'un chapitre** : une ligne dans `CHAPITRES` (`ville-salles.js`). Une même salle peut servir à plusieurs chapitres.
+- **Ajouter un chapitre** ne demande rien : il reçoit la salle de sa classe (5e : la salle d'étude du Moyen Âge, ou la maison de quartier en géographie ; 2de : le cabinet d'un savant des Lumières ; 1re : une salle de lecture du XIXᵉ siècle ; géographie au lycée : le bureau d'urbanistes).
+- **Lisibilité** : le nom du bâtiment et de l'étape, seuls textes posés sur le décor, gardent un contraste d'au moins 4,5 dans toutes les salles et à toutes les tailles essayées.
+- **Vitesse** : aucune image à charger. La salle se dessine une seule fois, après l'affichage de la question.
+- **Respect** : la bibliothèque de Bagdad montre le savoir, sans mise en scène religieuse ; ni Mahomet ni ses compagnons ne sont représentés. Les villes d'aujourd'hui sont montrées sans misérabilisme.
+- **Téléphone tenu droit** : chaque salle a une version en hauteur.
 
 ---
 
@@ -251,7 +289,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 2 | Faire compter L'Arène dans les jours de révision et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
-| B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, une ambiance par classe (**fait**, §3 quinquies) ; un intérieur par époque | 0 | En partie fait |
+| B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, une ambiance par classe (**fait**, §3 quinquies) ; un intérieur par époque (**fait**, §3 sexies) | 0 | Fait |
 | 4 | La ville de la classe, qui dure (§5, étape 2) | 0 | Si la ville en direct plaît |
 | D | Une planche de sprites par tenue de Réviser, puis la façade et le toit de la maison (l'intérieur est **fait**, §3 ter) | 150 crédits et plus | Plus tard |
 | 5 | Les comptes (§5, étape 3) | — | Seulement avec l'accord de l'établissement |
@@ -283,7 +321,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 - Le moteur ne connaît ni les cours ni la sauvegarde. L'hôte lui donne les quartiers et les lieux, déjà décrits (textes, états), et reçoit `surEntrer(lieu)`. L'en-tête de `ville.js` décrit cette interface.
 - `window.__ville` donne des points d'appui pour les essais automatiques : `points`, `poser`, `aller`, `enChemin`, `proche`, `plan`.
 - Le sol suit l'ordre « dual grid » de SpriteCook : chaque tuile dessinée regarde les quatre cases qui l'entourent, décalée d'une demi-tuile (tableau `PIECE`).
-- Chaque changement de `ville.js`, `ville-batiments.js`, `ville-ambiances.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
+- Chaque changement de `ville.js`, `ville-batiments.js`, `ville-ambiances.js`, `ville-salles.js`, `ville-perso.js`, `ville-habitants.js`, `ville-maison.js`, `ville-decors.js` ou `reviser.html` demande d'augmenter la version de cache dans `sw.js`.
 - Pour générer de nouvelles images, l'environnement doit autoriser `api.spritecook.ai`. Partir des planches existantes comme références de style : leurs identifiants sont dans `ville/spritecook-assets.json`.
 - Le personnage a été réduit de moitié avec la « couleur majoritaire » de chaque bloc de 2 × 2 pixels, ce qui garde le contour. La réduction au plus proche abîme le dessin.
 
@@ -311,3 +349,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 25 décembre 2026 | Étape 4 de la charte : premier lot de documents et de questions pour les neuf autres chapitres ouverts, compétence affichée, correction qui explique l'erreur |
 | 26 décembre 2026 | Étape 5 de la charte : les récompenses (§3 quater). Un jour manqué ne fait rien perdre, la récompense entière d'une étape ne se donne qu'une fois, tout se voit au même endroit |
 | 26 décembre 2026 | Étape 6 de la charte : une ambiance par classe et un bâtiment reconnaissable par chapitre (§3 quinquies) |
+| 26 décembre 2026 | Étape 7 de la charte : une salle par chapitre, à l'époque ou dans l'espace étudié (§3 sexies) |
