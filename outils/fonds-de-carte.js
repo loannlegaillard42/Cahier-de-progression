@@ -71,6 +71,16 @@ var FONDS = [
     nomsFleuves: [
       { nom: "Saint-Laurent", lon: -70.5, lat: 48.2 }, { nom: "Mississippi", lon: -89.2, lat: 36.5 }, { nom: "Tamise", lon: -1.2, lat: 51.75 }
     ] },
+  { id: "islam", nom: "De l'Atlantique à l'Indus", ouest: -12, est: 78, nord: 46, sud: 9, rangFleuves: 4,
+    mers: [
+      { nom: "Mer Méditerranée", lon: 17.5, lat: 33.8, grand: true },
+      { nom: "Mer Noire", lon: 34.2, lat: 43.4 },
+      { nom: "Mer\nCaspienne", lon: 50.8, lat: 42.2 },
+      { nom: "Océan\nIndien", lon: 64, lat: 14 }
+    ],
+    nomsFleuves: [
+      { nom: "Nil", lon: 31.6, lat: 27.3 }, { nom: "Tigre", lon: 44.1, lat: 35.9 }, { nom: "Euphrate", lon: 40.9, lat: 33.9 }, { nom: "Indus", lon: 70.4, lat: 28.6 }
+    ] },
   { id: "inde", nom: "L'Inde et l'Asie du Sud", ouest: 66, est: 98, nord: 36, sud: 6, rangFleuves: 3, frontieres: true,
     mers: [
       { nom: "Mer\nd'Oman", lon: 67.5, lat: 16 },

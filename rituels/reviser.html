@@ -508,6 +508,8 @@
   .k-mer-txt { fill: var(--accent); opacity: .55; font-family: Inter, system-ui, sans-serif; font-style: italic; text-anchor: middle; }
   .k-fleuve { fill: none; stroke: var(--cote); stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; opacity: .85; }
   .k-frontiere { fill: none; stroke: var(--cote); stroke-width: .9px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; opacity: .75; }
+  .cq-etq { fill: #1F2333; stroke: #fff; paint-order: stroke; stroke-linejoin: round; font-family: Lecture, Inter, sans-serif; font-weight: 700; }
+  .cq-etq.mer { fill: #1D4E89; font-style: italic; font-weight: 600; }
   .k-fleuve-txt { fill: var(--accent); opacity: .6; font-family: Inter, sans-serif; font-style: italic; font-weight: 500; text-anchor: middle; }
   .k-apercu { position: absolute; left: 8px; bottom: 8px; width: 30%; max-width: 150px; height: auto; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 1px 4px var(--ombre); display: none; pointer-events: none; }
   .k-apercu.visible { display: block; }
@@ -963,6 +965,11 @@
   .dc-media .jeu-graphique figcaption, .dc-media.jeu-croquis figcaption { margin: 0 4px 8px; color: #1F4E5F; font-size: clamp(14px, 1.4vw, 22px); text-align: left; }
   .dc-media .cq-case { font-size: clamp(14px, 1.3vw, 20px); }
   .dc-media .cq-case { border-style: solid; background: #F3EFE4; border-color: #D8D2C2; color: #3C4446; }
+  .jeu-erreur { padding-left: 10px; border-left: 4px solid #F87171; }
+  .jeu-savoir { display: inline-block; padding: 1px 9px; border-radius: 999px; background: #D8E4FF; color: #1E2A5E; font-size: 13px; font-weight: 800; line-height: 1.45; letter-spacing: .01em; white-space: nowrap; }
+  .jeu-savoir.prelever { background: #FFE08A; color: #4A3600; } .jeu-savoir.interpreter { background: #CFF3D6; color: #11512A; }
+  .a-savoir { position: relative; } .a-savoir:is(.jeu-bulle, .jeu-carte, .jeu-cible) > .jeu-savoir { position: absolute; top: -12px; left: 12px; }
+  .jeu-consigne.a-savoir > .jeu-savoir { margin-right: 8px; vertical-align: 2px; }
   .jeu-doc { margin: 0; }
   .jeu-doc .doc-cadre { border-radius: 16px; border: 2px solid #4A50A0; }
   .jeu-doc figcaption { margin-top: 6px; font-size: 14px; color: #B9B6D9; text-align: center; }
@@ -1032,6 +1039,10 @@
   .jeu-retour .jeu-expl { color: #C9C6EA; font-size: 16px; max-height: 30vh; overflow-y: auto; }
   .jeu-retour .jeu-aide { text-align: left; color: #FFD34D; }
   .jeu-retour .jeu-continuer { margin-top: 12px; }
+  /* très peu de hauteur (téléphone couché) : la fiche se fait défiler, le bouton « Continuer » reste en vue (voir ajusterPlace) */
+  .jeu-retour.court .jeu-aide { display: none; }
+  .jeu-retour.defile { overflow-y: auto; overscroll-behavior: contain; }
+  .jeu-retour.defile .jeu-continuer { position: sticky; bottom: 0; z-index: 1; }
   .jeu-retour.bien .jeu-continuer { background: #22C55E; box-shadow: 0 5px 0 #15803D; text-shadow: 0 1px 3px rgba(0, 60, 25, .8); }
   .jeu-retour.mal .jeu-continuer { background: #EF4444; box-shadow: 0 5px 0 #B91C1C; }
   @keyframes av-monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1653,6 +1664,13 @@
   @media (min-width: 560px) and (max-height: 480px) {
     .av.jeu.avec-doc .jeu-document { --h: calc(100vh - 168px); --h: calc(100dvh - 168px); padding: 4px 6px 6px; margin-bottom: 4px; }
     .av.jeu.avec-doc .jeu-options:not(.court) { grid-template-columns: 1fr; }
+    /* une image à toucher : elle tient à gauche, la consigne à droite */
+    .av.jeu:not(.bat) .jeu-question:has(> .jeu-doc) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 4px 14px; align-items: start; max-width: 700px; padding: 4px 10px 8px; }
+    .av.jeu:not(.bat) .jeu-question:has(> .jeu-doc) > * { grid-column: 2; }
+    .av.jeu:not(.bat) .jeu-question:has(> .jeu-doc) > .jeu-doc { grid-area: 1 / 1 / 5 / 2; }
+    .av.jeu:not(.bat) .jeu-question:has(> .jeu-doc) > .jeu-lire { justify-self: end; margin: 0; }
+    /* la bulle prend toute la largeur : le guide laisse sa place à la question */
+    .avec-doc .jeu-guide-fig { display: none; } .avec-doc .jeu-bulle { margin-top: 0; padding: 9px 13px; line-height: 1.35; } .avec-doc .jeu-bulle::before { display: none; }
   }
   /* avec un document, ceux qui posent la question ne montrent que leur tête, au-dessus d'elle */
   @media (min-width: 1000px), (min-width: 700px) and (min-height: 900px) {
@@ -3057,9 +3075,9 @@
           if (!garde(kk)) return;
           nbQ++;
           var bonnes = typeof x.vrai === "boolean" ? [x.vrai ? "Vrai" : "Faux"] : x.detail ? ["À toucher sur l'image : " + x.detail] : x.ordre ? [x.ordre.join(" → ")]
-            : x.categories ? x.categories.map(function (n, k) { return n + " : " + liste(x, "items").filter(function (i) { return i[1] === k; }).map(function (i) { return i[0]; }).join(", "); }) : [x.r + (x.ecrire ? " (à écrire)" : "")];
-          var opts = el("ul", { class: "rl-options" }, bonnes.map(function (r) { return el("li", { class: "rl-ok", text: r }); }).concat(liste(x, "faux").map(function (f) { return el("li", { text: f }); })));
-          items.push(boite("rl-q", kk, "Question sur document", [el("div", { class: "rl-tete", text: x.q }), el("div", { class: "rl-note", text: docu ? "Document : " + docu.d.titre : "Document introuvable : " + x.doc }), opts, x.expl ? el("div", { class: "rl-note", text: x.expl }) : null]));
+            : x.legende ? ["La légende du croquis"] : x.categories ? x.categories.map(function (n, k) { return n + " : " + liste(x, "items").filter(function (i) { return i[1] === k; }).map(function (i) { return i[0]; }).join(", "); }) : [x.r + (x.ecrire ? " (à écrire)" : "")];
+          var opts = el("ul", { class: "rl-options" }, bonnes.map(function (r) { return el("li", { class: "rl-ok", text: r }); }).concat(liste(x, "faux").map(function (f) { return el("li", { text: Array.isArray(f) ? f[0] + " — " + f[1] : f }); })));
+          items.push(boite("rl-q", kk, "Question sur document" + (SAVOIRS[x.s] ? " · " + SAVOIRS[x.s] : ""), [el("div", { class: "rl-tete", text: x.q || "Compléter la légende du croquis" }), el("div", { class: "rl-note", text: docu ? "Document : " + docu.d.titre : "Document introuvable : " + x.doc }), opts, x.expl ? el("div", { class: "rl-note", text: x.expl }) : null]));
         });
         if (items.length) gQ.push({ nom: nomBloc(b), items: items });
       });
@@ -3420,7 +3438,8 @@
       var b = { p: p, nom: nom, i: i, x1: x1, x2: x2, larg: larg };
       if (tw + 10 < larg) { b.tx = x1 + larg / 2; b.ancre = "middle"; b.e1 = x1; b.e2 = x2; }
       else if (x2 + 6 + tw < W) { b.tx = x2 + 6; b.ancre = "start"; b.e1 = x1; b.e2 = x2 + 6 + tw; }
-      else { b.tx = x1 - 6; b.ancre = "end"; b.e1 = x1 - 6 - tw; b.e2 = x2; }
+      else if (x1 - 6 - tw >= 0) { b.tx = x1 - 6; b.ancre = "end"; b.e1 = x1 - 6 - tw; b.e2 = x2; }
+      else { b.tx = Math.max(2, Math.min(x1 + 4, W - 2 - tw)); b.ancre = "start"; b.e1 = Math.min(x1, b.tx); b.e2 = Math.max(x2, b.tx + tw); } // écran étroit : par-dessus la bande, jamais coupée
       return b;
     }).sort(function (a, b) { return parDebut ? a.x1 - b.x1 : a.e1 - b.e1; });
     bandes.forEach(function (b) {
@@ -3463,7 +3482,7 @@
       var tx2 = x(t);
       svg.appendChild(svgEl("line", { x1: tx2, y1: yAxe - 5, x2: tx2, y2: yAxe + 5, class: "f-tick" }));
       var lib = t === 0 ? "J.-C." : (t < 0 ? "−" + (-t) : String(t));
-      svg.appendChild(svgEl("text", { x: tx2, y: yTicks, "text-anchor": "middle", class: "f-tick-txt" }, lib));
+      svg.appendChild(svgEl("text", { x: Math.max(lib.length * 4, Math.min(tx2, W - lib.length * 4)), y: yTicks, "text-anchor": "middle", class: "f-tick-txt" }, lib));
     }
     svg.appendChild(svgEl("line", { x1: padX, y1: yAxe, x2: W - padX, y2: yAxe, class: "f-axe" }));
     // d'abord les durées et les traits de rappel, puis les pastilles par-dessus
@@ -5337,7 +5356,7 @@
     var ouvrir = function () { agrandirDocument(docu, question ? question() : ""); };
     var vue = el("div", { class: "jd-vue" }, r.el);
     var fig = el("figure", { class: "jeu-document " + docu.genre }, [
-      el("figcaption", {}, [el("strong", { text: titreDocument(docu) }), boutonLoupe(ouvrir)]), vue, r.legende, s ? el("small", { class: "jd-source", text: s }) : null]);
+      el("figcaption", {}, [el("strong", { text: insecable(titreDocument(docu)) }), boutonLoupe(ouvrir)]), vue, r.legende, s ? el("small", { class: "jd-source", text: s }) : null]);
     if (r.ratio) {
       var mesurer = function () { fig.style.setProperty("--ratio", r.ratio().toFixed(3)); };
       mesurer();
@@ -5373,10 +5392,11 @@
     window.addEventListener("resize", tourne);
   }
   // rien ne doit sortir de l'écran, ni le document, ni le bouton « Continuer » : le document cède d'abord de la place,
-  // puis sa légende et son titre ; en dernier, l'explication se fait défiler
+  // puis sa légende et son titre ; en dernier, l'explication se fait défiler, ou toute la fiche s'il ne reste vraiment pas de place
   function ajusterPlace(ecran) {
-    var fig = ecran.querySelector(":scope > .jeu-document"), pied = ecran.querySelector(".jeu-pied"), expl = pied.querySelector(".jeu-expl"), leg = fig && fig.querySelector(".jd-legende, .gr-legende");
-    [leg, expl].forEach(function (x) { if (x) x.style.maxHeight = ""; });
+    var fig = ecran.querySelector(":scope > .jeu-document"), pied = ecran.querySelector(".jeu-pied"), expl = pied.querySelector(".jeu-expl"), leg = fig && fig.querySelector(".jd-legende, .gr-legende"), fiche = pied.querySelector(".jeu-retour");
+    [leg, expl, fiche].forEach(function (x) { if (x) x.style.maxHeight = ""; });
+    if (fiche) fiche.classList.remove("court", "defile");
     if (fig) { fig.style.removeProperty("--h"); fig.classList.remove("serre"); }
     var e = ecran.getBoundingClientRect(), x = fig || pied, k = x.getBoundingClientRect().width / x.offsetWidth || 1, corrige = ecran.classList.contains("corrige");
     function reste() { return pied.getBoundingClientRect().bottom - e.bottom; }
@@ -5388,7 +5408,10 @@
       reduire(leg, 34, cote ? fig.getBoundingClientRect().bottom + 6 - e.bottom : reste());
       if (!cote && corrige && reste() > 1) fig.classList.add("serre");
     }
-    if (corrige) reduire(expl, 52, reste());
+    if (!corrige || !fiche) return;
+    if (reste() > 1) fiche.classList.add("court");
+    reduire(expl, 52, reste());
+    if (reste() > 1) { if (expl) expl.style.maxHeight = "none"; fiche.classList.add("defile"); reduire(fiche, 120, reste()); }
   }
   // la lecture à voix haute dit aussi le titre du document, et son texte si c'est un extrait
   function avecDocumentLu(ecran, zone) {
@@ -5684,7 +5707,8 @@
   var numeroGraphique = 0;
   function nombreFr(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
   function lesGraphiques(ch, b, champ) {
-    return liste(b.data, champ).map(function (x) { return { x: x, ref: { c: b.data.chId || ch.id, id: x.id } }; });
+    // aPart : ne sert qu'aux questions écrites sur ce document (questionsDoc), sans ajouter d'étape au chapitre
+    return liste(b.data, champ).filter(function (x) { return !x.aPart; }).map(function (x) { return { x: x, ref: { c: b.data.chId || ch.id, id: x.id } }; });
   }
   function chercherParId(c, champ, id) {
     var ch = chapitre(c), r = null;
@@ -5692,7 +5716,7 @@
     return r;
   }
   function graduations(max) {
-    var pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+    var pas = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000];
     for (var i = 0; i < pas.length; i++) if (max / pas[i] <= 6) return { pas: pas[i], haut: Math.ceil(max / pas[i]) * pas[i] };
     return { pas: max / 5, haut: max };
   }
@@ -6041,6 +6065,15 @@
       });
       if (e.fleches) e.fleches.forEach(function (fl) { var a = P(fl[0]), b = P(fl[1]); fleche(a[0], a[1], b[0], b[1], c, 3.2 * u, gHaut); });
       if (e.points) e.points.forEach(function (p) { var q = P(p); symbole(e.forme, q[0], q[1], 5.2 * u, c, gHaut, "#fff"); });
+    });
+    // les noms écrits sur la carte (villes, mers) : la légende, elle, reste à lire ou à compléter
+    (Array.isArray(cq.etiquettes) ? cq.etiquettes : []).forEach(function (e) {
+      var q = P(e.p), t = 13 * u, dx = { droite: 8 * u, gauche: -8 * u }[e.cote] || 0, lignes = String(e.nom).split("\n");
+      var y = q[1] + (e.cote === "haut" ? -9 * u - (lignes.length - 1) * t : e.cote === "bas" ? 9 * u + t * .75 : t * .35 - (lignes.length - 1) * t / 2);
+      lignes.forEach(function (l, i) {
+        gHaut.appendChild(svgEl("text", { class: "cq-etq" + (e.mer ? " mer" : ""), x: q[0] + dx, y: y + i * t, "font-size": t, "stroke-width": 3 * u,
+          "text-anchor": e.cote === "droite" ? "start" : e.cote === "gauche" ? "end" : "middle" })).textContent = l;
+      });
     });
     // le figuré d'un élément, en petit, pour la légende
     function figure(i) {
@@ -7239,24 +7272,41 @@
     });
     return qs;
   }
+  function texteFaux(f) { return Array.isArray(f) ? f[0] : f; }
+  // ce que la question fait travailler : observer (décrire ce qu'on voit), prélever (relever une information), interpréter (lui donner un sens)
+  var SAVOIRS = { observer: "J'observe", prelever: "Je prélève", interpreter: "J'interprète" };
+  function afficherSavoir(q, zone) {
+    var hote = SAVOIRS[q.s] && (zone.querySelector(".jeu-bulle, .jeu-carte, .jeu-cible") || zone.querySelector(".jeu-consigne"));
+    if (hote) { hote.classList.add("a-savoir"); hote.insertBefore(el("span", { class: "jeu-savoir " + q.s, text: SAVOIRS[q.s] }), hote.firstChild); }
+  }
+  // « Tu as choisi … » : pourquoi cette réponse-là n'allait pas
+  function raisonErreur(juste, extra) { return !juste && extra.erreur ? el("p", { class: "jeu-erreur", text: insecable(extra.erreur) }) : null; }
   // ----- Les questions écrites sur un document (champ questionsDoc) : elles prennent la forme d'un jeu qui existe déjà -----
-  // { doc: id du document, q, expl, p (partie), et : r + faux (choix) | vrai (vrai ou faux) | r + ecrire (réponse à écrire)
-  //   | detail (le nom du détail numéroté à toucher) | ordre: [étapes dans l'ordre] | categories + items (à classer) }
+  // { doc: id du document, q, expl, p (partie), s (observer, prelever, interpreter), et : r + faux (choix) | vrai (vrai ou faux) | r + ecrire (réponse à écrire)
+  //   | detail (le nom du détail numéroté à toucher) | ordre: [étapes dans l'ordre] | categories + items (à classer) | legende: true (la légende du croquis à compléter) }
   function questionDocument(x, c, diff) {
     var docu = trouverDocument(c, x.doc), CONSIGNES = { image: "Observe le document", texte: "Lis le document", graphique: "Lis le graphique", croquis: "Observe la carte", frise: "Observe la frise" };
-    if (!docu || !x.q) return null;
+    if (!docu || !(x.q || x.legende)) return null;
     var q = { surDoc: x.doc, docu: docu, docref: { c: c, id: x.doc }, expl: x.expl || "" }, consigneDoc = x.consigne || CONSIGNES[docu.genre];
+    if (x.s) q.s = x.s;
     function avec(o) { Object.keys(o).forEach(function (k) { q[k] = o[k]; }); return q; }
     if (typeof x.vrai === "boolean") return avec({ type: "vf", texte: x.q, vrai: x.vrai });
     if (x.detail) {
       var k = liste(docu.d, "details").map(function (d) { return d.nom; }).indexOf(x.detail);
-      return docu.genre === "image" && k >= 0 ? { surDoc: x.doc, type: "detail", d: docu.d, ref: q.docref, k: k, question: x.q, bonneTexte: "le numéro " + (k + 1), expl: x.expl || docu.d.details[k].txt } : null;
+      return docu.genre === "image" && k >= 0 ? { surDoc: x.doc, s: x.s, type: "detail", d: docu.d, ref: q.docref, k: k, question: x.q, bonneTexte: "le numéro " + (k + 1), expl: x.expl || docu.d.details[k].txt } : null;
+    }
+    if (x.legende) {
+      var l = docu.genre === "croquis" ? questionsCroquis({ x: docu.d, ref: q.docref }, diff)[0] : null;
+      if (l) { l.surDoc = x.doc; l.s = x.s; if (x.expl) l.expl = x.expl; }
+      return l;
     }
     if (Array.isArray(x.ordre)) return avec(questionsSuite({ suites: [{ consigne: x.q, items: x.ordre, expl: x.expl }] })[0]);
     if (Array.isArray(x.categories)) return avec(questionsTri({ tris: [{ consigne: x.q, categories: x.categories, items: x.items, expl: x.expl }], n: diff.nom === "Collège" ? "5e" : "" })[0]);
     if (x.ecrire) return avec({ type: "saisie", consigne: consigneDoc, bulle: x.q, bonne: String(x.r), nombre: /^\d+$/.test(x.r) });
     if (!Array.isArray(x.faux) || !x.faux.length) return null;
-    return avec({ type: "choix", consigne: consigneDoc, bulle: x.q, options: choisirOptions([x.r].concat(melanger(x.faux)), x.r, diff.options), bonne: x.r });
+    // une mauvaise réponse peut venir avec sa raison : ["la réponse", "pourquoi ce n'est pas ça"]
+    x.faux.forEach(function (f) { if (Array.isArray(f) && f[1]) (q.pourquoi = q.pourquoi || {})[f[0]] = f[1]; });
+    return avec({ type: "choix", consigne: consigneDoc, bulle: x.q, options: choisirOptions([x.r].concat(melanger(x.faux.map(texteFaux))), x.r, diff.options), bonne: x.r });
   }
   function poolDocuments(ch, b) {
     var diff = difficulte(ch), c = b.data.chId || (ch.parent || ch).id;
@@ -8155,6 +8205,7 @@
         if (scene) scene.reagir(juste);
         repondre(q, juste, extra || {});
       });
+      afficherSavoir(q, zone);
       zone.__question = q; // pour les tests automatiques
       if (chrono) {
         var duree = chrono * (FACTEURS_CHRONO[q.type] || 1) * (q.docref ? (q.docu.genre === "texte" ? 2 : 1.5) : 1) * 1000, debut = Date.now();
@@ -8220,11 +8271,12 @@
       var bravo = ["Bonne réponse !", "Bravo !", "Exactement !", "Parfait !", "Bien vu !"];
       var h = el("h3");
       h.innerHTML = icone(juste ? "coche" : "fermer");
-      h.appendChild(document.createTextNode(extra.titre || (juste ? (combo >= 3 ? combo + " bonnes réponses d'affilée !" : bravo[Math.floor(Math.random() * bravo.length)]) : "Pas tout à fait…")));
+      h.appendChild(document.createTextNode(extra.titre || (juste ? (combo >= 3 ? combo + " bonnes réponses d'affilée\u00a0!" : bravo[Math.floor(Math.random() * bravo.length)]) : "Pas tout à fait…")));
       feuille.appendChild(h);
       if (!juste && q.bonneTexte !== undefined && q.bonneTexte !== null && q.type !== "legende") feuille.appendChild(el("p", { class: "jeu-bonne" }, ["Réponse : ", el("strong", { text: q.bonneTexte })]));
       else if (!juste && q.bonne && q.type !== "paires") feuille.appendChild(el("p", { class: "jeu-bonne" }, ["Réponse : ", el("strong", { text: q.bonne })]));
-      var expl = extra.expl || q.expl;
+      var expl = extra.expl || q.expl, raison = raisonErreur(juste, extra);
+      if (raison) feuille.appendChild(raison);
       if (expl) feuille.appendChild(el("p", { class: "jeu-expl", text: insecable(expl) }));
       if (!juste && avecVies) {
         var cv = el("span");
@@ -8793,7 +8845,7 @@
           var juste = normaliser(o) === normaliser(q.bonne);
           b.classList.add(juste ? "bien" : "mal");
           boutons.forEach(function (x) { if (!juste && normaliser(x.textContent) === normaliser(q.bonne)) x.classList.add("bien"); x.disabled = true; });
-          fin(juste);
+          fin(juste, { erreur: q.pourquoi && q.pourquoi[o] });
         });
         boutons.push(b);
         g.appendChild(b);
@@ -9328,7 +9380,13 @@
         cadre.pastilles[q.k].classList.add(juste ? "trouve" : "vise");
         if (!juste) cadre.pastilles[i].classList.add("rate");
         cadre.pastilles.forEach(function (p) { p.disabled = true; });
-        fin(juste);
+        fin(juste, { erreur: "Le numéro " + (i + 1) + " montre autre chose : « " + q.d.details[i].nom + " »." });
+        // la fiche de correction peut recouvrir le bas de l'image : on amène le bon numéro au milieu de ce qui reste visible
+        var corps = zone.closest(".jeu-corps");
+        if (corps) {
+          var c = corps.getBoundingClientRect(), n = cadre.pastilles[q.k].getBoundingClientRect();
+          if (n.top < c.top || n.bottom > c.bottom) corps.scrollTop += (n.top + n.bottom - c.top - c.bottom) / 2;
+        }
       } });
       zone.appendChild(el("figure", { class: "jeu-doc" }, [cadre.cadre, el("figcaption", { text: q.d.titre + (q.d.date ? " — " + q.d.date : "") }),
         boutonLoupe(function () { agrandir(q.d, { question: q.question || "Le numéro qui montre : " + dt.nom }); })]));
@@ -12240,6 +12298,7 @@
       arreterLecture();
       poserDocument(ecran, corps, q);
       RENDUS[q.type]({ d: "histoire" }, q, zone, pied, function (juste, extra) { repondre(q, juste, extra || {}); });
+      afficherSavoir(q, zone);
       zone.__question = q; // pour les tests automatiques
       zone.insertBefore(boutonLire(function () { return avecDocumentLu(ecran, zone); }, "Écouter la question"), zone.firstChild);
       var focus = zone.querySelector("input:not([type=range]), button:not(.jeu-lire):not(.err-mot), input, [tabindex]");
@@ -12259,7 +12318,8 @@
       feuille.appendChild(h);
       if (!juste && q.bonneTexte !== undefined && q.bonneTexte !== null && q.type !== "legende") feuille.appendChild(el("p", { class: "jeu-bonne" }, ["Réponse : ", el("strong", { text: q.bonneTexte })]));
       else if (!juste && q.bonne && q.type !== "paires") feuille.appendChild(el("p", { class: "jeu-bonne" }, ["Réponse : ", el("strong", { text: q.bonne })]));
-      var expl = extra.expl || q.expl;
+      var expl = extra.expl || q.expl, raison = raisonErreur(juste, extra);
+      if (raison) feuille.appendChild(raison);
       if (expl) feuille.appendChild(el("p", { class: "jeu-expl", text: insecable(expl) }));
       var dernier = d.pos + 1 >= d.questions.length;
       var btn = el("button", { class: "jeu-continuer", type: "button", text: dernier ? "Voir le résultat" : "Au tour de " + autre.nom });
