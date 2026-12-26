@@ -6,9 +6,9 @@
 //   la dernière version ; le cache sert hors connexion.
 // - Les images et les polices : le cache d'abord, mis à jour en arrière-plan pour la visite suivante.
 // Le service worker de l'application principale (../sw.js) laisse ce dossier de côté.
-const CACHE = "reviser-v34";
+const CACHE = "reviser-v36";
 const BASE = [
-  "./reviser.html", "./cours.js", "./cartes.js", "./questions.js", "./reperes.js", "./methode.js", "./activation.json", "./ville.js", "./ville-batiments.js", "./ville-ambiances.js", "./ville-salles.js", "./ville-perso.js", "./ville-habitants.js", "./ville-decors.js", "./ville-maison.js", "./serveur-ville.js", "./ville-base.js", "./ville/panneaux.woff2", "./ville/lecture.woff2",
+  "./reviser.html", "./cours.js", "./cartes.js", "./questions.js", "./reperes.js", "./methode.js", "./activation.json", "./ville.js", "./ville-batiments.js", "./ville-ambiances.js", "./ville-salles.js", "./ville-perso.js", "./ville-habitants.js", "./ville-recit.js", "./ville-decors.js", "./ville-maison.js", "./serveur-ville.js", "./ville-base.js", "./ville/panneaux.woff2", "./ville/lecture.woff2",
   "./ville/batiments.png", "./ville/decor.png", "./ville/sol.png", "./ville/personnage.png", "./ville/interieur.png",
   "../vendor/qrcode-generator-1.4.4.js", "../icon-192.png"
 ];

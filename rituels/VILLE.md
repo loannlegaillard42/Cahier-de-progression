@@ -2,7 +2,7 @@
 
 Ce fichier n'est pas servi aux élèves. C'est la fiche du projet : à lire avant de reprendre le chantier, et à tenir à jour à chaque étape. La note technique, pour un développeur, est dans `VILLE-TECHNIQUE.md`.
 
-**État au 24 décembre 2026** : la ville est en ligne, en essai (demandes n° 51 et 61). L'immersion (§3 bis) est écrite et essayée. Pour la ville ensemble, il reste à mettre son serveur sur Railway (`serveur/LISEZMOI.md`) et à noter son adresse dans `rituels/serveur-ville.js`.
+**État au 26 décembre 2026** : la ville est en ligne, en essai. Loann l'a essayée à plusieurs avec des collègues, par sa base Firebase. La ville de la classe (§5) est écrite et essayée ; elle reste fermée aux élèves tant que l'établissement n'a pas validé la fiche « sécurité et données » (`VILLE-FICHE-SECURITE.docx`).
 
 ---
 
@@ -49,6 +49,8 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 | **25 décembre : l'élève a sa maison, à décorer, et une boutique dans la ville** | Demande de Loann. Dessinées par le code, sans dépenser de crédit |
 | Une seule monnaie : les ducats déjà gagnés en révisant. Jamais d'argent réel, aucun avantage pour les questions | Le travail paie ; acheter ne remplace pas réviser |
 | **Un souvenir de chapitre se gagne, il ne s'achète pas** | La maison montre ce que l'élève a appris, pas seulement ce qu'il a dépensé |
+| **26 décembre : l'histoire suit les révisions, jamais l'inverse** | Demande de Loann : donner une âme à la ville, sans en faire un jeu d'aventure. Elle ne donne rien, n'ouvre rien, ne ferme rien, et se coupe d'un bouton |
+| **Un personnage historique ne raconte jamais l'intrigue** | Hérodote ne dit que des choses vraies, avec ses mots. L'intrigue est racontée par un guide marqué « Personnage imaginaire » |
 
 ---
 
@@ -60,13 +62,15 @@ La ville est la porte d'entrée des révisions. Elle ne remplace pas le système
 |---|---|
 | `rituels/ville.js` | Le moteur : la carte, le dessin, la marche, les collisions, les panneaux, la liste des lieux, les intérieurs |
 | `rituels/reviser.html` | La ville dans Réviser. Fonctions `vueVille`, `quartiersVille`, `placeVille`, `persoVille`, `interieurChapitre`, `entreeVille`, `lienCarte` |
-| `rituels/ville-habitants.js` | **Ce que disent les personnages.** À relire et à corriger comme une fiche de cours : un hôte par chapitre, les passants, l'accueil d'Hérodote |
+| `rituels/ville-habitants.js` | **Ce que disent les personnages.** À relire et à corriger comme une fiche de cours : un hôte par chapitre, les passants |
+| `rituels/ville-recit.js` | **L'histoire de l'année, dans les trois villes.** À relire et à corriger comme une fiche de cours (§3 septies) |
 | `rituels/ville-perso.js` | Le dessin des personnages et de leurs compagnons, en pixels |
 | `rituels/ville-decors.js` | **La boutique et la maison : noms, prix, textes des objets, souvenirs des chapitres.** À relire et à corriger comme une fiche de cours |
 | `rituels/ville-maison.js` | Le dessin des meubles et des souvenirs, la pièce où l'on marche, l'atelier de décoration |
 | `rituels/ville-ambiances.js` | **L'ambiance de chaque classe, et le bâtiment prévu pour chaque chapitre pas encore écrit** (§3 quinquies) |
 | `rituels/ville-salles.js` | **La salle de chaque chapitre** : le décor derrière les questions et le panneau du cours (§3 sexies) |
-| `rituels/ville-base.js` | **L'essai entre collègues** : la ville à plusieurs par la base Firebase, sans serveur (§5) |
+| `rituels/ville-base.js` | **La ville de la classe** par la base Firebase, sans serveur : la connexion, les noms tirés au sort, **les règles de sécurité à coller dans Firebase** (§5) |
+| `rituels/VILLE-FICHE-SECURITE.docx` | La fiche à faire valider par le chef d'établissement avant la première séance |
 | `rituels/ville-batiments.js` | Le dessin des monuments de 2de et de 1re, et de ceux des chapitres à venir |
 | `rituels/ville.html` | La maquette, sans sauvegarde. Elle sert de page d'essai |
 | `rituels/ville/*.png` | Les images générées avec SpriteCook |
@@ -121,13 +125,13 @@ Crédits SpriteCook restants au 24 décembre : 2. Il en faut 12 pour une planche
 | « ! » au-dessus d'un personnage | C'est le chapitre du moment |
 | « ? » au-dessus d'un passant | Il a une question à poser |
 
-- **Hérodote**, sur la place, présente la ville à la première visite, puis dit où aller.
+- **Hérodote**, sur la place, dit où aller. Si on lui parle encore, il explique ce qu'est une enquête. L'histoire de l'année est racontée par un autre personnage (§3 septies).
 - **Un hôte devant chaque bâtiment** (Justinien et Charlemagne, Jeanne d'Arc, Louis XIV, Olympe de Gouges…). La première fois, il se présente ; ensuite, une anecdote du cours à chaque visite. On peut toujours entrer sans lui parler.
 - **À l'intérieur, c'est lui qui interroge.** Il est debout d'un côté de la question, l'élève de l'autre. Il s'écarte pour « Qui suis-je ? », car il donnerait la réponse.
 - **Des passants** font réviser ce qu'on a déjà vu : d'abord une question ratée, sinon une question d'une étape réussie, **toujours de la classe de l'élève**. Bonne réponse : 5 XP. Mauvaise : l'explication, et la question va à la fontaine des erreurs. Aucun cœur perdu. Chacun attend dix minutes avant d'en poser une autre.
 - **Le jour et la nuit** suivent l'heure réelle, le soleil de France et la saison (neige, pétales, lucioles, feuilles). La nuit, les bâtiments réveillés éclairent la rue.
 - **Les bruits** (pas, porte, voix, réveil, oiseaux) suivent le réglage du son de Réviser. Ils se taisent quand toute la classe joue ensemble.
-- **Rien de nouveau n'est enregistré** : l'éveil se déduit des étapes faites. Seule nouveauté : la mémoire que l'accueil a été vu.
+- **Presque rien n'est enregistré** : l'éveil et l'histoire se déduisent des étapes faites. On garde seulement ce qui a déjà été entendu.
 
 Pour voir la ville la nuit ou en hiver : ajouter `&heure=22&mois=12` après `?demo` dans l'adresse.
 
@@ -248,6 +252,39 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 ---
 
+## 3 septies. L'histoire de l'année
+
+La mémoire de la ville s'est effacée. Un grand livre a perdu ses pages, une par quartier. En révisant, l'élève les fait revenir, et découvre qui les effaçait.
+
+| | 5e | 2de | 1re |
+|---|---|---|---|
+| **Le livre** | Un manuscrit, sur un lutrin | Un livre, sous la presse | Un journal, en pile |
+| **Le guide** (imaginaire) | Le copiste | L'apprentie imprimeuse | La crieuse de journaux |
+| **L'enquête** | Qui efface l'encre ? | Pourquoi les pages sortent-elles blanches ? | Qui efface les unes ? |
+| **La réponse** | L'oubli : relire, c'est retenir | Une seule voix y parlait : il faut plusieurs témoins | Personne : on avait cessé de le lire |
+
+| Ce que fait l'élève | Ce que raconte la ville |
+|---|---|
+| Il arrive pour la première fois | Trois écrans : le guide, puis Hérodote. « Passer » ferme tout |
+| Il finit un chapitre | Une phrase du cours s'écrit dans le livre, avec une anecdote de l'hôte |
+| Il avance dans un quartier | Les lampes éclairent mieux, un habitant revient |
+| Il finit un quartier | Fanions, fleurs, oiseaux, deux habitants ; « ! » au-dessus du guide : la page, et un indice |
+| Il finit tout ce qui est ouvert, en juin ou en juillet | La fin de l'histoire |
+
+- **Pour l'ignorer** : ne pas parler au guide, « Passer », ou « Couper l'histoire » en bas du livre. Rien ne s'ouvre tout seul, sauf la première visite.
+- **L'ordre des chapitres est libre** : les indices suivent l'ordre dans lequel l'élève termine les quartiers.
+- **Un chapitre fermé ou pas encore écrit** laisse la page incomplète : « à venir dans l'année ».
+- **À plusieurs**, le guide n'appelle personne et les habitants ne sont pas dans les rues.
+- **Pour tout relire** : ouvrir le livre en professeur, puis « Professeur : tout lire ».
+- **Pour corriger une phrase** : `ville-recit.js`. Pas plus de 150 signes, pas plus de trois écrans à la suite.
+- **Quand une nouvelle fiche de cours est écrite** : ajouter sa phrase dans `VILLE_TRACES`. Sans elle, le livre écrit le titre du chapitre.
+
+Pour voir la fin sans attendre : `?demo&mois=6` dans l'adresse, avec les chapitres ouverts terminés.
+
+Sources d'Hérodote : *Histoires*, I, prologue, et VII, 152, traduction de Larcher (1850) ; « historia », enquête, en grec (TLFi).
+
+---
+
 ## 4. Pour essayer
 
 - Dans Réviser : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.
@@ -261,23 +298,34 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la ville. On construit un véritable univers, toujours autour des cours d'histoire-géographie.
 
-**Ce qui est fait (étape 1).** Un petit serveur (`serveur/`, prévu pour Railway, à Amsterdam) relie les élèves d'une classe.
-- Le professeur touche « Jouer ensemble » dans la ville : un code et un QR code s'affichent. Il peut fermer les entrées, retirer un élève, terminer la séance.
-- L'élève scanne, choisit un pseudo, et voit les autres marcher, avec leur personnage. Au-dessus d'une porte : combien d'élèves révisent dedans.
-- Quatre réactions prévues d'avance, aucun message libre.
-- Les étoiles gagnées par tous s'additionnent et rallument les bâtiments : deux étoiles par élève présent, entre 4 et 40.
-- Si le réseau coupe, l'élève retrouve sa place. À la fin, tout s'efface du serveur ; chacun garde sa progression sur son appareil.
+**La ville de la classe (étape 8 de la charte, 26 décembre).** Elle passe par la base Firebase de Loann, celle du jeu en direct : pas de serveur à payer, pas de compte.
 
-**L'essai entre collègues, sans serveur (26 décembre).** Loann voulait voir la ville à plusieurs avant d'avoir le serveur Railway. La même ville passe alors par sa base Firebase, celle du jeu en direct.
-- Dans la ville, « Jouer ensemble » donne un lien à copier et un QR code. Le lien ouvre toutes les étapes (`?demo`). Les collègues choisissent un pseudo et se voient marcher.
-- Mêmes possibilités que la ville en direct : réactions, étoiles qui rallument les bâtiments, fermer les entrées, retirer quelqu'un, tout effacer à la fin.
-- Mesuré : environ 60 Mo par heure à dix personnes qui marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois.
-- **Entre collègues seulement.** Personne n'arbitre, et la base est ouverte à qui a le lien. Pour une classe, le chemin reste le serveur. Dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
+| | Le professeur | L'élève |
+|---|---|---|
+| Ouvrir, entrer | Dans la ville : « Jouer ensemble », « Ma classe ». Un code et un QR code s'affichent | Il scanne, ou tape le code dans « La ville de ma classe », sur l'accueil de sa classe |
+| Le nom | « Le professeur » | Tiré au sort (« Renard agile ») ; il peut en tirer un autre. Rien à écrire |
+| Pendant | Il ferme les entrées, retire un élève | Il voit les autres marcher, leur nom, combien révisent derrière chaque porte. Quatre réactions, aucun message |
+| Les étoiles | Celles de tous s'additionnent et rallument les bâtiments : deux par élève présent, entre 4 et 40 | Il garde les siennes, comme en jouant seul. Ni monnaie ni score en plus |
+| La fin | « Terminer la séance » efface tout de la base. S'il part, la ville s'arrête en un quart d'heure | Sa progression reste sur son appareil |
+
+**Avant la première séance : quatre points à cocher dans l'Espace professeur**, bloc « La ville de la classe ».
+1. La base est branchée (déjà fait).
+2. **La protection** : coller les nouvelles règles dans Firebase, puis choisir une clé. Le bouton met la base à l'épreuve : elle doit refuser une ouverture sans la clé et une écriture sans preuve.
+3. **Les conditions d'utilisation** : l'établissement a validé la fiche ; les familles ont la page « Ce qu'il faut savoir » (`#/ville-regles`).
+4. Les classes qui peuvent entrer, puis « Publier ». Avant cela, aucun élève n'entre, même avec un code. Décocher le point 3 referme toutes les classes.
+
+**Ce que la base refuse, quoi que fasse un élève sur son appareil** : ouvrir une séance, la fermer, retirer quelqu'un, bouger ou renommer un autre, écrire un nom ou un message à lui, ajouter plus de trois étoiles à la fois. Ce qui reste possible : dire qu'on a réussi une étape sans l'avoir faite. C'est sans enjeu pour rallumer un bâtiment ; ces étoiles ne servent jamais à noter.
+
+**Entre collègues.** Le même bouton, « Des collègues » : un lien à envoyer, toutes les étapes ouvertes (`?demo`), un pseudo libre.
+
+**Mesuré** : vingt-cinq élèves qui entrent en même temps sont tous dans la ville en une seconde. Environ 240 Mo par heure s'ils marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois. Une place est prévue pour 45 élèves au plus.
+
+**Le serveur Railway** (`serveur/`, écrit le 24 décembre) n'est plus nécessaire. Il reste disponible : dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
 
 | Étape | Ce qu'on voit | Comptes ? | Base |
 |---|---|---|---|
-| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : le serveur Railway, en mémoire |
-| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | Le même serveur, avec une petite base de données |
+| 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : la base Firebase de Loann (ou le serveur Railway) |
+| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | À décider |
 | 3. Les comptes | Chaque élève retrouve son personnage et sa maison sur tous ses appareils et visite ses camarades | Oui | Seulement avec l'accord de l'établissement |
 
 **Trois points à régler avant d'aller loin :**
@@ -292,7 +340,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | Ordre | Étape | Coût | État |
 |---|---|---|---|
 | 0 | Fusionner la demande n° 51 | 0 | Fait |
-| 1 | Mettre le serveur sur Railway, noter son adresse, puis essayer la ville ensemble avec une classe de 5e, sur le réseau de l'établissement | Offre gratuite de Railway, ou 5 $ par mois | À faire (avec le frère de Loann) |
+| 1 | Faire valider la fiche « sécurité et données », coller les nouvelles règles, puis essayer la ville avec une classe de 5e, sur le réseau de l'établissement | 0 | À faire (Loann) |
 | 2 | Faire compter L'Arène dans les jours de révision et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
@@ -358,3 +406,6 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 26 décembre 2026 | Étape 6 de la charte : une ambiance par classe et un bâtiment reconnaissable par chapitre (§3 quinquies) |
 | 26 décembre 2026 | Étape 7 de la charte : une salle par chapitre, à l'époque ou dans l'espace étudié (§3 sexies) |
 | 26 décembre 2026 | Essai : la ville à plusieurs entre collègues, par la base Firebase, sans serveur (§5) |
+| 26 décembre 2026 | Loann et des collègues se voient dans la ville. Leur remarque : les pseudos. Ils restent maintenant affichés, même dans une foule |
+| 26 décembre 2026 | Étape 8 de la charte : la ville de la classe (§5). Règles de sécurité dans la base, noms tirés au sort, interrupteur après validation de l'établissement |
+| 26 décembre 2026 | Étape 9 de la charte : l'histoire de l'année (§3 septies). Un livre à retrouver, un guide imaginaire par ville, des rues qui reprennent vie. Textes proposés, à relire par Loann |

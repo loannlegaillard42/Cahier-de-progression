@@ -17,7 +17,8 @@
        surEntrer(lieu), surPosition({ x, y }), hautPx: la hauteur du bandeau de l'hôte (ou bandeau: l'élément lui-même, mesuré),
        // l'immersion, tout est facultatif :
        //   lieu.eveil : de 0 (le bâtiment dort, sans couleurs) à 1 (réveillé) ; lieu.gens : [{ nom, perso, marque }], ses hôtes
-       //   place.gens : ceux de la place ; passants : [{ nom, perso, marque }], ils se promènent dans les rues
+       //   place.gens : ceux de la place (deux au plus) ; passants : [{ nom, perso, marque, q }], ils se promènent dans les rues (q : le rang de leur quartier)
+       //   quartier.vie : de 0 (la rue est déserte, ses lampes faibles) à 1 (fanions, fleurs, oiseaux) ; place.livre : { …, image }, le livre de l'année
        //   retour : on ressort d'un bâtiment, le quartier ne s'annonce pas ; ouverture : l'écran s'ouvre en cercle ; heure, mois : à la place de l'heure et du mois réels ; bruit(sorte) : "pas", "voix", "porte", "reveil", "oiseau", "grillon"
        //   parler à quelqu'un appelle surEntrer({ parler: lui }), et l'hôte répond avec dialogue(…)
        ensemble: { surBouge(x, y, dir), surReaction(k), reactions: [{ icone, texte }] }   // la ville partagée (voir plus bas)
@@ -25,6 +26,7 @@
    À plusieurs, l'hôte annonce ce que font les autres : autre(id, { pseudo, perso, x, y, d, b, prof }), oter(id), reagir(id, k),
    allumer(lieu, oui) et classe(lieu, texte). Le moteur ne connaît pas le réseau.
    Il offre aussi dialogue({ nom, qui, portrait, pages, choix: [{ texte, action }] }), entrer(lieu), reveiller(lieu, de, vers).
+   Une page est une phrase, ou { t, nom, qui, portrait } quand un autre prend la parole ; « Passer » mène aux choix, ou ferme (passer: "fermer").
    Les personnages sont dessinés par ville-perso.js, les bâtiments absents de batiments.png par ville-batiments.js : à charger avant.
    Images (ville/*.png) dessinées avec SpriteCook : voir ville/spritecook-assets.json. */
 (function () {
@@ -71,7 +73,7 @@ var CSS = [
   "@keyframes vl-ferme{from{opacity:0}}",
   // les panneaux : planche de bois, deux poteaux ; le numéro en pixels, et ce qui se lit dans la police claire
   ".vl-panneau{display:flex;flex-direction:column;align-items:center}",
-  ".vl-planche{text-wrap:balance;max-width:var(--vl-l);padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
+  ".vl-planche{text-wrap:balance;max-width:var(--vl-l);min-width:min-content;padding:4px 8px 5px;background:#EBD3A2;color:#3A2414;border:3px solid #6B4423;border-radius:5px;text-align:center;",
   "box-shadow:inset 0 -3px 0 rgba(107,68,35,.25),0 3px 0 rgba(0,0,0,.35);font:600 var(--vl-f)/1.22 Lecture,Inter,system-ui,sans-serif}",
   ".vl-planche small{display:block;font:600 1.16em/1.15 Panneaux,Inter,system-ui,sans-serif;letter-spacing:.02em}",
   ".vl-planche b{display:-webkit-box;-webkit-line-clamp:var(--vl-n,3);-webkit-box-orient:vertical;overflow:hidden;font-weight:700}",
@@ -121,6 +123,10 @@ var CSS = [
   ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:700 13px/1.35 Lecture,Inter,system-ui,sans-serif;white-space:nowrap}",
   ".vl-nom.gens{background:#F4F2FF;color:#1C1F4A;border-radius:7px}",
   ".vl-nom.prof{background:#FFD34D;color:#1C1F4A}",
+  ".vl-nom.moi{background:#6C4CF1}",
+  // un pseudo qui a dû s'écarter garde un trait jusqu'à son personnage
+  ".vl-nom::after{content:'';position:absolute;left:calc(50% + var(--vl-fx,0px));top:100%;width:2px;margin-left:-1px;height:var(--vl-f,0px);background:rgba(20,23,63,.6)}",
+  ".vl-nom.prof::after{background:#FFD34D}.vl-nom.moi::after{background:#6C4CF1}",
   ".vl-reaction{z-index:1;padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 14.5px/1.3 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
   ".vl-dedans-nb{padding:2px 9px;border-radius:999px;background:#2E9E6A;color:#fff;font:800 14px/1.4 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-planche u{display:block;text-decoration:none;font-weight:700;margin-top:1px;color:#22738F}",
@@ -143,6 +149,9 @@ var CSS = [
   ".vl-dial.bien .vl-dial-boite{border-color:#58D39A}.vl-dial.mal .vl-dial-boite{border-color:#FF9A7A}",
   ".vl-dial-suite{align-self:flex-end;font-size:15px;font-weight:800;color:#FFD34D;animation:vl-saute .7s infinite alternate steps(2)}",
   "@keyframes vl-saute{to{transform:translateY(3px)}}",
+  ".vl-dial-bas{display:flex;justify-content:space-between;align-items:flex-end;min-height:20px}.vl-dial-bas .vl-dial-suite{margin-left:auto}",
+  ".vl-dial-passer{border:0;background:none;color:#CFCCEA!important;font-weight:700;font-size:16px;padding:12px 16px 10px 0;margin:-4px 0 -8px;text-decoration:underline;text-underline-offset:3px}",
+  ".vl-dial-passer:focus-visible{outline:3px solid #FFD34D;outline-offset:-4px;border-radius:8px}",
   ".vl-dial-choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
   ".vl-dial-choix button{flex:1 1 170px;min-height:46px;border:0;border-radius:13px;padding:9px 14px;font-weight:800;font-size:17px;background:#343A7D;box-shadow:0 4px 0 #171A40;text-align:center}",
   ".vl-dial-choix button.principal{background:#6C4CF1;box-shadow:0 4px 0 #4A2FC4}",
@@ -308,11 +317,12 @@ function creer(o) {
 
   // quelqu'un à qui parler : il occupe sa tuile, on lui parle depuis celle du dessous (ou d'à côté)
   var GENS = [];
-  function aNom(nom) { return nom.replace(/^Une? /, function (m) { return m.toLowerCase(); }); }      // « Parler à un paysan »
+  // « Parler à un paysan », « au copiste », « à la crieuse »
+  function aNom(nom) { return /^Le /.test(nom) ? "au " + nom.slice(3) : "à " + nom.replace(/^(Une? |La |L')/, function (m) { return m.toLowerCase(); }); }
   function habitant(f, x, y, lieu) {
     mettre(x, y, "T");
     var g = { f: f, x: x + .5, y: y + .62, dir: 0, A: apparence(f.perso), marque: f.marque || null, lieu: lieu || null, nom: el("div", { class: "vl-nom gens", text: f.nom }), bulle: null, finBulle: 0 };
-    g.poi = pointInteret({ parler: f, entrable: true, bulle: "Parler à " + aNom(f.nom) }, "gens", [[x, y]], { x: x, y: y + 1 }, { x0: x, y0: y - 1, x1: x, y1: y });
+    g.poi = pointInteret({ parler: f, entrable: true, bulle: "Parler " + aNom(f.nom) }, "gens", [[x, y]], { x: x, y: y + 1 }, { x0: x, y0: y - 1, x1: x, y1: y });
     g.poi.gens = g;
     GENS.push(g);
     return g;
@@ -355,7 +365,14 @@ function creer(o) {
   var MAISON = poserBatiment(hx, RUE0, place.maison || { bulle: "Ta maison", entrable: false }, AMB.maison || "maison", GRAND);
   if (MAISON.lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (MAISON.lieu.plaque.cls || ""), text: MAISON.lieu.plaque.titre }), MAISON), MAISON.cx, MAISON.haut - 2);
   for (var y4 = RUE0 - 3; y4 < RUE0; y4++) for (var x4 = hx - 10; x4 < hx + 11; x4++) if (tuile(x4, y4) === "h") mettre(x4, y4, "d");
-  poser("banc", hx + 4, RUE0 - 2, 2, 1);
+  // le livre de l'année, à droite de la maison ; sinon un banc
+  if (place.livre) {
+    var L0 = place.livre, li = L0.image;
+    mettre(hx + 4, RUE0 - 1, "T"); mettre(hx + 5, RUE0 - 1, "T");
+    objet(li, [0, 0, li.width, li.height], (hx + 5) * TUILE, RUE0 * TUILE);
+    var pl0 = pointInteret(L0, "livre", [[hx + 4, RUE0 - 1], [hx + 5, RUE0 - 1]], { x: hx + 4, y: RUE0 }, { x0: hx + 4, y0: RUE0 - 3, x1: hx + 5, y1: RUE0 - 1 });
+    if (L0.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (L0.plaque.cls || ""), text: L0.plaque.titre }), pl0), (hx + 5) * TUILE, RUE0 * TUILE - li.height - 2);
+  } else poser("banc", hx + 4, RUE0 - 2, 2, 1);
   // la boutique, si l'hôte en a une : son étal (image : un canvas déjà dessiné) ; sinon un banc
   if (place.boutique) {
     var B0 = place.boutique, bi = B0.image, bqx = hx - 6;
@@ -370,7 +387,7 @@ function creer(o) {
     var po = pointInteret(lieu, sorte, tu, { x: x + (l > 1 ? 1 : 0), y: y + h }, { x0: x, y0: y - 1, x1: x + l - 1, y1: y + h - 1 });
     if (lieu.plaque) etiquette(cliquable(el("div", { class: "vl-plaque " + (lieu.plaque.cls || ""), text: lieu.plaque.titre }), po), (x + l / 2) * TUILE, (y + h) * TUILE - DECO[sorte].r[3] - 2);
   }
-  (place.gens || []).slice(0, 1).forEach(function (f) { habitant(f, hx + 2, RUE0, null); });
+  (place.gens || []).slice(0, 2).forEach(function (f, j) { habitant(f, hx + (j ? 6 : 2), RUE0, null); });
   if (place.droite) objetPlace(place.droite, "fontaine", hx + 8, RUE0 - 3, 2, 2); else poser("fontaine", hx + 8, RUE0 - 3, 2, 2);
   if (place.gauche) objetPlace(place.gauche, "puits", hx - 9, RUE0 - 2, 2, 1); else poser("puits", hx - 9, RUE0 - 2, 2, 1);
   poser("arbre", hx + 12, RUE0 - 1, 2, 1); poser("arbre", hx - 13, RUE0 - 1, 2, 1);
@@ -396,6 +413,8 @@ function creer(o) {
     pointInteret({ bulle: (q.panneau && q.panneau.bulle) || q.nom, entrable: false, quartier: q }, "panneau", [[sx, ry]], { x: sx, y: ry + 1 }, { x0: sx, y0: ry - 1, x1: sx, y1: ry });
     etiquette(panneauHTML({ sur: q.sur, titre: q.nom }, "quartier " + (q.d === "geo" ? "geo" : "")), (sx + .5) * TUILE, (ry + 1) * TUILE - 2);
     poser("lampadaire", bx - 2, ry - 1, 1, 1); poser("lampadaire", bx + large + 1, ry - 1, 1, 1);
+    // le quartier a retrouvé sa vie : des fleurs au pied des lampes
+    if (q.vie === 1) [bx - .6, bx + large + .6].forEach(function (x) { deco("fleurs", x * TUILE, ry * TUILE - 1); });
     var haltes = q.haltes || [];
     q.lieux.forEach(function (lieu, i) {
       var px = bx + i * (CASE + ECART) + 3;
@@ -580,12 +599,15 @@ function creer(o) {
   // ---------- la ville partagée : les autres personnages ----------
   var ENS = o.ensemble || null, AUTRES = {}, envoi = 0, dernierEnvoi = "";
   if (ENS) racine.classList.add("a-plusieurs");
+  // mon pseudo, comme les autres le voient
+  var monNom = ENS && ENS.pseudo ? el("div", { class: "vl-nom" + (ENS.prof ? " prof" : " moi"), text: ENS.pseudo }) : null;
+  if (monNom) { monNom.joueur = true; calque.appendChild(monNom); }
   function horsCarte(v, max) { return typeof v !== "number" || !isFinite(v) || v < 0 || v > max; }
   function autre(id, f) {
     var a = AUTRES[id];
     if (!a) {
       a = AUTRES[id] = { x: null, y: null, tx: null, ty: null, d: 0, b: null, marche: 0, A: apparence(f.perso), nom: el("div", { class: "vl-nom" }), bulle: null, finBulle: 0 };
-      calque.appendChild(a.nom);
+      a.nom.joueur = true; calque.appendChild(a.nom);
     }
     if (f.pseudo !== undefined) { a.nom.textContent = f.pseudo; a.nom.className = "vl-nom" + (f.prof ? " prof" : ""); }
     if (f.perso) a.A = apparence(f.perso);
@@ -645,7 +667,10 @@ function creer(o) {
       placer(a.nom, a.x, haut, ox, oy, e, voir); bulle(a, a.x, haut - 16 / e, voir);
     });
     bulle(maBulle, moi.x, moi.y * TUILE - 32, true);
+    if (monNom) placer(monNom, moi.x, moi.y * TUILE - 32, ox, oy, e, !dialogueOuvert);
   }
+  // là où peut aller un pseudo : au-dessus de la tête, puis plus haut, sous les pieds, un peu de côté (en largeurs, en rangs)
+  var PLACES_NOM = [[0, 0], [0, 1], [0, -1], [.6, 0], [-.6, 0], [0, 2], [.6, 1], [-.6, 1], [.6, -1], [-.6, -1], [0, 3], [.6, 2], [-.6, 2], [0, -2], [.6, -2], [-.6, -2], [.6, 3], [-.6, 3], [0, 4], [0, 5]];
   // un bâtiment rallumé par la classe : un halo chaud, et des étincelles
   function halo(b, t) {
     var h = b.devant.y * TUILE - b.haut, cy = b.haut + h * .55, r = Math.max(h, 90) * (.86 + Math.sin(t / 600) * .03);
@@ -666,10 +691,10 @@ function creer(o) {
   // ---------- les passants : ils vont et viennent dans leur rue, et s'arrêtent quand on s'approche ----------
   var PASSANTS = [];
   if (ZONES.length) (o.passants || []).forEach(function (f, i) {
-    var z = ZONES[i % ZONES.length], y = z.y1 + .55, x = 6 + alea(i + 3, z.y1, LARG - 12) + .5;
+    var z = ZONES[f.q >= 0 ? f.q % ZONES.length : i % ZONES.length], y = z.y1 + .55, x = 6 + (i * 11 + alea(i + 3, z.y1, 5)) % (LARG - 12) + .5;
     while (solide(Math.floor(x), Math.floor(y)) && x < LARG - 5) x += 1;
     var g = { f: f, x: x, y: y, but: x, dir: 0, marche: 0, attend: 1 + i, A: apparence(f.perso), marque: f.marque || null, nom: el("div", { class: "vl-nom gens", text: f.nom }), bulle: null, finBulle: 0, passant: true };
-    g.poi = { lieu: { parler: f, entrable: true, bulle: "Parler à " + aNom(f.nom) }, sorte: "passant", devant: { x: 0, y: 0 }, zone: null, gens: g };
+    g.poi = { lieu: { parler: f, entrable: true, bulle: "Parler " + aNom(f.nom) }, sorte: "passant", devant: { x: 0, y: 0 }, zone: null, gens: g };
     PASSANTS.push(g);
   });
   GENS.concat(PASSANTS).forEach(function (g) { calque.appendChild(g.nom); });
@@ -731,7 +756,25 @@ function creer(o) {
   }
   var TROU = rondLumiere([[0, "rgba(0,0,0,1)"], [.35, "rgba(0,0,0,.75)"], [1, "rgba(0,0,0,0)"]]), LUEUR = rondLumiere([[0, "rgba(255,196,96,.55)"], [.4, "rgba(255,170,70,.22)"], [1, "rgba(255,160,60,0)"]]);
   var LUMIERES = [];
-  OBJETS.forEach(function (ob) { if (ob.sorte === "lampadaire") LUMIERES.push({ x: ob.x + ob.w / 2, y: ob.y + 9, r: 66 }); });
+  var FANIONS = [];
+  function vieDe(k) { var v = Q[k] && Q[k].vie; return typeof v === "number" ? Math.max(0, Math.min(1, v)) : null; }
+  OBJETS.forEach(function (ob) {
+    if (ob.sorte !== "lampadaire") return;
+    var v = vieDe(Math.round((ob.base / TUILE - RUE0) / PAS_RUE) - 1), x = ob.x + ob.w / 2;
+    LUMIERES.push({ x: x, y: ob.y + 9, r: v === null ? 66 : 42 + 26 * v, f: v === null ? .9 : .4 + .5 * v });
+    if (v === 1) FANIONS.push({ x: Math.round(x), y: Math.round(ob.y) + 17 });
+  });
+  // un quartier terminé : deux fanions à chaque lampe, aux couleurs de la ville
+  function fanions(ox, oy, vw, vh, t) {
+    var C = AMB.fanions || ["#D8433A", "#F2C53D"];
+    FANIONS.forEach(function (f, i) {
+      if (f.x + 14 < ox || f.x - 14 > ox + vw || f.y + 14 < oy || f.y > oy + vh) return;
+      [-1, 1].forEach(function (s, j) {
+        ctx.fillStyle = "#3A2414"; ctx.fillRect(s > 0 ? f.x + 1 : f.x - 10, f.y, 9, 1);
+        for (var k = 0; k < 8; k++) { var h = 9 - k, o = CALME ? 0 : Math.round(Math.sin(t / 260 + k / 2 + i + j)); ctx.fillStyle = C[(j + (k > 3 ? 1 : 0)) % C.length]; ctx.fillRect(s > 0 ? f.x + 2 + k : f.x - 3 - k, f.y + 1, 1, h + o); }
+      });
+    });
+  }
   var ombre = document.createElement("canvas"), oc = ombre.getContext("2d");
   function eclairer(ox, oy, vw, vh, t) {
     if (aurore > .02 && nuit < 1) { ctx.fillStyle = "rgba(255,140,60," + (.17 * aurore * (1 - nuit)).toFixed(3) + ")"; ctx.fillRect(ox, oy, vw, vh); }
@@ -804,6 +847,7 @@ function creer(o) {
   // les oiseaux de la place : ils picorent, et s'envolent quand on approche
   var OISEAUX = [];
   for (var io = 0; io < 5; io++) OISEAUX.push({ x: hx - 7 + io * 1.3 + (io > 2 ? 9 : 0), y: RUE0 + .6 + (io % 3) * .5, vol: 0, d: io % 2 ? 1 : -1 });
+  Q.forEach(function (q, k) { if (vieDe(k) === 1) for (var j = 0; j < 3; j++) OISEAUX.push({ x: 7 + alea(k * 5 + j, 11, LARG - 14) + j * .7, y: ZONES[k].y1 + .1 + j * .3, vol: 0, d: j % 2 ? 1 : -1 }); });
   function oiseaux(t, dt) {
     if (nuit > .5) return;
     OISEAUX.forEach(function (v, i) {
@@ -845,7 +889,7 @@ function creer(o) {
     function nom(n, rang) { if (n && n.ici) ajouter(n, n.ici[0], n.ici[1], rang); }
     GENS.concat(PASSANTS).forEach(function (g) { nom(g.nom, 4); nom(g.bulle, 3); });
     Object.keys(AUTRES).forEach(function (id) { nom(AUTRES[id].nom, 4); nom(AUTRES[id].bulle, 3); });
-    nom(maBulle.bulle, 3);
+    nom(maBulle.bulle, 3); nom(monNom, 2);
     file.sort(function (a, b) { return a.rang - b.rang; });
     function croise(p, b) { return Math.min(b[2], p[2]) - Math.max(b[0], p[0]) > 2 && Math.min(b[3], p[3]) - Math.max(b[1], p[1]) > 2; }
     function occupe(b) { return pris.some(function (p) { return croise(p, b); }); }
@@ -884,6 +928,28 @@ function creer(o) {
           f.n.classList.toggle("leve", !porte);
           if (p !== et.p) { et.p = p; f.n.style.setProperty("--vl-p", p + "px"); }
         }
+      } else if (f.n.joueur) {
+        // le pseudo d'un joueur ne s'efface pas : il s'écarte. Il garde sa place tant qu'elle est libre, et n'en cherche une meilleure que de temps en temps
+        var n = f.n, R = f.h + 2, garde = n.place, place2 = -1;
+        var ou = function (k) { var p = PLACES_NOM[k], cx = Math.max(f.w + 3, Math.min(L - f.w - 3, x + p[0] * f.w * 2)); return [cx, p[1] >= 0 ? y - p[1] * R : y + 32 * e - p[1] * R + 1]; };
+        var va = function (k) { var p = ou(k), b = boite(p[0], p[1]); return !occupe(b) && !(n !== monNom && croise(corps[0], b)); };
+        if (x < -f.w || x > L + f.w || t < n.absent) libre = false;                // trop de monde ici : il attend un peu avant de revenir, sinon il clignoterait
+        else {
+          if (garde > 0 && t < n.revoir && va(garde)) place2 = garde;
+          else { n.revoir = t + 900; for (var q = 0; q < PLACES_NOM.length; q++) if (va(q)) { place2 = q; break; } }
+          libre = place2 >= 0;
+          if (!libre) n.absent = t + 1400;
+        }
+        if (libre) {
+          var o2 = ou(place2), dx = o2[0] - x, dy = o2[1] - y; n.place = place2;
+          if (CALME || !n.pose) { n.dx = dx; n.dy = dy; } else { n.dx += (dx - n.dx) * .18; n.dy += (dy - n.dy) * .18; }
+          if (Math.abs(n.dx - dx) + Math.abs(n.dy - dy) < 1) { n.dx = dx; n.dy = dy; }
+          n.style.transform = "translate(" + Math.round(x + n.dx) + "px," + Math.round(y + n.dy) + "px) translate(-50%,-100%)";
+          var fil = n.dy < -6 ? Math.round(-n.dy) : 0, fx = Math.round(Math.max(4 - f.w, Math.min(f.w - 4, -n.dx)));
+          if (fil !== n.fil || (fil && fx !== n.fx)) { n.fil = fil; n.fx = fx; n.style.setProperty("--vl-f", fil + "px"); n.style.setProperty("--vl-fx", fx + "px"); }
+          x = o2[0]; y = o2[1];
+        }
+        n.pose = libre;
       } else if (f.rang >= 4e4) libre = !occupe(boite(x, y));          // un nom s'efface ; une bulle, elle, se pose au-dessus de la précédente
       else {
         for (var k = 0; k < 5 && occupe(boite(x, y - k * (f.h + 3))); k++);
@@ -1039,6 +1105,7 @@ function creer(o) {
     });
     for (; k < OBJETS.length; k++) dessinerObjet(OBJETS[k], ox, oy, vw, vh);
     if (oy + vh > monde.height) lisiere("haie", monde.height + 13, oy + vh + 27, 10, ox, vw);
+    fanions(ox, oy, vw, vh, t);
     fumee(MAISON.cx + 13, MAISON.haut + 12, t);
     BATIMENTS.forEach(function (b) { sommeil(b, t); });
     saison(ox, oy, vw, vh, t);
@@ -1103,20 +1170,29 @@ function creer(o) {
     if (o.surEntrer) o.surEntrer(proche.lieu, api);
   }
   // une conversation : les phrases s'écrivent une par une ; un toucher (ou Entrée) les complète, puis passe à la suivante.
-  // opt : { nom, qui, portrait, pages: [texte], choix: [{ texte, principal, action }], ton: "bien" | "mal", surFin }
+  // opt : { nom, qui, portrait, pages: [texte ou { t, nom, qui, portrait }], choix: [{ texte, principal, action }], ton: "bien" | "mal", passer, surFin }
   var dialogueOuvert = null;
   function dialogue(opt) {
     if (dialogueOuvert) dialogueOuvert.fermer(true);
     chemin = null; arrivee = null; touches = {}; joy.x = joy.y = 0;
     racine.classList.add("parle");
     var texte = el("p", { class: "vl-dial-texte" }), choix = el("div", { class: "vl-dial-choix" }), suite = el("span", { class: "vl-dial-suite", "aria-hidden": "true", text: "▼" });
-    var boite = el("div", { class: "vl-dial-boite" }, [el("strong", { class: "vl-dial-nom", text: opt.nom || "" }), opt.qui ? el("small", { class: "vl-dial-qui", text: opt.qui }) : null, texte, suite, choix]);
-    var d = el("div", { class: "vl-dial " + (opt.ton || ""), role: "dialog", "aria-label": opt.nom || "Conversation", "aria-live": "polite" }, [opt.portrait ? el("div", { class: "vl-dial-port", "aria-hidden": "true" }, [opt.portrait]) : null, boite]);
+    var pages = (opt.pages || []).map(function (p) { return typeof p === "string" ? { t: p } : p; }), i = 0, ecrit = 0, minuteur = null;
+    var nom = el("strong", { class: "vl-dial-nom" }), qui = el("small", { class: "vl-dial-qui" }), port = el("div", { class: "vl-dial-port", "aria-hidden": "true" });
+    var passer = pages.length > 1 ? el("button", { class: "vl-dial-passer", type: "button", text: "Passer", onclick: function (e) { e.stopPropagation(); ctl.passer(); } }) : null;
+    var bas = el("div", { class: "vl-dial-bas" }, [passer, suite]);
+    var boite = el("div", { class: "vl-dial-boite" }, [nom, qui, texte, bas, choix]);
+    var d = el("div", { class: "vl-dial " + (opt.ton || ""), role: "dialog", "aria-label": opt.nom || "Conversation", "aria-live": "polite" }, [port, boite]);
+    // qui parle : celui de la page, sinon celui de la conversation
+    function locuteur(p) {
+      var x = p.nom ? p : opt;
+      nom.textContent = x.nom || ""; qui.textContent = x.qui || ""; qui.style.display = x.qui ? "" : "none";
+      port.style.display = x.portrait ? "" : "none"; if (x.portrait && port.firstChild !== x.portrait) { port.innerHTML = ""; port.appendChild(x.portrait); }
+    }
     racine.appendChild(d); majInvite();
-    var pages = opt.pages || [], i = 0, ecrit = 0, minuteur = null;
-    function finDePage() { clearInterval(minuteur); minuteur = null; texte.textContent = pages[i]; if (i === pages.length - 1 && opt.choix && opt.choix.length) proposer(); else suite.style.visibility = ""; }
+    function finDePage() { clearInterval(minuteur); minuteur = null; texte.textContent = insecable(pages[i].t); if (i === pages.length - 1 && opt.choix && opt.choix.length) proposer(); else suite.style.visibility = ""; }
     function poser() {
-      var p = pages[i] || ""; ecrit = 0; suite.style.visibility = "hidden";
+      var p = insecable((pages[i] = pages[i] || { t: "" }).t); ecrit = 0; suite.style.visibility = "hidden"; locuteur(pages[i]);
       if (CALME) { finDePage(); return; }
       // la phrase entière est déjà en place (invisible) : rien ne bouge pendant qu'elle s'écrit
       var vu = el("span"), reste = el("i", { text: p }); texte.textContent = ""; texte.appendChild(vu); texte.appendChild(reste);
@@ -1127,7 +1203,7 @@ function creer(o) {
       }, 34);
     }
     function proposer() {
-      suite.style.display = "none"; d.style.cursor = "default";
+      bas.style.display = "none"; d.style.cursor = "default";
       if (choix.firstChild) return;
       opt.choix.forEach(function (c) { choix.appendChild(el("button", { type: "button", class: c.principal ? "principal" : null, text: c.texte, onclick: function (e) { e.stopPropagation(); ctl.fermer(); if (c.action) c.action(); } })); });
       choix.firstChild.focus({ preventScroll: true });
@@ -1135,6 +1211,7 @@ function creer(o) {
     var ctl = {
       el: d, boite: boite,
       avancer: function () { if (minuteur) { finDePage(); return; } if (choix.firstChild) return; if (++i < pages.length) poser(); else ctl.fermer(); },
+      passer: function () { if (opt.passer === "fermer" || !(opt.choix && opt.choix.length)) { ctl.fermer(); return; } clearInterval(minuteur); i = pages.length - 1; locuteur(pages[i]); finDePage(); },
       choisir: function (sens) { var l = [].slice.call(choix.children), k = l.indexOf(document.activeElement); if (l.length) l[(k + sens + l.length) % l.length].focus(); },
       fermer: function (vite) {
         if (dialogueOuvert !== ctl) return;
@@ -1182,7 +1259,7 @@ function creer(o) {
     }
     dedans.appendChild(el("h3", { text: "La place" }));
     POI.forEach(function (p) {
-      if (p === MAISON || (p.sorte !== "batiment" && !p.quartier && ["puits", "fontaine", "defi", "boutique"].indexOf(p.sorte) >= 0 && isPlace(p)))
+      if (p === MAISON || (p.sorte !== "batiment" && !p.quartier && ["puits", "fontaine", "defi", "boutique", "livre"].indexOf(p.sorte) >= 0 && isPlace(p)))
         dedans.appendChild(bouton(p, null, p.lieu.plaque ? p.lieu.plaque.titre : p.lieu.bulle, p.lieu.plaque && p.lieu.plaque.bas));
     });
     Q.forEach(function (q) {
@@ -1336,7 +1413,7 @@ function creer(o) {
     dialogue: dialogue, dire: dire, reveiller: reveiller,
     entrer: function (id) { var b = batimentDe(id); if (b) allerOuvrir(b); },
     marquer: function (qui, m) { GENS.concat(PASSANTS).forEach(function (g) { if (g.f === qui) g.marque = m; }); },
-    gens: function () { return GENS.concat(PASSANTS).map(function (g) { return { nom: g.f.nom, x: g.x, y: g.y, marque: g.marque, passant: !!g.passant, devant: g.poi.devant }; }); },
+    gens: function () { return GENS.concat(PASSANTS).map(function (g) { return { nom: g.f.nom, f: g.f, x: g.x, y: g.y, marque: g.marque, passant: !!g.passant, devant: g.poi.devant }; }); },
     parler: function (nom) { var g = GENS.concat(PASSANTS).filter(function (x) { return x.f.nom === nom; })[0]; if (!g) return; if (g.passant) rejoindre(g); else allerOuvrir(g.poi); },
     eveil: function (id) { var b = batimentDe(id); return b ? +b.eveil.toFixed(2) : null; }, lumiere: function () { return { nuit: +nuit.toFixed(2), aurore: +aurore.toFixed(2), saison: SAISON }; },
     autre: autre, oter: oter, allumer: allumer, classe: classe,
