@@ -192,7 +192,7 @@ var VILLE_HOTES = {
   ]
 };
 
-// Les passants : des habitants imaginaires, à l'époque de la classe. Ils font réviser ce qu'on a déjà vu.
+// Les passants : des habitants imaginaires (c'est écrit sous leur nom), à l'époque de la classe. Ils font réviser ce qu'on a déjà vu.
 var VILLE_PASSANTS = {
   "5e": [
     { nom: "Une marchande", perso: { peau: "#C98E62", coiffure: "tresses", cheveux: "#6B4226", barbe: "", tenue: "marchand", chapeau: "" } },
@@ -212,9 +212,7 @@ var VILLE_PASSANTS = {
   ]
 };
 var VILLE_PAROLES = {
-  accueil: ["Te voilà enfin ! Je suis Hérodote. J'ai raconté l'histoire pour que l'on n'oublie pas.",
-    "Mais cette ville s'est endormie. Ses bâtiments ont perdu leurs couleurs, et la mémoire avec.",
-    "Entre, réponds aux questions : à chaque étape réussie, un bâtiment se réveille un peu plus."],
+  // l'accueil et l'histoire de la ville sont dans ville-recit.js
   question: ["Tiens, toi qui étudies… J'ai un trou de mémoire !", "Une question, si tu as un instant ?", "On m'a dit que tu connaissais ton cours. Voyons ça !"],
   // quand ils n'ont pas de question à poser : comment marche la ville
   bavardage: ["Chaque bâtiment se réveille quand on réussit ses étapes. Tu nous aides ?", "Pour relire ton cours, touche le panneau devant la porte du bâtiment.", "Les questions ratées reviennent à la fontaine, sur la place.", "Reviens me voir quand tu auras réussi une étape : j'aurai une question pour toi."]

@@ -18,7 +18,8 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `rituels/ville-perso.js` | Le dessin des personnages et des compagnons, en pixels (`VillePerso`), à charger avant `ville.js` |
 | `rituels/ville-batiments.js`, `rituels/ville-ambiances.js` | Les bâtiments dessinés par le code (`VilleBatiments`) et l'ambiance de chaque classe (`VilleAmbiances`), à charger avant `ville.js`, dans cet ordre |
 | `rituels/ville-salles.js` | La salle de chaque chapitre, dessinée par le code (`VilleSalles`), à charger après `ville-batiments.js` |
-| `rituels/ville-habitants.js` | Les textes des hôtes, des passants et d'Hérodote (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
+| `rituels/ville-habitants.js` | Les textes des hôtes et des passants (`VILLE_HOTES`, `VILLE_PASSANTS`, `VILLE_PAROLES`) |
+| `rituels/ville-recit.js` | L'histoire de l'année : `VILLE_RECIT[classe]`, `VILLE_TRACES[fiche]` (la phrase du livre), `VILLE_ANECDOTES`, `VILLE_HERODOTE` |
 | `rituels/serveur-ville.js` | L'adresse du serveur de la ville ensemble |
 | `rituels/ville-base.js` | La ville ensemble par la base Firebase du professeur (`VilleBase`), ses règles de sécurité (`VilleBase.REGLES`) et les noms proposés aux élèves (voir §6) |
 | `serveur/` | Ce serveur (Node, pour Railway) |
@@ -41,7 +42,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 - **Écran très bas** (téléphone couché) : `ajusterPlace` raccourcit d'abord la légende, puis l'explication ; s'il manque encore de la place, la fiche de correction se fait défiler (`court`, `defile`) et « Continuer » reste en vue.
 - **Sans toucher au chemin** : un document, un croquis ou une frise de chapitre qui n'est cité dans aucune `partie`, et un graphique marqué `aPart: true`, n'ajoutent pas d'étape. Avant de publier, comparer les clés du chemin de tous les chapitres avec la version en ligne : une clé qui change, c'est une étape à refaire pour l'élève.
 - **`BANQUE`** : `{ n, d, t, k, q, r }`. On rattache une question à un chapitre par `q.n === ch.n && q.t === ch.rituel`.
-- **`activation.json`** : `visibles` (les fiches ouvertes aux élèves), `aventure` (les classes où le mode aventure est ouvert), `parties`. Le professeur le publie depuis l'Espace professeur de Réviser, par l'API GitHub, avec un jeton personnel gardé sur son seul appareil (`reviser-prof-v1`).
+- **`activation.json`** : `visibles` (les fiches ouvertes aux élèves), `aventure` (les classes où le mode aventure est ouvert), `parties`, `ville` (la ville de la classe, voir §5). Le professeur le publie depuis l'Espace professeur de Réviser, par l'API GitHub, avec un jeton personnel gardé sur son seul appareil (`reviser-prof-v1`).
 
 ---
 
@@ -68,7 +69,7 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | Clé | Contenu |
 |---|---|
 | `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
-| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs` (chacune avec sa classe `n` : elle ne revient que dans cette classe, voir `erreursDues(n)`), `serie` (`n` : les jours de révision, additionnés, qui ne redescendent jamais ; `jour` : le dernier), `jour` (les quêtes : `date`, `quetes`, `compte`, `recues`), `coeurs`, `stats` (`serieMax` suit `serie.n`), `ici`, `villeVue` (l'accueil d'Hérodote a été vu) |
+| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs` (chacune avec sa classe `n` : elle ne revient que dans cette classe, voir `erreursDues(n)`), `serie` (`n` : les jours de révision, additionnés, qui ne redescendent jamais ; `jour` : le dernier), `jour` (les quêtes : `date`, `quetes`, `compte`, `recues`), `coeurs`, `stats` (`serieMax` suit `serie.n`), `ici`, `villeVue` (la première visite a eu lieu), `recit` (`v[classe]` : ce qui a été entendu, `debut`, `fin` ou la clé d'un quartier ; `non` : l'histoire est coupée) |
 | `reviser-aventure-v1`, `maison` | `a` { objet : nombre acheté }, `s` [chapitres dont on a le souvenir], `neufs` [souvenirs pas encore vus], `p` { pièce : { `m` mur, `s` sol, `o` [[objet, colonne, rangée, 1 si retourné]] } }. Un objet : son nom dans `MAISON_RAYONS`, `s:<chapitre>` ou `m:<chapitre>|<document>` |
 | `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
@@ -148,7 +149,9 @@ Dans `reviser.html` : `quartiersVille` et `placeVille` construisent cette descri
 
 **L'immersion** (le pourquoi est dans `VILLE.md`, §3 bis) :
 - **L'éveil** : `eveilDe(e)` le calcule à partir de `etatChapitre(ch)`. Le moteur retire les couleurs du bâtiment avec des modes de fusion (`terne`, treize niveaux gardés en mémoire), pas avec `ctx.filter`, que Safari ne connaît pas partout. Au retour d'un niveau, `vueVille` compare l'éveil à celui noté en entrant et appelle `reveiller`.
-- **Parler à quelqu'un** appelle `surEntrer({ parler: lui })` ; `parlerHote`, `parlerAccueil` et `parlerPassant` répondent avec `ville.dialogue(…)`. La question d'un passant vient des mêmes réserves que les niveaux (`questionPassant`, `versPlateformes`).
+- **L'histoire** (`etatRecit`, `parlerGuide`, `ouvrirLivre`, `habitantsVille`) se calcule à chaque visite, à partir de `modeleMonde(n)`. Un quartier du récit est repéré par `<d> <numéro du thème>` (`histoire 1`, `0` pour l'introduction). `x.fini` : tous ses chapitres sont ouverts et finis ; `x.vie` (0 à 1) règle les lampes, les fanions, les oiseaux et les habitants. Elle n'écrit que dans `av.recit`.
+- **Une page de dialogue** est une phrase, ou `{ t, nom, qui, portrait }` quand un autre prend la parole. `passer: "fermer"` : le bouton « Passer » ferme au lieu de mener aux choix.
+- **Parler à quelqu'un** appelle `surEntrer({ parler: lui })` ; `parlerHote`, `parlerAccueil`, `parlerGuide` et `parlerPassant` répondent avec `ville.dialogue(…)`. La question d'un passant vient des mêmes réserves que les niveaux (`questionPassant`, `versPlateformes`).
 - **La lumière** (`eclairer`) : un voile de nuit dans un petit canevas à part, percé par chaque lumière. L'heure vient de l'appareil, ou de `?heure=` et `?mois=` dans l'adresse.
 - **Dans un bâtiment** : `sceneBatiment` place l'hôte et l'élève autour de la question (grand écran), ou leurs têtes au-dessus (téléphone).
 - **Mouvement réduit** (`prefers-reduced-motion`) : ni particules, ni cercle, ni texte qui s'écrit.

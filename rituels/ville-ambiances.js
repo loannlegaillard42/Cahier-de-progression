@@ -5,6 +5,7 @@
      sol        les couleurs de l'herbe et du pavé, et le motif du pavé ("dalles", "paves" ou rien) ; absent : le sol de sol.png
      decor      ce qui remplace un dessin de decor.png : arbre, sapin, bord (la lisière), haie, lampadaire, fontaine, puits, banc, fleurs
      curiosites des objets de l'époque, à la place d'un arbre sur deux au fond des rues
+     fanions    deux couleurs, pour les quartiers terminés ; livre : l'objet du récit sur la place (LIVRES)
      maison     la maison de l'élève ; generique : les maisons des chapitres qui n'ont pas encore de monument (types de ville-batiments.js)
    CHAPITRES PAS ENCORE ÉCRITS : A_VENIR donne leur bâtiment, montré derrière un échafaudage. Dès que la fiche existe dans cours.js,
    c'est son « monument » qui compte ; la ligne d'ici ne sert plus.
@@ -67,6 +68,25 @@ function dessin(nom) {
   return FAITS[nom] = O.contourer(t, D.l, D.h, VERTS.indexOf(nom) >= 0 ? FEUILLE : null);
 }
 
+// ----- le livre de l'année, sur la place : k, le nombre de lignes déjà revenues (0 à 6) -----
+var LIVRES = {
+  // un manuscrit ouvert sur son lutrin
+  lutrin: { l: 32, h: 37, d: function (c, k) { var i; c.r(14, 18, 4, 16, BOIS); c.r(14, 18, 1, 16, "#9B6A42"); c.r(8, 33, 16, 3, CLAIR); c.r(8, 33, 16, 1, "#C8935E"); c.r(3, 15, 26, 4, CLAIR); c.r(3, 15, 26, 1, "#C8935E"); c.r(1, 3, 30, 13, "#8A2E2E");
+    c.r(2, 2, 13, 13, "#F6EBCB"); c.r(17, 2, 13, 13, "#F6EBCB"); c.r(15, 3, 2, 13, "#C9B68A"); c.r(2, 14, 13, 1, "#DCCB9E"); c.r(17, 14, 13, 1, "#DCCB9E");
+    if (k) { c.r(4, 4, 3, 3, "#B03A2E"); c.r(5, 5, 1, 1, OR); } for (i = 0; i < k; i++) c.r(i < 3 ? (i ? 4 : 8) : 19, 5 + (i % 3) * 3, i ? 9 : 5, 1, "#4A3524"); if (k > 5) c.r(26, 9, 2, 4, OR); } },
+  // une presse à bras, et sa feuille
+  presse: { l: 36, h: 45, d: function (c, k) { var i; c.r(3, 6, 4, 36, BOIS); c.r(29, 6, 4, 36, BOIS); c.r(3, 6, 1, 36, "#9B6A42"); c.r(29, 6, 1, 36, "#9B6A42"); c.r(1, 3, 34, 5, CLAIR); c.r(1, 3, 34, 1, "#C8935E"); c.r(1, 41, 34, 3, BOIS); c.ronde(16, 8, 4, 8, "#8C8678"); for (i = 0; i < 4; i++) c.r(16, 9 + i * 2, 4, 1, FER); c.r(19, 12, 13, 2, CLAIR); c.r(9, 16, 18, 4, BOIS); c.r(9, 16, 18, 1, "#9B6A42");
+    c.r(5, 33, 26, 4, CLAIR); c.r(5, 33, 26, 1, "#C8935E"); c.r(8, 21, 20, 12, "#FBF6E6"); c.r(8, 32, 20, 1, "#D8CCB4"); if (k) c.r(12, 22, 12, 2, "#2A2436"); for (i = 1; i < k; i++) c.r(i % 2 ? 10 : 19, 25 + ((i - 1) >> 1) * 3, 7, 1, "#4A4658"); } },
+  // une pile de journaux, et la une du jour sur son panneau
+  journaux: { l: 34, h: 39, d: function (c, k) { var i; c.r(9, 1, 22, 31, BOIS); c.r(9, 1, 22, 1, "#9B6A42"); c.r(11, 3, 18, 27, "#F6F2E6"); if (k) c.r(13, 5, 14, 3, "#1F2430"); if (k > 1) c.r(13, 10, 7, 7, "#8C8A88"); for (i = 2; i < k; i++) c.r(i % 2 ? 13 : 22, i < 4 ? 11 + (i - 2) * 9 : 23 + (i - 4) * 3, i < 4 && i % 2 === 0 ? 5 : 12, 1, "#4A4658"); c.r(11, 32, 2, 6, BOIS); c.r(27, 32, 2, 6, BOIS);
+    for (i = 0; i < 4; i++) { c.r(1 + (i % 2), 34 - i * 3, 14, 3, "#EDE6D2"); c.r(1 + (i % 2), 36 - i * 3, 14, 1, "#B7AE96"); } if (k) c.r(4, 25, 8, 1, "#1F2430"); } }
+};
+function livre(classe, part) {
+  var D = LIVRES[(AMBIANCES[classe] || {}).livre] || LIVRES.lutrin, t = document.createElement("canvas"); t.width = D.l; t.height = D.h;
+  D.d(O.crayon(t.getContext("2d", { willReadFrequently: true })), Math.max(0, Math.min(6, Math.ceil(part * 6))));
+  return O.contourer(t, D.l, D.h, null);
+}
+
 // ----- le sol : les tuiles de sol.png, d'autres couleurs, et un motif de pavage qui se répète toutes les 16 cases -----
 function rvb(c) { var n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 var MOTIFS = {
@@ -93,11 +113,11 @@ function peindreSol(S, image) {
 
 // ---------- une ambiance par classe ----------
 var AMBIANCES = {
-  "5e": { nom: "Bourg médiéval", decor: { lampadaire: "torche" }, curiosites: ["charrette", "banniere", "tonneaux"], generique: ["generique"] },
-  "2nde": { nom: "Rivages de la Méditerranée et de l'Europe moderne", sol: { herbe: "#93A94C", pave: "#E9DCC0", motif: "dalles" },
+  "5e": { nom: "Bourg médiéval", livre: "lutrin", fanions: ["#C0392B", "#F2C53D"], decor: { lampadaire: "torche" }, curiosites: ["charrette", "banniere", "tonneaux"], generique: ["generique"] },
+  "2nde": { nom: "Rivages de la Méditerranée et de l'Europe moderne", livre: "presse", fanions: ["#3F72B4", "#F6F0E0"], sol: { herbe: "#93A94C", pave: "#E9DCC0", motif: "dalles" },
     decor: { arbre: "olivier", sapin: "pin", bord: "cypres", haie: "lavande", lampadaire: "lanterne", fontaine: "fontainemarbre", puits: "puitspierre", banc: "bancpierre", fleurs: "fleurssud" },
     curiosites: ["colonne", "armillaire", "buste"], maison: "maisonsoleil", generique: ["maisonmediterranee", "maisonmediterranee:1", "maisonmediterranee:2"] },
-  "1ere": { nom: "Grande ville, du XIXe siècle à aujourd'hui", sol: { herbe: "#5C9152", pave: "#B4B3B6", motif: "paves" },
+  "1ere": { nom: "Grande ville, du XIXe siècle à aujourd'hui", livre: "journaux", fanions: ["#2F5DA8", "#D8433A"], sol: { herbe: "#5C9152", pave: "#B4B3B6", motif: "paves" },
     decor: { arbre: "platane", sapin: "marronnier", bord: "marronnier", haie: "buis", fontaine: "fontainefonte", puits: "pompe", banc: "bancfonte", fleurs: "massif" },
     curiosites: ["affiches", "kiosque", "horlogerue"], maison: "maisonville", generique: ["immeuble", "immeuble:2", "immeuble:1"] }
 };
@@ -111,7 +131,7 @@ var A_VENIR = {
     "geo 3 Question 1": "ferme", "geo 3 Question 2": "eoliennes", "geo 3 Question spécifique": "village", "geo 4 Thème conclusif": "shanghai" }
 };
 function pour(classe) {
-  var A = AMBIANCES[classe] || AMBIANCES["5e"], R = { nom: A.nom, decor: {}, curiosites: (A.curiosites || []).map(dessin), maison: A.maison || "maison", generique: A.generique || ["generique"] };
+  var A = AMBIANCES[classe] || AMBIANCES["5e"], R = { nom: A.nom, decor: {}, curiosites: (A.curiosites || []).map(dessin), maison: A.maison || "maison", generique: A.generique || ["generique"], fanions: A.fanions };
   Object.keys(A.decor || {}).forEach(function (k) { R.decor[k] = dessin(A.decor[k]); });
   R.peindreSol = A.sol ? function (image) { return peindreSol(A.sol, image); } : null;
   return R;
@@ -123,5 +143,5 @@ function batiment(x) {
   var G = (AMBIANCES[x.classe] || AMBIANCES["5e"]).generique;
   return G[(x.rang || 0) % G.length];
 }
-window.VilleAmbiances = { pour: pour, batiment: batiment, A_VENIR: A_VENIR, dessin: dessin, CLASSES: Object.keys(AMBIANCES), DECORS: Object.keys(DESSINS) };
+window.VilleAmbiances = { pour: pour, batiment: batiment, livre: livre, A_VENIR: A_VENIR, dessin: dessin, CLASSES: Object.keys(AMBIANCES), DECORS: Object.keys(DESSINS) };
 })();
