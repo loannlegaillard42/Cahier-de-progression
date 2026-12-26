@@ -63,14 +63,20 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | Clé | Contenu |
 |---|---|
 | `reviser-v1` (`prog`) | Progression des cartes : `cartes[id] = { b, t }`, avec `b` la boîte (0 à 5, revue après `[0,1,2,4,8,16]` jours, maîtrisée à 3) et `t` la date ; plus `quiz`, `point`, `carte`, `docs`, `niveau` |
-| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs` (chacune avec sa classe `n` : elle ne revient que dans cette classe, voir `erreursDues(n)`), `serie`, `jour` (quêtes du jour), `coeurs`, `stats`, `ici`, `villeVue` (l'accueil d'Hérodote a été vu) |
+| `reviser-aventure-v1` (`av`) | Le jeu : `perso` (peau, coiffure, cheveux, barbe, tenue, couleur, chapeau, objet, compagnon), `possede`, `xp`, `ducats`, `niveaux[clé] = { e, t }` (étoiles par étape), `coffres`, `badges`, `musee`, `erreurs` (chacune avec sa classe `n` : elle ne revient que dans cette classe, voir `erreursDues(n)`), `serie` (`n` : les jours de révision, additionnés, qui ne redescendent jamais ; `jour` : le dernier), `jour` (les quêtes : `date`, `quetes`, `compte`, `recues`), `coeurs`, `stats` (`serieMax` suit `serie.n`), `ici`, `villeVue` (l'accueil d'Hérodote a été vu) |
 | `reviser-aventure-v1`, `maison` | `a` { objet : nombre acheté }, `s` [chapitres dont on a le souvenir], `neufs` [souvenirs pas encore vus], `p` { pièce : { `m` mur, `s` sol, `o` [[objet, colonne, rangée, 1 si retourné]] } }. Un objet : son nom dans `MAISON_RAYONS`, `s:<chapitre>` ou `m:<chapitre>|<document>` |
 | `reviser-serveur-v1` | La clé du professeur pour ouvrir la ville à la classe, et le dernier pseudo |
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) |
 | `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, `b` : le chapitre dont on a franchi la porte, `ev` : son éveil à ce moment-là |
 
-Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges, la série et la maison (`h`, vérifiée par `nettoyerMaison` ; un ancien code sans `h` laisse la maison de l'appareil). Il sert à changer d'appareil sans compte.
+Le **code de sauvegarde** (`A1…` compressé, ou `A0…`) contient le personnage, les possessions, les étoiles, les coffres, les ducats, les badges, les jours de révision et la maison (`h`, vérifiée par `nettoyerMaison` ; un ancien code sans `h` laisse la maison de l'appareil). Il sert à changer d'appareil sans compte.
+
+**Les récompenses** (le pourquoi est dans `VILLE.md`, §3 quater) :
+- `gainEtape(valeur, étoiles, ancien)` est la seule règle des ducats d'une étape : tout la première fois, puis les étoiles en plus et `GAIN_REVISION` (autre jour) ou `GAIN_REJOUER` (même jour). Le défi, le passage et les séances de contrôle y passent aussi.
+- `reglesDucats()` écrit ces règles pour l'élève, au panneau des quêtes et à la boutique : changer un gain, c'est aussi changer cette liste.
+- `retrouverJours()`, au chargement, rend à une ancienne sauvegarde le plus grand nombre de jours qu'elle contient. Aucun champ nouveau : l'ancienne version relit les nouvelles sauvegardes, et l'inverse.
+- `journee()` garde les quêtes commencées ; `modalQuetes(ch)` est le panneau ; `seancesManquees(plan)` et `#/controle/<classe>/seance/<rang>` servent à rattraper une séance.
 
 Fonctions du jeu que la ville réutilise : `modeleMonde(n)` (les lieux de l'année dans l'ordre du plan), `etatChapitre(ch)`, `chapitreDuMoment(m)`, `suiteChapitre(ch, e)`, `routeAventure(ch)`, `noeudFait`, `noeudOuvert`, `maitriseChapitre(ch)`, `vueCartes`, `OUTILS`.
 
