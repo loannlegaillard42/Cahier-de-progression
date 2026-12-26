@@ -121,6 +121,10 @@ var CSS = [
   ".vl-nom{padding:1px 6px;border-radius:7px;background:rgba(20,23,63,.78);color:#fff;font:700 13px/1.35 Lecture,Inter,system-ui,sans-serif;white-space:nowrap}",
   ".vl-nom.gens{background:#F4F2FF;color:#1C1F4A;border-radius:7px}",
   ".vl-nom.prof{background:#FFD34D;color:#1C1F4A}",
+  ".vl-nom.moi{background:#6C4CF1}",
+  // un pseudo qui a dû s'écarter garde un trait jusqu'à son personnage
+  ".vl-nom::after{content:'';position:absolute;left:calc(50% + var(--vl-fx,0px));top:100%;width:2px;margin-left:-1px;height:var(--vl-f,0px);background:rgba(20,23,63,.6)}",
+  ".vl-nom.prof::after{background:#FFD34D}.vl-nom.moi::after{background:#6C4CF1}",
   ".vl-reaction{z-index:1;padding:3px 9px;border-radius:12px;background:#fff;color:#1C1F4A;font:800 14.5px/1.3 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}",
   ".vl-dedans-nb{padding:2px 9px;border-radius:999px;background:#2E9E6A;color:#fff;font:800 14px/1.4 Lecture,Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}",
   ".vl-planche u{display:block;text-decoration:none;font-weight:700;margin-top:1px;color:#22738F}",
@@ -580,12 +584,15 @@ function creer(o) {
   // ---------- la ville partagée : les autres personnages ----------
   var ENS = o.ensemble || null, AUTRES = {}, envoi = 0, dernierEnvoi = "";
   if (ENS) racine.classList.add("a-plusieurs");
+  // mon pseudo, comme les autres le voient
+  var monNom = ENS && ENS.pseudo ? el("div", { class: "vl-nom" + (ENS.prof ? " prof" : " moi"), text: ENS.pseudo }) : null;
+  if (monNom) { monNom.joueur = true; calque.appendChild(monNom); }
   function horsCarte(v, max) { return typeof v !== "number" || !isFinite(v) || v < 0 || v > max; }
   function autre(id, f) {
     var a = AUTRES[id];
     if (!a) {
       a = AUTRES[id] = { x: null, y: null, tx: null, ty: null, d: 0, b: null, marche: 0, A: apparence(f.perso), nom: el("div", { class: "vl-nom" }), bulle: null, finBulle: 0 };
-      calque.appendChild(a.nom);
+      a.nom.joueur = true; calque.appendChild(a.nom);
     }
     if (f.pseudo !== undefined) { a.nom.textContent = f.pseudo; a.nom.className = "vl-nom" + (f.prof ? " prof" : ""); }
     if (f.perso) a.A = apparence(f.perso);
@@ -645,7 +652,10 @@ function creer(o) {
       placer(a.nom, a.x, haut, ox, oy, e, voir); bulle(a, a.x, haut - 16 / e, voir);
     });
     bulle(maBulle, moi.x, moi.y * TUILE - 32, true);
+    if (monNom) placer(monNom, moi.x, moi.y * TUILE - 32, ox, oy, e, !dialogueOuvert);
   }
+  // là où peut aller un pseudo : au-dessus de la tête, puis plus haut, sous les pieds, un peu de côté (en largeurs, en rangs)
+  var PLACES_NOM = [[0, 0], [0, 1], [0, -1], [.6, 0], [-.6, 0], [0, 2], [.6, 1], [-.6, 1], [.6, -1], [-.6, -1], [0, 3], [.6, 2], [-.6, 2], [0, -2], [.6, -2], [-.6, -2], [.6, 3], [-.6, 3], [0, 4], [0, 5]];
   // un bâtiment rallumé par la classe : un halo chaud, et des étincelles
   function halo(b, t) {
     var h = b.devant.y * TUILE - b.haut, cy = b.haut + h * .55, r = Math.max(h, 90) * (.86 + Math.sin(t / 600) * .03);
@@ -845,7 +855,7 @@ function creer(o) {
     function nom(n, rang) { if (n && n.ici) ajouter(n, n.ici[0], n.ici[1], rang); }
     GENS.concat(PASSANTS).forEach(function (g) { nom(g.nom, 4); nom(g.bulle, 3); });
     Object.keys(AUTRES).forEach(function (id) { nom(AUTRES[id].nom, 4); nom(AUTRES[id].bulle, 3); });
-    nom(maBulle.bulle, 3);
+    nom(maBulle.bulle, 3); nom(monNom, 2);
     file.sort(function (a, b) { return a.rang - b.rang; });
     function croise(p, b) { return Math.min(b[2], p[2]) - Math.max(b[0], p[0]) > 2 && Math.min(b[3], p[3]) - Math.max(b[1], p[1]) > 2; }
     function occupe(b) { return pris.some(function (p) { return croise(p, b); }); }
@@ -884,6 +894,28 @@ function creer(o) {
           f.n.classList.toggle("leve", !porte);
           if (p !== et.p) { et.p = p; f.n.style.setProperty("--vl-p", p + "px"); }
         }
+      } else if (f.n.joueur) {
+        // le pseudo d'un joueur ne s'efface pas : il s'écarte. Il garde sa place tant qu'elle est libre, et n'en cherche une meilleure que de temps en temps
+        var n = f.n, R = f.h + 2, garde = n.place, place2 = -1;
+        var ou = function (k) { var p = PLACES_NOM[k], cx = Math.max(f.w + 3, Math.min(L - f.w - 3, x + p[0] * f.w * 2)); return [cx, p[1] >= 0 ? y - p[1] * R : y + 32 * e - p[1] * R + 1]; };
+        var va = function (k) { var p = ou(k), b = boite(p[0], p[1]); return !occupe(b) && !(n !== monNom && croise(corps[0], b)); };
+        if (x < -f.w || x > L + f.w || t < n.absent) libre = false;                // trop de monde ici : il attend un peu avant de revenir, sinon il clignoterait
+        else {
+          if (garde > 0 && t < n.revoir && va(garde)) place2 = garde;
+          else { n.revoir = t + 900; for (var q = 0; q < PLACES_NOM.length; q++) if (va(q)) { place2 = q; break; } }
+          libre = place2 >= 0;
+          if (!libre) n.absent = t + 1400;
+        }
+        if (libre) {
+          var o2 = ou(place2), dx = o2[0] - x, dy = o2[1] - y; n.place = place2;
+          if (CALME || !n.pose) { n.dx = dx; n.dy = dy; } else { n.dx += (dx - n.dx) * .18; n.dy += (dy - n.dy) * .18; }
+          if (Math.abs(n.dx - dx) + Math.abs(n.dy - dy) < 1) { n.dx = dx; n.dy = dy; }
+          n.style.transform = "translate(" + Math.round(x + n.dx) + "px," + Math.round(y + n.dy) + "px) translate(-50%,-100%)";
+          var fil = n.dy < -6 ? Math.round(-n.dy) : 0, fx = Math.round(Math.max(4 - f.w, Math.min(f.w - 4, -n.dx)));
+          if (fil !== n.fil || (fil && fx !== n.fx)) { n.fil = fil; n.fx = fx; n.style.setProperty("--vl-f", fil + "px"); n.style.setProperty("--vl-fx", fx + "px"); }
+          x = o2[0]; y = o2[1];
+        }
+        n.pose = libre;
       } else if (f.rang >= 4e4) libre = !occupe(boite(x, y));          // un nom s'efface ; une bulle, elle, se pose au-dessus de la précédente
       else {
         for (var k = 0; k < 5 && occupe(boite(x, y - k * (f.h + 3))); k++);
