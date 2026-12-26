@@ -1,7 +1,7 @@
 /* La ville de l'année : les créatures à collectionner (essai, pas encore branché au jeu).
    Trois par chapitre : l'élève en choisit une quand il a trois étoiles à toutes les étapes. Des créatures originales, tirées du cours.
    Ce fichier se relit et se corrige comme une fiche de cours.
-     nom, quoi : le nom et l'animal ; txt : la phrase à retenir ; aValider : le fait n'est pas dans cours.js, le professeur doit l'approuver
+     nom, quoi : le nom et l'animal ; txt : la phrase à retenir
      VilleCreatures.image(id)   // un canvas de 32 × 32, tourné vers la droite, les pieds à la ligne 30 */
 (function () {
 "use strict";
@@ -197,18 +197,18 @@ var DESSINS = {
 };
 var CREATURES = {
   "5e-h1-c1": [
-    { id: "elephant", nom: "Abulor", quoi: "Éléphant impérial", txt: "En 802, Charlemagne reçoit un éléphant, Abul‑Abbas, offert par le calife Haroun al‑Rachid.", aValider: true },
+    { id: "elephant", nom: "Abulor", quoi: "Éléphant impérial", txt: "En 802, Charlemagne reçoit un éléphant, Abul‑Abbas, offert par le calife Haroun al‑Rachid." },
     { id: "mosaique", nom: "Tesselin", quoi: "Oiseau de mosaïque", txt: "À Ravenne, une mosaïque montre Justinien entouré de soldats, de prêtres et de fonctionnaires." },
     { id: "ecolier", nom: "Plumidoux", quoi: "Hibou écolier", txt: "Charlemagne crée des écoles pour former des religieux et des fonctionnaires." }
   ],
   "2de-h1-c1": [
-    { id: "chouette", nom: "Drachmée", quoi: "Chouette casquée", txt: "La chouette, oiseau d'Athéna, est gravée sur les monnaies d'Athènes.", aValider: true },
+    { id: "chouette", nom: "Drachmée", quoi: "Chouette casquée", txt: "La chouette, oiseau d'Athéna, est gravée sur les monnaies d'Athènes." },
     { id: "louve", nom: "Luparia", quoi: "Louve romaine", txt: "Selon la légende, une louve a recueilli Romulus et Rémus, les fondateurs de Rome." },
     { id: "ostrakon", nom: "Ostracrabe", quoi: "Crabe à tesson", txt: "Ostracisme : les citoyens votent l'exil, pour dix ans, d'un homme jugé dangereux pour la démocratie." }
   ],
   "1re-h1-c1": [
-    { id: "coq", nom: "Cocorion", quoi: "Coq au bonnet phrygien", txt: "Sous la Révolution, le coq et le bonnet phrygien symbolisent la nation et la liberté.", aValider: true },
-    { id: "abeille", nom: "Impérabeille", quoi: "Abeille au bicorne", txt: "Napoléon choisit l'abeille comme emblème. Il est sacré empereur le 2 décembre 1804.", aValider: true },
+    { id: "coq", nom: "Cocorion", quoi: "Coq au bonnet phrygien", txt: "Sous la Révolution, le coq et le bonnet phrygien symbolisent la nation et la liberté." },
+    { id: "abeille", nom: "Impérabeille", quoi: "Abeille au bicorne", txt: "Napoléon choisit l'abeille comme emblème. Il est sacré empereur le 2 décembre 1804." },
     { id: "herisson", nom: "Piquarde", quoi: "Hérisson sans‑culotte", txt: "Les sans-culottes, militants populaires parisiens, réclament le suffrage universel et la taxation des grains." }
   ]
 };

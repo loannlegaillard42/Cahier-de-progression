@@ -285,6 +285,20 @@ Sources d'Hérodote : *Histoires*, I, prologue, et VII, 152, traduction de Larch
 
 ---
 
+## 3 septies. Les créatures et le duel (maquette, pas branché au jeu)
+
+| Fichier | Rôle |
+|---|---|
+| `rituels/ville-creatures.js` | Neuf créatures originales, trois par chapitre d'essai (5e, 2de, 1re), validées par Loann. Leurs noms et leurs phrases se relisent comme une fiche de cours |
+| `rituels/duel.html` | Le duel entre deux élèves sur un seul écran, chapitre 1 de 5e. Ni sauvegarde, ni réseau |
+
+- **La même question pour les deux, en même temps.** La vitesse ne compte pas : les deux attaques partent ensemble.
+- **Une erreur corrigée vaut autant qu'une bonne réponse** : la question revient aussitôt, et la réussir donne un bouclier. Un bouclier gardé vaut une vie à la fin.
+- **Toutes les créatures ont la même force**, et les réponses des deux élèves comptent pour leur équipe.
+- Les questions sur carte n'y sont pas encore : les cartes sont dessinées par Réviser.
+
+---
+
 ## 4. Pour essayer
 
 - Dans Réviser : `rituels/reviser.html?demo#/ville/5e` (ou `2nde`, `1ere`). En mode professeur, l'entrée « La ville de l'année » apparaît aussi sur l'accueil de la classe.

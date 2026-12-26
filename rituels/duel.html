@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Duel des créatures</title>
+<meta name="claude:search" content="Un jeu de révision en pixel art pour deux élèves sur un même écran. Chacun choisit une créature et répond aux mêmes questions d'histoire de 5e sur Byzance et l'Europe carolingienne. Une bonne réponse déclenche une attaque, une erreur corrigée donne un bouclier. Maquette d'un duel à la manière d'un jeu de combat au tour par tour.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+/* Maquette du duel entre deux élèves, sur un seul écran. Page à part : ni sauvegarde, ni réseau, rien n'est branché au jeu.
+   Les questions, les corrections et les documents viennent de cours.js ; les créatures, de ville-creatures.js. */
+@font-face { font-family: Panneaux; src: url(ville/panneaux.woff2); }
+@font-face { font-family: Lecture; src: url(ville/lecture.woff2); }
+:root { color-scheme: light; --encre: #241C2C; --papier: #FFF9EA; --azur: #2459B8; --gueules: #B3262E; --or: #FFC83D; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: #5E9E4A; color: var(--encre); font: 17px/1.35 Lecture, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, .pan { font-family: Panneaux, Lecture, sans-serif; font-weight: 400; line-height: 1.05; margin: 0; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid var(--or); outline-offset: 2px; }
+canvas { image-rendering: pixelated; display: block; }
+.azur { --c: var(--azur); --f: #DCE8FB; } .gueules { --c: var(--gueules); --f: #FBE0DE; }
+
+/* la lice : le ciel, les murailles, l'herbe */
+#lice { position: relative; height: clamp(200px, 35vh, 380px); overflow: hidden; background: linear-gradient(#8CCBEA 0 62%, #7DB65A 62%); }
+#lice .mur { position: absolute; left: 0; right: 0; bottom: 38%; height: 46px; background: repeating-linear-gradient(90deg, #C9B48C 0 26px, #B39C72 26px 28px); }
+#lice .mur::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: repeating-linear-gradient(90deg, #C9B48C 0 20px, transparent 20px 36px); }
+.lutteur { position: absolute; bottom: 8px; width: 160px; }
+.lutteur canvas { width: 160px; height: 160px; margin: auto; }
+.lutteur.azur { left: max(6vw, calc(50% - 400px)); } .lutteur.gueules { right: max(6vw, calc(50% - 400px)); }
+.lutteur::before { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 14px; border-radius: 50%; background: #4B7F39; }
+.lutteur > * { position: relative; }
+.lutteur.gueules canvas { transform: scaleX(-1); }
+.attaque.azur { animation: chargeD .6s ease-in-out; } .attaque.gueules { animation: chargeG .6s ease-in-out; }
+.touche canvas { animation: touche .5s steps(2) 2; }
+.bouclier::after { content: ""; position: absolute; inset: 2px -8px -4px; border: 5px solid var(--or); border-radius: 50%; background: rgba(255, 233, 160, .28); }
+@keyframes chargeD { 45% { transform: translate(min(17vw, 230px), -12px); } }
+@keyframes chargeG { 45% { transform: translate(max(-17vw, -230px), -12px); } }
+@keyframes touche { 50% { opacity: .4; } }
+.fiche { position: absolute; top: 10px; width: min(44vw, 330px); padding: 7px 12px 9px; background: var(--papier); border: 3px solid var(--c); border-radius: 10px; z-index: 2; }
+.fiche.azur { left: 10px; } .fiche.gueules { right: 10px; }
+.fiche .pan { font-size: 23px; display: flex; justify-content: space-between; gap: 8px; color: var(--c); }
+.vie { display: flex; gap: 3px; margin-top: 5px; } .vie i { flex: 1; height: 11px; border-radius: 3px; background: #D9D0C0; } .vie i.on { background: var(--c); }
+#manche { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-size: 21px; padding: 7px 12px; background: var(--encre); color: #fff; border-radius: 10px; white-space: nowrap; }
+#annonce { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); font-size: clamp(25px, 4vw, 40px); text-align: center; color: #fff; -webkit-text-stroke: 7px var(--encre); paint-order: stroke fill; width: 94%; z-index: 3; }
+
+/* la table : une colonne par élève, la question au milieu */
+#table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; padding: 12px; max-width: 1360px; margin: auto; align-items: start; }
+.carte { background: var(--papier); border-radius: 12px; padding: 12px; }
+.camp { border: 4px solid var(--c); display: grid; gap: 9px; }
+.camp h2 { font-size: 25px; color: var(--c); }
+.rep { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 9px; align-items: center; text-align: left; min-height: 58px; padding: 8px 10px; background: var(--f); border: 2px solid var(--c); border-radius: 10px; }
+.rep b { font: 400 22px/34px Panneaux, sans-serif; text-align: center; color: #fff; background: var(--c); border-radius: 6px; }
+.rep:hover { background: #fff; }
+.etat { padding: 22px 8px; text-align: center; font-size: 18px; }
+.verdict { font-size: 27px; } .bon { color: #1C6B35; } .rate { color: #A33B12; }
+#sujet { display: grid; gap: 10px; }
+#q { font-size: 21px; line-height: 1.28; font-weight: 700; }
+#chrono { height: 9px; border-radius: 5px; background: #E3D8C2; overflow: hidden; } #chrono i { display: block; height: 100%; background: var(--encre); }
+.doc { display: grid; justify-items: center; gap: 5px; margin: 0; }
+.doc button { position: relative; padding: 0; border: 0; background: none; max-width: 100%; } .doc img { display: block; max-width: 100%; height: clamp(150px, 34vh, 300px); object-fit: contain; border-radius: 6px; }
+.doc button span { position: absolute; right: 5px; bottom: 5px; font-size: 14px; background: var(--encre); color: #fff; border-radius: 5px; padding: 2px 8px; }
+.doc figcaption { font-size: 14px; color: #5A5062; text-align: center; }
+.frise { width: 100%; display: grid; gap: 7px; } .frise div { position: relative; height: 40px; background: linear-gradient(#EFE4CC, #EFE4CC) bottom / 100% 16px no-repeat; }
+.frise i { position: absolute; height: 16px; bottom: 0; } .frise span { font-size: 15px; white-space: nowrap; }
+.expl { border-left: 0; background: #FFF0BF; border-radius: 9px; padding: 11px 13px; }
+.go { border: 0; border-radius: 10px; background: var(--encre); color: #fff; font: 400 25px/1 Panneaux, sans-serif; padding: 13px 24px; min-height: 50px; justify-self: center; } .go:disabled { opacity: .45; cursor: default; }
+
+/* l'entrée et la fin */
+.page { max-width: 1180px; margin: auto; padding: 18px 14px 30px; display: grid; gap: 14px; }
+.page h1 { font-size: clamp(36px, 6vw, 56px); color: #fff; text-align: center; -webkit-text-stroke: 8px var(--encre); paint-order: stroke fill; }
+.page h1 + p { color: #fff; background: var(--encre); border-radius: 8px; padding: 5px 12px; justify-self: center; text-align: center; }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.choix button { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 3px solid transparent; border-radius: 10px; background: var(--f); font: 400 20px/1 Panneaux, sans-serif; }
+.choix canvas { width: 96px; height: 96px; max-width: 100%; } .choix [aria-pressed=true] { border-color: var(--c); background: #fff; }
+.regles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .regles .pan { font-size: 23px; margin-bottom: 3px; }
+.temps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; } #temps button { min-height: 44px; padding: 6px 14px; border: 3px solid #CFC2A6; border-radius: 9px; background: #fff; } #temps [aria-pressed=true] { border-color: var(--encre); font-weight: 700; }
+.bilan { text-align: center; display: grid; justify-items: center; gap: 5px; border: 4px solid var(--c); } .bilan canvas { width: 128px; height: 128px; } .bilan .gros { font-size: 40px; color: var(--c); }
+ul { margin: 6px 0 0; padding-left: 20px; } li { margin-bottom: 6px; }
+dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier); max-width: 96vw; } dialog::backdrop { background: rgba(20, 14, 28, .82); } dialog img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto 8px; } dialog p { text-align: center; margin-bottom: 8px; } dialog .go { display: block; margin: auto; }
+@media (max-width: 900px) { #manche { top: auto; bottom: 8px; } }
+@media (max-width: 800px) {
+  body { font-size: 16px; }
+  #lice { height: 160px; } .lutteur { width: 96px; } .lutteur canvas { width: 96px; height: 96px; } #manche { font-size: 18px; padding: 4px 8px; } #annonce { top: 59%; font-size: 21px; -webkit-text-stroke-width: 6px; }
+  #table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; } #sujet { grid-column: 1 / -1; order: -1; }
+  .carte { padding: 9px; } .camp { gap: 6px; } .camp h2 { font-size: 21px; } #sujet { gap: 7px; } .bilan .gros { font-size: 25px; } .rep { grid-template-columns: minmax(0, 1fr); padding: 5px 7px; min-height: 52px; line-height: 1.22; } .rep b { display: none; } #q { font-size: 18px; } .doc img { height: 132px; } .fiche .pan { font-size: 19px; }
+  .regles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .choix button { font-size: 17px; } .page .deux { grid-template-columns: minmax(0, 1fr); } #fin .deux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .attaque.azur, .attaque.gueules, .touche canvas { animation: none; } }
+</style>
+</head>
+<body>
+<main class="page" id="entree">
+  <h1>Duel des créatures</h1>
+  <p>Byzance et l'Europe carolingienne · 5e · maquette pour deux joueurs, un seul écran</p>
+  <div class="deux">
+    <section class="carte camp azur"><h2>Joueur Azur, à gauche</h2><div class="choix" data-j="0"></div><p data-txt="0"></p></section>
+    <section class="carte camp gueules"><h2>Joueur Gueules, à droite</h2><div class="choix" data-j="1"></div><p data-txt="1"></p></section>
+  </div>
+  <div class="regles">
+    <div class="carte"><h2 class="pan">Même question</h2><p>Chacun répond de son côté. La vitesse ne compte pas.</p></div>
+    <div class="carte"><h2 class="pan">Juste</h2><p>Ta créature attaque : l'autre perd une vie.</p></div>
+    <div class="carte"><h2 class="pan">Faux</h2><p>Lis la correction : la question revient tout de suite.</p></div>
+    <div class="carte"><h2 class="pan">Erreur corrigée</h2><p>Tu gagnes un bouclier. Il arrête une attaque.</p></div>
+  </div>
+  <div class="carte temps"><span>Temps pour répondre :</span><span class="temps" id="temps"></span><button class="go" id="lancer" type="button">Lancer le duel</button></div>
+</main>
+
+<main id="duel" hidden>
+  <div id="lice"><div class="mur"></div>
+    <div class="fiche azur"></div><div class="fiche gueules"></div>
+    <div class="lutteur azur"></div><div class="lutteur gueules"></div>
+    <div id="manche" class="pan"></div><div id="annonce" class="pan" aria-live="polite"></div>
+  </div>
+  <div id="table">
+    <section class="carte camp azur" aria-label="Réponses d'Azur"></section>
+    <section class="carte" id="sujet"></section>
+    <section class="carte camp gueules" aria-label="Réponses de Gueules"></section>
+  </div>
+</main>
+
+<main class="page" id="fin" hidden></main>
+<dialog id="loupe"></dialog>
+
+<script src="cours.js"></script>
+<script src="ville-creatures.js"></script>
+<script>
+{
+  "use strict";
+  const CH = COURS.find((c) => c.id === "5e-h1-c1"), BETES = VilleCreatures.CREATURES[CH.id];
+  const VIES = 6, QUESTIONS = 6, CAMPS = ["azur", "gueules"], NOMS = ["Azur", "Gueules"], TOUCHES = [["A", "Z", "E"], ["I", "O", "P"]];
+  const $ = (s, d = document) => d.querySelector(s), tous = (s, d = document) => [...d.querySelectorAll(s)];
+  // la typographie française : un « ? » ou un « » » jamais seul sur sa ligne, une date jamais coupée
+  const fr = (t) => String(t).replace(/« /g, "«\u00a0").replace(/ ([»?!:;])/g, "\u00a0$1").replace(/(\d)-(\d)/g, "$1\u2011$2");
+  const el = (n, a = {}, enfants = []) => {
+    const e = document.createElement(n);
+    for (const k in a) { if (k === "text") e.textContent = fr(a[k]); else if (k.startsWith("on")) e.addEventListener(k.slice(2), a[k]); else if (a[k] !== false && a[k] != null) e.setAttribute(k, a[k]); }
+    e.append(...enfants.filter(Boolean)); return e;
+  };
+  const melange = (l) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const dessin = (id) => { const c = el("canvas", { width: 32, height: 32, "aria-hidden": "true" }); c.getContext("2d").drawImage(VilleCreatures.image(id), 0, 0); return c; };
+  const pluriel = (n, m) => n + " " + (n > 1 ? m.split(" ").map((x) => x + "s").join(" ") : m);
+
+  // ----- les questions : toutes tirées de la fiche du chapitre. Une réponse : { t, ok, why } -----
+  const docs = CH.documents, details = (d, bon, qui) => {
+    const l = d.details.filter((x) => !qui || x.nom !== "Les étendards"), b = l.find((x) => x.nom === bon);
+    return [{ t: b.nom, ok: true }, ...melange(l.filter((x) => x !== b)).slice(0, 2).map((x) => ({ t: x.nom, why: x.txt }))];
+  };
+  const surDocs = CH.questionsDoc.map((x) => {
+    const d = docs.find((y) => y.id === x.doc), f = CH.frises.find((y) => y.id === x.doc);
+    if ((!d && !f) || !x.q) return null;          // les questions sur carte : la carte est dessinée par Réviser, pas ici
+    return { q: x.q, expl: x.expl, doc: d, frise: f, cle: x.doc, choix: () => x.detail ? details(d, x.detail, /^Qui /.test(x.q)) : [{ t: x.r, ok: true }, ...x.faux.map((y) => ({ t: y[0], why: y[1] }))] };
+  }).filter(Boolean);
+  const surDates = CH.reperes.map((r) => ({
+    q: "Que se passe-t-il en " + r.date + " ?", expl: r.date + " : " + r.txt, cle: "date",
+    choix: () => [{ t: r.txt, ok: true }, ...melange(CH.reperes.filter((x) => x !== r)).slice(0, 2).map((x) => ({ t: x.txt, why: "C'est en " + x.date + "." }))]
+  })).filter((x) => !x.q.includes("527"));        // un règne n'est pas un événement
+  const FAMILLES = [["Basileus", "Pape", "Patriarche", "Comte", "Missi dominici"], ["Catholique", "Orthodoxe", "Schisme", "Chrétienté"]];
+  const surMots = FAMILLES.flatMap((f) => f.map((m) => {
+    const def = (w) => CH.notions.find((x) => x.mot === w).def;
+    return { q: "Quel mot correspond à cette définition ? " + def(m), expl: m + " : " + def(m), cle: "mot",
+      choix: () => [{ t: m, ok: true }, ...melange(f.filter((x) => x !== m)).slice(0, 2).map((x) => ({ t: x, why: x + " : " + def(x) }))] };
+  }));
+  function tirer(deja) {                          // trois documents différents, une date, deux mots ; d'abord ce qui n'a pas encore été posé
+    const ordre = (l) => { const m = melange(l); return [...m.filter((x) => !deja.has(x.q)), ...m.filter((x) => deja.has(x.q))]; };
+    const d = []; ordre(surDocs).forEach((x) => { if (d.length < 3 && !d.some((y) => y.cle === x.cle)) d.push(x); });
+    const reste = melange([ordre(surDates)[0], ...ordre(surMots).slice(0, 2)]), l = [];
+    d.forEach((x, i) => l.push(x, reste[i]));
+    l.forEach((x) => deja.add(x.q)); return l;
+  }
+
+  // ----- l'entrée -----
+  const pris = [0, 1], deja = new Set(); let delai = 30;
+  function choisir(j, i) {
+    pris[j] = i;
+    tous(`.choix[data-j="${j}"] button`).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    $(`[data-txt="${j}"]`).textContent = BETES[i].txt;
+  }
+  [0, 1].forEach((j) => { BETES.forEach((b, i) => $(`.choix[data-j="${j}"]`).append(el("button", { type: "button", onclick: () => choisir(j, i) }, [dessin(b.id), b.nom]))); choisir(j, pris[j]); });
+  [[30, "30 secondes"], [45, "45 secondes"], [0, "Sans limite"]].forEach(([s, nom]) => $("#temps").append(el("button", { type: "button", "aria-pressed": String(s === delai), text: nom,
+    onclick: (e) => { delai = s; tous("#temps button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } })));
+  $("#lancer").onclick = () => commencer();
+
+  // ----- le duel -----
+  let D = null, horloge = 0;
+  const camp = (j) => $("#table ." + CAMPS[j]), lutteur = (j) => $(".lutteur." + CAMPS[j]);
+  const montrer = (id) => { ["entree", "duel", "fin"].forEach((x) => { $("#" + x).hidden = x !== id; }); scrollTo(0, 0); };
+  const annoncer = (t) => { $("#annonce").textContent = t; };
+  const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+  function commencer() {
+    D = { liste: tirer(deja), n: 0, j: [0, 1].map((k) => ({ b: BETES[pris[k]], vies: VIES, bouclier: 0, justes: 0, corrigees: 0 })), rates: [] };
+    [0, 1].forEach((k) => lutteur(k).replaceChildren(dessin(D.j[k].b.id)));
+    etat(); montrer("duel"); poser([0, 1], false);
+  }
+  function etat() {
+    $("#manche").textContent = "Question " + (D.n + 1) + " / " + QUESTIONS;
+    D.j.forEach((p, k) => {
+      $(".fiche." + CAMPS[k]).replaceChildren(el("div", { class: "pan" }, [el("span", { text: p.b.nom }), el("span", { text: p.vies + " / " + VIES })]),
+        el("div", { class: "vie", role: "img", "aria-label": pluriel(p.vies, "vie") }, Array.from({ length: VIES }, (_, i) => el("i", { class: i < p.vies ? "on" : "" }))));
+      lutteur(k).classList.toggle("bouclier", p.bouclier > 0);
+    });
+  }
+  function document_(x) {
+    if (x.doc) {
+      const d = x.doc, leg = d.titre + (d.auteur && !d.titre.includes(d.auteur) ? ", " + d.auteur.toLowerCase().replace("atelier de mayence", "atelier de Mayence") : "") + ", " + d.date;
+      return el("figure", { class: "doc" }, [el("button", { type: "button", "aria-label": "Agrandir le document", onclick: () => {
+        $("#loupe").replaceChildren(el("img", { src: d.image, alt: d.titre }), el("p", { text: leg + ". " + d.source }), el("button", { class: "go", type: "button", text: "Fermer", onclick: () => $("#loupe").close() })); $("#loupe").showModal();
+      } }, [el("img", { src: d.image, alt: d.titre }), el("span", { text: "Agrandir", "aria-hidden": "true" })]), el("figcaption", { text: leg })]);
+    }
+    if (!x.frise) return null;
+    const p = x.frise.periodes, de = Math.min(...p.map((y) => y.de)), a = Math.max(...p.map((y) => y.a)), pc = (v) => (v - de) / (a - de) * 100;
+    return el("figure", { class: "doc" }, [el("div", { class: "frise" }, p.map((y, i) => el("div", {}, [el("i", { style: `left:${pc(y.de)}%;width:${pc(y.a) - pc(y.de)}%;background:${["#D9702E", "#8E5BB5", "#3B8F7B"][i]}` }), el("span", { text: y.nom + ", " + y.de + "-" + y.a })]))),
+      el("figcaption", { text: x.frise.titre })]);
+  }
+  // qui : les joueurs interrogés ; reprise : la question revient à ceux qui se sont trompés
+  function poser(qui, reprise) {
+    const x = D.liste[D.n], T = { qui, reprise, rep: [null, null], ordre: [], fini: false };
+    D.tour = T; clearInterval(horloge);
+    annoncer(reprise ? (qui.length > 1 ? "Chacun corrige son erreur" : NOMS[qui[0]] + " corrige son erreur") : "");
+    const barre = el("i");
+    $("#sujet").replaceChildren(...[delai ? el("div", { id: "chrono", role: "presentation" }, [barre]) : null, document_(x), el("p", { id: "q", text: x.q })].filter(Boolean));
+    // le même trio de réponses pour les deux, mais pas dans le même ordre : copier la place du voisin ne sert à rien
+    const trio = reprise ? D.trio : x.choix(); D.trio = trio;
+    [0, 1].forEach((k) => {
+      if (!qui.includes(k)) { camp(k).replaceChildren(el("h2", { text: NOMS[k] }), el("p", { class: "etat", text: "Bien répondu ! Laisse l'autre corriger son erreur." })); return; }
+      let o = melange(trio); const avant = reprise ? D.ordres[k] : T.ordre[0];
+      while (avant && o.every((y, i) => y === avant[i])) o = melange(trio);
+      T.ordre[k] = o;
+      camp(k).replaceChildren(el("h2", { text: NOMS[k] }), ...o.map((r, i) => el("button", { class: "rep", type: "button", "data-ok": r.ok ? "1" : null, onclick: () => repondre(k, i) }, [el("b", { text: TOUCHES[k][i], "aria-hidden": "true" }), el("span", { text: r.t })])));
+    });
+    D.ordres = T.ordre;
+    if (delai) {
+      let reste = delai, avant = Date.now();
+      horloge = setInterval(() => {
+        const m = Date.now(); if (!$("#loupe").open) reste -= Math.min(1, (m - avant) / 1000); avant = m;      // la loupe arrête le temps
+        barre.style.width = Math.max(0, reste / delai * 100) + "%";
+        if (reste <= 0) { qui.forEach((k) => { if (!T.rep[k]) T.rep[k] = { vide: true }; }); resoudre(T); }
+      }, 100);
+    }
+  }
+  function repondre(k, i) {
+    const T = D && D.tour; if (!T || T.fini || !T.qui.includes(k) || T.rep[k]) return;
+    T.rep[k] = T.ordre[k][i];
+    camp(k).replaceChildren(el("h2", { text: NOMS[k] }), el("p", { class: "etat", text: "Réponse enregistrée. Elle reste cachée." }));
+    if (T.qui.every((q) => T.rep[q])) resoudre(T);
+  }
+  function verdict(k, r, x, reprise) {
+    const bonne = D.trio.find((y) => y.ok).t;
+    camp(k).replaceChildren(...[el("h2", { text: NOMS[k] }), el("p", { class: "pan verdict " + (r.ok ? "bon" : "rate"), text: r.ok ? (reprise ? "Erreur corrigée !" : "Juste !") : r.vide ? "Temps écoulé" : "Pas encore" }),
+      r.vide || r.ok ? null : el("p", { text: "Tu as répondu : « " + r.t + " »" }), r.why ? el("p", { text: r.why }) : null, el("p", { text: "La bonne réponse : « " + bonne + " »" })].filter(Boolean));
+  }
+  async function resoudre(T) {
+    if (T.fini) return; T.fini = true; clearInterval(horloge);
+    const x = D.liste[D.n], ok = [0, 1].map((k) => !!(T.rep[k] && T.rep[k].ok)), partie = D;
+    T.qui.forEach((k) => verdict(k, T.rep[k], x, T.reprise));
+    const go = el("button", { class: "go", type: "button", disabled: "", text: "Lis la correction…" });
+    $("#sujet").replaceChildren(...[document_(x), el("p", { id: "q", text: x.q }), el("p", { class: "expl", text: x.expl }), go].filter(Boolean));
+    if (!T.reprise) {
+      // les deux attaques partent ensemble : la vitesse ne compte pas
+      const texte = [];
+      [0, 1].forEach((k) => {
+        const moi = D.j[k], autre = D.j[1 - k]; if (!ok[k]) return;
+        moi.justes++; lutteur(k).classList.add("attaque");
+        if (autre.bouclier) { autre.bouclier--; texte.push(NOMS[1 - k] + " : le bouclier arrête l'attaque"); }
+        else { autre.vies--; lutteur(1 - k).classList.add("touche"); texte.push(moi.b.nom + " attaque !"); }
+      });
+      annoncer(texte.join("\n") || "Aucune attaque"); $("#annonce").style.whiteSpace = "pre-line";
+    } else {
+      T.qui.forEach((k) => { if (ok[k]) { D.j[k].corrigees++; D.j[k].bouclier++; } else if (!D.rates.includes(x)) D.rates.push(x); });
+      annoncer(T.qui.filter((k) => ok[k]).map((k) => NOMS[k] + " gagne un bouclier").join("\n"));
+    }
+    etat();
+    await attendre(1100); if (D !== partie) return;
+    [0, 1].forEach((k) => lutteur(k).classList.remove("attaque", "touche"));
+    await attendre(ok.some((v, k) => !v && T.qui.includes(k)) ? 2400 : 300); if (D !== partie) return;
+    const faux = T.reprise ? [] : [0, 1].filter((k) => !ok[k]);
+    go.disabled = false; go.textContent = faux.length ? "Corriger l'erreur" : D.n + 1 < QUESTIONS ? "Question suivante" : "Voir le résultat";
+    go.onclick = () => { if (go.disabled) return; go.disabled = true; if (faux.length) return poser(faux, true); D.n++; if (D.n < QUESTIONS) { etat(); poser([0, 1], false); } else finir(); };
+    go.focus({ preventScroll: true });
+  }
+  addEventListener("keydown", (e) => {
+    if ($("#duel").hidden || $("#loupe").open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    TOUCHES.forEach((l, k) => { const i = l.indexOf(e.key.toUpperCase()); if (i >= 0) repondre(k, i); });
+  });
+
+  // ----- la fin : chaque bouclier gardé vaut une vie, pour qu'une erreur corrigée compte autant au début qu'à la fin -----
+  function finir() {
+    const [a, b] = D.j; D.tour = null;
+    D.j.forEach((p) => { p.total = p.vies + p.bouclier; });
+    const titre = a.total === b.total ? "Égalité !" : (a.total > b.total ? a : b).b.nom + " remporte le duel";
+    const revoir = D.rates.length ? D.rates : null;
+    $("#fin").replaceChildren(el("h1", { text: titre }), el("p", { text: "Chaque bouclier gardé vaut une vie" }),
+      el("div", { class: "deux" }, D.j.map((p, k) => el("section", { class: "carte bilan " + CAMPS[k] }, [dessin(p.b.id), el("h2", { text: p.b.nom + " · " + pluriel(p.total, "vie") }),
+        el("p", { class: "pan gros", text: "+ " + (p.justes + p.corrigees) + " pour l'équipe" }), el("p", { text: pluriel(p.justes, "bonne réponse") + ", " + pluriel(p.corrigees, "erreur corrigée") })]))),
+      el("section", { class: "carte" }, [el("h2", { text: revoir ? "À reprendre ensemble" : "Tout a été réussi ou corrigé" }), revoir ? el("ul", {}, revoir.map((x) => el("li", { text: x.q + " → " + x.expl }))) : el("p", { text: CH.cle })]),
+      el("div", { class: "temps" }, [el("button", { class: "go", type: "button", text: "Revanche", onclick: commencer }), el("button", { class: "go", type: "button", text: "Changer de créature", onclick: () => montrer("entree") })]));
+    montrer("fin");
+  }
+}
+</script>
+</body>
+</html>
