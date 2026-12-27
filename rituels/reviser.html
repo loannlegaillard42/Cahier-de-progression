@@ -677,10 +677,10 @@
     .an-feuille { padding: 0; margin: 0; border-radius: 0; font-size: 14px; } .an-feuille:not(:last-child) { break-after: page; } .an-feuille ol { columns: 2; } .an-feuille li { padding: 8px 0; }
     .an-affiche { padding: 6mm 0 0; margin: 0; border-radius: 0; break-after: page; } .an-affiche small { font-size: 24px; } .an-affiche h2 { font-size: 62px; } .an-affiche .an-qr { width: 118mm; margin: 5mm auto; }
     .an-code { font-size: 66px; margin: 2mm 0 5mm; } .an-affiche ol { font-size: 27px; } .an-affiche p { font-size: 17px; }
-    .an-etiquettes { display: block; font-size: 0; break-after: page; }
-    .an-etiquette { display: inline-flex; align-items: center; gap: 2mm; box-sizing: border-box; width: 33.33%; height: 27mm; padding: 1.2mm; border: 1px dashed #8A8F92; vertical-align: top; font-size: 10.5px; line-height: 1.2; background: #fff; color: #1B1F21; overflow: hidden; }
-    .an-etiquette .an-qr { flex: none; width: 24mm; } .an-etiquette svg { display: block; width: 100%; height: auto; } .an-etiquette > div:last-child { flex: 1; min-width: 0; }
-    .an-etiquette small, .an-etiquette span { display: block; white-space: nowrap; overflow: hidden; } .an-etiquette code { font: 800 15px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; } .an-etiquette i { display: block; height: 3.6mm; border-bottom: 1px solid #8A8F92; }
+    .an-etiquettes { display: block; font-size: 0; break-after: page; orphans: 1; widows: 1; }
+    .an-etiquette { display: inline-flex; align-items: center; gap: 2mm; box-sizing: border-box; width: 33.33%; height: 22.8mm; padding: .9mm 1.2mm; break-inside: avoid; border: 1px dashed #8A8F92; vertical-align: top; font-size: 10.5px; line-height: 1.2; background: #fff; color: #1B1F21; overflow: hidden; }
+    .an-etiquette .an-qr { flex: none; width: 20.8mm; } .an-etiquette svg { display: block; width: 100%; height: auto; } .an-etiquette > div:last-child { flex: 1; min-width: 0; }
+    .an-etiquette small, .an-etiquette span { display: block; white-space: nowrap; overflow: hidden; } .an-etiquette small { float: right; max-width: 48%; line-height: 15px; text-overflow: ellipsis; } .an-etiquette code { font: 800 14px/15px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; } .an-etiquette span { clear: both; } .an-etiquette i { display: block; height: 4mm; border-bottom: 1px solid #8A8F92; }
     .an-cartes { display: block; } .an-carte { box-sizing: border-box; width: 95mm; height: 52mm; border-radius: 0; padding: 4mm; font-size: 11.5px; }
     .an-carte .an-qr { width: 34mm; } .an-carte strong { font-size: 19px; } .an-carte code { font-size: 14px; }
   }
@@ -14154,7 +14154,7 @@
       });
       var niveau = el("select", { class: "champ", "aria-label": "Niveau" }, NIVEAUX.map(function (n) { return el("option", { value: n.id, text: n.nom }); }));
       var nom = el("input", { class: "champ", type: "text", maxlength: "20", autocomplete: "off", "aria-label": "Nom de la classe", placeholder: "Votre classe : 5e B" });
-      var nb = el("input", { class: "champ an-nb", type: "number", min: "1", max: "45", value: "30", "aria-label": "Nombre d'élèves" }), heures = champHeures({ d: 420, f: 1260 });
+      var nb = el("input", { class: "champ an-nb", type: "number", min: "1", max: "45", value: "35", "aria-label": "Nombre d'élèves" }), heures = champHeures({ d: 420, f: 1260 });
       var go = el("button", { class: "btn plein", type: "button", text: "Créer la ville et son QR code" }), erreur = el("p", { class: "petit", role: "alert", style: "margin:8px 0 0" });
       go.addEventListener("click", function () {
         var x = { n: niveau.value, nom: nom.value.replace(/[\u0000-\u001f<>]/g, "").trim() || nomClasse(niveau.value), nb: Math.round(+nb.value), h: heures.lire() };
@@ -14205,16 +14205,16 @@
       return d;
     }
     function boutonImprimer() { return el("button", { class: "btn plein", type: "button", onclick: function () { window.print(); } }, avecIcone("imprimer", "Imprimer")); }
-    // trois pages par classe : l'affiche, trente étiquettes, la feuille du professeur
+    // trois pages par classe : l'affiche, les étiquettes (une par élève au moins : 36 tiennent sur une feuille), la feuille du professeur
     function imprimer(l) {
       ajouter(zone, [el("div", { class: "chap-entete noprint" }, [el("h1", { text: l.length === 1 ? "Le QR code de « " + l[0].nom + " »" : "Les QR codes de vos classes" }),
-          el("p", { class: "consigne-outil", text: "Projetez l'affiche, ou imprimez. Trois pages par classe : l'affiche, trente étiquettes à coller dans les cahiers, votre feuille." })]),
+          el("p", { class: "consigne-outil", text: "Projetez l'affiche, ou imprimez. Pour chaque classe : l'affiche, une étiquette par élève à coller dans les cahiers, votre feuille." })]),
         el("div", { class: "btns noprint" }, [boutonImprimer(), l.length === 1 ? el("a", { class: "btn", href: lien("ma-classe/" + l[0].code, true), target: "_blank", rel: "noopener", text: "Essayer comme un élève" }) : null]),
         l.length === 1 ? el("p", { class: "petit noprint", text: "Cet essai prend un nom de la classe : libérez-le ensuite, dans « Gérer »." }) : null,
         l.some(function (v) { return !villeOuverte(v.n); }) ? el("p", { class: "bandeau-prof noprint", text: "Un QR code marche quand sa classe est cochée et publiée dans l'Espace professeur." }) : null]);
       l.forEach(function (v) {
-        var adresse = lien("ma-classe/" + v.code), petites = [];
-        for (var i = 0; i < 30; i++) petites.push(el("div", { class: "an-etiquette" }, [dessinQR(adresse), el("div", null, [el("small", { text: "Réviser · " + v.nom }), el("code", { text: v.code }), el("span", { text: "Mon nom :" }), el("i"), el("span", { text: "Ma carte :" }), el("i")])]));
+        var adresse = lien("ma-classe/" + v.code), petites = [], combien = Math.max(36, Math.ceil(v.eleves.length / 3) * 3);
+        for (var i = 0; i < combien; i++) petites.push(el("div", { class: "an-etiquette" }, [dessinQR(adresse), el("div", null, [el("small", { text: v.nom }), el("code", { text: v.code }), el("span", { text: "Mon nom :" }), el("i"), el("span", { text: "Ma carte :" }), el("i")])]));
         ajouter(zone, [el("section", { class: "an-affiche" }, [el("div", null, [el("small", { text: "La ville de la classe" }), el("h2", { text: v.nom })]), dessinQR(adresse), el("div", { class: "an-code", text: v.code }),
             el("ol", null, ["Scanne le QR code, une seule fois.", "Reçois ton nom de ville.", "Note ta carte dans ton cahier."].map(function (t) { return el("li", { text: t }); })),
             el("p", { text: "Sans téléphone : dans Réviser, touche «\u00a0La ville de ma classe\u00a0» et tape le code. La ville est ouverte " + VilleBase.direHoraires(v.h) + "." })]),
