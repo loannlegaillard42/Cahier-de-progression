@@ -312,7 +312,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 
 | | Le professeur | L'élève |
 |---|---|---|
-| Au départ | Il crée une ville par classe, puis imprime son QR code : une affiche, trente étiquettes pour les cahiers, une feuille « qui a quel nom ? » à remplir à la main | Il scanne une seule fois et reçoit un nom tiré au sort, le même toute l'année |
+| Au départ | Il crée une ville par classe, puis imprime son QR code : une affiche, une étiquette par élève pour les cahiers (36 par feuille), une feuille « qui a quel nom ? » à remplir à la main | Il scanne une seule fois et reçoit un nom tiré au sort, le même toute l'année |
 | Ensuite | Quand la classe est complète, il ferme les inscriptions | Il touche « La ville de ma classe ». Sur un autre appareil, il tape le code de sa carte |
 | Un dérapage | Pause : l'élève sort aussitôt. Inscriptions fermées, il ne revient pas sous un autre nom | Il peut toujours réviser seul |
 | Un appareil perdu | « Donner une carte » : même nom, l'ancienne carte ne marche plus | Il scanne sa nouvelle carte |
@@ -331,7 +331,7 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 
 **Entre collègues.** Le même bouton, « Des collègues » : un lien à envoyer, toutes les étapes ouvertes (`?demo`), un pseudo libre.
 
-**Mesuré** : trente élèves qui scannent en même temps ont chacun leur nom et sont dans la ville en une seconde. Environ 250 Mo par heure s'ils marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois, toutes classes confondues. Un onglet oublié rend sa place au bout de deux minutes. Une place est prévue pour 45 élèves au plus.
+**Mesuré** (les classes de Loann ont au moins 35 élèves) : 35 élèves qui scannent en même temps ont chacun leur nom et sont dans la ville en trois secondes ; 45 aussi. Environ 300 Mo par heure à 35, et 430 Mo à 45, s'ils marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois, toutes classes confondues. Donc **deux classes entières en même temps, pas trois** : l'élève de trop garde son nom, lit qu'il y a trop de monde et peut réviser seul ; ceux qui sont déjà là restent. Un onglet oublié rend sa place au bout de deux minutes. Une place est prévue pour 45 élèves au plus.
 
 **Le serveur Railway** (`serveur/`, écrit le 24 décembre) n'est plus nécessaire. Il reste disponible : dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
 
