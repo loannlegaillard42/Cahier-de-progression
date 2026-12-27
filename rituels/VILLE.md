@@ -263,7 +263,7 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 **Les évolutions** : une seule par créature, avec la suite du chapitre. Abulor devient Verdunor avec le partage de 843. Les dix-huit sont dessinées, dans `EVOLUTIONS` ; dans le duel, chaque joueur choisit la forme de départ ou l'évolution. Rien n'est branché au jeu. La force ne change pas.
 
-**Le duel** : six tours, trois attaques chacun. L'attaquant envoie une question (un document, un repère ou un mot du cours), dont il voit le sujet. Chaque sorte d'attaque sert une fois. Les deux élèves répondent, sans voir le choix de l'autre.
+**Le duel** : six tours, trois attaques chacun. L'attaquant envoie une question (un document, une carte, un repère ou un mot du cours), dont il voit le sujet. Chaque sorte d'attaque sert une fois : il en joue trois sur quatre. Les deux élèves répondent, sans voir le choix de l'autre.
 
 | Attaquant | Défenseur | Dégâts |
 |---|---|---|
@@ -273,7 +273,8 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 - **La vitesse ne compte pas.** Huit vies : personne n'est éliminé avant la fin.
 - **Une erreur corrigée donne un bouclier**, qui retire un dégât, ou vaut une vie s'il reste à la fin.
-- Les graphiques sont dessinés à partir des chiffres de `cours.js`. Les questions sur carte n'y sont pas encore.
+- Les graphiques sont dessinés à partir des chiffres de `cours.js`. Les cartes reprennent les fonds de `cartes.js` et les croquis du cours.
+- **Sur une carte, on répond par un numéro**, car les deux élèves partagent l'écran. Les numéros changent à chaque question, et encore pour la correction. Quatre lieux ne servent que de fausses pistes (Cordoue, Alexandrie, Brésil, Maharashtra) : la liste est dans `CARTES`, dans `duel.html`.
 
 ---
 

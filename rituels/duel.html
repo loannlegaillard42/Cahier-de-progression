@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Duel des créatures</title>
-<meta name="claude:search" content="Un jeu de révision en pixel art pour deux élèves sur un même écran. Chacun choisit une créature et envoie à son tour une question d'histoire ou de géographie de 5e : un document, un repère ou un mot. L'attaque ne part que si l'attaquant répond juste, et une défense ratée coûte deux vies au lieu d'une. Une erreur corrigée donne un bouclier. Maquette d'un duel à la manière d'un jeu de combat au tour par tour.">
+<meta name="claude:search" content="Un jeu de révision en pixel art pour deux élèves sur un même écran. Chacun choisit une créature et envoie à son tour une question d'histoire ou de géographie de 5e : un document, une carte, un repère ou un mot. L'attaque ne part que si l'attaquant répond juste, et une défense ratée coûte deux vies au lieu d'une. Une erreur corrigée donne un bouclier. Maquette d'un duel à la manière d'un jeu de combat au tour par tour.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <style>
@@ -59,6 +59,8 @@ canvas { image-rendering: pixelated; display: block; }
 .degats { width: 100%; border-collapse: collapse; } .degats th, .degats td { padding: 7px 8px; border: 2px solid #E3D8C2; text-align: left; font-size: 16px; } .degats td:last-child { font: 400 23px/1 Panneaux, sans-serif; white-space: nowrap; }
 .doc button:has(svg) { width: 100%; display: grid; justify-items: center; }
 .graphe { width: 100%; max-width: 390px; height: auto; display: block; } .graphe text { font-family: Lecture, sans-serif; fill: var(--encre); }
+.chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .chiffres .rep { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 64px; padding: 4px; } .chiffres .rep { position: relative; } .chiffres .rep b { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; min-height: 0; padding: 0; font-size: 15px; line-height: 20px; text-align: center; display: block; border-radius: 4px; } .chiffres .rep span { font: 400 32px/1 Panneaux, sans-serif; }
+.plan { width: 100%; height: auto; max-height: 46vh; display: block; border-radius: 6px; } .plan text { font-family: Lecture, sans-serif; font-weight: 700; } .legende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 14px; justify-content: center; font-size: 15px; } .legende li { margin: 0; display: flex; align-items: center; gap: 6px; } .legende svg { width: 30px; height: 18px; flex: none; }
 .etat { padding: 22px 8px; text-align: center; font-size: 18px; }
 .verdict { font-size: 27px; } .bon { color: #1C6B35; } .rate { color: #A33B12; }
 #sujet { display: grid; gap: 10px; }
@@ -87,13 +89,15 @@ canvas { image-rendering: pixelated; display: block; }
 .temps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; } #temps button { min-height: 44px; padding: 6px 14px; border: 3px solid #CFC2A6; border-radius: 9px; background: #fff; } #temps [aria-pressed=true] { border-color: var(--encre); font-weight: 700; }
 .bilan { text-align: center; display: grid; justify-items: center; gap: 5px; border: 4px solid var(--c); } .bilan canvas { width: 128px; height: 128px; } .bilan .gros { font-size: 40px; color: var(--c); }
 ul { margin: 6px 0 0; padding-left: 20px; } li { margin-bottom: 6px; }
-dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier); max-width: 96vw; } dialog::backdrop { background: rgba(20, 14, 28, .82); } dialog .graphe { width: min(86vw, 760px); max-width: none; margin-bottom: 8px; } dialog img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto 8px; } dialog p { text-align: center; margin-bottom: 8px; } dialog .go { display: block; margin: auto; }
+dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier); max-width: 96vw; } dialog::backdrop { background: rgba(20, 14, 28, .82); } dialog .plan { width: min(90vw, 1100px); max-height: 74vh; margin-bottom: 8px; } dialog .graphe { width: min(86vw, 760px); max-width: none; margin-bottom: 8px; } dialog img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto 8px; } dialog p { text-align: center; margin-bottom: 8px; } dialog .go { display: block; margin: auto; }
 @media (max-width: 900px) { #manche { top: auto; bottom: 8px; } }
 @media (max-width: 800px) {
   body { font-size: 16px; }
   #lice { height: 160px; } .lutteur { width: 96px; } .lutteur canvas { width: 96px; height: 96px; } #manche { font-size: 18px; padding: 4px 8px; } #annonce { top: 59%; font-size: 21px; -webkit-text-stroke-width: 6px; }
   #table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; } #sujet { grid-column: 1 / -1; order: -1; }
   .carte { padding: 9px; } .camp { gap: 6px; } .camp h2 { font-size: 21px; } #sujet { gap: 7px; } .bilan .gros { font-size: 25px; } .rep { grid-template-columns: minmax(0, 1fr); padding: 5px 7px; min-height: 52px; line-height: 1.22; } .rep b { display: none; } .graphe { max-width: 285px; } .role { display: block; font-size: 14px; line-height: 1.1; } .degats th, .degats td { padding: 5px 6px; font-size: 15px; } .att small { font-size: 14px; } #q { font-size: 18px; } .doc img { height: 132px; } .fiche .pan { font-size: 19px; }
+  .chiffres .rep b { display: none; }
+  .legende { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 13px; line-height: 1.15; gap: 4px 8px; } .plan { max-height: 38vh; }
   .regles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) { .choix button { font-size: 16px; } }
@@ -112,7 +116,7 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
     <section class="carte camp gueules"><h2>Joueur Gueules, à droite</h2><div class="forme" data-f="1" role="group" aria-label="Forme de la créature"></div><div class="choix" data-j="1"></div><p data-txt="1"></p></section>
   </div>
   <div class="regles">
-    <div class="carte"><h2 class="pan">Attaque</h2><p>À ton tour, envoie une question : un document, un repère ou un mot.</p></div>
+    <div class="carte"><h2 class="pan">Attaque</h2><p>À ton tour, envoie une question : un document, une carte, un repère ou un mot.</p></div>
     <div class="carte"><h2 class="pan">Réponds juste</h2><p>Vous répondez tous les deux. Si l'attaquant se trompe, son attaque rate.</p></div>
     <div class="carte"><h2 class="pan">Défends-toi</h2><p>Défense juste : 1 vie perdue. Défense fausse : 2 vies perdues.</p></div>
     <div class="carte"><h2 class="pan">Corrige</h2><p>Une erreur corrigée donne un bouclier. Il retire 1 dégât.</p></div>
@@ -137,15 +141,16 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
 <dialog id="loupe"></dialog>
 
 <script src="cours.js"></script>
+<script src="cartes.js"></script>
 <script src="ville-creatures.js"></script>
 <script>
 {
   "use strict";
   const THEMES = ["5e-h1-c1", "5e-g1-c1"].map((id) => COURS.find((c) => c.id === id)).filter(Boolean);
   // trois tours d'attaque chacun ; au pire 6 dégâts sur 8 vies : personne n'est éliminé, les deux répondent à tout
-  const VIES = 8, TOURS = 6, CAMPS = ["azur", "gueules"], NOMS = ["Azur", "Gueules"], TOUCHES = [["A", "Z", "E"], ["I", "O", "P"]];
-  const ARMES = ["doc", "repere", "mot"], NOMS_ARMES = { doc: "Document", repere: "Repère", mot: "Vocabulaire" };
-  let CH = null, BETES = [], FONDS = {};
+  const VIES = 8, TOURS = 6, CAMPS = ["azur", "gueules"], NOMS = ["Azur", "Gueules"], TOUCHES = [["A", "Z", "E", "Q", "S", "D"], ["I", "O", "P", "K", "L", "M"]];
+  const ARMES = ["doc", "carte", "repere", "mot"], NOMS_ARMES = { doc: "Document", carte: "Carte", repere: "Repère", mot: "Vocabulaire" };
+  let CH = null, BETES = [], BANQUE = {};
   const forme = [0, 0];      // 0 : forme de départ, 1 : évolution. La force est la même
   const bete = (j, k) => forme[j] ? VilleCreatures.EVOLUTIONS[BETES[k].id] : BETES[k];
   const $ = (s, d = document) => d.querySelector(s), tous = (s, d = document) => [...d.querySelectorAll(s)];
@@ -190,6 +195,53 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
     return null;
   }
 
+  // ----- les cartes : les fonds de cartes.js et les croquis de cours.js -----
+  // Les deux élèves partagent l'écran : toucher la carte montrerait la réponse. Les lieux sont donc numérotés, et chacun touche un numéro de son côté.
+  // Les coordonnées viennent de la fiche quand elle les donne ; b : où écrire le numéro quand deux lieux se touchent. Un lieu sans « cours » ne sert que de fausse piste.
+  const CARTES = {
+    "5e-h1-c1": [{ fond: "mediterranee", titre: "L'Europe et la Méditerranée", lieux: [
+      { nom: "Aix-la-Chapelle", p: [6.08, 50.78], cours: true }, { nom: "Rome", p: [12.49, 41.9], b: [-26, 16], cours: true }, { nom: "Constantinople", p: [28.98, 41.01], cours: true }, { nom: "Ravenne", p: [12.2, 44.42], b: [22, -22], cours: true },
+      { nom: "Cordoue", p: [-4.78, 37.89] }, { nom: "Alexandrie", p: [29.9, 31.2] }] }],
+    "5e-g1-c1": [{ fond: "monde", titre: "Le monde", lieux: [
+      { nom: "Inde", art: "l'Inde", cours: true }, { nom: "Chine", art: "la Chine", cours: true }, { nom: "Nigeria", art: "le Nigeria", cours: true }, { nom: "Sun City", cours: true },
+      { nom: "Japon", p: [138, 36.5], b: [24, 14] }, { nom: "Brésil", p: [-52, -10] }] },
+    { fond: "inde", titre: "L'Inde et l'Asie du Sud", lieux: [
+      { nom: "New Delhi", b: [10, -26], cours: true }, { nom: "Kerala", art: "le Kerala", cours: true }, { nom: "Bihar", art: "le Bihar", cours: true }, { nom: "Rajasthan", art: "le Rajasthan", b: [-14, 6], cours: true }, { nom: "Maharashtra", p: [75.8, 19.4] }] }]
+  };
+  let numCarte = 0;
+  const etoile = (x, y, t) => Array.from({ length: 10 }, (_, k) => { const a = Math.PI / 5 * k - Math.PI / 2, q = k % 2 ? t * .5 : t * 1.25; return (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); }).join(" ");
+  const signe = (f, x, y, t, c) => { const o = `fill="${c}" stroke="#fff" stroke-width="${t * .22}"`;
+    return f === "carre" ? `<rect x="${x - t * .85}" y="${y - t * .85}" width="${t * 1.7}" height="${t * 1.7}" ${o}/>` : f === "triangle" ? `<polygon points="${x},${y - t * 1.15} ${x + t * 1.05},${y + t * .75} ${x - t * 1.05},${y + t * .75}" ${o}/>` : f === "etoile" ? `<polygon points="${etoile(x, y, t)}" ${o}/>` : `<circle cx="${x}" cy="${y}" r="${t}" ${o}/>`; };
+  const fleche = (a, b, c, e) => { const g = Math.atan2(b[1] - a[1], b[0] - a[0]), t = e * 3.2, x = b[0] - t * Math.cos(g), y = b[1] - t * Math.sin(g), u = t * .6;
+    return `<path d="M${a[0]} ${a[1]}L${x} ${y}" stroke="${c}" stroke-width="${e}" stroke-linecap="round"/><polygon fill="${c}" points="${b[0]},${b[1]} ${x + u * Math.sin(g)},${y - u * Math.cos(g)} ${x - u * Math.sin(g)},${y + u * Math.cos(g)}"/>`; };
+  const hachures = (id, c, t) => `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${t}" height="${t}" patternTransform="rotate(45)"><rect width="${t}" height="${t}" fill="${c}" fill-opacity=".14"/><path d="M${t / 2} 0V${t}" stroke="${c}" stroke-width="${t * .37}"/></pattern>`;
+  // dessus(P, u) : ce qu'on ajoute par-dessus le fond ; P place un point (lon, lat), u est la taille d'un pixel sur un téléphone
+  function fondDeCarte(nom, titre, dessus) {
+    const f = FONDS[nom], u = Math.max(f.l / 360, f.h / 270), P = (p) => [(p[0] - f.lon0) * f.kx, (f.lat0 - p[1]) * f.ky], id = "k" + (++numCarte), d = dessus(P, u, id), boite = el("div");
+    boite.innerHTML = `<svg class="plan" viewBox="0 0 ${f.l} ${f.h}" role="img"><defs><clipPath id="${id}"><path d="${f.terre}" clip-rule="evenodd"/></clipPath><clipPath id="${id}c"><rect width="${f.l}" height="${f.h}"/></clipPath>${d.defs || ""}</defs><g clip-path="url(#${id}c)"><rect width="${f.l}" height="${f.h}" fill="#CFE5F0"/><path d="${f.terre}" fill="#FBF6EA" stroke="#7E8E94" stroke-width="${u * .7}" fill-rule="evenodd"/><g clip-path="url(#${id})">${d.terre || ""}</g><path d="${f.frontieres || ""}" fill="none" stroke="#A79C88" stroke-width="${u * .5}"/><path d="${f.fleuves || ""}" fill="none" stroke="#7DB4D3" stroke-width="${u * .7}"/>${d.haut || ""}</g></svg>`;
+    boite.firstChild.setAttribute("aria-label", titre); return boite.firstChild;
+  }
+  const lon = (l) => l.p || [l.lon, l.lat];
+  const planNumerote = (c, bon) => fondDeCarte(c.fond, c.titre, (P, u) => ({ haut: c.lieux.map((l, i) => {
+    const q = P(lon(l)), b = l.b || [0, 0], x = q[0] + b[0] * u * .8, y = q[1] + b[1] * u * .8, ok = bon === l;
+    return (l.b ? `<path d="M${q[0]} ${q[1]}L${x} ${y}" stroke="#241C2C" stroke-width="${u * 1.6}"/><circle cx="${q[0]}" cy="${q[1]}" r="${u * 3}" fill="#241C2C"/>` : "") +
+      `<circle data-n="${c.numeros[i]}" cx="${x}" cy="${y}" r="${u * 10}" fill="${ok ? "#1C7A3C" : "#241C2C"}" stroke="#fff" stroke-width="${u * 1.8}"/><text x="${x}" y="${y + u * 5}" font-size="${u * 14.5}" text-anchor="middle" fill="#fff">${c.numeros[i]}</text>`; }).join("") }));
+  const croquis = (q) => fondDeCarte(q.fond, q.titre, (P, u, id) => {
+    let defs = "", terre = "", haut = ""; const pts = (z) => z.map((p) => P(p).map((v) => v.toFixed(1)).join(",")).join(" ");
+    q.elements.forEach((e, i) => {
+      if (e.motif) defs += hachures(id + "h" + i, e.couleur, 7 * u);
+      if (e.zone) (Array.isArray(e.zone[0][0]) ? e.zone : [e.zone]).forEach((z) => { terre += `<polygon points="${pts(z)}" fill="${e.motif ? `url(#${id}h${i})` : e.couleur}" fill-opacity="${e.motif ? 1 : e.opacite || .5}"/>`; });
+      if (e.fleches) e.fleches.forEach((z) => { haut += fleche(P(z[0]), P(z[1]), e.couleur, 3.2 * u); });
+      if (e.points) e.points.forEach((p) => { const k = P(p); haut += signe(e.forme, k[0], k[1], 5.5 * u, e.couleur); });
+    });
+    (q.etiquettes || []).filter((e) => !e.mer).forEach((e) => { const k = P(e.p), c = e.cote;
+      haut += `<text x="${k[0] + (c === "droite" ? 9 : c === "gauche" ? -9 : 0) * u}" y="${k[1] + (c === "haut" ? -9 : c === "bas" ? 19 : 5) * u}" font-size="${13 * u}" text-anchor="${c === "droite" ? "start" : c === "gauche" ? "end" : "middle"}" fill="#241C2C" stroke="#fff" stroke-width="${3 * u}" paint-order="stroke">${ech(e.nom)}</text>`; });
+    return { defs, terre, haut };
+  });
+  const legende = (q) => el("ul", { class: "legende" }, q.elements.map((e, i) => { const li = el("li"), id = "g" + (++numCarte), c = e.couleur;
+    li.innerHTML = `<svg viewBox="0 0 44 26" aria-hidden="true">${e.motif ? `<defs>${hachures(id, c, 7)}</defs>` : ""}${e.zone ? `<rect x="2" y="2" width="40" height="22" rx="3" fill="${e.motif ? `url(#${id})` : c}" fill-opacity="${e.motif ? 1 : e.opacite || .5}" stroke="${c}"/>` : e.fleches ? fleche([4, 13], [40, 13], c, 4) : signe(e.forme, 22, 13, 9, c)}</svg>`;
+    li.append(fr(e.nom)); return li; }));
+
   // ----- les questions : toutes tirées de la fiche du chapitre. Une réponse : { t, ok, why } ; sujet : ce que l'attaquant voit avant de choisir -----
   const FAMILLES = {
     "5e-h1-c1": { "le pouvoir": ["Basileus", "Pape", "Patriarche", "Comte", "Missi dominici"], "la religion": ["Catholique", "Orthodoxe", "Schisme", "Chrétienté"] },
@@ -201,8 +253,8 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
       return [{ t: b.nom, ok: true }, ...melange(t.filter((x) => x !== b)).slice(0, 2).map((x) => ({ t: x.nom, why: x.txt }))]; };
     const doc = l("questionsDoc").map((x) => {
       const par = (k) => l(k).find((y) => y.id === x.doc), d = par("documents"), f = par("frises"), g = par("graphiques");
-      if ((!d && !f && !g) || !x.q || x.categories) return null;      // les cartes sont dessinées par Réviser : pas ici
-      return { q: x.q, expl: x.expl, doc: d, frise: f, graphe: g, cle: x.doc, sujet: (d || f || g).titre.replace(/ \((en|1950-2023).*?\)$/, ""),
+      const k = par("croquis"); if ((!d && !f && !g && !k) || !x.q || x.categories) return null;
+      return { q: x.q, expl: x.expl, doc: d, frise: f, graphe: g, croquis: k, cle: x.doc, sujet: (d || f || g || k).titre.replace(/ \((en|1950-2023).*?\)$/, ""),
         choix: () => typeof x.vrai === "boolean" ? [{ t: "Vrai", ok: x.vrai }, { t: "Faux", ok: !x.vrai }] : x.detail ? details(d, x.detail, /^Qui /.test(x.q)) : [{ t: x.r, ok: true }, ...melange(x.faux.map(paire)).slice(0, 2)] };
     }).filter(Boolean);
     const rep = l("reperes").filter((r) => !r.b), geo = ch.d !== "histoire";
@@ -211,11 +263,20 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
     const def = (w) => ch.notions.find((x) => x.mot === w).def;
     const mot = Object.entries(FAMILLES[ch.id]).flatMap(([nom, f]) => f.map((m) => ({ q: "Quel mot correspond à cette définition ? " + def(m), expl: m + " : " + def(m), cle: m, sujet: nom[0].toUpperCase() + nom.slice(1),
       choix: () => [{ t: m, ok: true }, ...melange(f.filter((x) => x !== m)).slice(0, 2).map((x) => ({ t: x, why: x + " : " + def(x) }))] })));
-    return { doc, repere, mot };
+    // la carte : trouver un lieu d'après son nom, ou d'après sa description ; les numéros changent à chaque fois
+    const carte = (CARTES[ch.id] || []).flatMap((c) => {
+      const lieux = c.lieux.map((p) => { const f = l("lieux").find((y) => y.nom === p.nom); return { ...f, ...p, txt: f && f.txt }; }), plan = { ...c, lieux };
+      return lieux.filter((p) => p.cours && p.txt).flatMap((p) => {
+        const q = { expl: p.nom + " : " + p.txt, plan, bon: p, cle: p.nom, choix: () => {
+          plan.numeros = melange(lieux.map((_, i) => i + 1));
+          return lieux.map((y, i) => ({ t: String(plan.numeros[i]), long: plan.numeros[i] + ", " + (y.art || y.nom), ok: y === p })); } };
+        return [{ ...q, q: "Où se trouve " + (p.art || p.nom) + " ?", sujet: "Situer " + (p.art || p.nom) }, { ...q, q: "Quel lieu est décrit ici ? " + p.txt.split(/(?<=\.) | : /)[0].replace(/\.?$/, "."), sujet: "Un lieu à deviner" }]; });
+    }).concat(doc.filter((x) => x.croquis));
+    return { doc: doc.filter((x) => !x.croquis), carte, repere, mot };
   }
   // une question de ce genre : pas deux fois le même document dans un duel, et d'abord celles qu'on n'a jamais vues
   function piocher(arme) {
-    const l = melange(FONDS[arme].filter((x) => !D.cles.has(x.cle))); return l.find((x) => !deja.has(x.q)) || l[0];
+    const l = melange(BANQUE[arme].filter((x) => !D.cles.has(x.cle))); return l.find((x) => !deja.has(x.q)) || l[0];
   }
 
   // ----- l'entrée -----
@@ -231,7 +292,7 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
   }
   [0, 1].forEach((j) => $(`.forme[data-f="${j}"]`).append(...["Départ", "Évoluée"].map((t, f) => el("button", { type: "button", text: t, onclick: () => former(j, f) }))));
   function theme(i) {
-    CH = THEMES[i]; BETES = VilleCreatures.CREATURES[CH.id]; FONDS = questions(CH);
+    CH = THEMES[i]; BETES = VilleCreatures.CREATURES[CH.id]; BANQUE = questions(CH);
     tous("#themes button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     [0, 1].forEach((j) => former(j, forme[j]));
   }
@@ -278,7 +339,14 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
     const o = T.offres[i]; T.envoi = false; D.x = o.x; D.cles.add(o.x.cle); deja.add(o.x.q);
     D.j[k].armes = D.j[k].armes.filter((y) => y !== o.arme); poser([0, 1], false);
   }
-  function document_(x) {
+  function document_(x, corrige) {
+    if (x.plan || x.croquis) {
+      const image = () => x.plan ? planNumerote(x.plan, corrige && x.bon) : croquis(x.croquis), titre = (x.plan || x.croquis).titre;
+      const noms = () => x.croquis ? legende(x.croquis) : corrige ? el("p", { text: x.plan.lieux.map((l, i) => [x.plan.numeros[i], l.nom.replace(/ /g, "\u00a0")]).sort((a, b) => a[0] - b[0]).map((y) => y.join("\u00a0")).join(" · ") }) : null;
+      return el("figure", { class: "doc" }, [el("button", { type: "button", "aria-label": "Agrandir la carte", onclick: () => {
+        $("#loupe").replaceChildren(...[image(), noms(), el("p", { text: titre + ". Fond : Natural Earth" }), el("button", { class: "go", type: "button", text: "Fermer", onclick: () => $("#loupe").close() })].filter(Boolean)); $("#loupe").showModal();
+      } }, [image(), el("span", { text: "Agrandir", "aria-hidden": "true" })]), noms(), x.croquis ? el("figcaption", { text: titre }) : null]);
+    }
     if (x.doc || x.graphe) {
       const d = x.doc || x.graphe, image = () => x.doc ? el("img", { src: d.image, alt: d.titre }) : graphique(d);
       const leg = x.doc ? d.titre + (d.auteur && !d.titre.includes(d.auteur) ? ", " + d.auteur[0].toLowerCase() + d.auteur.slice(1) : "") + ", " + d.date : d.titre;
@@ -292,20 +360,22 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
       el("figcaption", { text: x.frise.titre })]);
   }
   // qui : les joueurs interrogés ; reprise : la question revient à ceux qui se sont trompés
+  const touches = (x, l) => x.plan ? [el("div", { class: "chiffres" }, l)] : l;
   function poser(qui, reprise) {
     const x = D.x, T = { qui, reprise, rep: [null, null], ordre: [], fini: false };
     D.tour = T; clearInterval(horloge);
     annoncer(reprise ? (qui.length > 1 ? "Chacun corrige son erreur" : NOMS[qui[0]] + " corrige son erreur") : D.j[attaquant()].b.nom + " attaque !");
+    // le même trio de réponses pour les deux, mais pas dans le même ordre : copier la place du voisin ne sert à rien
+    // sur une carte, les numéros changent aussi pour la correction : il faut retrouver le lieu, pas recopier le numéro
+    const trio = reprise && !x.plan ? D.trio : x.choix(); D.trio = trio;
     const barre = el("i");
     $("#sujet").replaceChildren(...[delai ? el("div", { id: "chrono", role: "presentation" }, [barre]) : null, document_(x), el("p", { id: "q", text: x.q })].filter(Boolean));
-    // le même trio de réponses pour les deux, mais pas dans le même ordre : copier la place du voisin ne sert à rien
-    const trio = reprise ? D.trio : x.choix(); D.trio = trio;
     [0, 1].forEach((k) => {
       if (!qui.includes(k)) { camp(k).replaceChildren(el("h2", { text: NOMS[k] }), el("p", { class: "etat", text: "Bien répondu ! Laisse l'autre corriger son erreur." })); return; }
       let o = melange(trio); const avant = reprise ? D.ordres[k] : T.ordre[0];
       while (avant && o.every((y, i) => y === avant[i])) o = melange(trio);
       T.ordre[k] = o;
-      camp(k).replaceChildren(titreCamp(k, reprise ? "corrige" : k === attaquant() ? "attaque" : "défends-toi"), ...o.map((r, i) => el("button", { class: "rep", type: "button", "data-ok": r.ok ? "1" : null, onclick: () => repondre(k, i) }, [el("b", { text: TOUCHES[k][i], "aria-hidden": "true" }), el("span", { text: r.t })])));
+      camp(k).replaceChildren(titreCamp(k, reprise ? "corrige" : k === attaquant() ? "attaque" : "défends-toi"), ...touches(x, o.map((r, i) => el("button", { class: "rep", type: "button", "data-ok": r.ok ? "1" : null, onclick: () => repondre(k, i) }, [el("b", { text: TOUCHES[k][i], "aria-hidden": "true" }), el("span", { text: r.t })]))));
     });
     D.ordres = T.ordre;
     if (delai) {
@@ -324,16 +394,16 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
     if (T.qui.every((q) => T.rep[q])) resoudre(T);
   }
   function verdict(k, r, x, reprise) {
-    const bonne = D.trio.find((y) => y.ok).t;
+    const dit = (y) => y.long || y.t, bonne = dit(D.trio.find((y) => y.ok));
     camp(k).replaceChildren(...[el("h2", { text: NOMS[k] }), el("p", { class: "pan verdict " + (r.ok ? "bon" : "rate"), text: r.ok ? (reprise ? "Erreur corrigée !" : "Juste !") : r.vide ? "Temps écoulé" : "Pas encore" }),
-      r.vide || r.ok ? null : el("p", { text: "Tu as répondu : « " + r.t + " »" }), r.why ? el("p", { text: r.why }) : null, el("p", { text: "La bonne réponse : « " + bonne + " »" })].filter(Boolean));
+      r.vide || r.ok ? null : el("p", { text: "Tu as répondu : « " + dit(r) + " »" }), r.why ? el("p", { text: r.why }) : null, el("p", { text: "La bonne réponse : « " + bonne + " »" })].filter(Boolean));
   }
   async function resoudre(T) {
     if (T.fini) return; T.fini = true; clearInterval(horloge);
     const x = D.x, ok = [0, 1].map((k) => !!(T.rep[k] && T.rep[k].ok)), partie = D;
     T.qui.forEach((k) => verdict(k, T.rep[k], x, T.reprise));
     const go = el("button", { class: "go", type: "button", disabled: "", text: "Lis la correction…" });
-    $("#sujet").replaceChildren(...[document_(x), el("p", { id: "q", text: x.q }), el("p", { class: "expl", text: x.expl }), go].filter(Boolean));
+    $("#sujet").replaceChildren(...[document_(x, true), el("p", { id: "q", text: x.q }), el("p", { class: "expl", text: x.expl }), go].filter(Boolean));
     if (!T.reprise) {
       const a = attaquant(), moi = D.j[a], autre = D.j[1 - a];
       [0, 1].forEach((k) => { if (ok[k]) D.j[k].justes++; });
