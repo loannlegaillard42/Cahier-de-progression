@@ -76,6 +76,9 @@ Pour un développeur qui reprend la ville, notamment pour la rendre jouable à p
 | `reviser-ensemble-v1` (dans `sessionStorage`) | La séance en cours : son code et le jeton de l'élève |
 | `reviser-direct-v1` | L'adresse de la base en direct (voir §5) ; sur l'appareil du professeur, `cle` : l'empreinte de sa clé, et `sur` : la date de la dernière vérification |
 | `reviser-ville-base-v1` | (appareil du professeur) Les séances ouvertes par Firebase et leur secret, pour les reprendre ou les effacer (voir §6) |
+| `reviser-nom-v1` | Le nom tiré au sort sur cet appareil, repris dans la ville d'une séance, le jeu en direct et L'Arène |
+| `reviser-carte-v1` | La carte de la ville de l'année : `{ carte (14 signes), nom, n, h }`. Elle passe avant `reviser-nom-v1` |
+| `reviser-inscription-v1` | Une inscription envoyée dont la réponse n'est pas revenue : la suivante reprend la même place |
 | `reviser-ville-classes-v1` | La copie de `ville` dans `activation.json` : `{ classes, hote, conditions }` |
 | `reviser-ville-gains-v1` (dans `sessionStorage`) | Les étoiles de la classe pas encore comptées par la base |
 | `reviser-ville-v1` (dans `sessionStorage`) | La classe, la place du personnage, `b` : le chapitre dont on a franchi la porte, `ev` : son éveil à ce moment-là |
@@ -198,7 +201,7 @@ Trois étapes, de la moins risquée à la plus engageante. Le détail des choix 
 - **Pour essayer sur son ordinateur** : lancer le serveur (`CLE_PROF=une-cle-assez-longue ORIGINES=http://localhost:8000 npm start`) et le site (`python3 -m http.server 8000`), puis dans la console du navigateur : `localStorage.setItem("reviser-serveur-essai", "localhost:8080")`.
 - **Une limite à connaître** : les étoiles envoyées viennent du navigateur de l'élève. C'est sans enjeu pour rallumer un bâtiment ; ce ne le serait pas pour noter.
 
-**Par Firebase** (`ville-base.js`), quand `SERVEUR_VILLE` est vide et qu'une base est enregistrée sur l'appareil du professeur. Deux modes : `classe` et `collegues` (`ens.m`).
+**Par Firebase** (`ville-base.js`), quand `SERVEUR_VILLE` est vide et qu'une base est enregistrée sur l'appareil du professeur. Trois modes : `classe` et `collegues` pour une séance, `annee` pour la ville ouverte toute l'année (`ens.annee`).
 - **Le principe** : `VilleBase.ouvrir(hote)` rend un objet qui se tient comme un `WebSocket` et parle la langue de `serveur/serveur.js`. Le reste de `reviser.html` ne voit presque pas la différence ; `entreCollegues(e)` adapte les textes.
 - **Les données** : `villes/<CODE>`, avec une partie lisible (`v`) et une partie que personne ne peut lire (`s`). Le détail est dans l'en-tête du fichier.
 - **Les règles** (`ecrireRegles()`, une seule source, affichée dans l'Espace professeur) :
@@ -209,9 +212,9 @@ Trois étapes, de la moins risquée à la plus engageante. Le détail des choix 
 | Chacun n'écrit que sa fiche | Une place (`prof`, `e01` à `e45`) appartient à qui y dépose un secret (`s/k/<place>/c`). Chaque envoi porte une valeur nouvelle qui commence par ce secret (`m`) et l'heure (`t = now`) ; les autres règles vérifient que cette heure vient de changer |
 | Pas de texte libre | Tous les champs sont bornés. En mode `classe`, le nom doit venir de `ANIMAUX` et `QUALITES` |
 | Pas de fausses étoiles en masse | De 1 à 3 à la fois, 8 s entre deux gains, 99 au plus par élève et par chapitre |
-| Pas de ville sans adulte | En mode `classe`, plus aucune écriture d'élève si `v/vu` a plus de 15 minutes. Toute séance s'arrête après 12 h |
+| Pas de ville sans adulte | En mode `classe`, plus aucune écriture d'élève si `v/vu` a plus de 15 minutes. Toute séance s'arrête après 12 h. La ville de l'année fait exception, aux heures choisies |
 
-- **Changer une règle ou une liste de noms** oblige à recoller les règles dans Firebase, et à le dire à Loann. Changer alors aussi le repère `regles-ville-1`, que `verifier()` lit pour reconnaître les anciennes règles.
+- **Changer une règle ou une liste de noms** oblige à recoller les règles dans Firebase, et à le dire à Loann. Changer alors aussi le repère `regles-ville-2`, que `verifier()` lit pour reconnaître les anciennes règles.
 - **Lire** : un seul flux (`EventSource`) sur `v`, une copie locale, et `comparer()` qui transforme les différences en messages. Tout ce qui arrive est encore vérifié et borné.
 - **Écrire** : un seul envoi à la fois, qui emporte tout ce qui a changé. Les pas sont groupés, d'autant plus qu'on est nombreux. Ce sont des `POST` avec `x-http-method-override`, pour éviter la demande préalable du navigateur et partir même quand la page se ferme.
 - **Les étoiles** : `VilleBase.gagner` les met en file (`reviser-ville-gains-v1`). `vise` est le total attendu dans la base : après une coupure, on sait si l'envoi était arrivé, et il ne compte pas deux fois.
@@ -221,10 +224,13 @@ Trois étapes, de la moins risquée à la plus engageante. Le détail des choix 
 - **La limite à connaître** : les étoiles viennent du navigateur de l'élève. Sans enjeu pour rallumer un bâtiment ; jamais pour noter. Et le jeu en direct (`parties`) garde ses règles ouvertes.
 - **Pour essayer sans toucher à la vraie base** : l'émulateur de Firebase (`firebase emulators:start --only database`, avec `VilleBase.REGLES`), derrière un relais https au nom d'une fausse base (`essai.europe-west1.firebasedatabase.app`).
 
-**Étape 2 · La ville de la classe**, qui dure, toujours sans nom réel.
-- La ville d'une classe garde son état d'une séance à l'autre : monuments restaurés, quêtes collectives.
-- Le même serveur, avec une petite base de données sur Railway. Le serveur reste seul à y écrire.
-- On ne stocke que des pseudos et des compteurs, jamais un nom, une adresse électronique ou une note.
+**Étape 2 · La ville de l'année** (faite le 27 décembre, dans `ville-base.js`), sans serveur et sans nom réel.
+- **Adresses** : `#/ma-classe/<CODE>` (le QR code de la classe), `#/ma-carte/<14 signes>`, et pour le professeur `#/villes`, `#/villes/qr`, `#/villes/<CODE>`, `#/villes/<CODE>/qr`, `#/villes/<CODE>/<place>[/carte]`.
+- **S'inscrire** (`VilleBase.inscrire`) : l'appareil choisit un nom libre et envoie d'un coup `s/i/<place>` (sa clé, illisible) et `v/pris/<place>`. La base refuse si le nom est pris, si `v/ins` est retiré ou si la ville est en pause.
+- **La carte** : code de la ville (6), numéro (2), clé (6). Le secret de la place (`s/k/<place>/c`) doit être cette clé, et le nom doit être celui de `v/c/<place>`. Une carte refaite par le professeur va dans `coffre/<empreinte>/<CODE>/c/<place>` : elle passe avant celle de l'inscription, et l'ancienne s'arrête aussitôt.
+- **Le coffre** ne se lit qu'avec l'empreinte de la clé du professeur : il retrouve ses villes sur tous ses appareils. S'il change de clé, il doit les recréer.
+- **Les heures** : la base ne connaît que l'heure universelle ; la règle accepte les deux décalages de Paris (+1 h, +2 h), la page applique l'heure exacte.
+- **Les limites** : 45 noms par ville, onze mois, 99 étoiles par élève et par chapitre. Page cachée depuis deux minutes : la connexion est rendue, puis reprise au retour (`endormirEns`).
 
 **Étape 3 · Les comptes.** Chaque élève retrouve son personnage et sa maison sur tous ses appareils, et peut visiter ses camarades.
 - Ce sont des données personnelles d'élèves mineurs, conservées sur un serveur. **Rien avant l'accord du chef d'établissement et l'avis du délégué à la protection des données de l'académie.**
