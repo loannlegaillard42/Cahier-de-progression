@@ -78,6 +78,7 @@ canvas { image-rendering: pixelated; display: block; }
 .page h1 { font-size: clamp(36px, 6vw, 56px); color: #fff; text-align: center; -webkit-text-stroke: 8px var(--encre); paint-order: stroke fill; }
 .page h1 + p { color: #fff; background: var(--encre); border-radius: 8px; padding: 5px 12px; justify-self: center; text-align: center; }
 .deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.forme { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .forme button { min-height: 40px; padding: 4px 8px; border: 2px solid var(--c); border-radius: 8px; background: #fff; color: var(--c); font-size: 16px; } .forme [aria-pressed=true] { background: var(--c); color: #fff; font-weight: 700; }
 .choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .choix button { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 3px solid transparent; border-radius: 10px; background: var(--f); font: 400 20px/1 Panneaux, sans-serif; }
 .choix canvas { width: 96px; height: 96px; max-width: 100%; } .choix [aria-pressed=true] { border-color: var(--c); background: #fff; }
@@ -95,7 +96,8 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
   .carte { padding: 9px; } .camp { gap: 6px; } .camp h2 { font-size: 21px; } #sujet { gap: 7px; } .bilan .gros { font-size: 25px; } .rep { grid-template-columns: minmax(0, 1fr); padding: 5px 7px; min-height: 52px; line-height: 1.22; } .rep b { display: none; } .graphe { max-width: 285px; } .role { display: block; font-size: 14px; line-height: 1.1; } .degats th, .degats td { padding: 5px 6px; font-size: 15px; } .att small { font-size: 14px; } #q { font-size: 18px; } .doc img { height: 132px; } .fiche .pan { font-size: 19px; }
   .regles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 560px) { .choix button { font-size: 14px; } .page .deux { grid-template-columns: minmax(0, 1fr); } #fin .deux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .choix button { font-size: 16px; } }
+@media (max-width: 560px) { .choix button { font-size: 14px; } .fiche .pan { font-size: 18px; } .page .deux { grid-template-columns: minmax(0, 1fr); } #fin .deux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .attaque.azur, .attaque.gueules, .touche canvas { animation: none; } }
 </style>
 </head>
@@ -105,8 +107,8 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
   <p>Maquette pour deux joueurs, un seul écran · 5e</p>
   <div class="themes" id="themes"></div>
   <div class="deux">
-    <section class="carte camp azur"><h2>Joueur Azur, à gauche</h2><div class="choix" data-j="0"></div><p data-txt="0"></p></section>
-    <section class="carte camp gueules"><h2>Joueur Gueules, à droite</h2><div class="choix" data-j="1"></div><p data-txt="1"></p></section>
+    <section class="carte camp azur"><h2>Joueur Azur, à gauche</h2><div class="forme" data-f="0" role="group" aria-label="Forme de la créature"></div><div class="choix" data-j="0"></div><p data-txt="0"></p></section>
+    <section class="carte camp gueules"><h2>Joueur Gueules, à droite</h2><div class="forme" data-f="1" role="group" aria-label="Forme de la créature"></div><div class="choix" data-j="1"></div><p data-txt="1"></p></section>
   </div>
   <div class="regles">
     <div class="carte"><h2 class="pan">Attaque</h2><p>À ton tour, envoie une question : un document, un repère ou un mot.</p></div>
@@ -143,6 +145,8 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
   const VIES = 8, TOURS = 6, CAMPS = ["azur", "gueules"], NOMS = ["Azur", "Gueules"], TOUCHES = [["A", "Z", "E"], ["I", "O", "P"]];
   const ARMES = ["doc", "repere", "mot"], NOMS_ARMES = { doc: "Document", repere: "Repère", mot: "Vocabulaire" };
   let CH = null, BETES = [], FONDS = {};
+  const forme = [0, 0];      // 0 : forme de départ, 1 : évolution. La force est la même
+  const bete = (j, k) => forme[j] ? VilleCreatures.EVOLUTIONS[BETES[k].id] : BETES[k];
   const $ = (s, d = document) => d.querySelector(s), tous = (s, d = document) => [...d.querySelectorAll(s)];
   // la typographie française : un « ? » ou un « » » jamais seul sur sa ligne, une date jamais coupée
   const fr = (t) => String(t).replace(/« /g, "«\u00a0").replace(/ ([»?!:;])/g, "\u00a0$1").replace(/(\d)-(\d)/g, "$1\u2011$2");
@@ -218,12 +222,17 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
   function choisir(j, i) {
     pris[j] = i;
     tous(`.choix[data-j="${j}"] button`).forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    $(`[data-txt="${j}"]`).textContent = BETES[i].txt;
+    $(`[data-txt="${j}"]`).textContent = fr(bete(j, i).txt);
   }
+  function former(j, f) {
+    forme[j] = f; tous(`.forme[data-f="${j}"] button`).forEach((b, k) => b.setAttribute("aria-pressed", String(k === f)));
+    $(`.choix[data-j="${j}"]`).replaceChildren(...BETES.map((_, k) => { const b = bete(j, k); return el("button", { type: "button", onclick: () => choisir(j, k) }, [dessin(b.id), b.nom]); })); choisir(j, pris[j]);
+  }
+  [0, 1].forEach((j) => $(`.forme[data-f="${j}"]`).append(...["Départ", "Évoluée"].map((t, f) => el("button", { type: "button", text: t, onclick: () => former(j, f) }))));
   function theme(i) {
     CH = THEMES[i]; BETES = VilleCreatures.CREATURES[CH.id]; FONDS = questions(CH);
     tous("#themes button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    [0, 1].forEach((j) => { $(`.choix[data-j="${j}"]`).replaceChildren(...BETES.map((b, k) => el("button", { type: "button", onclick: () => choisir(j, k) }, [dessin(b.id), b.nom]))); choisir(j, pris[j]); });
+    [0, 1].forEach((j) => former(j, forme[j]));
   }
   THEMES.forEach((c, i) => $("#themes").append(el("button", { type: "button", onclick: () => theme(i) }, [el("b", { text: c.d === "histoire" ? "Histoire" : "Géographie" }), fr(c.titre)])));
   theme(0);
@@ -237,7 +246,7 @@ dialog { border: 0; border-radius: 12px; padding: 10px; background: var(--papier
   const annoncer = (t) => { $("#annonce").textContent = t; };
   const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   function commencer() {
-    D = { n: 0, x: null, cles: new Set(), j: [0, 1].map((k) => ({ b: BETES[pris[k]], vies: VIES, bouclier: 0, justes: 0, corrigees: 0, armes: ARMES.slice() })), rates: [] };
+    D = { n: 0, x: null, cles: new Set(), j: [0, 1].map((k) => ({ b: bete(k, pris[k]), vies: VIES, bouclier: 0, justes: 0, corrigees: 0, armes: ARMES.slice() })), rates: [] };
     [0, 1].forEach((k) => lutteur(k).replaceChildren(dessin(D.j[k].b.id, k === 1)));
     montrer("duel"); tour();
   }

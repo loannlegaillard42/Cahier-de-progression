@@ -261,7 +261,7 @@ Quand l'élève franchit une porte, le décor derrière les questions (et derri�
 
 **Les créatures** (demande de Loann) : trois par chapitre ; l'élève n'en choisit une qu'une fois le chapitre validé ; seul le dessin change, toutes ont la même force.
 
-**Les évolutions** : une seule par créature, avec la suite du chapitre. Abulor devient Verdunor avec le partage de 843. Les dix-huit sont dessinées, dans `EVOLUTIONS` ; elles ne sont branchées ni au jeu, ni au duel. La force ne change pas.
+**Les évolutions** : une seule par créature, avec la suite du chapitre. Abulor devient Verdunor avec le partage de 843. Les dix-huit sont dessinées, dans `EVOLUTIONS` ; dans le duel, chaque joueur choisit la forme de départ ou l'évolution. Rien n'est branché au jeu. La force ne change pas.
 
 **Le duel** : six tours, trois attaques chacun. L'attaquant envoie une question (un document, un repère ou un mot du cours), dont il voit le sujet. Chaque sorte d'attaque sert une fois. Les deux élèves répondent, sans voir le choix de l'autre.
 
