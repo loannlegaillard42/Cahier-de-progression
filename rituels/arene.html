@@ -163,7 +163,7 @@
   .grand-message p { color: var(--doux); font-weight: 600; }
   .barre-temps { height: 8px; border-radius: 4px; background: var(--nuit2); overflow: hidden; margin: 0 0 12px; }
   .barre-temps i { display: block; height: 100%; background: var(--or); }
-  input.pseudo { width: 100%; font: 700 20px Inter, sans-serif; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--bord); background: var(--carte); color: #fff; margin: 0 0 12px; }
+  .nom-tire { display: block; text-align: center; font: 800 26px Inter, sans-serif; color: #FFD34D; margin: 0 0 12px; }
   @media (max-width: 760px) { .salle { grid-template-columns: 1fr; } .regles { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -171,6 +171,7 @@
 <canvas id="lice" hidden></canvas>
 <div id="app"></div>
 <script src="cours.js"></script>
+<script src="ville-base.js"></script>
 <script src="../vendor/qrcode-generator-1.4.4.js"></script>
 <script>
 (function () {
@@ -243,7 +244,6 @@ const COEUR = (plein) => '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-
 // un blason : l'écu de l'équipe, avec un chevron d'or
 const BLASON = (e) => '<svg class="blason" viewBox="0 0 34 40"><path d="M2 2h30v16c0 11-8 17-15 20C10 35 2 29 2 18z" fill="' + EQUIPES[e].couleur + '" stroke="#FFD34D" stroke-width="2.5"/><path d="M5 26l12-12 12 12" fill="none" stroke="#FFD34D" stroke-width="4"/></svg>';
 function hoteValide(h) { return h === "local" || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(String(h || "")); }
-const pseudoSur = (s) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
 const couleurSure = (c, d) => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)) ? c : d;
 function codePartie() { const l = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += l.charAt(Math.floor(Math.random() * l.length)); return s; }
 function svgQr(texte, taille) { try { const q = qrcode(0, "M"); q.addData(texte); q.make(); return q.createSvgTag({ cellSize: taille || 8, margin: 2, scalable: true }); } catch (e) { return ""; } }
@@ -627,7 +627,7 @@ function tableau() {
     T = {
       hote: h, code, canal: canal(h, code), ch, items, titre: ch.titre + (choix.ps.length ? " · " + nomParties(ch, choix.ps) : ""), nbOptions: COLLEGE.indexOf(ch.n) >= 0 ? 3 : 4, duree: choix.duree * 60,
       r: RYTHMES[choix.rythme] || RYTHMES.pose, enLice: choix.enLice,
-      phase: "salle", joueurs: {}, bannis: {}, scores: [0, 0], stats: [{ bonnes: 0, ko: 0 }, { bonnes: 0, ko: 0 }], ratees: {},
+      phase: "salle", joueurs: {}, bannis: {}, noms: {}, scores: [0, 0], stats: [{ bonnes: 0, ko: 0 }, { bonnes: 0, ko: 0 }], ratees: {},
       reste: 0, prochainBonus: 0, bonus: null, fil: [], effets: [], ondes: [], manche: 0, arbre: null, base: h === "local" ? "local" : "attente"
     };
     T.lien = location.href.split("#")[0].split("?")[0] + "#" + code + "/" + h;
@@ -659,7 +659,8 @@ function synchroniser() {
     const eq = compte[0] === compte[1] ? Math.round(Math.random()) : compte[0] < compte[1] ? 0 : 1;
     const perso = j[id].perso || {};
     const enJeu = T.phase === "manche" || T.phase === "bonus";
-    T.joueurs[id] = { id, eq, nom: pseudoSur(j[id].p) || "Anonyme", lice: !enJeu && !T.tirage, peau: couleurSure(perso.peau, "#EDB98A"), x: 0, y: 0, vx: 0, vy: 0, face: eq ? Math.PI : 0,
+    // le tableau ne montre que des noms de la liste (un animal, une qualité) : un pseudo bricolé ou déjà pris est remplacé
+    T.joueurs[id] = { id, eq, nom: T.noms[id] || (T.noms[id] = VilleBase.nomSur(j[id].p, Object.values(T.noms))), lice: !enJeu && !T.tirage, peau: couleurSure(perso.peau, "#EDB98A"), x: 0, y: 0, vx: 0, vy: 0, face: eq ? Math.PI : 0,
       niveau: 0, pv: pvBase(), ko: false, inv: 0, coup: -9, frappe: -9, bouclier: false, endurance: 1, casse: false, force: 0, f: null, entree: { x: 0, y: 0, b: 0 }, deja: new Set(), q: null, attente: 0, repN: null, bonnes: 0 };
     if (enJeu && T.joueurs[id].lice) placer(T.joueurs[id]);
     envoyerMoi(T.joueurs[id]);
@@ -689,6 +690,7 @@ function envoyerMoi(p) {
   if (p.verdict) m.v = p.verdict;
   if (p.attente > (T.temps || 0)) m.attente = Math.ceil(p.attente - T.temps);
   if (p.exclu) m.exclu = 1;
+  m.nom = p.nom;                       // son nom au tableau : pas toujours celui que le téléphone a tiré
   T.canal.ecrire("moi/" + p.id, m).catch(() => {});
 }
 function envoyerEtat() {
@@ -741,7 +743,7 @@ function salle() {
       ? "Tirage au sort parmi les " + tous.length + " élèves connectés, en commençant par ceux qui n'ont pas encore combattu (" + jamais.length + ")."
       : "Personne n'est encore connecté." }),
     deja.length ? el("button", { class: "lien", type: "button", style: "font-size:13px;margin-top:4px",
-      text: "Pour faire tourner la classe, " + deja.length + " pseudo" + (deja.length > 1 ? "s sont gardés" : " est gardé") + " sur cet ordinateur — repartir de zéro",
+      text: "Pour faire tourner la classe, " + deja.length + " nom" + (deja.length > 1 ? "s sont gardés" : " est gardé") + " sur cet ordinateur — repartir de zéro",
       onclick: () => { const m = lire(CLE_DEJA, {}) || {}; delete m[T.ch.n]; ecrire(CLE_DEJA, m); salle(); } }) : null
   ]);
   const banc = gradins.length ? el("div", { class: "gradins" }, [
@@ -1330,27 +1332,25 @@ function telephone(code, hote) {
   let motAttente = "Nouvelle question";
   setInterval(() => { const at = $("#t-attente"); if (at) at.textContent = motAttente + " dans " + Math.max(0, Math.ceil((finAttente - Date.now()) / 1000)) + " s"; }, 250);
   const av = lire("reviser-aventure-v1", {}) || {}, perso = av.perso && typeof av.perso === "object" ? av.perso : {};
-  let monNom = (lire(CLE_DIRECT, {}) || {}).pseudo || "";
+  // rien à écrire : le nom affiché au tableau est tiré au sort, ou c'est celui de la carte de l'élève
+  const tire = VilleBase.monNom();
+  let monNom = tire.nom;
   function rejoindre() {
-    const r = lire(CLE_DIRECT, {}) || {};
     app.innerHTML = "";
-    const champ = el("input", { class: "pseudo", type: "text", maxlength: "16", placeholder: "Ton pseudo (pas ton nom)", value: r.pseudo || "", autocomplete: "off", "aria-label": "Ton pseudo" });
+    const montre = el("b", { class: "nom-tire", text: monNom, "aria-live": "polite" });
+    const autre = tire.fixe ? null : el("button", { class: "lien", type: "button", text: "🎲 Un autre nom", onclick: () => { monNom = VilleBase.autreNom(); montre.textContent = monNom; } });
     const btn = el("button", { class: "bouton", type: "button", id: "entrer", text: "Entrer dans l'arène", onclick: () => {
-      const p = pseudoSur(champ.value);
-      if (!p) { champ.focus(); return; }
-      r.pseudo = p; ecrire(CLE_DIRECT, r); monNom = p;
       id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
       try { sessionStorage.setItem(cleId, id); } catch (e) {}
-      C.ecrire("joueurs/" + id, { p, perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
+      C.ecrire("joueurs/" + id, { p: monNom, perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
         .then(demarrer, (e) => { souci = e && e.reseau ? "reseau" : "base"; soucitxt = (e && e.message) || ""; app.innerHTML = ""; ecran = ""; afficher(); });
     } });
     app.appendChild(el("section", { class: "ecran" }, [el("div", { class: "boite" }, [
       el("span", { class: "badge", text: "L'Arène" }), el("h1", { text: "Entre dans le tournoi" }),
-      el("p", { class: "intro", text: "Choisis un pseudo : il s'affichera au tableau. Ton équipe, Azur ou Gueules, est tirée au sort." }),
-      champ, btn,
-      el("p", { class: "note", text: "Aucun compte, aucun nom : seuls ton pseudo et tes réponses passent pendant la partie, puis tout est effacé." })
+      el("p", { class: "intro", text: "Voici ton nom au tableau. Ton équipe, Azur ou Gueules, est tirée au sort elle aussi." }),
+      montre, autre, btn,
+      el("p", { class: "note", text: "Aucun compte, rien à écrire : seuls ce nom et tes réponses passent pendant la partie, puis tout est effacé." })
     ])]));
-    champ.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
   }
   function demarrer() {
     // l'état de la partie : de simples requêtes suffisent (le tableau ne l'écrit qu'une fois par seconde)
@@ -1364,12 +1364,13 @@ function telephone(code, hote) {
     setTimeout(() => {
       if (moi || souci) return;
       if (!tableauVu) { souci = "muet"; afficher(); return; }
-      // le pseudo est bien dans la base : c'est le tableau qui ne l'a pas encore reçu, on ne le reproche pas à l'élève
+      // l'inscription est bien dans la base : c'est le tableau qui ne l'a pas encore reçu, on ne le reproche pas à l'élève
       C.lire("joueurs/" + id).then((j) => { if (!moi && !souci) { souci = j ? "tableau" : "attente"; afficher(); } },
         () => { if (!moi && !souci) { souci = "attente"; afficher(); } });
     }, 8000);
     C.ecouter("moi/" + id, (m) => {
       const avant = moi; moi = m;
+      if (m && typeof m.nom === "string" && m.nom) monNom = m.nom;
       if (avant && m && m.pv < avant.pv && navigator.vibrate) try { navigator.vibrate(m.pv <= 0 ? 300 : 80); } catch (x) {}
       if (m && m.v && !m.v.ok && m.attente && (!avant || !avant.v || avant.q)) finAttente = Date.now() + m.attente * 1000;
       if (avant && avant.etat === "ko" && m && m.etat === "jeu") revenu = Date.now();
@@ -1406,13 +1407,13 @@ function telephone(code, hote) {
       else if (souci === "base") m.append(el("h2", { text: "La base du jeu refuse ton inscription" }),
         el("p", { text: soucitxt || "Elle a renvoyé une erreur." }),
         el("p", { text: "Préviens le professeur : c'est un réglage de la base, dans l'Espace professeur." }));
-      else if (souci === "tableau") m.append(el("h2", { text: "Ton pseudo est bien arrivé" }),
+      else if (souci === "tableau") m.append(el("h2", { text: "Ton inscription est bien arrivée" }),
         el("p", { text: "Le tableau ne l'affiche pas encore. Garde cet écran ouvert : tu entreras dans la partie dès qu'il l'aura reçu." }),
         el("p", { text: "Si rien ne bouge d'ici une minute, préviens le professeur : c'est son ordinateur qui ne reçoit plus la partie." }));
       else if (souci === "reseau") m.append(el("h2", { text: "Le réseau bloque le jeu" }),
         el("p", { text: "Ton téléphone n'arrive pas à joindre la partie. Sur le Wi-Fi de l'établissement, coupe-le pour passer en données mobiles ; en données mobiles, vérifie que tu captes bien. Puis touche « Réessayer »." }));
       else if (souci === "attente") m.append(el("h2", { text: "La partie est bien là, mais tu n'y es pas inscrit" }),
-        el("p", { text: "Le tableau n'a pas reçu ton arrivée. Touche Réessayer : ton pseudo sera renvoyé." }));
+        el("p", { text: "Le tableau n'a pas reçu ton arrivée. Touche Réessayer : elle sera renvoyée." }));
       else m.append(el("h2", { text: "Le tableau ne répond pas" }),
         el("p", { text: "Vérifie que le professeur a bien ouvert l'arène, et que tu as scanné le QR code de cette partie." }));
       if (souci) m.append(el("button", { class: "bouton", type: "button", style: "margin-top:18px", text: "Réessayer", onclick: () => location.reload() }));
@@ -1423,7 +1424,7 @@ function telephone(code, hote) {
     tel.appendChild(haut);
     if (k.startsWith("attente")) {
       const enLice = !!moi.lice;
-      tel.append(el("div", { class: "grand-message" }, [el("div", { html: BLASON(moi.eq).replace('class="blason"', 'style="width:90px;height:106px"') }), el("h2", { text: "Tu es chez les " + eq.nom + " !" }),
+      tel.append(el("div", { class: "grand-message" }, [el("div", { html: BLASON(moi.eq).replace('class="blason"', 'style="width:90px;height:106px"') }), el("h2", { text: "Tu es chez les " + eq.nom + " !" }), el("p", { class: "nom-tire", text: monNom }),
         el("p", { text: enLice ? "Tu entres dans la lice. Regarde le tableau : la manche va commencer. Joystick à gauche pour te déplacer, « Frapper » et « Bouclier » à droite." : "Tu suis cette manche depuis les gradins : le professeur tire au sort les combattants à chaque fois." }),
         el("p", { text: enLice ? "Chaque bonne réponse te donne un cœur de plus et une épée plus longue pour toute la manche." : "Tu répondras quand même aux questions pour tous, et tes bonnes réponses renforceront les chevaliers de ton équipe." })]));
     } else if (k === "gradins") {
@@ -1519,8 +1520,8 @@ function telephone(code, hote) {
     tel.appendChild(zone);
     requestAnimationFrame(() => { const r = zj.getBoundingClientRect(); placerJoy(r.left + r.width / 2, r.top + r.height * .62); });
   }
-  // à chaque ouverture, on renvoie son pseudo : si le tableau avait raté l'arrivée, il la reçoit enfin
-  if (id) C.ecrire("joueurs/" + id, { p: monNom || "Anonyme", perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
+  // à chaque ouverture, on renvoie son nom : si le tableau avait raté l'arrivée, il la reçoit enfin
+  if (id) C.ecrire("joueurs/" + id, { p: monNom, perso: { peau: couleurSure(perso.peau, "#EDB98A") }, t: Date.now() })
     .then(demarrer, (e) => { souci = e && e.reseau ? "reseau" : "base"; soucitxt = (e && e.message) || ""; afficher(); });
   else rejoindre();
 }

@@ -300,7 +300,20 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | Les étoiles | Celles de tous s'additionnent et rallument les bâtiments : deux par élève présent, entre 4 et 40 | Il garde les siennes, comme en jouant seul. Ni monnaie ni score en plus |
 | La fin | « Terminer la séance » efface tout de la base. S'il part, la ville s'arrête en un quart d'heure | Sa progression reste sur son appareil |
 
-**Avant la première séance : quatre points à cocher dans l'Espace professeur**, bloc « La ville de la classe ».
+**La ville de l'année (27 décembre).** La même ville, ouverte sans le professeur : les élèves y reviennent quand ils veulent, aux heures choisies (7 h à 21 h, ou d'autres). Espace professeur, « Villes de l'année » (`#/villes`).
+
+| | Le professeur | L'élève |
+|---|---|---|
+| Au départ | Il crée une ville par classe, puis imprime son QR code : une affiche, une étiquette par élève pour les cahiers (36 par feuille), une feuille « qui a quel nom ? » à remplir à la main | Il scanne une seule fois et reçoit un nom tiré au sort, le même toute l'année |
+| Ensuite | Quand la classe est complète, il ferme les inscriptions | Il touche « La ville de ma classe ». Sur un autre appareil, il tape le code de sa carte |
+| Un dérapage | Pause : l'élève sort aussitôt. Inscriptions fermées, il ne revient pas sous un autre nom | Il peut toujours réviser seul |
+| Un appareil perdu | « Donner une carte » : même nom, l'ancienne carte ne marche plus | Il scanne sa nouvelle carte |
+| Les étoiles | Elles s'additionnent toute l'année : deux par nom de la classe, entre 4 et 90, pour rallumer un bâtiment | Il garde les siennes |
+| La fin | « Fermer pour de bon » efface tout. Sinon, la ville s'arrête au bout de onze mois | Sa progression reste sur son appareil |
+
+**Plus aucun pseudo à écrire** (27 décembre, demande de Loann : « J'ai peur des conneries et des dérapages des élèves »). Dans la ville, le jeu en direct et L'Arène, les noms viennent d'une liste de 520. Si un élève bricole le sien, le tableau affiche un nom de la liste à la place. Entre collègues, le pseudo reste libre.
+
+**Avant la première entrée : quatre points à cocher dans l'Espace professeur**, bloc « La ville de la classe ».
 1. La base est branchée (déjà fait).
 2. **La protection** : coller les nouvelles règles dans Firebase, puis choisir une clé. Le bouton met la base à l'épreuve : elle doit refuser une ouverture sans la clé et une écriture sans preuve.
 3. **Les conditions d'utilisation** : l'établissement a validé la fiche ; les familles ont la page « Ce qu'il faut savoir » (`#/ville-regles`).
@@ -310,19 +323,19 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 
 **Entre collègues.** Le même bouton, « Des collègues » : un lien à envoyer, toutes les étapes ouvertes (`?demo`), un pseudo libre.
 
-**Mesuré** : vingt-cinq élèves qui entrent en même temps sont tous dans la ville en une seconde. Environ 240 Mo par heure s'ils marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois. Une place est prévue pour 45 élèves au plus.
+**Mesuré** (les classes de Loann ont au moins 35 élèves) : 35 élèves qui scannent en même temps ont chacun leur nom et sont dans la ville en trois secondes ; 45 aussi. Environ 300 Mo par heure à 35, et 430 Mo à 45, s'ils marchent sans arrêt ; l'offre gratuite donne 10 Go par mois et cent appareils à la fois, toutes classes confondues. Donc **deux classes entières en même temps, pas trois** : l'élève de trop garde son nom, lit qu'il y a trop de monde et peut réviser seul ; ceux qui sont déjà là restent. Un onglet oublié rend sa place au bout de deux minutes. Une place est prévue pour 45 élèves au plus.
 
 **Le serveur Railway** (`serveur/`, écrit le 24 décembre) n'est plus nécessaire. Il reste disponible : dès que `serveur-ville.js` porte une adresse, c'est lui qui sert.
 
 | Étape | Ce qu'on voit | Comptes ? | Base |
 |---|---|---|---|
 | 1. La ville en direct | Le professeur lance une séance ; les élèves rejoignent avec le QR code et voient les personnages des autres. Objectif commun : la classe rallume chaque bâtiment en réussissant son rituel | Non : pseudo et personnage, rien n'est gardé | **Fait** : la base Firebase de Loann (ou le serveur Railway) |
-| 2. La ville de la classe | Une ville partagée qui dure : chaque chapitre maîtrisé par la classe restaure son monument ; des quêtes collectives | Non : un code de classe, sans nom réel | À décider |
+| 2. La ville de l'année | Une ville par classe, qui dure : les bâtiments rallumés le restent. Pas encore de quêtes collectives | Non : un QR code par classe, un nom tiré au sort | **Fait** : la même base Firebase |
 | 3. Les comptes | Chaque élève retrouve son personnage et sa maison sur tous ses appareils et visite ses camarades | Oui | Seulement avec l'accord de l'établissement |
 
 **Trois points à régler avant d'aller loin :**
 - **Les données d'élèves mineurs.** Des comptes, c'est stocker des données personnelles sur un serveur : il faut l'accord du chef d'établissement et l'avis du délégué à la protection des données de l'académie.
-- **Le cadre.** Pas de messagerie libre ; seulement des réactions prévues à l'avance (« Bravo ! », « On y va ? »), des pseudos, une classe à la fois, et le professeur qui lance et arrête la séance.
+- **Le cadre.** Pas de messagerie libre ; seulement des réactions prévues à l'avance (« Bravo ! », « On y va ? »), des pseudos, une classe à la fois. Le professeur ouvre et ferme : une séance s'arrête sans lui ; la ville de l'année suit les heures qu'il a choisies, et il peut la mettre en pause ou mettre un élève en pause.
 - **Les rôles.** Le frère de Loann prend la technique (connexion, base, synchronisation), Loann le contenu et la pédagogie. Réviser continue à marcher sans connexion pour l'élève qui révise seul.
 
 ---
@@ -332,12 +345,12 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | Ordre | Étape | Coût | État |
 |---|---|---|---|
 | 0 | Fusionner la demande n° 51 | 0 | Fait |
-| 1 | Faire valider la fiche « sécurité et données », coller les nouvelles règles, puis essayer la ville avec une classe de 5e, sur le réseau de l'établissement | 0 | À faire (Loann) |
+| 1 | Faire valider la **nouvelle** fiche « sécurité et données » (elle prévoit l'ouverture sans le professeur), coller les nouvelles règles, puis essayer la ville avec une classe de 5e, sur le réseau de l'établissement | 0 | À faire (Loann) |
 | 2 | Faire compter L'Arène dans les jours de révision et les quêtes (demande des 5es, voir `IDEES.md`) | 0 | À faire |
 | 3 | Décider à partir de l'avis des élèves : on continue, ou la ville reste un bonus | — | Après l'étape 1 |
 | C | Rendre la progression visible : bâtiments qui se réveillent (**fait**), souvenirs des chapitres dans la maison (**fait**), quartiers qui s'ouvrent | 0 | En partie fait |
 | B | Passants, oiseaux, saisons, nuit (**fait**) ; monuments de 2de et de 1re, une ambiance par classe (**fait**, §3 quinquies) ; un intérieur par époque (**fait**, §3 sexies) | 0 | Fait |
-| 4 | La ville de la classe, qui dure (§5, étape 2) | 0 | Si la ville en direct plaît |
+| 4 | La ville de l'année, une par classe (§5) | 0 | **Fait**, à ouvrir après le point 1 |
 | D | Une planche de sprites par tenue de Réviser, puis la façade et le toit de la maison (l'intérieur est **fait**, §3 ter) | 150 crédits et plus | Plus tard |
 | 5 | Les comptes (§5, étape 3) | — | Seulement avec l'accord de l'établissement |
 
@@ -401,3 +414,4 @@ L'idée du frère de Loann (24 décembre) : que les élèves se voient dans la v
 | 26 décembre 2026 | Loann et des collègues se voient dans la ville. Leur remarque : les pseudos. Ils restent maintenant affichés, même dans une foule |
 | 26 décembre 2026 | Étape 8 de la charte : la ville de la classe (§5). Règles de sécurité dans la base, noms tirés au sort, interrupteur après validation de l'établissement |
 | 26 décembre 2026 | Étape 9 de la charte : l'histoire de l'année (§3 septies). Un livre à retrouver, un guide imaginaire par ville, des rues qui reprennent vie. Textes proposés, à relire par Loann |
+| 27 décembre 2026 | La ville de l'année (§5) : une ville et un QR code par classe, ouverte sans le professeur aux heures choisies. Plus aucun pseudo à écrire, ni dans la ville, ni dans le jeu en direct, ni dans L'Arène |
