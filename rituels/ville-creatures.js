@@ -389,6 +389,149 @@ var DESSINS = {
     b(function (o) { o.e(16, 19.5, 7.5, 7.5, c); });
     b(function (o) { o.e(13, 19, 2.4, 3, "#FFFFFF"); }); b(function (o) { o.e(19, 19, 2.4, 3, "#FFFFFF"); });
     d(function (o) { o.r(13, 18, 2, 3, N).r(18, 18, 2, 3, N).p("#FFFFFF", 13, 18, 18, 18).r(15, 24, 3, 1, N).p(N, 14, 23, 18, 23); });
+  },
+  mosaique2: function (b, d, oeil, fond) {
+    // la queue en éventail, dessinée avant : elle reçoit aussi les tesselles
+    b(function (o) { o.f([[10, 22], [0, 6], [6, 3], [13, 18]], "#7B3FA0"); }); b(function (o) { o.f([[10, 24], [0, 15], [0, 8], [12, 21]], "#2F74C0"); });
+    DESSINS.mosaique(b, d, oeil, fond);
+    b(function (o) { o.r(15, 4, 11, 2, "#E8C547").r(15, 2, 2, 2, "#E8C547").r(20, 1, 2, 3, "#E8C547").r(24, 2, 2, 2, "#E8C547"); });
+    d(function (o) { o.p("#C0392B", 17, 5, 23, 5).p("#2E9E7B", 20, 5).p("#FFF7DD", 14, 7, 14, 9, 27, 7).p("#FFF7DD", 26, 8); });
+    // le code ouvert
+    b(function (o) { o.f([[13, 21], [22, 23], [31, 21], [31, 29], [22, 31], [13, 29]], "#8A1C24"); });
+    d(function (o) { o.f([[14, 20], [22, 22], [22, 29.5], [14, 28]], "#FFF7DD").f([[30, 20], [22, 22], [22, 29.5], [30, 28]], "#F3E3BC").r(22, 22, 1, 8, "#8A5A3A");
+      [23, 25, 27].forEach(function (y) { o.r(16, y - 1, 5, 1, "#8A5A3A").r(24, y - 1, 5, 1, "#8A5A3A"); }); o.r(16, 22, 1, 2, "#C0392B"); });
+  },
+  ecolier2: function (b, d) {
+    b(function (o) { o.f([[9, 16], [3, 29], [29, 29], [23, 16]], "#B3262E"); });
+    chouette(b, d, "#A8703F", "#F0D9B0", "#7A4B28");
+    b(function (o) { o.r(29, 4, 1, 26, "#8A5A3A").e(29.5, 3, 1.6, 1.6, "#E8C547"); });
+    // le manteau de voyage, sa broche et le chapeau
+    b(function (o) { o.f([[7, 17], [16, 20], [12, 29], [4, 29]], "#B3262E"); }); b(function (o) { o.f([[25, 17], [16, 20], [20, 29], [27, 29]], "#B3262E"); });
+    d(function (o) { o.r(5, 28, 7, 1, "#E8C547").r(20, 28, 7, 1, "#E8C547"); }); b(function (o) { o.e(16, 20, 1.6, 1.6, "#E8C547"); });
+    b(function (o) { o.f([[5, 17], [5, 8], [10, 2], [16, 0], [22, 2], [27, 8], [27, 17], [24, 17], [23, 9], [19, 6], [13, 6], [9, 9], [8, 17]], "#B3262E"); }); d(function (o) { o.p("#DA5A56", 9, 4, 10, 3, 11, 3, 12, 2, 13, 2, 7, 7, 7, 8).p("#E8C547", 13, 5, 14, 5, 15, 5, 16, 5, 17, 5, 18, 5, 11, 6, 12, 6, 19, 6, 20, 6); });
+    // la lettre scellée de l'empereur
+    b(function (o) { o.r(9, 22, 13, 7, "#F4E6C0"); });
+    d(function (o) { o.p("#B99A62", 9, 22, 10, 23, 11, 24, 12, 24, 13, 25, 21, 22, 20, 23, 19, 24, 18, 24, 17, 25).r(14, 25, 3, 3, "#C0392B").p("#F08A7E", 14, 25); });
+    b(function (o) { o.e(28.5, 21, 2.3, 2.8, "#7A4B28"); });
+  },
+  tigre2: function (b, d, oeil, fond) {
+    // la ville derrière lui
+    b(function (o) { o.r(0, 9, 5, 14, "#C98A5A").r(5, 4, 5, 18, "#7FB2DC").r(10, 1, 5, 18, "#5B8FC0"); });
+    d(function (o) { [6, 8, 10, 12, 14].forEach(function (y) { o.p("#FFF0A8", 6, y, 8, y); }); [3, 5, 7, 9].forEach(function (y) { o.p("#FFF0A8", 11, y, 13, y); }); });
+    DESSINS.tigre(b, d, oeil, fond);
+    // les petites maisons serrées de l'exode rural
+    [[1, 23, "#D9702E"], [5, 20, "#4A9A8C"], [9, 17, "#E8C547"], [6, 15, "#C8586E"]].forEach(function (z) {
+      b(function (o) { o.r(z[0], z[1], 4, 3, z[2]).r(z[0] - 0, z[1] - 1, 4, 1, "#9AA2AE"); }); d(function (o) { o.r(z[0] + 1, z[1] + 1, 1, 2, N).p("#FFF0A8", z[0] + 3, z[1] + 1); });
+    });
+    b(function (o) { o.f([[17, 5], [18, 1], [20, 3], [21.5, 0], [23, 3], [25, 1], [26, 5]], "#E8C547"); }); d(function (o) { o.r(17, 4, 9, 1, "#D8433A"); });
+  },
+  grue2: function (b, d, oeil) {
+    b(function (o) { o.r(9, 24, 1, 6, "#4A3F52").r(13, 24, 1, 6, "#4A3F52").r(10, 29, 1, 1, "#4A3F52").r(14, 29, 2, 1, "#4A3F52"); });
+    b(function (o) { o.e(3.5, 21, 3.5, 4, "#3A3344"); });
+    b(function (o) { o.e(10.5, 19, 8, 5.5, "#F8F6F2"); }); d(function (o) { o.r(3, 20, 4, 1, "#3A3344"); });
+    b(function (o) { o.r(14, 8, 3, 11, "#3A3344").e(17, 7, 4, 4, "#F8F6F2"); });
+    b(function (o) { o.f([[21, 6], [27, 8], [21, 9]], "#C9A25A"); }); oeil(18, 6);
+    // la coiffe au cœur
+    b(function (o) { o.r(12, 1, 9, 3, "#FFFFFF"); }); d(function (o) { o.p("#D8342C", 14, 1, 15, 1, 17, 1, 18, 1, 14, 2, 15, 2, 16, 2, 17, 2, 18, 2, 15, 3, 16, 3, 17, 3); });
+    // la vieille grue, avec sa canne, abritée sous l'aile
+    b(function (o) { o.r(23, 27, 1, 3, "#4A3F52").r(25, 27, 1, 3, "#4A3F52"); });
+    b(function (o) { o.e(23.5, 24.5, 3.5, 3, "#D5D0DC"); }); b(function (o) { o.r(25, 18, 2, 5, "#77707F").e(26, 17, 2.8, 2.6, "#E9E6EE"); });
+    b(function (o) { o.f([[28, 16], [31, 17.5], [28, 18.5]], "#C9A25A"); }); d(function (o) { o.r(25, 14, 2, 1, "#D8342C").r(26, 16, 1, 2, N); });
+    b(function (o) { o.r(29, 22, 1, 8, "#A8703F").r(28, 21, 2, 1, "#A8703F"); });
+    b(function (o) { o.f([[7, 16], [14, 15], [24, 21], [23, 24], [15, 23], [8, 22]], "#EAE6F0"); }); d(function (o) { o.p("#B9B2C4", 12, 20, 13, 20, 14, 21, 15, 21, 17, 21, 18, 22, 19, 22).p("#3A3344", 23, 21, 23, 22, 22, 23); });
+  },
+  louve2: function (b, d, oeil, fond) {
+    DESSINS.louve(b, d, oeil, fond);
+    // la toge blanche bordée de pourpre
+    b(function (o) { o.f([[5, 15], [17, 14], [20, 22], [12, 27], [4, 25]], "#F7F3EA"); });
+    d(function (o) { o.f([[4, 23], [12, 25], [19, 20], [20, 22], [12, 27], [4, 25]], "#7B2D8C").p("#CFC8D8", 8, 17, 8, 18, 9, 19, 9, 20, 12, 16, 12, 17, 13, 18, 13, 19, 14, 20); });
+    b(function (o) { o.p("#E8C547", 13, 8, 14, 7, 15, 6, 16, 6, 17, 5, 18, 5, 19, 5, 20, 5, 21, 5, 22, 5, 23, 5, 24, 6, 25, 6, 26, 7, 14, 5, 17, 4, 23, 4, 26, 5); });
+    // la table de bronze de l'édit : CCXII, 212
+    b(function (o) { o.r(13, 22, 18, 8, "#B8783A"); }); d(function (o) { var g = "#FFF0C0"; o.r(13, 22, 18, 1, "#DDA45E");
+      [14, 18].forEach(function (x) { o.r(x, 24, 3, 1, g).r(x, 28, 3, 1, g).r(x, 25, 1, 3, g); }); o.p(g, 22, 24, 24, 24, 22, 25, 24, 25, 23, 26, 22, 27, 24, 27, 22, 28, 24, 28).r(26, 24, 1, 5, g).r(28, 24, 1, 5, g); });
+  },
+  ostrakon2: function (b, d) {
+    var c = "#E2703A";
+    b(function (o) { o.r(5, 26, 2, 4, c).r(9, 27, 2, 3, c).r(21, 27, 2, 3, c).r(25, 26, 2, 4, c); });
+    // les pinces levées : on vote à main levée
+    b(function (o) { o.f([[7, 22], [2, 17], [3, 12], [6, 12], [6, 16], [11, 20]], c); }); b(function (o) { o.f([[25, 22], [30, 17], [29, 12], [26, 12], [26, 16], [21, 20]], c); });
+    b(function (o) { o.e(4.5, 9, 3.7, 4.5, c); }); b(function (o) { o.e(27.5, 9, 3.7, 4.5, c); });
+    d(function (o) { o.f([[2.5, 3], [4.5, 9], [6.5, 3]], N).f([[25.5, 3], [27.5, 9], [29.5, 3]], N); });
+    // les gradins et l'assemblée
+    b(function (o) { o.r(8, 16, 16, 4, "#E9E0CC").r(10, 13, 12, 3, "#F7F0DE"); }); d(function (o) { o.r(8, 18, 16, 1, "#B9AD92").r(10, 15, 12, 1, "#B9AD92"); });
+    [[11, 8, "#2F74C0"], [15, 5, "#F7F3EA"], [19, 8, "#5E9E3F"]].forEach(function (z) {
+      b(function (o) { o.r(z[0], z[1], 2, 2, "#E0A878").r(z[0], z[1] + 2, 2, 11 - z[1], z[2]).r(z[0] + 2, z[1] - 1, 1, 3, "#E0A878"); }); d(function (o) { o.r(z[0], z[1], 2, 1, "#5A3A28"); });
+    });
+    b(function (o) { o.e(16, 23.5, 10, 5.5, c); });
+    b(function (o) { o.e(12.5, 21.5, 2.5, 3, "#FFFFFF"); }); b(function (o) { o.e(19.5, 21.5, 2.5, 3, "#FFFFFF"); });
+    d(function (o) { o.r(12, 20, 2, 3, N).r(19, 20, 2, 3, N).p("#FFFFFF", 12, 20, 19, 20).r(14, 26, 4, 1, N).p(N, 13, 25, 18, 25).p("#F7B08A", 9, 25, 10, 25, 21, 25, 22, 25); });
+  },
+  abeille2: function (b, d, oeil, fond) {
+    b(function (o) { o.e(5, 9, 4.5, 7, "#C9E6F5"); });
+    DESSINS.abeille(b, d, oeil, fond);
+    b(function (o) { o.p("#E8C547", 13, 12, 14, 11, 16, 11, 18, 10, 20, 10, 22, 10, 24, 10, 26, 10, 28, 11, 30, 12); });
+    // le Code civil et sa balance
+    b(function (o) { o.r(15, 22, 13, 9, "#B3262E"); }); d(function (o) { var g = "#F2D16B"; o.r(15, 22, 2, 9, "#7E1A22").r(17, 30, 11, 1, "#FFF7DD").r(22, 23, 1, 6, g).r(19, 24, 7, 1, g).p(g, 21, 29, 23, 29, 18, 26, 19, 26, 20, 26, 24, 26, 25, 26, 26, 26, 19, 25, 25, 25).p(g, 19, 27, 25, 27); });
+    b(function (o) { o.r(12, 25, 3, 2, "#4A3526").r(28, 25, 2, 2, "#4A3526"); });
+  },
+  herisson2: function (b, d, oeil, fond) {
+    DESSINS.herisson(b, d, oeil, fond);
+    // le bonnet, la bannière, le bulletin et l'urne
+    b(function (o) { o.f([[13, 13], [14, 8], [18, 5], [23, 7], [25, 13]], "#D0342C").e(14, 8, 2.2, 2.2, "#D0342C"); }); d(function (o) { o.r(14, 12, 11, 1, "#8F1F1C").p("#EE6A5C", 17, 7, 18, 7); });
+    oeil(20, 17); d(function (o) { o.p("#F08A7E", 17, 20, 18, 20); });
+    b(function (o) { o.r(20, 27, 11, 4, "#B9803F"); }); b(function (o) { o.r(19, 25, 13, 2, "#D9A05A"); });
+    d(function (o) { o.r(23, 25, 7, 1, N).r(25, 28, 2, 3, "#F2D16B").r(25, 29, 1, 1, N); });
+    b(function (o) { o.r(24, 21, 5, 4, "#FFFFFF"); }); d(function (o) { o.r(25, 22, 3, 1, "#2F5DA8").r(25, 24, 3, 1, "#D0342C"); });
+    b(function (o) { o.e(22, 23.5, 1.9, 1.9, "#EBC9A2"); });
+  },
+  silure2: function (b, d, oeil, fond) {
+    // la tour qui plie sans casser, posée sur des amortisseurs
+    b(function (o) { o.r(4, 8, 8, 6, "#F7F0DE").r(5, 3, 6, 4, "#F7F0DE"); });
+    b(function (o) { o.f([[1, 9], [4, 6], [12, 6], [15, 9]], "#C0392B"); }); b(function (o) { o.f([[2, 4], [7, 0], [9, 0], [14, 4]], "#C0392B"); });
+    d(function (o) { o.r(5, 10, 2, 2, "#5B8FC0").r(9, 10, 2, 2, "#5B8FC0").r(7, 4, 2, 2, "#5B8FC0"); });
+    b(function (o) { o.p("#9AA2AE", 5, 13, 6, 14, 5, 15, 6, 16, 10, 13, 11, 14, 10, 15, 11, 16); });
+    DESSINS.silure(b, d, oeil, fond);
+    // l'œil fermé : il reste calme ; la faille est réparée
+    d(function (o) { o.r(20, 14, 6, 6, "#5E7FA8").r(20, 19, 6, 1, "#8AA5C6").p(N, 21, 16, 22, 17, 23, 17, 24, 17, 25, 16).p("#F08A9A", 20, 19, 21, 19); });
+    d(function (o) { o.r(8, 16, 4, 1, "#F4E6C0").r(8, 19, 4, 1, "#F4E6C0"); });
+    // l'alerte
+    d(function (o) { o.p("#F2A62E", 27, 6, 28, 7, 28, 8, 27, 9, 29, 4, 30, 5, 31, 6, 31, 7, 31, 8, 31, 9, 30, 10, 29, 11); });
+  },
+  boto2: function (b, d, oeil) {
+    var c = "#EE9DB4";
+    b(function (o) { o.f([[0, 9], [6, 13], [8, 18], [3, 17], [0, 20], [2, 14]], c); });
+    b(function (o) { o.f([[9, 13], [12, 6], [16, 12]], teinte(c, .82)); });
+    b(function (o) { o.e(12, 18, 8.5, 6, c).e(18, 15.5, 6.5, 6, c); });
+    b(function (o) { o.r(23, 17, 6, 2, c); }); d(function (o) { o.e(14, 21.5, 6, 2, "#FBDDE4").r(23, 18, 5, 1, N).p("#D8577A", 17, 18, 18, 18); });
+    b(function (o) { o.f([[11, 21], [16, 21], [10, 26]], teinte(c, .82)); });
+    // un œil inquiet
+    oeil(20, 14); d(function (o) { o.p(N, 19, 12, 20, 12, 21, 11, 22, 11).p("#7FC4EA", 16, 12, 16, 13, 15, 13); });
+    // le panneau d'alerte
+    b(function (o) { o.f([[26.5, 0], [32, 11], [21, 11]], "#FFC83D"); }); d(function (o) { o.r(26, 4, 1, 3, N).r(26, 8, 1, 1, N); });
+    // l'eau chargée de mercure, et le poisson contaminé
+    d(function (o) { o.r(0, 25, 32, 7, "#6D8C8A").r(0, 25, 32, 1, "#A9C2BC"); });
+    b(function (o) { o.f([[16, 25], [19, 28], [16, 31]], "#8FA05A").e(23, 28, 5, 2.8, "#8FA05A"); }); d(function (o) { o.p(N, 25, 26, 27, 26, 26, 27, 25, 28, 27, 28).p("#5E6E34", 21, 28, 22, 27, 22, 29); });
+    [[3, 28], [8, 30], [11, 27], [30, 29]].forEach(function (z) { d(function (o) { o.r(z[0], z[1], 2, 2, "#DCE3EA").p("#FFFFFF", z[0], z[1]).p("#8993A0", z[0] + 1, z[1] + 1); }); });
+  },
+  girafe2: function (b, d, oeil, fond) {
+    DESSINS.girafe(b, d, oeil, fond);
+    // l'ancienne usine de brique, réaménagée
+    b(function (o) { o.r(3, 5, 2, 9, "#9A4632"); }); b(function (o) { o.e(4, 3.5, 2.6, 2.4, "#5EA84A"); });
+    b(function (o) { o.f([[1, 14], [1, 12], [7, 8], [7, 12], [13, 8], [13, 14]], "#7FB2DC").r(1, 13, 12, 8, "#C0603F"); });
+    d(function (o) { o.r(1, 16, 12, 1, "#9A4632").r(1, 19, 12, 1, "#9A4632").r(2, 15, 3, 3, "#FFF0A8").r(9, 15, 3, 3, "#FFF0A8").r(6, 16, 2, 5, "#25704A").r(6, 9, 1, 4, "#4A78A8").r(12, 9, 1, 4, "#4A78A8"); });
+    b(function (o) { o.r(0, 21, 14, 1, "#5EA84A"); }); d(function (o) { o.p("#F08AB0", 2, 21, 7, 21, 11, 21); });
+    // les jardins suspendus sur la tour
+    d(function (o) { [11, 17].forEach(function (y) { o.r(14, y, 7, 1, "#5EA84A").p("#2F7D3B", 15, y + 1, 18, y + 1, 20, y + 1); }); });
+    b(function (o) { o.e(18.5, 1.5, 1.5, 1.5, "#5EA84A"); });
+  },
+  escargot2: function (b, d, oeil, fond) {
+    DESSINS.escargot(b, d, oeil, fond);
+    // une ville plus compacte
+    b(function (o) { o.r(5, 9, 4, 8, "#4A9A8C").r(8, 4, 4, 13, "#5B8FC0").r(12, 7, 4, 10, "#7FB2DC").r(16, 11, 3, 6, "#D98A3A"); });
+    d(function (o) { o.p("#FFF0A8", 6, 11, 7, 13, 9, 6, 10, 8, 9, 10, 10, 12, 13, 9, 14, 11, 13, 13, 17, 13, 17, 15); });
+    d(function (o) { o.r(5, 17, 15, 7, "#C9C2B4").r(5, 20, 15, 1, "#6B6676").r(12, 17, 1, 7, "#6B6676").p("#FFFFFF", 7, 20, 10, 20, 15, 20, 18, 20); });
+    // la ceinture verte
+    [[2.5, 14], [21.5, 14], [2, 19], [22, 19], [3.5, 23.5], [20.5, 23.5], [8, 26], [16.5, 26], [12, 27]].forEach(function (z, i) { b(function (o) { o.e(z[0], z[1], 2.7, 2.7, i % 2 ? "#4FA64A" : "#2F7D3B"); }); });
   }
 };
 var CREATURES = {
@@ -423,14 +566,26 @@ var CREATURES = {
     { id: "escargot", nom: "Escargopole", quoi: "Escargot étalé", txt: "Étalement urbain : la ville s'étend à sa périphérie, au détriment des espaces agricoles et naturels." }
   ]
 };
-// Les évolutions proposées (six dessinées sur dix-huit, à valider). La force ne change pas : seul le dessin change.
+// Les évolutions proposées (une par créature). La force ne change pas : seul le dessin change.
 var EVOLUTIONS = {
   elephant: { id: "elephant2", nom: "Verdunor", txt: "843 : le traité de Verdun partage l'Empire entre les trois petits-fils de Charlemagne." },
   chouette: { id: "chouette2", nom: "Thalassouette", txt: "454 av. J.-C. : le trésor de la ligue passe à Athènes. L'alliance devient un empire maritime." },
   coq: { id: "coq2", nom: "Républicoq", txt: "21 septembre 1792 : la royauté est abolie, la République est proclamée." },
   tortue: { id: "tortue2", nom: "Tortetraite", txt: "Il naît moins d'enfants et l'on vit plus longtemps : le bas de la pyramide rétrécit." },
   jaguar: { id: "jaguar2", nom: "Jaguardien", txt: "2019, pacte de Leticia : 7 des 9 pays amazoniens s'engagent contre la déforestation." },
-  poulpe: { id: "poulpe2", nom: "Archipoulpe", txt: "Les métropoles mondiales forment un réseau : l'archipel mégalopolitain mondial." }
+  poulpe: { id: "poulpe2", nom: "Archipoulpe", txt: "Les métropoles mondiales forment un réseau : l'archipel mégalopolitain mondial." },
+  mosaique: { id: "mosaique2", nom: "Mosaïcode", txt: "Justinien rassemble les lois des anciens empereurs dans un code qui porte son nom." },
+  ecolier: { id: "ecolier2", nom: "Missidoux", txt: "Les missi dominici, « envoyés du maître », vérifient que les lois de l'empereur sont appliquées." },
+  tigre: { id: "tigre2", nom: "Mégatigre", txt: "Avec l'exode rural, New Delhi grandit très vite : 32 millions d'habitants dans sa région urbaine." },
+  grue: { id: "grue2", nom: "Grusoigne", txt: "Une population qui vieillit doit s'occuper de nombreuses personnes âgées." },
+  louve: { id: "louve2", nom: "Caracalouve", txt: "212, édit de Caracalla : tous les hommes libres de l'Empire deviennent citoyens romains." },
+  ostrakon: { id: "ostrakon2", nom: "Ecclésiacrabe", txt: "À l'Ecclésia, l'assemblée de tous les citoyens vote les lois et décide de la guerre." },
+  silure: { id: "silure2", nom: "Sismozen", txt: "Constructions, alertes, exercices : un pays bien préparé est moins vulnérable." },
+  boto: { id: "boto2", nom: "Dauphinalerte", txt: "Le mercure de l'orpaillage contamine les poissons, puis les riverains." },
+  abeille: { id: "abeille2", nom: "Codabeille", txt: "21 mars 1804 : promulgation du Code civil, l'une des « masses de granit »." },
+  herisson: { id: "herisson2", nom: "Urnisson", txt: "Le suffrage universel, réclamé par les sans-culottes, s'oppose au suffrage censitaire." },
+  girafe: { id: "girafe2", nom: "Girenouveau", txt: "Régénération urbaine : on donne de nouvelles fonctions aux friches et aux quartiers anciens." },
+  escargot: { id: "escargot2", nom: "Escarvert", txt: "Une ceinture verte protège des espaces naturels ou agricoles et limite l'étalement de la ville." }
 };
 window.VilleCreatures = { CREATURES: CREATURES, EVOLUTIONS: EVOLUTIONS, image: image, T: T };
 })();
